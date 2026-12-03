@@ -177,7 +177,7 @@ function applyLang() {
     }
   });
   const langToggle = document.getElementById('lang-toggle');
-  if (langToggle) langToggle.textContent = lang === 'en' ? '🇸🇰 SK' : '🇬🇧 EN';
+  if (langToggle) langToggle.textContent = lang === 'en' ? '🇬🇧 EN' : '🇸🇰 SK';
   // Show/hide English name field in form
   const nameEnGroup = document.getElementById('name-en-group');
   if (nameEnGroup) nameEnGroup.style.display = lang === 'en' ? 'block' : 'none';

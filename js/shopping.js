@@ -48,8 +48,8 @@ let shopItems = [];
 function loadShopItems() {
   try { shopItems = JSON.parse(localStorage.getItem('shoppingItems') || '[]'); } catch(e) { shopItems = []; }
   if (!Array.isArray(shopItems)) shopItems = [];
-  // Keep only manual items (recipe auto-population removed)
-  shopItems = shopItems.filter(function(it) { return it && it.source === 'manual'; });
+  // Ignore legacy auto-generated entries.
+  shopItems = shopItems.filter(function(it) { return it && (it.source === 'manual' || it.source === 'recipe-detail'); });
 }
 function saveShopItems() {
   if (!Array.isArray(shopItems)) { shopItems = []; }
@@ -63,12 +63,16 @@ function saveShopItems() {
 }
 
 function autoMergeShopItems() {
-  const merged = {};
+  const merged = Object.create(null);
   let changed = 0;
   const unitMap = { gram: 'g', grams: 'g', gramy: 'g', kilogram: 'kg', kilograms: 'kg', kilo: 'kg', liter: 'l', litre: 'l', literov: 'l', kus: 'ks', piece: 'ks', pieces: 'ks' };
   const cleanUnit = u => unitMap[norm(String(u || '').trim().toLowerCase())] || norm(String(u || '').trim().toLowerCase());
   shopItems.forEach(it => {
-    const key = norm(it.name.trim().toLowerCase());
+    if (it.source === 'recipe-detail') {
+      merged['recipe:' + it.id] = it;
+      return;
+    }
+    const key = 'manual:' + norm(it.name.trim().toLowerCase());
     it.unit = cleanUnit(it.unit);
     if (!it.category || it.category === 'other') it.category = guessFoodCategory(it.name || '');
     if (merged[key]) {
@@ -112,6 +116,29 @@ function generateShopId() {
   return 'si_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
 }
 
+function addRecipeIngredientsToShop() {
+  const recipe = getCurrentRecipe();
+  if (!recipe) return;
+  const ingredients = lang === 'en' && recipe.ingredientsEn ? recipe.ingredientsEn : recipe.ingredients;
+  loadShopItems();
+  let added = 0;
+  scaleIngredients(ingredients, basePortion, currentPortion).forEach((line, index) => {
+    // Keep the displayed quantity and unit together, including fractions, ranges and free text.
+    const key = JSON.stringify([recipe.id, currentPortion, index, recipe.ingredients?.[index] || line]);
+    if (!line.trim() || shopItems.some(item => !item.checked && item.ingredientKey === key)) return;
+    shopItems.push({ id: generateShopId(), source: 'recipe-detail', recipeId: recipe.id,
+      ingredientKey: key, name: line, amount: '', unit: '', category: guessFoodCategory(line),
+      note: '', checked: false });
+    added++;
+  });
+  if (!added) return showToast(t('Suroviny už sú v nákupe.', 'Ingredients are already on the list.'), 'info');
+  if (saveShopItems() === false) {
+    loadShopItems();
+    return showToast(t('Nákup sa nepodarilo uložiť.', 'Could not save the shopping list.'), 'error');
+  }
+  showToast(t('Pridané do nákupu', 'Added to shopping list') + ': ' + added, 'success');
+}
+
 function toggleStoreMode() {
   appSettings.shopping.storeMode = !appSettings.shopping.storeMode;
   saveSettings();
@@ -122,17 +149,14 @@ function renderShoppingList() {
   const container = document.getElementById('shopping-list-view');
   const boughtWasOpen = container.querySelector('.shop-bought-section[open]') !== null;
   loadShopItems();
-  // Only keep manual items (recipe auto-population removed per user request)
-  shopItems = shopItems.filter(function(it) { return it && it.source === 'manual'; });
-
   if (!shopItems.length) {
     container.innerHTML = emptyStateHTML({
       icon: '🛒',
       title: lang === 'en' ? 'Shopping list is empty' : 'Nákupný zoznam je prázdny',
-      desc: lang === 'en' ? 'Add a manual item or generate a list from the weekly meal plan.' : 'Pridaj položku ručne alebo vytvor nákup z týždenného jedálnička.',
+      desc: lang === 'en' ? 'Add an item manually or choose a recipe to add its ingredients.' : 'Pridaj položku ručne alebo vyber recept a pridaj jeho suroviny.',
       actions: [
         { label: '➕ ' + (lang === 'en' ? 'Add item' : 'Pridať položku'), cls: 'btn-primary', onClick: 'openAddItemSheet()' },
-        { label: '📅 ' + (lang === 'en' ? 'Plan meals' : 'Naplánovať jedlá'), cls: 'btn-secondary', onClick: 'switchTab(&quot;planner&quot;)' }
+        { label: '📖 ' + t('Vybrať recept', 'Choose a recipe'), cls: 'btn-secondary', onClick: 'switchTab(&quot;home&quot;)' }
       ]
     });
     return;

@@ -7599,3 +7599,5 @@ body[data-tab="board"] {
 }
 
 /* ===== REFERENCE MATCH PASS: FAMILY HUB MOCKUP ===== */
+
+#onboard-slides button[aria-pressed="true"] { outline: 2px solid var(--primary); }

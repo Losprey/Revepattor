@@ -9,6 +9,10 @@ function openModal(id) {
 function closeModal(id) {
   const el = document.getElementById(id);
   if (el) el.classList.remove('active');
+  if (id === 'detail-modal' && location.hash.startsWith('#recipe-')) {
+    const tab = localStorage.getItem('lastTab') || 'home';
+    history.replaceState({ tab }, '', '#tab-' + tab);
+  }
 }
 function toggleRecipeAiTools() {
   const tools = document.getElementById('recipe-ai-tools');
@@ -32,7 +36,7 @@ document.addEventListener('click', function(e) {
   // Modal overlays (class="modal-overlay")
   var modalOv = e.target.closest('.modal-overlay');
   if (modalOv && e.target === modalOv) {
-    modalOv.classList.remove('active');
+    closeModal(modalOv.id);
     return;
   }
   // Sheet overlays (class="sheet-overlay")
@@ -147,7 +151,7 @@ function dismissTip() {
   localStorage.setItem('tipDismissed', new Date().toISOString().slice(0,10));
 }
 
-function switchTab(tab) {
+function switchTab(tab, historyMode = 'push') {
   const requestedTab = tab;
   if (tab === 'family') tab = 'board';
   haptic(8);
@@ -156,8 +160,9 @@ function switchTab(tab) {
   const btn = document.querySelector(`.nav-item[data-tab="${requestedTab}"]`) || document.querySelector(`.nav-item[data-tab="${tab}"]`);
   if (btn) { btn.classList.add('active'); springBounce(btn); }
   document.body.dataset.tab = tab;
-  if (window._skipHistory) { window._skipHistory = false; }
-  else { history.pushState({ tab: requestedTab }, '', '#tab-' + requestedTab); }
+  const hash = '#tab-' + requestedTab;
+  if (historyMode === 'replace' || location.hash === hash) history.replaceState({ tab: requestedTab }, '', hash);
+  else history.pushState({ tab: requestedTab }, '', hash);
   const dashboard = document.getElementById('dashboard');
   const recipeContainer = document.getElementById('home');
   const plannerContainer = document.getElementById('planner-container');

@@ -32,8 +32,7 @@ function render() {
         { label: '🧹 ' + (lang === 'en' ? 'Clear filters' : 'Vyčistiť filtre'), cls: 'btn-secondary', onClick: 'clearRecipeFilters()' }
       ]
     });
-    document.getElementById('recipe-count').textContent = '(0)';
-    updateMainHeader('home', 0);
+    if (document.body.dataset.tab === 'home') updateMainHeader('home', 0);
     return;
   }
   const sortBy = document.getElementById('sort-by')?.value || 'name';
@@ -47,8 +46,7 @@ function render() {
     if (sortBy === 'rating') return (b.rating||0) - (a.rating||0);
     return 0;
   });
-  document.getElementById('recipe-count').textContent = `(${filtered.length})`;
-  updateMainHeader('home', filtered.length);
+  if (document.body.dataset.tab === 'home') updateMainHeader('home', filtered.length);
   grid.innerHTML = filtered.map(renderRecipeCard).join('');
   updateFavFilter();
   } catch(e) { var el = document.getElementById('boot-status'); if (el) { el.style.display = 'block'; el.style.background = 'rgba(200,0,0,.92)'; el.textContent = '❌ render: ' + (e.message || ''); } }
@@ -163,7 +161,15 @@ function applySettings() {
   if (fab) fab.style.display = appSettings.quickAdd.enabled ? '' : 'none';
   // Re-check after DOM fully loads (FAB element is after the script tag)
   setTimeout(() => { const f = document.getElementById('fab-quick-add'); if (f) f.style.display = appSettings.quickAdd.enabled ? '' : 'none'; }, 100);
-  if (langChanged) { try { render(); } catch(e) {} try {   // Init Lucide icons
+  if (langChanged) { try {
+    render();
+    const tab = document.body.dataset.tab;
+    if (tab === 'shopping') renderShoppingList();
+    if (tab === 'planner') renderPlanner();
+    if (tab === 'tasks') renderTasks();
+    if (tab === 'dashboard') renderDashboard();
+    updateAuthUI();
+  } catch(e) {} try {   // Init Lucide icons
   if (typeof lucide !== "undefined") { try { lucide.createIcons(); } catch(e) {} }
   showTipOfDay(); } catch(e) {} }
   try { initNotifications(); } catch(e) {}
@@ -269,7 +275,7 @@ function toggleFav(id) {
     if (!r.favorite) {
       if (card) card.remove();
       const remaining = grid.querySelectorAll('.recipe-card');
-      document.getElementById('recipe-count').textContent = remaining.length ? `(${remaining.length})` : '';
+      if (document.body.dataset.tab === 'home') updateMainHeader('home', remaining.length);
       if (!remaining.length) grid.innerHTML = `<div class="empty-state"><h3>😕 ${t('noRecipes')}</h3><p>${t('noRecipesHint')}</p></div>`;
     }
   }
@@ -566,7 +572,7 @@ function clearRecipeFilters() {
   render();
 }
 
-function viewRecipe(id) {
+function viewRecipe(id, restoringHistory = false) {
   const pageScrollY = window.scrollY || window.pageYOffset || 0;
   const detailWasOpen = !!document.querySelector('#detail-modal.active');
   const sameRecipeOpen = detailWasOpen && viewingId === id;
@@ -617,6 +623,7 @@ function viewRecipe(id) {
     <div class="recipe-detail-columns">
       <div class="detail-section"><h3>${t('Suroviny', 'Ingredients')}</h3>
         <ul id="ingredient-list">${scaleIngredients(ingr, basePortion, currentPortion).map(item => `<li>${esc(item)}</li>`).join('')}</ul>
+        ${ingr.length ? `<button type="button" class="btn btn-secondary" onclick="addRecipeIngredientsToShop()">${t('Pridať suroviny do nákupu', 'Add ingredients to shopping list')}</button>` : ''}
       </div>
       <div class="detail-section recipe-steps"><h3>${t('Postup', 'Steps')}</h3><ol>${stps.map(step => `<li>${esc(step)}</li>`).join('')}</ol></div>
     </div>
@@ -640,7 +647,7 @@ function viewRecipe(id) {
     </div>
   `;
   updateRecipeNutrition(r);
-  if (sameRecipeOpen) history.replaceState({ modal: 'detail', id: id }, '', '#recipe-' + id);
+  if (sameRecipeOpen || restoringHistory) history.replaceState({ modal: 'detail', id: id }, '', '#recipe-' + id);
   else history.pushState({ modal: 'detail', id: id }, '', '#recipe-' + id);
   openModal('detail-modal');
   const detailModal = document.querySelector('#detail-modal .modal');

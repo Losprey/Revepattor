@@ -147,9 +147,6 @@ function continueAsGuest() {
     try { renderDashboard(); } catch(e) {}
     try { renderTaskWidget(); } catch(e) {}
   }
-  // Skry onboarding overlay ak je otvorený
-  var onb = document.getElementById('onboarding-overlay');
-  if (onb) onb.remove();
   openPendingSharedRecipe();
 }
 
@@ -807,37 +804,31 @@ function closeTopModal() {
 }
 
 window.addEventListener('popstate', function(e) {
-  // First: close any open modal/detail/overlay
-  if (closeTopModal()) {
-    const currentTab = document.body.dataset.tab || 'dashboard';
-    history.pushState({ tab: currentTab }, '', '#tab-' + currentTab);
+  if (e.state?.entryGuard) {
+    const tab = e.state.tab;
+    if (closeTopModal() || Date.now() - _backPressTimer >= 2000) {
+      _backPressTimer = Date.now();
+      history.pushState({ tab }, '', '#tab-' + tab);
+      switchTab(tab, 'replace');
+      showToast(t('Stlač ešte raz', 'Press again'), 'info');
+    } else {
+      history.back();
+    }
     return;
   }
-
-  if (e.state && e.state.tab) {
-    window._skipHistory = true;
-    switchTab(e.state.tab);
-    // Always keep a history cushion so swipe-back doesn't exit
-    if (history.length <= 2) {
-      history.pushState({ tab: e.state.tab }, '', '#tab-' + e.state.tab);
-    }
-  } else {
-    // On home — push replacement state instead of exiting immediately
-    const now = Date.now();
-    if (now - _backPressTimer < 2000) {
-      history.go(-1);
-    } else {
-      _backPressTimer = now;
-      showToast(t('Stlač ešte raz','Press again'),'info');
-      history.pushState({ tab: 'dashboard' }, '', '#tab-dashboard');
-    }
+  const tab = location.hash.slice(5);
+  if (location.hash.startsWith('#tab-') && validInitialTabs.has(tab)) {
+    closeTopModal();
+    switchTab(tab, 'replace');
+    return;
   }
+  if (e.state?.modal === 'detail') {
+    viewRecipe(e.state.id, true);
+    return;
+  }
+  if (closeTopModal()) return;
+  switchTab('dashboard', 'replace');
 });
-
-// Ensure we always have at least 2 history entries on page load
-if (history.length <= 1) {
-  history.pushState({ tab: 'dashboard' }, '', '#tab-dashboard');
-}
 
 // Global error handler
 window.addEventListener('error', function(evt) {

@@ -82,9 +82,14 @@ try { applyLang(); } catch(e) {}
 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch(e) {}
 const initialHashTab = (location.hash || '').replace(/^#tab-/, '').replace('#', '');
 const validInitialTabs = new Set(['dashboard', 'planner', 'home', 'shopping', 'tasks', 'board', 'family']);
-const initialTab = validInitialTabs.has(initialHashTab) ? initialHashTab : (localStorage.getItem('lastTab') || 'dashboard');
+const savedTab = localStorage.getItem('lastTab');
+const initialTab = validInitialTabs.has(initialHashTab) ? initialHashTab : validInitialTabs.has(savedTab) ? savedTab : 'dashboard';
 document.body.dataset.tab = initialTab;
-switchTab(initialTab);
+if (history.length <= 1) {
+  history.replaceState({ entryGuard: true, tab: initialTab }, '', '#tab-' + initialTab);
+  history.pushState({ tab: initialTab }, '', '#tab-' + initialTab);
+}
+switchTab(initialTab, 'replace');
 render();
 showTipOfDay();
 setTimeout(openPendingSharedRecipe, 350);
@@ -121,7 +126,13 @@ function showServiceWorkerUpdateBanner(worker) {
 }
 
 if ('serviceWorker' in navigator) {
+  // First install claims this page too. Reload only when replacing an existing worker.
+  let hadServiceWorkerController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadServiceWorkerController) {
+      hadServiceWorkerController = true;
+      return;
+    }
     if (_refreshingForUpdate) return;
     _refreshingForUpdate = true;
     window.location.reload();

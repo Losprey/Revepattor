@@ -115,6 +115,7 @@ function showOnboarding(forceShow) {
   ov.className = 'active';
   ov.innerHTML = `<div class="onboard-slides" id="onboard-slides"></div>
     <div class="onboard-footer">
+      <button type="button" class="onboard-btn onboard-btn-ghost" id="onboard-skip" onclick="closeOnboarding()"></button>
       <div class="onboard-dots" id="onboard-dots"></div>
       <button class="onboard-btn onboard-btn-primary" id="onboard-next">${lang==='en'?'Next →':'Ďalej →'}</button>
     </div>`;
@@ -149,8 +150,8 @@ function renderOnboardSlide() {
     const sub = l === 'en' ? s2.subEn : s2.sub;
     const mockup = s2.langPicker
       ? `<div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;justify-content:center;">
-          <button id="onboard-lang-en" onclick="event.stopPropagation();pickOnboardLang('en')" style="padding:1rem 1.5rem;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;min-width:140px;">🇬🇧 English</button>
-          <button id="onboard-lang-sk" onclick="event.stopPropagation();pickOnboardLang('sk')" style="padding:1rem 1.5rem;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;min-width:140px;">🇸🇰 Slovenčina</button>
+          <button id="onboard-lang-en" aria-pressed="${l === 'en'}" onclick="event.stopPropagation();pickOnboardLang('en')" style="padding:1rem 1.5rem;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;min-width:140px;">🇬🇧 English</button>
+          <button id="onboard-lang-sk" aria-pressed="${l === 'sk'}" onclick="event.stopPropagation();pickOnboardLang('sk')" style="padding:1rem 1.5rem;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;min-width:140px;">🇸🇰 Slovenčina</button>
         </div>`
       : l === 'en' && s2.mockupEn ? s2.mockupEn : s2.mockup || '';
     return `<div class="${cls}"><div class="onboard-illustration">${s2.icon}</div><div class="onboard-title">${title}</div><div class="onboard-sub">${sub}</div>${mockup}</div>`;
@@ -161,6 +162,9 @@ function renderOnboardSlide() {
   // Button
   const btn = document.getElementById('onboard-next');
   const isLast = _onboardIndex === ONBOARDING_SLIDES.length - 1;
+  const skip = document.getElementById('onboard-skip');
+  skip.hidden = isLast;
+  skip.textContent = t('Preskočiť', 'Skip');
   btn.textContent = isLast ? (l==='en'?'Start using Mealnest':'Začať používať') : (l==='en'?'Next →':'Ďalej →');
 }
 
@@ -179,14 +183,7 @@ function closeOnboarding() {
 
 function pickOnboardLang(l) {
   appSettings.lang = l;
-  lang = l;
-  localStorage.setItem('lang', l);
   saveSettings();
-  // Highlight active
-  const enBtn = document.getElementById('onboard-lang-en');
-  const skBtn = document.getElementById('onboard-lang-sk');
-  if (enBtn) { enBtn.style.borderColor = l==='en'?'var(--primary)':'var(--border)'; enBtn.style.background = l==='en'?'rgba(220,38,38,.08)':'var(--surface)'; enBtn.style.color = l==='en'?'var(--primary)':'var(--text)'; }
-  if (skBtn) { skBtn.style.borderColor = l==='sk'?'var(--primary)':'var(--border)'; skBtn.style.background = l==='sk'?'rgba(220,38,38,.08)':'var(--surface)'; skBtn.style.color = l==='sk'?'var(--primary)':'var(--text)'; }
   renderOnboardSlide();
 }
 
