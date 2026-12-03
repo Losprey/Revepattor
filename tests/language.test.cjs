@@ -30,3 +30,9 @@ test('English and Slovak AI plans both map morning and afternoon snacks correctl
   assert.equal(sk.štvrtok.olovrant.text, 'Jogurt');
   assert.equal(sk.štvrtok.večera.text, 'Ryža');
 });
+
+test('offline cache includes the exact JS asset requested by the app shell', () => {
+  const bundle = source('index.html').match(/<script src="(dist\/app\.min\.js\?v=\d+)"/)?.[1];
+  assert.ok(bundle);
+  assert.ok(source('sw.js').includes("'" + bundle + "'"), bundle);
+});
