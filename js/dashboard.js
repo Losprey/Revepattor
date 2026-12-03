@@ -131,7 +131,7 @@ function renderFamilyHubHero(stats) {
   let desc = '';
   let cta = 'Naplánovať večeru';
   let action = "switchTab('planner')";
-  let image = dinner && dinner.recipe ? getDashboardRecipeImage(dinner.recipe) : 'family-dinner-hero.png';
+  let image = dinner && dinner.recipe ? getRecipeImageSource(dinner.recipe) : 'family-dinner-hero.png';
   if (dinner && dinner.title) {
     title = dinner.title;
     desc = 'Dnešná večera';
@@ -295,15 +295,16 @@ function renderMobileAiRecommendation() {
   const pool = dashboardDinnerPool();
   const recipe = pickDashboardAiRecipe(pool);
   const title = recipe && (lang === 'en' ? recipe.nameEn || recipe.name : recipe.name);
+  const image = recipe && getRecipeImageSource(recipe);
   return `<section class="today-card today-dinner">
     <div class="today-card-heading"><h2>${t('Tip na večeru','Dinner idea')}</h2>
       ${pool.length > 1 ? `<button type="button" class="today-link mn-ai-next" onclick="cycleAiSuggestion()">${t('Ďalší','Next')}</button>` : ''}
     </div>
     ${recipe ? `<button type="button" class="today-recipe" onclick="viewRecipe(${recipe.id})">
-      <img src="${escAttr(getDashboardRecipeImage(recipe))}" alt="" loading="lazy" onerror="if (!this.src.endsWith('/ai-recommendation.png')) this.src='ai-recommendation.png'">
+      ${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
       <strong>${esc(title)}</strong>
     </button>
-    <div class="today-dinner-actions"><button type="button" class="today-link" onclick="addDashboardRecommendationToPlan(${recipe.id})">${t('Pridať do plánu','Add to plan')}</button></div>` : `<p class="today-empty">${t('Pridaj recept a zobrazí sa tu návrh.','Add a recipe to see a suggestion.')}</p>`}
+    <div class="today-dinner-actions"><button type="button" class="today-plan-action" onclick="addDashboardRecommendationToPlan(${recipe.id})">${t('Pridať do plánu','Add to plan')}</button></div>` : `<p class="today-empty">${t('Pridaj recept a zobrazí sa tu návrh.','Add a recipe to see a suggestion.')}</p>`}
   </section>`;
 }
 
@@ -321,12 +322,6 @@ function addDashboardRecommendationToPlan(recipeId) {
   if (!slot) return showToast(t('Dnešný plán je už plný.', 'Today’s plan is full.'), 'info');
   selectRecipe(ctx.todayName, slot, recipeId, ctx.weekKey);
   renderDashboard();
-}
-
-function getDashboardRecipeImage(recipe) {
-  const img = recipe && getRecipeImageSource(recipe) || '';
-  if (!img || img.indexOf('placehold.co') !== -1) return 'ai-recommendation.png';
-  return img;
 }
 
 function renderMobileQuickActions() {
@@ -487,7 +482,7 @@ function renderMealTimeline() {
       else if (entry.type === 'recipe') r = recipes.find(rec => rec.id === entry.id);
       if (r) {
         const rName = lang === 'en' && r.nameEn ? r.nameEn : r.name;
-        name = esc(rName); img = r.imageData || r.image || ''; kcal = r.nutrition ? '🔥' + (r.nutrition.kcal||'') : ''; time = '⏱' + r.time;
+        name = esc(rName); img = getRecipeImageSource(r); kcal = r.nutrition ? '🔥' + (r.nutrition.kcal||'') : ''; time = '⏱' + r.time;
       } else if (entry.type === 'custom') {
         name = esc(entry.text || '—');
       }

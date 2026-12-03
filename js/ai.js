@@ -36,108 +36,50 @@ async function aiGenerateFullWeekRun() {
   document.body.appendChild(div);
 }
 
+// Match both catalog ID and dish name so an edited or imported recipe cannot inherit an unrelated photo.
 const DEFAULT_RECIPE_PHOTOS = {
-  93: {"url": "images/recipes/93.jpg", "source": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BB%D0%B8%D0%B2%D0%BE%D0%B2%D0%BE%D0%B5_%D0%BF%D1%8E%D1%80%D0%B5_01.jpg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Anastasiya Lvova"},
-  95: {"url": "images/recipes/95.jpg", "source": "https://commons.wikimedia.org/wiki/File:Pumpkin_Puree_Drained_(4107746280).jpg", "license": "CC BY-SA 2.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0", "author": "Veganbaking.net"},
-  99: {"url": "images/recipes/99.jpg", "source": "https://commons.wikimedia.org/wiki/File:Chinese_rice_congee.jpg", "license": "CC BY-SA 2.5", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5", "author": "Daiju Azuma"},
+  5: {"name": "Lievance s jahodami", "url": "https://images.pexels.com/photos/53483/strawberries-crepe-dessert-sweet-53483.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  13: {"name": "Vyprážaný syr", "url": "images/recipes/13.jpg", "source": "https://commons.wikimedia.org/wiki/File:SMAZENY_SYR_2020.jpg", "author": "GALAXY 2018 A7", "license": "CC0 1.0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"},
+  14: {"name": "Šalát Caprese", "url": "https://images.pexels.com/photos/34307857/pexels-photo-34307857.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  18: {"name": "Domáci chlieb", "url": "https://images.pexels.com/photos/30895291/pexels-photo-30895291.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  25: {"name": "Pečené zemiaky s rozmarínom", "url": "https://images.pexels.com/photos/273825/pexels-photo-273825.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  32: {"name": "Lasagne", "url": "https://images.pexels.com/photos/6046493/pexels-photo-6046493.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  37: {"name": "Tekvicová polievka", "url": "https://images.pexels.com/photos/1277483/pexels-photo-1277483.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  40: {"name": "Gazpacho", "url": "https://images.pexels.com/photos/3832348/pexels-photo-3832348.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  44: {"name": "Hummus", "url": "https://images.pexels.com/photos/17749740/pexels-photo-17749740.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  48: {"name": "Domáci burger", "url": "https://images.pexels.com/photos/7715715/pexels-photo-7715715.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  55: {"name": "Jablkový závin", "url": "https://images.pexels.com/photos/8520760/pexels-photo-8520760.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  64: {"name": "Domáce hranolky", "url": "https://images.pexels.com/photos/3926126/pexels-photo-3926126.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  88: {"name": "Jogurt s ovocím", "url": "https://images.pexels.com/photos/4397236/pexels-photo-4397236.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  93: {"name": "Slivkové pyré", "url": "images/recipes/93.jpg", "source": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BB%D0%B8%D0%B2%D0%BE%D0%B2%D0%BE%D0%B5_%D0%BF%D1%8E%D1%80%D0%B5_01.jpg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Anastasiya Lvova"},
+  95: {"name": "Hokkaido tekvicové pyré", "url": "images/recipes/95.jpg", "source": "https://commons.wikimedia.org/wiki/File:Pumpkin_Puree_Drained_(4107746280).jpg", "license": "CC BY-SA 2.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0", "author": "Veganbaking.net"},
 };
-const DEFAULT_PUREE_PHOTO = 'images/recipes/puree-illustration.jpg';
-let commonsRetryAt = 0;
 
-async function fetchCommonsRecipePhoto(query) {
-  const words = query.replace(/[^\p{L}\p{N}\s-]/gu, ' ').trim().slice(0, 100);
-  if (!words || Date.now() < commonsRetryAt) return null;
-  const params = new URLSearchParams({
-    action: 'query', format: 'json', origin: '*', generator: 'search',
-    gsrnamespace: '6', gsrsearch: words + ' filetype:bitmap', gsrlimit: '5',
-    prop: 'imageinfo', iiprop: 'url|mime|extmetadata', iiurlwidth: '640'
-  });
-  try {
-    const response = await fetch('https://commons.wikimedia.org/w/api.php?' + params, {
-      signal: AbortSignal.timeout(8000), referrerPolicy: 'no-referrer'
-    });
-    if (response.status === 429) {
-      const retryAfter = response.headers.get('Retry-After');
-      const seconds = Number(retryAfter);
-      const delay = retryAfter && Number.isFinite(seconds) ? seconds * 1000 : Date.parse(retryAfter) - Date.now();
-      commonsRetryAt = Date.now() + Math.max(1000, Number.isFinite(delay) ? delay : 60000);
-    }
-    if (!response.ok) return null;
-    const result = await response.json();
-    const pages = Object.values(result.query?.pages || {}).sort((a, b) => a.index - b.index);
-    for (const page of pages) {
-      const info = page.imageinfo?.[0];
-      const metadata = info?.extmetadata;
-      const license = metadata?.LicenseShortName?.value;
-      const licenseUrl = metadata?.LicenseUrl?.value;
-      const url = info?.thumburl;
-      const source = info?.descriptionurl;
-      if (!/^CC BY(?:-SA)? [234](?:\.\d)?$/i.test(license) ||
-          !/^https?:\/\/creativecommons\.org\/licenses\/(?:by|by-sa)\/[\d.]+\/?$/i.test(licenseUrl) ||
-          !/^https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/commons\//.test(url) ||
-          !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/i.test(source) ||
-          !/^image\/(?:jpeg|png|webp)$/.test(info?.mime || '') ||
-          /^true$/i.test(metadata?.Restrictions?.value || '')) continue;
-      const author = document.createElement('template');
-      author.innerHTML = metadata?.Artist?.value || '';
-      const authorName = author.content.textContent.replace(/\s+/g, ' ').trim();
-      if (!authorName) continue;
-      return { url, source, license, licenseUrl: licenseUrl.replace(/^http:/, 'https:'), author: authorName };
-    }
-  } catch (error) {
-    // A recipe remains usable without a photo.
-  }
-  return null;
+function catalogPhoto(recipe) {
+  const photo = DEFAULT_RECIPE_PHOTOS[recipe.id];
+  return photo?.name === recipe.name ? photo : null;
 }
 
 function getRecipeImageSource(recipe) {
-  const explicit = recipe.imageData || (recipe.image && !recipe.image.includes('placehold.co') ? recipe.image : '');
-  const builtIn = PRELOADED_IMAGES[recipe.id] || DEFAULT_RECIPE_PHOTOS[recipe.id]?.url;
-  if (explicit || builtIn) return explicit || builtIn;
-  const cached = getImageCache()[recipe.id];
-  return (typeof cached === 'string' ? cached : cached?.url) ||
-    (recipe.id >= 90 && recipe.id <= 102 && recipe.category === 'Detské' ? DEFAULT_PUREE_PHOTO : '');
-}
-
-async function getRecipeImage(recipe) {
-  const existing = getRecipeImageSource(recipe);
-  if (existing) return existing;
-
-  const photo = await fetchCommonsRecipePhoto(translateRecipeQuery(recipe.nameEn || recipe.name));
-  if (photo) {
-    // Keep attribution alongside the downloaded photo URL on this device.
-    setImageCache(recipe.id, photo);
-  }
-  return getRecipeImageSource(recipe);
+  if (recipe.imageData) return recipe.imageData;
+  if (recipe.image && !recipe.image.includes('placehold.co')) return recipe.image;
+  return catalogPhoto(recipe)?.url || '';
 }
 
 function renderRecipeImageCredit(recipe, image) {
-  if (image === DEFAULT_PUREE_PHOTO) return t('Ilustračná fotka', 'Illustrative photo');
-  const preset = DEFAULT_RECIPE_PHOTOS[recipe.id];
-  const photo = preset?.url === image ? preset : getImageCache()[recipe.id];
-  if (!photo || typeof photo !== 'object' || photo.url !== image ||
-      !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/i.test(photo.source) ||
-      !/^https:\/\/creativecommons\.org\/licenses\//i.test(photo.licenseUrl)) return '';
+  const photo = catalogPhoto(recipe);
+  if (!photo || photo.url !== image) return '';
+  if (!photo.source) {
+    const id = photo.url.match(/\/photos\/(\d+)\//)[1];
+    return `<a href="https://www.pexels.com/photo/${id}/" target="_blank" rel="noopener noreferrer">Pexels</a>`;
+  }
   return `<a href="${escAttr(photo.source)}" target="_blank" rel="noopener noreferrer">${esc(photo.author)} · Wikimedia Commons</a>
-    · <a href="${escAttr(photo.licenseUrl)}" target="_blank" rel="noopener noreferrer">${esc(photo.license)}</a>
-    <span> · ${t('Ilustračná fotka','Illustrative photo')}</span>`;
+    · <a href="${escAttr(photo.licenseUrl)}" target="_blank" rel="noopener noreferrer">${esc(photo.license)}</a>`;
 }
 
-async function refreshRecipeImages() {
-  await batchFetchImages();
+function refreshRecipeImages() {
   render();
-  if (recipes.some(recipe => !getRecipeImageSource(recipe))) {
-    showToast(t('Niektoré fotky sa nepodarilo načítať.', 'Some photos could not be loaded.'), 'warning');
-  } else {
-    showToast(t('Obrázky boli obnovené', 'Images refreshed'), 'success');
-  }
-}
-
-async function batchFetchImages() {
-  const toFetch = recipes.filter(recipe => !getRecipeImageSource(recipe));
-  if (!toFetch.length) return;
-  for (const recipe of toFetch) {
-    if (Date.now() < commonsRetryAt) break;
-    await getRecipeImage(recipe);
-  }
+  renderDashboard();
+  showTipOfDay();
+  showToast(t('Obrázky boli obnovené', 'Images refreshed'), 'success');
 }

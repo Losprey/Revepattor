@@ -94,9 +94,6 @@ render();
 showTipOfDay();
 setTimeout(openPendingSharedRecipe, 350);
 
-// Background image fetch for Pexels – fetches any still-missing images
-batchFetchImages().then(() => { render(); renderDashboard(); showTipOfDay(); });
-
 // Register service worker for PWA — user-controlled update handoff
 let _refreshingForUpdate = false;
 

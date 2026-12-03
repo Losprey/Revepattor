@@ -668,20 +668,7 @@ function viewRecipe(id, restoringHistory = false) {
   requestAnimationFrame(function() {
     try { window.scrollTo(0, pageScrollY); } catch(e) {}
   });
-  if (!image) {
-    getRecipeImage(r).then(url => {
-      if (!url || viewingId !== id) return;
-      const wrap = document.getElementById('detail-img-wrap');
-      if (!wrap) return;
-      const img = document.createElement('img');
-      img.alt = '';
-      img.onload = () => img.classList.add('loaded');
-      img.onerror = () => img.remove();
-      img.src = url;
-      wrap.appendChild(img);
-      document.getElementById('recipe-image-credit').innerHTML = renderRecipeImageCredit(r, url);
-    });
-  }
+
 }
 
 // ======================== SHARE ========================

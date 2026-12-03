@@ -51,17 +51,16 @@ self.addEventListener('message', function(e) {
   }
 });
 
-var CACHE = 'mealnest-v79';
+var CACHE = 'mealnest-v80';
 const appShell = new URL('index.html', self.registration.scope).href;
 const PRECACHE = [
   appShell,
-  'dist/app.min.js?v=17',
-  'dist/styles.min.css?v=17',
+  'dist/app.min.js?v=18',
+  'dist/styles.min.css?v=18',
   'recipes-default.json',
   'images/recipes/93.jpg',
   'images/recipes/95.jpg',
-  'images/recipes/99.jpg',
-  'images/recipes/puree-illustration.jpg',
+  'images/recipes/13.jpg',
   'manifest.json',
   'icon.svg',
   'icon-48.png',

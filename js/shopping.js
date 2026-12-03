@@ -177,37 +177,12 @@ function renderShoppingList() {
   const openGroups = buildShopGroups(openItems);
   const boughtGroups = buildShopGroups(boughtItems);
 
-  const totalItems = shopItems.length;
-  const checkedItems = shopItems.filter(i => i.checked).length;
-  const remaining = totalItems - checkedItems;
-  const pctAll = totalItems ? Math.round(checkedItems / totalItems * 100) : 0;
-  const catCount = Object.keys(openGroups).length || Object.keys(boughtGroups).length;
-  const biggestCat = Object.keys(openGroups).sort((a,b) => openGroups[b].length - openGroups[a].length)[0] || Object.keys(boughtGroups).sort((a,b) => boughtGroups[b].length - boughtGroups[a].length)[0];
-
-  // Build HTML
   const storeMode = appSettings.shopping.storeMode;
-  let html = '';
-
-  // Summary
-  html += `<section class="shop-hero">
-    <div>
-      <h2>${storeMode ? remaining + ' ' + t('zostáva', 'remaining') : remaining ? (lang==='en'?'Ready for the store':'Pripravené do obchodu') : (lang==='en'?'Everything bought':'Všetko kúpené')}</h2>
-      ${storeMode ? '' : `<p>${lang==='en' ? `${remaining} items left across ${catCount} categories.` : `${remaining} položiek zostáva v ${catCount} kategóriách.`}</p>`}
-    </div>
+  const remaining = openItems.length;
+  let html = `<section class="shop-hero">
+    <h2>${t('Zostáva', 'Remaining')} · ${remaining}</h2>
     <button class="shop-hero-add" onclick="openAddItemSheet()">+ ${t('Pridať položku','Add item')}</button>
   </section>`;
-
-  if (!storeMode) html += `<div class="shop-summary">
-    <div class="shop-summary-row">
-      <div class="shop-summary-stats">
-        <span>📦 <strong>${totalItems}</strong> ${lang==='en'?'items':'položiek'}</span>
-        <span>✅ <strong>${checkedItems}</strong> ${lang==='en'?'bought':'kúpených'}</span>
-        <span>📋 <strong>${remaining}</strong> ${lang==='en'?'left':'zostáva'}</span>
-      </div>
-      <span style="font-size:.64rem;color:var(--text3);">${catCount} ${lang==='en'?'categories':'kategórií'}${biggestCat ? ' · ' + shopCatIcon(biggestCat) + ' ' + esc(shopCatLabel(biggestCat)) : ''}</span>
-    </div>
-    <div class="shop-summary-progress"><div class="shop-summary-progress-bar" style="width:${pctAll}%"></div></div>
-  </div>`;
 
   html += `<details class="shop-more">
     <summary>${t('Viac','More')}</summary>

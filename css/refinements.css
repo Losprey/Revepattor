@@ -1008,9 +1008,27 @@ html.light .today-sun {
   justify-content: flex-end;
 }
 
+.mealnest-today .today-plan-action {
+  min-height: 44px;
+  padding: .65rem 1.25rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--today-accent);
+  color: var(--today-action-text);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.mealnest-today .today-plan-action:focus-visible {
+  outline: 2px solid var(--today-text);
+  outline-offset: 3px;
+}
+
 .today-recipe img {
   width: 100%;
   aspect-ratio: 16 / 9;
+  max-height: 215px;
   object-fit: cover;
   border-radius: 12px;
 }

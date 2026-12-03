@@ -10,12 +10,7 @@ function openCookingMode() {
   closeModal('detail-modal');
   document.getElementById('cooking-mode').classList.add('active');
   renderCookingStep();
-  // Async image fetch
-  if (!getRecipeImageSource(r)) {
-    getRecipeImage(r).then(url => {
-      if (url) renderCookingStep();
-    });
-  }
+
 }
 
 function renderCookingStep() {
