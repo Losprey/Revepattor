@@ -179,7 +179,7 @@ function updateAuthUI() {
   const el = document.getElementById('header-auth-area');
   if (!el) return;
   if (authUser && authUser.photoURL) {
-    el.innerHTML = `<img class="user-avatar" src="${authUser.photoURL}" alt="${authUser.displayName||''}" title="${authUser.displayName||''} — účet" onclick="openMorePageFromAnywhere('account')">`;
+    el.innerHTML = `<img class="user-avatar" src="${authUser.photoURL}" alt="${authUser.displayName||''}" title="${authUser.displayName||''} — ${t("účet", "account")}" onclick="openMorePageFromAnywhere('account')">`;
   } else if (authUser) {
     el.innerHTML = `<span class="topbar-btn" onclick="openMorePageFromAnywhere('account')" title="${lang==='en'?'Account':'Účet'}">👤</span>`;
   } else if (authIsGuest) {
@@ -629,7 +629,7 @@ window.addEventListener('online', function() {
   var bar = document.getElementById('network-status');
   if (bar) {
     bar.className = 'online show';
-    bar.textContent = '🔗 Späť online — synchronizujem...';
+    bar.textContent = t('🔗 Späť online — synchronizujem...', '🔗 Back online — syncing...');
     setTimeout(function() { bar.classList.remove('show'); }, 2000);
   }
   // Reconnect to Firebase
@@ -650,7 +650,7 @@ window.addEventListener('offline', function() {
   var bar = document.getElementById('network-status');
   if (bar) {
     bar.className = 'offline show';
-    bar.textContent = '📵 Offline — zmeny sa uložia lokálne';
+    bar.textContent = t('📵 Offline — zmeny sa uložia lokálne', '📵 Offline — changes are saved on this device');
   }
 });
 
@@ -692,9 +692,9 @@ if (familyCode) { setTimeout(function() { initFirebase(); if (firebaseReady) { c
 
 function autoPullFromFirebase() {
   var el = document.getElementById('boot-status');
-  if (el) { el.style.display = 'block'; el.textContent = '⏳ Sťahujem dáta z Firebase...'; }
+  if (el) { el.style.display = 'block'; el.textContent = t('⏳ Sťahujem dáta z Firebase...', '⏳ Loading family data...'); }
   if (!familyDbRef) {
-    if (el) el.textContent = '❌ Nepripojené k Firebase';
+    if (el) el.textContent = t('❌ Nepripojené k Firebase', '❌ Not connected to Firebase');
     return;
   }
   const requestedFamily = familyDbRef;
@@ -702,7 +702,7 @@ function autoPullFromFirebase() {
     if (familyDbRef !== requestedFamily) return;
     var val = snap.val();
     if (!val) {
-      if (el) el.textContent = '⚪ Firebase prázdne – používam lokálne dáta';
+      if (el) el.textContent = t('⚪ Firebase prázdne – používam lokálne dáta', '⚪ No cloud data — using local data');
       setTimeout(function() { if (el) el.style.display = 'none'; }, 3000);
       return;
     }
@@ -722,7 +722,7 @@ function autoPullFromFirebase() {
     try { renderTasks(); } catch(e) {}
     try { renderDashboard(); } catch(e) {}
     try { renderTaskWidget(); } catch(e) {}
-    if (el) { el.textContent = '✅ Načítané: ' + recipes.length + ' receptov'; el.style.background = 'rgba(0,128,0,.92)'; }
+    if (el) { el.textContent = t('✅ Načítané: ', '✅ Loaded: ') + recipes.length + t(' receptov', ' recipes'); el.style.background = 'rgba(0,128,0,.92)'; }
     setTimeout(function() { if (el) { el.style.display = 'none'; } }, 2500);
   }, function(err) {
     if (el) { el.textContent = '❌ Chyba: ' + err.message; }

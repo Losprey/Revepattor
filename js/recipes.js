@@ -168,6 +168,10 @@ function applySettings() {
     if (tab === 'planner') renderPlanner();
     if (tab === 'tasks') renderTasks();
     if (tab === 'dashboard') renderDashboard();
+    if (tab === 'board') {
+      const page = document.getElementById('board-container-view')?.dataset.morePage;
+      if (page) openMorePage(page); else renderMoreHome();
+    }
     updateAuthUI();
   } catch(e) {} try {   // Init Lucide icons
   if (typeof lucide !== "undefined") { try { lucide.createIcons(); } catch(e) {} }
@@ -332,12 +336,13 @@ function openFormModal(recipe) {
   importedRecipeSource = null;
   editingId = recipe ? recipe.id : null;
   clearValidationErrors();
+  applyLang();
   // Inject import card dynamically (sure way to handle translations)
   var importCard = document.getElementById('form-import-card');
   if (importCard) {
     importCard.innerHTML = '<div onclick="closeModal(\'form-modal\');setTimeout(showImportUrlModal,300)" style="display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;margin-bottom:.6rem;background:linear-gradient(135deg,rgba(255,77,109,.08),rgba(255,77,109,.02));border:1px dashed rgba(255,77,109,.25);border-radius:var(--radius-md);cursor:pointer;transition:all .2s ease;" onmouseover="this.style.borderColor=\'rgba(255,77,109,.5)\';this.style.background=\'linear-gradient(135deg,rgba(255,77,109,.12),rgba(255,77,109,.04))\'" onmouseout="this.style.borderColor=\'rgba(255,77,109,.25)\';this.style.background=\'linear-gradient(135deg,rgba(255,77,109,.08),rgba(255,77,109,.02))\'"><span style="font-size:1.3rem;">🌐</span><div style="flex:1;"><div style="font-size:.82rem;font-weight:600;color:var(--text);">' + t('btnImportUrl') + '</div><div style="font-size:.65rem;color:var(--text3);">' + t('importUrlHint') + '</div></div><span style="font-size:1.1rem;color:var(--primary);">›</span></div>';
   }
-  setTextSafe('form-title', recipe ? t('formTitle') + ' (edit)' : t('formTitle'));
+  setTextSafe('form-title', recipe ? t('formEdit') : t('formTitle'));
   setTextSafe('form-submit-btn', recipe ? t('save') : t('btnAdd'));
   setValueSafe('r-name', recipe ? recipe.name : '');
   setValueSafe('r-nameEn', recipe && recipe.nameEn ? recipe.nameEn : '');
@@ -597,7 +602,7 @@ function viewRecipe(id, restoringHistory = false) {
   const tgs = (lang === 'en' && r.tagsEn ? r.tagsEn : r.tags) || [];
   const n = r.nutrition;
   const el = document.getElementById('recipe-detail'); el.dataset.rid = id;
-  const san = esc(name), sanCat = esc(r.category), sanTime = esc(r.time);
+  const san = esc(name), sanCat = esc(catLabel(r.category)), sanTime = esc(r.time);
   const image = getRecipeImageSource(r);
   el.innerHTML = `
     <div class="recipe-detail-shell">
@@ -722,7 +727,7 @@ function printRecipe() {
   const name = lang === 'en' && r.nameEn ? r.nameEn : r.name;
   const ingr = (lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
   const stps = (lang === "en" && r.stepsEn ? r.stepsEn : r.steps) || [];
-  const san = esc(name), sanCat = esc(r.category), sanTime = esc(r.time);
+  const san = esc(name), sanCat = esc(catLabel(r.category)), sanTime = esc(r.time);
   const kcalHtml = r.nutrition && r.nutrition.kcal ? ` | 🔥 ${esc(r.nutrition.kcal)} kcal` : '';
   const win = window.open('', '_blank');
   win.document.write(`<!DOCTYPE html><html><head><title>${san}</title><style>
@@ -759,7 +764,7 @@ function shareRecipe() {
   const ingr = (lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
   const stps = (lang === "en" && r.stepsEn ? r.stepsEn : r.steps) || [];
   const tgs = (lang === "en" && r.tagsEn ? r.tagsEn : r.tags) || [];
-  const text = `🍽️ ${name}\n⏱ ${r.time} min | 📂 ${r.category}\n\n🥕 ${t('formIngredients')}:\n${ingr.map(i=>`• ${i}`).join('\n')}\n\n📝 ${t('formSteps')}:\n${stps.map((s,j)=>`${j+1}. ${s}`).join('\n')}\n\n🏷 ${tgs.join(', ')}`;
+  const text = `🍽️ ${name}\n⏱ ${r.time} min | 📂 ${catLabel(r.category)}\n\n🥕 ${t('formIngredients')}:\n${ingr.map(i=>`• ${i}`).join('\n')}\n\n📝 ${t('formSteps')}:\n${stps.map((s,j)=>`${j+1}. ${s}`).join('\n')}\n\n🏷 ${tgs.join(', ')}`;
   if (navigator.share) {
     navigator.share({title: name, text: text}).catch(() => {});
   } else {
@@ -1223,7 +1228,7 @@ function showImportReview(data) {
   div.id = 'import-review-modal';
   div.className = 'modal-overlay active';
   div.innerHTML = `<div class="modal import-review-modal">
-    <button class="modal-close" onclick="document.getElementById('import-review-modal').remove()" aria-label="Zavrieť">✕</button>
+    <button class="modal-close" onclick="document.getElementById('import-review-modal').remove()" aria-label="${escAttr(t('Zavrieť', 'Close'))}">✕</button>
     <h2>🌐 ${lang === 'en' ? 'Review import' : 'Skontrolovať import'}</h2>
     <div class="import-review-card">
       ${data.image ? `<img class="import-review-img" src="${escAttr(data.image)}" alt="">` : '<div class="import-review-img placeholder">🍽️</div>'}

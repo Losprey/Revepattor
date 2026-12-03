@@ -147,7 +147,7 @@ function renderTaskWidget() {
   // Quick add
   html += `<div class="tw-add-quick">
     <input id="tw-quick-input" placeholder="${lang==='en'?'Quick add...':'Rýchlo pridať...'}" aria-label="${lang==='en'?'Quick add task':'Rýchlo pridať úlohu'}" onkeydown="if(event.key==='Enter')quickAddTask()">
-    <button onclick="quickAddTask()" aria-label="Pridať úlohu" title="Pridať úlohu">+</button>
+    <button onclick="quickAddTask()" aria-label="${escAttr(t('Pridať úlohu', 'Add task'))}" title="${escAttr(t('Pridať úlohu', 'Add task'))}">+</button>
   </div></div>`;
 
   el.innerHTML = html;

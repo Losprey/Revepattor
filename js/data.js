@@ -144,7 +144,7 @@ mealPlanKids = migrateFlatMealPlan(mealPlanKids);
 
 // ======================== LANGUAGE ========================
 function t(key, enFallback) {
-  if (enFallback !== undefined) return appSettings.lang === 'en' ? enFallback : key;
+  if (enFallback !== undefined) return lang === 'en' ? enFallback : key;
   return (LANG[lang] && LANG[lang][key]) || LANG.sk[key] || key;
 }
 
@@ -176,6 +176,11 @@ function applyLang() {
       }
     }
   });
+  for (const attr of ['aria-label', 'title', 'placeholder']) {
+    document.querySelectorAll('[data-lang-' + attr + ']').forEach(el => {
+      el.setAttribute(attr, t(el.getAttribute('data-lang-' + attr)));
+    });
+  }
   const langToggle = document.getElementById('lang-toggle');
   if (langToggle) langToggle.textContent = lang === 'en' ? '🇬🇧 EN' : '🇸🇰 SK';
   // Show/hide English name field in form
@@ -184,7 +189,7 @@ function applyLang() {
   // Update form title
   const formTitle = document.getElementById('form-title');
   if (editingId !== null) {
-    if (formTitle) formTitle.textContent = t('formTitle') + ' (edit)';
+    if (formTitle) formTitle.textContent = t('formEdit');
   } else {
     if (formTitle) formTitle.textContent = t('formTitle');
   }

@@ -51,7 +51,7 @@ self.addEventListener('message', function(e) {
   }
 });
 
-var CACHE = 'mealnest-v80';
+var CACHE = 'mealnest-v81';
 const appShell = new URL('index.html', self.registration.scope).href;
 const PRECACHE = [
   appShell,

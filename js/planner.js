@@ -176,7 +176,7 @@ function showDayDetail(dayKey) {
   var filled = Object.values(d).filter(Boolean).length;
   var html = '<div class="modal-overlay active" id="day-detail-modal" style="z-index:2000;" onclick="if(event.target===this)closeDayDetail()">'
     + '<div class="modal" style="max-width:480px;">'
-    + '<button class="modal-close" onclick="closeDayDetail()" aria-label="Zavrieť">\u2715</button>'
+    + '<button class="modal-close" onclick="closeDayDetail()" aria-label="' + escAttr(t('Zavrieť', 'Close')) + '">\u2715</button>'
     + '<h2>\ud83d\udcc5 '+name+' ('+filled+'/'+MEALS.length+')</h2>';
   MEALS.forEach(function(m) {
     var e = d[m.id];
@@ -191,7 +191,7 @@ function showDayDetail(dayKey) {
       + '<span style="font-size:.6rem;text-transform:uppercase;color:var(--text3);width:65px;font-weight:600;">'+mealLabel(m.id)+'</span>'
       + '<span style="flex:1;font-weight:600;font-size:.78rem;color:var(--text);">'+(f?esc(nm):'<span style="opacity:.3">'+(lang==='en'?'Pick recipe':'Vybra\u0165 recept')+'</span>')+'</span>'
       + (r&&r.nutrition?'<span style="font-size:.55rem;color:var(--text3);">\ud83d\udd25'+(r.nutrition.kcal||'?')+'</span>':'')
-      + (f?'<button class="pv-del-btn" onclick="event.stopPropagation();removeSlot(\''+dayKey+'\',\''+m.id+'\',\''+wk+'\');closeDayDetail()" aria-label="Odstrániť jedlo">\u2715</button>':'')
+      + (f?'<button class="pv-del-btn" onclick="event.stopPropagation();removeSlot(\''+dayKey+'\',\''+m.id+'\',\''+wk+'\');closeDayDetail()" aria-label="' + escAttr(t('Odstrániť jedlo', 'Remove meal')) + '">\u2715</button>':'')
       + '</div>';
   });
   html += '</div></div>';
@@ -324,7 +324,7 @@ function createPickerModal() {
   div.innerHTML = `<div class="picker-sheet entry-sheet" role="dialog" aria-modal="true" aria-labelledby="picker-title">
     <div class="picker-header sheet-header">
       <h2 class="picker-title" id="picker-title">${lang==='en'?'Pick a recipe':'Vybrať recept'}</h2>
-      <button class="picker-close sheet-close" onclick="closePickerModal()" aria-label="Zavrieť">✕</button>
+      <button class="picker-close sheet-close" onclick="closePickerModal()" aria-label="${escAttr(t('Zavrieť', 'Close'))}">✕</button>
     </div>
     <div class="picker-search-wrap">
       <input id="picker-search" type="text" placeholder="🔍 ${lang==='en'?'Search recipes...':'Hľadať recept...'}" aria-label="${lang==='en'?'Search recipes':'Hľadať recepty'}" oninput="filterPickerRecipes()">
@@ -419,7 +419,7 @@ function renderPickerRecipes() {
       <div class="picker-card-img">${img ? `<img src="${escAttr(img)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px" loading="lazy" onerror="this.parentElement.textContent='🍽️'">` : '🍽️'}</div>
       <div class="picker-card-info">
         <div class="picker-card-name">${esc(name)}</div>
-        <div class="picker-card-meta"><span>📂 ${esc(r.category)}</span><span>${time}</span>${kcal?`<span>${kcal}</span>`:''}</div>
+        <div class="picker-card-meta"><span>📂 ${esc(catLabel(r.category))}</span><span>${time}</span>${kcal?`<span>${kcal}</span>`:''}</div>
         ${tags.length ? `<div class="picker-card-tags">${tags.map(t => `<span class="picker-card-tag">${esc(t)}</span>`).join('')}</div>` : ''}
       </div>
       <button class="picker-card-btn" onclick="event.stopPropagation();selectRecipe('${_pickerDay}','${_pickerSlot}',${r.id},'${_pickerWk}');closePickerModal()">${lang==='en'?'Select':'Vybrať'}</button>

@@ -26,11 +26,11 @@ async function aiGenerateFullWeekRun() {
   div.style.cssText = 'z-index:2000;';
   div.onclick = function(e) { if (e.target === this) this.remove(); };
   div.innerHTML = '<div class="modal" style="max-width:500px;max-height:85vh;overflow-y:auto;">' +
-    '<button class="modal-close" onclick="this.closest(\'.modal-overlay\').remove()" aria-label="Zavrieť">✕</button>' +
+    '<button class="modal-close" onclick="this.closest(\'.modal-overlay\').remove()" aria-label="' + escAttr(t('close')) + '">✕</button>' +
     '<h2>🤖 ' + t('AI návrh jedálnička','AI meal plan') + '</h2>' +
     '<pre id="ai-plan-text" style="white-space:pre-wrap;font-size:.75rem;font-family:inherit;background:var(--bg);padding:.8rem;border-radius:8px;max-height:50vh;overflow-y:auto;">' + esc(menuText) + '</pre>' +
     '<div style="display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap;">' +
-      '<button class="btn btn-primary" onclick="parseAndFillAIPlan();showToast(\'Shopping will be generated...\',\'info\');setTimeout(function(){aiGenerateShoppingList()},3000)" style="flex:1;">' + (lang === 'en' ? 'Apply + shopping' : 'Použiť + nákup') + '</button>' +
+      '<button class="btn btn-primary" onclick="parseAndFillAIPlan();showToast(t(\'Nákupný zoznam sa vytvorí…\',\'Generating the shopping list…\'),\'info\');setTimeout(function(){aiGenerateShoppingList()},3000)" style="flex:1;">' + (lang === 'en' ? 'Apply + shopping' : 'Použiť + nákup') + '</button>' +
       '<button class="btn btn-secondary" onclick="parseAndFillAIPlan();this.closest(\'.modal-overlay\').remove()">' + t('Len použiť','Just apply') + '</button>' +
     '</div></div>';
   document.body.appendChild(div);

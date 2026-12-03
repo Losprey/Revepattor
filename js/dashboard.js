@@ -219,7 +219,7 @@ function renderMobileHeroCard(stats) {
 function renderMobileWeekSelector() {
   const todayIndex = (new Date().getDay() + 6) % 7;
   const labels = ['Po','Ut','St','Št','Pi','So','Ne'];
-  return `<section class="mn-day-picker" aria-label="Dni v týždni">
+  return `<section class="mn-day-picker" aria-label="${escAttr(t('Dni v týždni', 'Days of the week'))}">
     ${labels.map((label, index) => `<button class="${index === todayIndex ? 'active' : ''}" onclick="switchTab('planner')"><span>${label}</span></button>`).join('')}
   </section>`;
 }
@@ -656,7 +656,7 @@ function renderTaskWidget() {
   // Quick add
   html += `<div class="tw-add-quick">
     <input id="tw-quick-input" placeholder="${lang==='en'?'Quick add...':'Rýchlo pridať...'}" aria-label="${lang==='en'?'Quick add task':'Rýchlo pridať úlohu'}" onkeydown="if(event.key==='Enter')quickAddTask()">
-    <button onclick="quickAddTask()" aria-label="Pridať úlohu" title="Pridať úlohu">+</button>
+    <button onclick="quickAddTask()" aria-label="${escAttr(t('Pridať úlohu', 'Add task'))}" title="${escAttr(t('Pridať úlohu', 'Add task'))}">+</button>
   </div></div>`;
 
   el.innerHTML = html;

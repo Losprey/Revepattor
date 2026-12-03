@@ -115,7 +115,9 @@ async function aiWeeklyPlan() {
   const childAge = isKids ? (localStorage.getItem('childAge') || '') : '';
   const ageHint = childAge ? ' Jedlá pre dieťa vo veku '+childAge+' rokov (prispôsob tomu porcie, veľkosť porcií a vhodnosť jedál).' : '';
   const style = isKids ? 'Jedlá vhodné pre deti (nie príliš korenené, jednoduché, obľúbené u detí).'+ageHint : '';
-  const prompt = 'Navrhni jedálniček na 7 dní (pondelok až nedeľa) pre '+members+' člennú domácnosť. Ročné obdobie: '+season+'. '+style+' Pre každý deň navrhni: raňajky, desiatu, obed, olovrant, večeru. Formát: Pondelok: Raňajky: ... Desiata: ... Obed: ... Olovrant: ... Večera: ... (a tak 7 dní). Každé jedlo na nový riadok začína "Raňajky:", "Desiata:", "Obed:", "Olovrant:", "Večera:". Použi slovenské názvy.';
+  const prompt = lang === 'en'
+    ? `Create a 7-day meal plan (Monday through Sunday) for ${members} people. Season: ${season}. ${isKids ? 'Suggest simple, age-appropriate meals for children.' : ''} ${childAge ? 'Child age: '+childAge+' years.' : ''} Use English. Put each weekday on its own line, then five separate lines with these exact labels: Breakfast:, Morning snack:, Lunch:, Afternoon snack:, Dinner:. Repeat for all 7 days. No other text.`
+    : `Navrhni jedálniček na 7 dní (pondelok až nedeľa) pre ${members} osôb. Ročné obdobie: ${season}. ${style} Použi slovenčinu. Daj deň na samostatný riadok a pod neho päť riadkov s presnými štítkami Raňajky:, Desiata:, Obed:, Olovrant:, Večera:. Zopakuj pre všetkých 7 dní.`;
   return aiGenerate([{ role: 'user', content: prompt }]);
 }
 
@@ -134,28 +136,25 @@ function showAIPlanModal(text) {
   div.style.cssText = 'z-index:2000;';
   div.onclick = function(e) { if (e.target === this) this.remove(); };
   div.innerHTML = `<div class="modal" style="max-width:500px;max-height:85vh;overflow-y:auto;">
-    <button class="modal-close" onclick="document.getElementById('ai-plan-modal').remove()" aria-label="Zavrieť">✕</button>
-    <h2>🤖 AI návrh jedálnička</h2>
+    <button class="modal-close" onclick="document.getElementById('ai-plan-modal').remove()" aria-label="${escAttr(t('close'))}">✕</button>
+    <h2>🤖 ${esc(t("AI návrh jedálnička","AI meal plan"))}</h2>
     <pre id="ai-plan-text" style="white-space:pre-wrap;font-size:.75rem;font-family:inherit;background:var(--bg);padding:.8rem;border-radius:8px;max-height:50vh;overflow-y:auto;">${esc(text)}</pre>
     <div style="display:flex;gap:.5rem;margin-top:.8rem;">
-      <button class="btn btn-primary" onclick="parseAndFillAIPlan()" style="flex:1;">✅ Použiť</button>
+      <button class="btn btn-primary" onclick="parseAndFillAIPlan()" style="flex:1;">✅ ${esc(t("Použiť","Apply"))}</button>
       <button class="btn btn-secondary" onclick="document.getElementById('ai-plan-modal').remove()">${lang==='en'?'Cancel':'Zrušiť'}</button>
     </div>
   </div>`;
   document.body.appendChild(div);
 }
 
-function parseAndFillAIPlan() {
-  const text = document.getElementById('ai-plan-text').textContent;
-  document.getElementById('ai-plan-modal').remove();
-  const weekKey = currentWeekKey();
+function parseAIPlanText(text) {
   const dayMap = { 'pondelok':'pondelok','utorok':'utorok','streda':'streda','štvrtok':'štvrtok','piatok':'piatok','sobota':'sobota','nedeľa':'nedeľa','monday':'pondelok','tuesday':'utorok','wednesday':'streda','thursday':'štvrtok','friday':'piatok','saturday':'sobota','sunday':'nedeľa' };
   const mealSlots = ['raňajky','desiata','obed','olovrant','večera'];
   const slotAliases = {
     'raňajky':['raňajky','breakfast','ranajky','ranajka'],
-    'desiata':['desiata','snack','dopoludnia'],
+    'desiata':['desiata','morning snack','snack','dopoludnia'],
     'obed':['obed','lunch','obeda'],
-    'olovrant':['olovrant','popoludní','poobede'],
+    'olovrant':['olovrant','afternoon snack','afternoon','popoludní','poobede'],
     'večera':['večera','dinner','večere'],
   };
   const lines = text.split('\n');
@@ -173,22 +172,25 @@ function parseAndFillAIPlan() {
       continue;
     }
     if (!currentDay) continue;
-    // Check if this is a meal line
-    for (const [slot, aliases] of Object.entries(slotAliases)) {
-      for (const alias of aliases) {
-        const idx = cleanLine.toLowerCase().indexOf(alias);
-        if (idx !== -1) {
-          const after = cleanLine.substring(idx + alias.length).replace(/^[:：\s\-–—]+/, '').trim();
-          if (after && !plan[currentDay][slot]) {
-            plan[currentDay][slot] = { type: 'custom', text: after };
-          }
-          break;
-        }
-      }
-    }
+    const meal = cleanLine.replace(/\*\*/g, '').match(/^(.+?)\s*[:：–—-]\s*(.+)$/);
+    if (!meal) continue;
+    const label = meal[1].trim().toLowerCase();
+    const slot = mealSlots.find(key => slotAliases[key].includes(label));
+    if (slot && !plan[currentDay][slot]) plan[currentDay][slot] = { type: 'custom', text: meal[2].trim() };
   }
+  return plan;
+}
 
-  // Fill the planner
+function parseAndFillAIPlan() {
+  const box = document.getElementById('ai-plan-text');
+  if (!box) return;
+  const plan = parseAIPlanText(box.textContent);
+  if (!Object.values(plan).some(day => Object.keys(day).length)) {
+    showToast(t('Návrh sa nepodarilo načítať do plánu.', 'The suggestion could not be added to the plan.'), 'warning');
+    return;
+  }
+  document.getElementById('ai-plan-modal').remove();
+  const weekKey = currentWeekKey();
   const weekPlan = getWeekPlan(weekKey);
   Object.entries(plan).forEach(([day, meals]) => {
     if (!weekPlan[day]) weekPlan[day] = {};
@@ -214,14 +216,14 @@ function openIngredientSuggestModal() {
   div.style.cssText = 'z-index:2000;';
   div.onclick = function(e) { if (e.target === this) this.remove(); };
   div.innerHTML = `<div class="modal ai-ingredient-modal">
-    <button class="modal-close" onclick="document.getElementById('ai-ingredient-modal').remove()" aria-label="Zavrieť">✕</button>
+    <button class="modal-close" onclick="document.getElementById('ai-ingredient-modal').remove()" aria-label="${escAttr(t('close'))}">✕</button>
     <h2>🤖 ${lang === 'en' ? 'What to cook?' : 'Čo uvariť?'}</h2>
     <p class="ai-ingredient-desc">${lang === 'en'
       ? 'Write what you have at home and I will suggest meals from your ingredients.'
       : 'Napíš, čo máš doma, a navrhnem jedlá zo surovín.'}</p>
     <textarea id="ai-ingredient-input" class="ai-ingredient-input" rows="4" placeholder="${lang === 'en' ? 'e.g. eggs, tomatoes, pasta, cheese' : 'napr. vajcia, paradajky, cestoviny, syr'}"></textarea>
     <div class="ai-ingredient-chips">
-      ${['vajcia','cestoviny','kuracie','ryža','paradajky','syr'].map(x => `<button onclick="addIngredientChip('${x}')">${esc(x)}</button>`).join('')}
+      ${(lang==='en'?['eggs','pasta','chicken','rice','tomatoes','cheese']:['vajcia','cestoviny','kuracie','ryža','paradajky','syr']).map(x => `<button onclick="addIngredientChip('${x}')">${esc(x)}</button>`).join('')}
     </div>
     <div class="ai-ingredient-actions">
       <button class="btn btn-secondary" onclick="document.getElementById('ai-ingredient-modal').remove()">${lang === 'en' ? 'Cancel' : 'Zrušiť'}</button>
@@ -322,7 +324,7 @@ function showIngredientSuggestResult(reply, source) {
     ? `<div class="ai-source-note">${lang === 'en' ? 'Fallback from saved recipes' : 'Fallback z uložených receptov'}</div>`
     : '';
   div.innerHTML = `<div class="modal ai-result-modal">
-    <button class="modal-close" onclick="document.getElementById('ai-modal').remove()" aria-label="Zavrieť">✕</button>
+    <button class="modal-close" onclick="document.getElementById('ai-modal').remove()" aria-label="${escAttr(t('close'))}">✕</button>
     <h2>🤖 ${lang === 'en' ? 'What to cook' : 'Čo uvariť'}</h2>
     ${sourceNote}
     <div class="ai-result-text">${formatAiSuggestionReply(reply)}</div>
@@ -372,7 +374,7 @@ async function aiSuggestForSlot(dayKey, slotKey) {
   const slotEntry = dayPlan[slotKey];
   if (slotEntry) return;
   const mealsInDay = Object.values(dayPlan).filter(Boolean).map(e => typeof e === 'object' ? (e.text || '') : '').filter(Boolean).join(', ');
-  const prompt = 'Navrhni jedno '+t(slotKey,slotKey)+' na '+t(dayKey,dayKey)+'. '+(mealsInDay?'Ostatné jedlá v tento deň: '+mealsInDay+'. ':'')+'Odpoveď len názov jedla (max 5 slov). Odpovedaj v slovenčine.';
+  const prompt = (lang === 'en' ? 'Suggest one meal for the following meal slot and day. Reply only with the meal name (up to 5 words), in English. Slot: '+slotKey+'; day: '+dayKey+'; other meals: '+mealsInDay : 'Navrhni jedno '+t(slotKey,slotKey)+' na '+t(dayKey,dayKey)+'. '+(mealsInDay?'Ostatné jedlá v tento deň: '+mealsInDay+'. ':'')+'Odpoveď len názov jedla (max 5 slov). Odpovedaj v slovenčine.');
   const reply = await aiGenerate([{ role: 'user', content: prompt }]);
   if (reply) {
     const weekPlan = getWeekPlan(currentWeekKey());
@@ -404,28 +406,30 @@ async function aiFillEmptySlots() {
 async function aiAdjustPortions(recipeId) {
   const r = recipes.find(rec => rec.id === recipeId);
   if (!r) return;
+  const responseLang = lang;
   const current = r.portions || 4;
   const target = parseInt(prompt(t('Uprav na počet porcií (teraz: '+current+'):','Adjust to servings (current: '+current+'):'), current));
   if (!target || target < 1 || target > 50) return;
   const ingr = (lang === 'en' && r.ingredientsEn ? r.ingredientsEn : r.ingredients).join('\n');
-  const reply = await aiGenerate([{ role: 'user', content: 'Uprav množstvo ingrediencií v tomto recepte z '+current+' porcií na '+target+' porcií. Ingrediencie:\n'+ingr+'\n\nOdpovedz len upravené ingrediencie, každá na nový riadok, vo formáte: množstvo názov. Odpoveď v slovenčine.' }]);
-  if (reply) { const lines = reply.split('\n').filter(l => l.trim()); if (lang === 'en') r.ingredientsEn = lines; else r.ingredients = lines; r.portions = target; saveToLS(); viewRecipe(recipeId); }
+  const reply = await aiGenerate([{ role: 'user', content: responseLang === 'en' ? 'Scale these ingredients from '+current+' servings to '+target+' servings. Return one ingredient per line, quantity first, in English.\n'+ingr : 'Uprav množstvo ingrediencií v tomto recepte z '+current+' porcií na '+target+' porcií. Ingrediencie:\n'+ingr+'\n\nOdpovedz len upravené ingrediencie, každá na nový riadok, vo formáte: množstvo názov. Odpoveď v slovenčine.' }]);
+  if (reply) { const lines = reply.split('\n').filter(l => l.trim()); if (responseLang === 'en') r.ingredientsEn = lines; else r.ingredients = lines; r.portions = target; saveToLS(); viewRecipe(recipeId); }
 }
 
 async function aiSubstituteIngredient() {
   const ingr = prompt(t('Ktorú surovinu chceš nahradiť?','Which ingredient to substitute?'), '');
   if (!ingr) return;
-  const reply = await aiGenerate([{ role: 'user', content: 'Čím môžem nahradiť "'+ingr+'" pri varení? Daj mi 2-3 alternatívy s vysvetlením. Odpovedaj v slovenčine.' }]);
+  const reply = await aiGenerate([{ role: 'user', content: lang === 'en' ? 'Give two or three substitutes for the cooking ingredient: '+ingr+'. Explain them briefly in English.' : 'Čím môžem nahradiť "'+ingr+'" pri varení? Daj mi 2-3 alternatívy s vysvetlením. Odpovedaj v slovenčine.' }]);
   if (reply) { const old = document.getElementById('ai-modal'); if (old) old.remove(); const div = document.createElement('div'); div.id = 'ai-modal'; div.className = 'modal-overlay active'; div.style.cssText = 'z-index:2000;';
-  div.onclick = function(e) { if (e.target === this) this.remove(); }; div.innerHTML = '<div class="modal" style="max-width:500px;"><button class="modal-close" onclick="document.getElementById(\'ai-modal\').remove()" aria-label="Zavrieť">✕</button><h2>🔄 '+t('Náhrada: ','Substitute: ')+esc(ingr)+'</h2><pre style="white-space:pre-wrap;font-size:.78rem;font-family:inherit;background:var(--bg);padding:.8rem;border-radius:8px;">'+esc(reply)+'</pre></div>'; document.body.appendChild(div); }
+  div.onclick = function(e) { if (e.target === this) this.remove(); }; div.innerHTML = '<div class="modal" style="max-width:500px;"><button class="modal-close" onclick="document.getElementById(\'ai-modal\').remove()" aria-label="'+escAttr(t('close'))+'">✕</button><h2>🔄 '+t('Náhrada: ','Substitute: ')+esc(ingr)+'</h2><pre style="white-space:pre-wrap;font-size:.78rem;font-family:inherit;background:var(--bg);padding:.8rem;border-radius:8px;">'+esc(reply)+'</pre></div>'; document.body.appendChild(div); }
 }
 
 async function aiSimplifyRecipe(recipeId) {
   const r = recipes.find(rec => rec.id === recipeId);
   if (!r) return;
+  const responseLang = lang;
   const steps = (lang === 'en' && r.stepsEn ? r.stepsEn : r.steps).join('\n');
-  const reply = await aiGenerate([{ role: 'user', content: 'Zjednoduš tento recept na 3-5 krokov. Originálny postup:\n'+steps+'\n\nOdpovedz len zjednodušené kroky, každý na nový riadok, očíslované. V slovenčine.' }]);
-  if (reply) { const lines = reply.split('\n').map(l => l.replace(/^\d+[\.\)]\s*/, '').trim()).filter(Boolean); if (lines.length) { if (lang === 'en') r.stepsEn = lines; else r.steps = lines; saveToLS(); viewRecipe(recipeId); } }
+  const reply = await aiGenerate([{ role: 'user', content: responseLang === 'en' ? 'Simplify this recipe into three to five numbered steps, one per line, in English.\n'+steps : 'Zjednoduš tento recept na 3-5 krokov. Originálny postup:\n'+steps+'\n\nOdpovedz len zjednodušené kroky, každý na nový riadok, očíslované. V slovenčine.' }]);
+  if (reply) { const lines = reply.split('\n').map(l => l.replace(/^\d+[\.\)]\s*/, '').trim()).filter(Boolean); if (lines.length) { if (responseLang === 'en') r.stepsEn = lines; else r.steps = lines; saveToLS(); viewRecipe(recipeId); } }
 }
 
 async function aiEstimateNutrition(recipeId) {
@@ -517,7 +521,7 @@ async function aiGenerateShoppingList() {
   document.body.appendChild(toast);
   setTimeout(function() { toast.remove(); }, 4000);
 
-  var reply = await aiGenerate([{role:'user',content:'Vytvor nákupný zoznam na tento týždeň. Jedálniček:\n'+allMeals.join('\n')+'\n\nSpoj rovnaké položky, zoraď podľa kategórií. Ku každej uveď odhadované množstvo. Odpovedz v slovenčine.'}]);
+  var reply = await aiGenerate([{role:'user',content:lang === 'en' ? 'Make an English shopping list for this meal plan. Combine identical items. Give each category on its own line ending in a colon, then one item per line in the format item — amount and unit.\n'+allMeals.join('\n') : 'Vytvor nákupný zoznam na tento týždeň. Jedálniček:\n'+allMeals.join('\n')+'\n\nSpoj rovnaké položky, zoraď podľa kategórií. Ku každej uveď odhadované množstvo. Odpovedz v slovenčine.'}]);
   if (reply) { var o=document.getElementById('ai-modal');if(o)o.remove();var d=document.createElement('div');d.id='ai-modal';d.className='modal-overlay active';d.style.cssText='z-index:2000;';d.innerHTML='<div class="modal" style="max-width:500px;max-height:80vh;overflow-y:auto;"><button class="modal-close" onclick="document.getElementById(\'ai-modal\').remove()">✕</button><h2>🛒 '+t('AI nákupný zoznam','AI shopping list')+'</h2><pre style="white-space:pre-wrap;font-size:.75rem;font-family:inherit;background:var(--bg);padding:.8rem;border-radius:8px;">'+esc(reply)+'</pre><button class="btn btn-primary" onclick="addAIShoppingItems()" style="width:100%;margin-top:.5rem;">📥 '+t('Pridať do nákupného zoznamu','Add to shopping list')+'</button></div>';document.body.appendChild(d);window._aiShoppingReply=reply; }
 }
 

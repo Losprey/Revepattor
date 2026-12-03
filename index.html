@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- ghp -->
-<html lang="sk">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title data-lang="appTitle">Mealnest</title>
+<title>Mealnest</title>
   <link rel="stylesheet" href="dist/styles.min.css?v=18">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -24,7 +24,7 @@
 <body>
 
 <!-- SPLASH SCREEN -->
-<div id="splash" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease, transform .5s cubic-bezier(.4,0,.2,1), filter .5s ease;background:radial-gradient(ellipse at 50% 30%, rgba(16,185,129,.08) 0%, transparent 70%), var(--bg);" role="progressbar" aria-label="Načítavam Mealnest">
+<div id="splash" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease, transform .5s cubic-bezier(.4,0,.2,1), filter .5s ease;background:radial-gradient(ellipse at 50% 30%, rgba(16,185,129,.08) 0%, transparent 70%), var(--bg);" role="progressbar" aria-label="Načítavam Mealnest" data-lang-aria-label="uiLoadingMealnest">
   <div style="width:96px;height:96px;margin-bottom:.7rem;animation:splashIcon 2s var(--ease-spring) infinite alternate;position:relative;z-index:1;will-change:transform,opacity;">
     <svg viewBox="0 0 512 512" width="96" height="96">
       <defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#10b981"/><stop offset="100%" style="stop-color:#06b6d4"/></linearGradient></defs>
@@ -40,8 +40,8 @@
     </svg>
   </div>
   <div style="font-size:1.4rem;font-weight:800;letter-spacing:-.03em;position:relative;z-index:1;background:linear-gradient(135deg,#10b981,#34d399,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200% 100%;animation:splashText 2s ease infinite;">Mealnest</div>
-  <div style="font-size:.78rem;color:var(--text3);margin-top:.25rem;position:relative;z-index:1;opacity:0;animation:splashFadeIn 1s ease .5s forwards;">Plánovač jedál · Recepty · Nákup</div>
-  <div id="splash-progress" style="margin-top:1.4rem;width:160px;height:3px;background:var(--border);border-radius:3px;overflow:hidden;position:relative;z-index:1;" role="progressbar" aria-label="Načítavanie">
+  <div style="font-size:.78rem;color:var(--text3);margin-top:.25rem;position:relative;z-index:1;opacity:0;animation:splashFadeIn 1s ease .5s forwards;" data-lang="uiMealPlannerRecipesShopping">Meal planner · Recipes · Shopping</div>
+  <div id="splash-progress" style="margin-top:1.4rem;width:160px;height:3px;background:var(--border);border-radius:3px;overflow:hidden;position:relative;z-index:1;" role="progressbar" aria-label="Načítavanie" data-lang-aria-label="uiLoading">
     <div style="width:30%;height:100%;background:linear-gradient(90deg,#10b981,#06b6d4);border-radius:3px;animation:splashLoad 1.8s var(--ease-smooth) infinite;"></div>
   </div>
   <div style="font-size:.6rem;color:var(--text3);margin-top:.8rem;opacity:.3;position:relative;z-index:1;">v1.8 · 🍽️ Mealnest</div>
@@ -53,6 +53,16 @@
   </style>
 </div>
 <script>
+  try {
+    var saved = JSON.parse(localStorage.getItem('appSettings') || '{}').lang || localStorage.getItem('lang') || 'en';
+    if (saved === 'sk') {
+      document.documentElement.lang = 'sk';
+      document.querySelector('#splash [data-lang="uiMealPlannerRecipesShopping"]').textContent = 'Plánovač jedál · Recepty · Nákup';
+    } else {
+      document.getElementById('splash').setAttribute('aria-label', 'Loading Mealnest');
+      document.getElementById('splash-progress').setAttribute('aria-label', 'Loading');
+    }
+  } catch(e) {}
   // Hide splash - wait for app.js to signal ready, fallback after 3s
   window._hideSplash = function() {
     var s = document.getElementById('splash');
@@ -88,9 +98,9 @@
 <header id="app-header">
   <h1 id="main-title">🍽️ <span data-lang="appTitle">Mealnest</span> <span id="recipe-count" style="font-size:.75rem;opacity:.7;font-weight:400;"></span></h1>
   <div class="header-actions">
-    <button class="topbar-btn" onclick="openSettings()" title="Nastavenia" aria-label="Nastavenia">⚙️</button>
+    <button class="topbar-btn" onclick="openSettings()" title="Nastavenia" aria-label="Nastavenia" data-lang-title="uiSettings" data-lang-aria-label="uiSettings">⚙️</button>
     <button class="topbar-btn" onclick="openMorePageFromAnywhere('language')" id="lang-toggle">🇬🇧 EN</button>
-    <button class="topbar-btn" id="sync-indicator" onclick="openMorePageFromAnywhere('family')" title="Nie si pripojený k rodine" aria-label="Stav pripojenia k rodine">⚪</button>
+    <button class="topbar-btn" id="sync-indicator" onclick="openMorePageFromAnywhere('family')" title="Nie si pripojený k rodine" aria-label="Stav pripojenia k rodine" data-lang-title="uiFamilyNotConnected" data-lang-aria-label="uiFamilyConnectionStatus">⚪</button>
     <span id="header-auth-area"></span>
   </div>
 </header>
@@ -121,27 +131,27 @@
   <div class="controls-bar" id="controls-bar">
     <div class="controls">
       <div class="search-wrap">
-        <input type="text" id="search" data-lang="searchPlaceholder" placeholder="" aria-label="Hľadať recepty">
-        <button class="search-clear" id="search-clear" onclick="clearSearch()" aria-label="Vymazať vyhľadávanie">✕</button>
-        <button class="btn btn-secondary voice-btn" id="voice-search-btn" onclick="toggleVoiceSearch()" title="Hlasové vyhľadávanie">🎤</button>
+        <input type="text" id="search" data-lang="searchPlaceholder" placeholder="" aria-label="Hľadať recepty" data-lang-aria-label="uiSearchRecipes">
+        <button class="search-clear" id="search-clear" onclick="clearSearch()" aria-label="Vymazať vyhľadávanie" data-lang-aria-label="uiClearSearch">✕</button>
+        <button class="btn btn-secondary voice-btn" id="voice-search-btn" onclick="toggleVoiceSearch()" title="Hlasové vyhľadávanie" data-lang-title="uiVoiceSearch">🎤</button>
       </div>
-      <select id="filter-category" aria-label="Filtrovať podľa kategórie">
+      <select id="filter-category" aria-label="Filtrovať podľa kategórie" data-lang-aria-label="uiFilterByCategory">
         <option value="" data-lang="allCategories">Všetky</option>
         <option>Hlavné jedlá</option><option>Polievky</option><option>Šaláty</option><option>Dezerty</option><option>Pečivo</option><option>Nápoje</option><option>Predjedlá</option><option>Raňajky</option><option>Prílohy</option><option>Detské</option>
       </select>
-      <button class="btn btn-primary" onclick="openFormModal()" data-lang="btnAdd" aria-label="Pridať nový recept" title="Pridať nový">➕</button>
-      <button class="btn btn-secondary recipe-tools-toggle" onclick="toggleRecipeToolsPanel()" aria-label="Ďalšie možnosti">☰ <span id="recipe-tools-label">Viac</span></button>
+      <button class="btn btn-primary" onclick="openFormModal()" data-lang="btnAdd" aria-label="Pridať nový recept" title="Pridať nový" data-lang-title="uiAddNew" data-lang-aria-label="uiAddNewRecipe">➕</button>
+      <button class="btn btn-secondary recipe-tools-toggle" onclick="toggleRecipeToolsPanel()" aria-label="Ďalšie možnosti" data-lang-aria-label="uiMoreOptions">☰ <span id="recipe-tools-label" data-lang="uiMore">Viac</span></button>
     </div>
     <div class="recipe-tools-panel" id="recipe-tools-panel">
-      <button class="btn" onclick="aiIngredientSuggest()" id="recipe-ai-btn" aria-label="AI návrh čo uvariť">🤖 Čo uvariť?</button>
-      <button class="btn btn-primary" onclick="showImportUrlModal()" title="Import receptu z URL">🌐 Import</button>
-      <select id="sort-by" aria-label="Zoradiť podľa" onchange="render()" style="padding:.3rem .5rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.72rem;background:var(--input-bg);color:var(--text);">
-        <option value="name">📋 <span data-lang="sortName">Názov</span></option>
-        <option value="time">⏱ <span data-lang="sortTime">Čas</span></option>
-        <option value="rating">⭐ <span data-lang="sortRating">Hodnotenie</span></option>
+      <button class="btn" onclick="aiIngredientSuggest()" id="recipe-ai-btn" aria-label="AI návrh čo uvariť" data-lang-aria-label="uiAiCookingSuggestion">🤖 Čo uvariť?</button>
+      <button class="btn btn-primary" onclick="showImportUrlModal()" title="Import receptu z URL" data-lang-title="uiImportRecipeFromUrl" data-lang="uiImport">🌐 Import</button>
+      <select id="sort-by" aria-label="Zoradiť podľa" onchange="render()" style="padding:.3rem .5rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.72rem;background:var(--input-bg);color:var(--text);" data-lang-aria-label="uiSortBy">
+        <option value="name" data-lang="sortName">📋 Názov</option>
+        <option value="time" data-lang="sortTime">⏱ Čas</option>
+        <option value="rating" data-lang="sortRating">⭐ Hodnotenie</option>
       </select>
       <label class="fav-filter-label"><input type="checkbox" id="filter-fav" onchange="render()"> ❤️</label>
-      <button class="btn btn-secondary" onclick="randomRecipe()" style="font-size:.68rem;padding:.22rem .45rem;" aria-label="Náhodný recept" title="Náhodný recept">🎲</button>
+      <button class="btn btn-secondary" onclick="randomRecipe()" style="font-size:.68rem;padding:.22rem .45rem;" aria-label="Náhodný recept" title="Náhodný recept" data-lang-title="uiRandomRecipe" data-lang-aria-label="uiRandomRecipe">🎲</button>
       <div class="age-filter" id="age-filter">
         <button class="age-btn active" data-age="" onclick="setAgeFilter('')"><span data-lang="allAges">Všetky veky</span></button>
         <button class="age-btn" data-age="baby-6m" onclick="setAgeFilter('baby-6m')">👶 <span data-lang="age6m">6m+</span></button>
@@ -154,7 +164,7 @@
   <div class="hero-card" id="hero-card" onclick="viewRecipe(parseInt(this.dataset.id))">
     <div class="hero-bg" id="hero-bg"></div>
     <div class="hero-overlay"></div>
-    <button class="hero-dismiss" onclick="event.stopPropagation();dismissTip()" aria-label="Zavrieť tip dňa">✕</button>
+    <button class="hero-dismiss" onclick="event.stopPropagation();dismissTip()" aria-label="Zavrieť tip dňa" data-lang-aria-label="uiDismissTipOfTheDay">✕</button>
     <div class="hero-content">
       <div class="hero-badge">💡 <span data-lang="tipOfDay">Tip dňa</span></div>
       <div class="hero-title" id="hero-title"></div>
@@ -162,7 +172,7 @@
         <span>⏱ <span id="hero-time"></span></span>
         <span>🔥 <span id="hero-kcal"></span></span>
       </div>
-      <button class="hero-btn" aria-label="Zobraziť recept"><span data-lang="heroCta">Zobraziť recept</span></button>
+      <button class="hero-btn" aria-label="Zobraziť recept" data-lang-aria-label="uiViewRecipe"><span data-lang="heroCta">Zobraziť recept</span></button>
     </div>
   </div>
   <div class="recipe-grid" id="recipe-grid"></div>
@@ -171,20 +181,20 @@
 <div class="container planner-container" id="planner-container" style="display:none;">
   <div class="weekly-brand">
     <span class="today-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11h20a10 10 0 0 1-20 0Z" fill="currentColor"/><path d="M12 10c0-6 4-8 9-8-1 4-4 7-9 8ZM12 10C10 6 7 5 4 6c1 3 4 5 8 4Z"/></svg> Mealnest</span>
-    <button type="button" class="weekly-search" onclick="switchTab('home');document.getElementById('search').focus()" data-lang-title="searchPlaceholder" aria-label="Hľadať recepty">
+    <button type="button" class="weekly-search" onclick="switchTab('home');document.getElementById('search').focus()" data-lang-title="searchPlaceholder" aria-label="Hľadať recepty" data-lang-aria-label="uiSearchRecipes">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
     </button>
   </div>
-  <h1 id="weekly-title">Jedálniček</h1>
+  <h1 id="weekly-title" data-lang="uiMealPlanner">Jedálniček</h1>
   <div class="weekly-controls">
     <div class="weekly-nav">
-      <button type="button" id="week-previous" onclick="goToWeek(plannerWeekOffset - 1)" aria-label="Predchádzajúci týždeň">‹</button>
+      <button type="button" id="week-previous" onclick="goToWeek(plannerWeekOffset - 1)" aria-label="Predchádzajúci týždeň" data-lang-aria-label="uiPreviousWeek">‹</button>
       <span id="weekly-range" aria-live="polite"></span>
-      <button type="button" id="week-next" onclick="goToWeek(plannerWeekOffset + 1)" aria-label="Nasledujúci týždeň">›</button>
+      <button type="button" id="week-next" onclick="goToWeek(plannerWeekOffset + 1)" aria-label="Nasledujúci týždeň" data-lang-aria-label="uiNextWeek">›</button>
     </div>
     <div class="weekly-types" id="plan-type-switch">
-      <button type="button" class="plan-type-btn active" data-pt="adults" onclick="setPlanType('adults')" aria-pressed="true"><span id="pt-adults-label">Dospelí</span></button>
-      <button type="button" class="plan-type-btn" data-pt="kids" onclick="setPlanType('kids')" aria-pressed="false"><span id="pt-kids-label">Deti</span></button>
+      <button type="button" class="plan-type-btn active" data-pt="adults" onclick="setPlanType('adults')" aria-pressed="true"><span id="pt-adults-label" data-lang="uiAdults">Dospelí</span></button>
+      <button type="button" class="plan-type-btn" data-pt="kids" onclick="setPlanType('kids')" aria-pressed="false"><span id="pt-kids-label" data-lang="uiKids">Deti</span></button>
     </div>
   </div>
   <div id="planner-week-grid" class="weekly-overview"></div>
@@ -194,10 +204,10 @@
 
   <!-- ACTIONS -->
   <div class="planner-actions">
-    <button class="pa-btn" id="weekly-reset" onclick="resetWeek()">Tento týždeň</button>
-    <button class="pa-btn" id="weekly-ai" onclick="aiGenerateFullWeek()">AI týždeň</button>
-    <button class="pa-btn" onclick="clearPlan()" aria-label="Vymazať týždeň">🗑 <span id="pa-clear-label">Vymazať týždeň</span></button>
-    <button class="pa-btn" onclick="aiGenerateShoppingList()" style="background:linear-gradient(135deg,#059669,#047857);color:#fff;border:none;" id="pa-ai-label">📝 AI nákup</button>
+    <button class="pa-btn" id="weekly-reset" onclick="resetWeek()" data-lang="uiThisWeek">Tento týždeň</button>
+    <button class="pa-btn" id="weekly-ai" onclick="aiGenerateFullWeek()" data-lang="uiAiWeek">AI týždeň</button>
+    <button class="pa-btn" onclick="clearPlan()" aria-label="Vymazať týždeň" data-lang-aria-label="uiClearWeek">🗑 <span id="pa-clear-label" data-lang="uiClearWeek">Vymazať týždeň</span></button>
+    <button class="pa-btn" onclick="aiGenerateShoppingList()" style="background:linear-gradient(135deg,#059669,#047857);color:#fff;border:none;" id="pa-ai-label" data-lang="uiAiShopping">📝 AI nákup</button>
   </div>
 </div>
 
@@ -212,28 +222,28 @@
   <div class="sheet entry-sheet" role="dialog" aria-modal="true" aria-labelledby="shop-sheet-title">
     <div class="sheet-handle"></div>
     <div class="sheet-header">
-      <h2 id="shop-sheet-title">✏️ Pridať potravinu</h2>
-      <button class="sheet-close" onclick="closeShopSheet()" aria-label="Zavrieť">✕</button>
+      <h2 id="shop-sheet-title" data-lang="uiAddItem">✏️ Pridať potravinu</h2>
+      <button class="sheet-close" onclick="closeShopSheet()" aria-label="Zavrieť" data-lang-aria-label="uiClose">✕</button>
     </div>
     <div class="sheet-body">
-      <div class="form-group"><input id="shop-item-name" placeholder="Názov potraviny" aria-label="Názov potraviny" style="font-size:.9rem;font-weight:600;" oninput="guessShopCategory()"></div>
+      <div class="form-group"><input id="shop-item-name" placeholder="Názov potraviny" aria-label="Názov potraviny" style="font-size:.9rem;font-weight:600;" oninput="guessShopCategory()" data-lang-aria-label="uiFoodName" data-lang-placeholder="uiFoodName"></div>
       <div class="entry-form-row">
-        <div class="form-group"><input id="shop-item-amount" type="number" step="0.1" min="0" placeholder="Množstvo" aria-label="Množstvo"></div>
-        <div class="form-group"><input id="shop-item-unit" placeholder="Jednotka (g, ks, ml...)" aria-label="Jednotka"></div>
+        <div class="form-group"><input id="shop-item-amount" type="number" step="0.1" min="0" placeholder="Množstvo" aria-label="Množstvo" data-lang-aria-label="uiQuantity" data-lang-placeholder="uiQuantity"></div>
+        <div class="form-group"><input id="shop-item-unit" placeholder="Jednotka (g, ks, ml...)" aria-label="Jednotka" data-lang-aria-label="uiUnit" data-lang-placeholder="uiUnitGPcsMl"></div>
       </div>
       <div class="form-group">
-        <label class="shop-sheet-label">Kategória</label>
+        <label class="shop-sheet-label" data-lang="uiCategory">Kategória</label>
         <div class="shop-cat-chips" id="shop-cat-chips"></div>
       </div>
-      <div class="form-group"><input id="shop-item-note" placeholder="Poznámka (voliteľné)"></div>
+      <div class="form-group"><input id="shop-item-note" placeholder="Poznámka (voliteľné)" data-lang-placeholder="uiNoteOptional"></div>
       <input type="hidden" id="shop-edit-id" value="">
     </div>
     <div class="entry-footer">
       <p class="entry-status" id="shop-entry-status" role="status"></p>
       <div class="entry-actions">
         <button type="button" class="btn btn-secondary" onclick="closeShopSheet()" data-lang="cancel">Zrušiť</button>
-        <button type="button" class="btn btn-secondary" id="shop-save-next" onclick="saveShopItem(true)">Uložiť a pridať ďalšiu</button>
-        <button type="button" class="btn btn-primary" id="shop-save-btn" onclick="saveShopItem()">Uložiť</button>
+        <button type="button" class="btn btn-secondary" id="shop-save-next" onclick="saveShopItem(true)" data-lang="uiSaveAndAddAnother">Uložiť a pridať ďalšiu</button>
+        <button type="button" class="btn btn-primary" id="shop-save-btn" onclick="saveShopItem()" data-lang="uiSave">Uložiť</button>
       </div>
     </div>
   </div>
@@ -249,17 +259,17 @@
   <div class="sheet entry-sheet" role="dialog" aria-modal="true" aria-labelledby="task-sheet-title">
     <div class="sheet-handle"></div>
     <div class="sheet-header">
-      <h2 id="task-sheet-title">✅ Pridať úlohu</h2>
-      <button class="sheet-close" onclick="closeTaskSheet()" aria-label="Zavrieť">✕</button>
+      <h2 id="task-sheet-title" data-lang="uiAddTask">✅ Pridať úlohu</h2>
+      <button class="sheet-close" onclick="closeTaskSheet()" aria-label="Zavrieť" data-lang-aria-label="uiClose">✕</button>
     </div>
     <div class="sheet-body">
-      <div class="form-group"><input id="task-title" placeholder="Názov úlohy" aria-label="Názov úlohy" style="font-size:.9rem;font-weight:600;"></div>
+      <div class="form-group"><input id="task-title" placeholder="Názov úlohy" aria-label="Názov úlohy" style="font-size:.9rem;font-weight:600;" data-lang-aria-label="uiTaskTitle" data-lang-placeholder="uiTaskTitle"></div>
       <div class="entry-field-row">
-        <label for="task-date"><span id="task-date-label">Termín</span><input id="task-date" type="date"></label>
-        <label for="task-time"><span id="task-time-label">Čas</span><input id="task-time" type="time"></label>
+        <label for="task-date"><span id="task-date-label" data-lang="uiDueDate">Termín</span><input id="task-date" type="date"></label>
+        <label for="task-time"><span id="task-time-label" data-lang="uiTime">Čas</span><input id="task-time" type="time"></label>
       </div>
       <details class="entry-options" id="task-extra-fields">
-        <summary id="task-extra-toggle">Viac možností</summary>
+        <summary id="task-extra-toggle" data-lang="uiMoreOptionsLabel">Viac možností</summary>
         <div class="form-group">
           <span class="shop-sheet-label" data-lang="tasksCategory" id="tl-cat">Kategória</span>
           <div class="shop-cat-chips" id="task-cat-chips"></div>
@@ -267,22 +277,22 @@
         <div class="entry-form-row">
           <div class="form-group">
             <label class="shop-sheet-label" data-lang="tasksPriority" id="tl-priority">Priorita</label>
-            <select id="task-priority" aria-label="Priorita úlohy" style="width:100%;padding:.45rem .5rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.8rem;background:var(--input-bg);color:var(--text);">
-              <option value="low">🟢 Nízka</option>
-              <option value="medium" selected>🟡 Stredná</option>
-              <option value="high">🔴 Vysoká</option>
+            <select id="task-priority" aria-label="Priorita úlohy" style="width:100%;padding:.45rem .5rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.8rem;background:var(--input-bg);color:var(--text);" data-lang-aria-label="uiTaskPriority">
+              <option value="low" data-lang="uiLow">🟢 Nízka</option>
+              <option value="medium" selected data-lang="uiMedium">🟡 Stredná</option>
+              <option value="high" data-lang="uiHigh">🔴 Vysoká</option>
             </select>
           </div>
           <div class="form-group">
             <label class="shop-sheet-label" data-lang="tasksRepeat" id="tl-repeat">Opakovanie</label>
-            <select id="task-repeat" aria-label="Opakovanie úlohy" style="width:100%;padding:.45rem .5rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.8rem;background:var(--input-bg);color:var(--text);">
-              <option value="none">❌ Žiadne</option>
-              <option value="daily">🔄 Denne</option>
-              <option value="weekly">📅 Týždenne</option>
+            <select id="task-repeat" aria-label="Opakovanie úlohy" style="width:100%;padding:.45rem .5rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.8rem;background:var(--input-bg);color:var(--text);" data-lang-aria-label="uiTaskRepeat">
+              <option value="none" data-lang="uiNone">❌ Žiadne</option>
+              <option value="daily" data-lang="uiDaily">🔄 Denne</option>
+              <option value="weekly" data-lang="uiWeekly">📅 Týždenne</option>
             </select>
           </div>
         </div>
-        <div class="form-group"><input id="task-note" placeholder="✏️ Poznámka (voliteľné)"></div>
+        <div class="form-group"><input id="task-note" placeholder="✏️ Poznámka (voliteľné)" data-lang-placeholder="uiNoteOptionalLabel"></div>
       </details>
       <input type="hidden" id="task-edit-id" value="">
     </div>
@@ -290,7 +300,7 @@
       <p class="entry-status" id="task-entry-status" role="status"></p>
       <div class="entry-actions">
         <button type="button" class="btn btn-secondary" onclick="closeTaskSheet()" data-lang="cancel">Zrušiť</button>
-        <button type="button" class="btn btn-primary" id="task-save-btn" onclick="saveTask()">Uložiť</button>
+        <button type="button" class="btn btn-primary" id="task-save-btn" onclick="saveTask()" data-lang="uiSave">Uložiť</button>
       </div>
     </div>
   </div>
@@ -304,16 +314,16 @@
       <div class="form-group" id="name-en-group" style="display:none;"><input id="r-nameEn" placeholder="Recipe name (English)"></div>
       <div class="form-row">
         <div class="form-group">
-          <select id="r-category" aria-label="Kategória receptu">
+          <select id="r-category" aria-label="Kategória receptu" data-lang-aria-label="uiRecipeCategory">
             <option>Hlavné jedlá</option><option>Polievky</option><option>Šaláty</option><option>Dezerty</option><option>Pečivo</option><option>Nápoje</option><option>Predjedlá</option><option>Raňajky</option><option>Prílohy</option><option>Detské</option>
           </select>
         </div>
         <div class="form-group"><input id="r-time" type="number" placeholder="⏱ min" min="1"></div>
         <div class="form-group">
-          <select id="r-difficulty" aria-label="Náročnosť receptu">
-            <option value="1"><span data-lang="diffEasy">Ľahké</span></option>
-            <option value="2" selected><span data-lang="diffMedium">Stredné</span></option>
-            <option value="3"><span data-lang="diffHard">Ťažké</span></option>
+          <select id="r-difficulty" aria-label="Náročnosť receptu" data-lang-aria-label="uiRecipeDifficulty">
+            <option value="1" data-lang="diffEasy">Ľahké</option>
+            <option value="2" selected data-lang="diffMedium">Stredné</option>
+            <option value="3" data-lang="diffHard">Ťažké</option>
           </select>
         </div>
       </div>
@@ -347,11 +357,11 @@
     </div>
     <div class="form-section">
       <div class="form-section-title" data-lang="formIngredients">Suroviny</div>
-      <textarea id="r-ingredients" data-lang="formIngrPlace" placeholder="200g múky" aria-label="Suroviny" rows="3" oninput="previewSeasonTags()"></textarea>
+      <textarea id="r-ingredients" data-lang="formIngrPlace" placeholder="200g múky" aria-label="Suroviny" rows="3" oninput="previewSeasonTags()" data-lang-aria-label="uiIngredients"></textarea>
     </div>
     <div class="form-section">
       <div class="form-section-title" data-lang="formSteps">Postup</div>
-      <textarea id="r-steps" data-lang="formStepsPlace" placeholder="1. Zmiešajte..." aria-label="Postup" rows="4"></textarea>
+      <textarea id="r-steps" data-lang="formStepsPlace" placeholder="1. Zmiešajte..." aria-label="Postup" rows="4" data-lang-aria-label="uiSteps"></textarea>
     </div>
     <div class="form-section">
       <div class="form-section-title" data-lang="formTags">Štítky</div>
@@ -368,26 +378,26 @@
 <!-- DETAIL -->
 <div class="modal-overlay" id="detail-modal">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('detail-modal')" aria-label="Zavrieť">✕</button>
+    <button class="modal-close" onclick="closeModal('detail-modal')" aria-label="Zavrieť" data-lang-aria-label="uiClose">✕</button>
     <div id="recipe-detail"></div>
     <div class="modal-footer recipe-detail-footer">
       <div class="recipe-footer-main">
         <button class="btn btn-secondary" onclick="editCurrent()">✏️ <span data-lang="btnEdit">Upraviť</span></button>
-        <button class="btn btn-secondary recipe-more-toggle" onclick="toggleRecipeMoreTools()" aria-label="Viac možností receptu">☰ <span>Viac</span></button>
+        <button class="btn btn-secondary recipe-more-toggle" onclick="toggleRecipeMoreTools()" aria-label="Viac možností receptu" data-lang-aria-label="uiMoreRecipeOptions">☰ <span data-lang="uiMore">Viac</span></button>
         <button class="btn btn-secondary" onclick="closeModal('detail-modal')" data-lang="close">Zavrieť</button>
       </div>
       <div class="recipe-more-tools" id="recipe-more-tools">
         <button class="btn btn-secondary" onclick="printRecipe()">🖨️ <span data-lang="btnPrint">Tlačiť</span></button>
         <button class="btn btn-secondary" onclick="shareRecipe()">📤 <span data-lang="btnShare">Zdieľať</span></button>
-        <button class="btn btn-secondary" onclick="copyRecipe(event)" data-lang="btnCopy" aria-label="Kopírovať recept" title="Kopírovať">📋</button>
+        <button class="btn btn-secondary" onclick="copyRecipe(event)" data-lang="btnCopy" aria-label="Kopírovať recept" title="Kopírovať" data-lang-title="uiCopy" data-lang-aria-label="uiCopyRecipe">📋</button>
         <button class="btn btn-secondary recipe-ai-toggle" onclick="toggleRecipeAiTools()">🤖 AI</button>
-        <button class="btn btn-danger" onclick="deleteCurrent()" aria-label="Vymazať recept" title="Vymazať">🗑</button>
+        <button class="btn btn-danger" onclick="deleteCurrent()" aria-label="Vymazať recept" title="Vymazať" data-lang-title="uiDelete" data-lang-aria-label="uiDeleteRecipe">🗑</button>
       </div>
       <div class="recipe-ai-tools" id="recipe-ai-tools">
-        <button class="btn btn-secondary" onclick="aiAdjustPortions(viewingId)" title="Upraviť počet porcií">🍽️ Porcie</button>
-        <button class="btn btn-secondary" onclick="aiSimplifyRecipe(viewingId)" title="Zjednodušiť postup">📝 Skrátiť</button>
-        <button class="btn btn-secondary" onclick="aiSubstituteIngredient()" title="Čím nahradiť surovinu">🔄 Náhrada</button>
-        <button class="btn btn-secondary" onclick="aiEstimateNutrition(viewingId)" title="Odhadnúť nutričné hodnoty cez AI">🔥 Nutri</button>
+        <button class="btn btn-secondary" onclick="aiAdjustPortions(viewingId)" title="Upraviť počet porcií" data-lang-title="uiAdjustServings" data-lang="uiServings">🍽️ Porcie</button>
+        <button class="btn btn-secondary" onclick="aiSimplifyRecipe(viewingId)" title="Zjednodušiť postup" data-lang-title="uiSimplifySteps" data-lang="uiSimplify">📝 Skrátiť</button>
+        <button class="btn btn-secondary" onclick="aiSubstituteIngredient()" title="Čím nahradiť surovinu" data-lang-title="uiFindAnIngredientSubstitute" data-lang="uiSubstitute">🔄 Náhrada</button>
+        <button class="btn btn-secondary" onclick="aiEstimateNutrition(viewingId)" title="Odhadnúť nutričné hodnoty cez AI" data-lang-title="uiEstimateNutritionWithAi">🔥 Nutri</button>
       </div>
     </div>
   </div>
@@ -397,9 +407,9 @@
 <div class="cooking-overlay" id="cooking-mode">
   <div class="cooking-header">
     <div class="cooking-top-actions">
-      <button class="btn btn-secondary" onclick="closeCookingMode()" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06);color:#fff;padding:.28rem .55rem;font-size:.72rem;" aria-label="Zavrieť režim varenia">✕ <span data-lang="cookingClose">Zavrieť</span></button>
-      <button class="btn btn-secondary" id="voice-btn" onclick="toggleVoice()" aria-label="Hlasové ovládanie" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06);color:#fff;padding:.28rem .55rem;font-size:.72rem;" title="Hlasové ovládanie">🎤</button>
-      <button class="btn btn-secondary" id="cooking-timer-btn" aria-label="Časovač" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06);color:#fff;padding:.28rem .55rem;font-size:.72rem;display:none;" title="Časovač">⏱</button>
+      <button class="btn btn-secondary" onclick="closeCookingMode()" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06);color:#fff;padding:.28rem .55rem;font-size:.72rem;" aria-label="Zavrieť režim varenia" data-lang-aria-label="uiCloseCookingMode">✕ <span data-lang="cookingClose">Zavrieť</span></button>
+      <button class="btn btn-secondary" id="voice-btn" onclick="toggleVoice()" aria-label="Hlasové ovládanie" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06);color:#fff;padding:.28rem .55rem;font-size:.72rem;" title="Hlasové ovládanie" data-lang-title="uiVoiceControl" data-lang-aria-label="uiVoiceControl">🎤</button>
+      <button class="btn btn-secondary" id="cooking-timer-btn" aria-label="Časovač" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06);color:#fff;padding:.28rem .55rem;font-size:.72rem;display:none;" title="Časovač" data-lang-title="uiTimer" data-lang-aria-label="uiTimer">⏱</button>
     </div>
     <h2 id="cooking-title"></h2>
     <div class="cooking-timer" id="cooking-timer" onclick="toggleTimer()">⏱️ 00:00</div>
@@ -409,20 +419,20 @@
   <div class="cooking-step-text" id="cooking-step-text" onclick="cookingNext()"></div>
   <div class="cooking-progress"><div class="cooking-progress-bar" id="cooking-progress-bar"></div></div>
   <div class="cooking-nav">
-    <button id="cooking-prev" onclick="cookingPrev()" aria-label="Predošlý krok">← <span data-lang="cookingPrev">Predošlý</span></button>
+    <button id="cooking-prev" onclick="cookingPrev()" aria-label="Predošlý krok" data-lang-aria-label="uiPreviousStep">← <span data-lang="cookingPrev">Predošlý</span></button>
     <span id="cooking-step-count"></span>
-    <button id="cooking-next" onclick="cookingNext()" aria-label="Ďalší krok"><span data-lang="cookingNext">Ďalší</span> →</button>
+    <button id="cooking-next" onclick="cookingNext()" aria-label="Ďalší krok" data-lang-aria-label="uiNextStep"><span data-lang="cookingNext">Ďalší</span> →</button>
   </div>
 </div>
 
 <!-- INGREDIENT SEARCH -->
 <div class="modal-overlay" id="ingredient-modal">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('ingredient-modal')" aria-label="Zavrieť">✕</button>
+    <button class="modal-close" onclick="closeModal('ingredient-modal')" aria-label="Zavrieť" data-lang-aria-label="uiClose">✕</button>
     <h2 data-lang="ingrTitle">🔍 Čo máš doma?</h2>
     <p style="color:var(--text2);margin-bottom:.5rem;" data-lang="ingrHint">Označ suroviny, ktoré máš – zobrazia sa recepty, čo z nich uvaríš.</p>
-    <input type="text" id="ingr-search" data-lang="ingrFilter" placeholder="Filtrovať suroviny..." aria-label="Filtrovať suroviny" oninput="renderIngredientSearch()" style="width:100%;padding:.55rem 1rem;border:1px solid var(--border);border-radius:var(--radius-lg);font-size:.85rem;margin-bottom:.5rem;background:var(--input-bg);color:var(--text);box-shadow:var(--inner-shadow);">
-    <select id="ingr-category" aria-label="Kategória surovín" style="width:100%;padding:.5rem .8rem;border:1px solid var(--border);border-radius:var(--radius-lg);font-size:.85rem;margin-bottom:.4rem;background:var(--input-bg);color:var(--text);box-shadow:var(--inner-shadow);appearance:none;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M0 0l5 6 5-6z%27 fill=%27%2378716c%27/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:right .55rem center;padding-right:1.5rem;" onchange="renderIngredientSearch()">
+    <input type="text" id="ingr-search" data-lang="ingrFilter" placeholder="Filtrovať suroviny..." aria-label="Filtrovať suroviny" oninput="renderIngredientSearch()" style="width:100%;padding:.55rem 1rem;border:1px solid var(--border);border-radius:var(--radius-lg);font-size:.85rem;margin-bottom:.5rem;background:var(--input-bg);color:var(--text);box-shadow:var(--inner-shadow);" data-lang-aria-label="uiFilterIngredients">
+    <select id="ingr-category" aria-label="Kategória surovín" style="width:100%;padding:.5rem .8rem;border:1px solid var(--border);border-radius:var(--radius-lg);font-size:.85rem;margin-bottom:.4rem;background:var(--input-bg);color:var(--text);box-shadow:var(--inner-shadow);appearance:none;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M0 0l5 6 5-6z%27 fill=%27%2378716c%27/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:right .55rem center;padding-right:1.5rem;" onchange="renderIngredientSearch()" data-lang-aria-label="uiIngredientCategory">
       <option value="" data-lang="allCategories">Všetky kategórie</option>
       <option>Hlavné jedlá</option><option>Polievky</option><option>Šaláty</option><option>Dezerty</option><option>Pečivo</option><option>Nápoje</option><option>Predjedlá</option><option>Raňajky</option><option>Prílohy</option><option>Detské</option>
     </select>
@@ -437,7 +447,7 @@
 
 <div class="modal-overlay" id="history-modal">
   <div class="modal" style="max-width:480px;">
-    <button class="modal-close" onclick="closeModal('history-modal')" aria-label="Zavrieť">✕</button>
+    <button class="modal-close" onclick="closeModal('history-modal')" aria-label="Zavrieť" data-lang-aria-label="uiClose">✕</button>
     <h2 data-lang="cookingHistory">📜 História varenia</h2>
     <div id="history-list"></div>
     <div class="modal-footer">
@@ -449,12 +459,12 @@
 
 <div class="modal-overlay" id="import-url-modal">
   <div class="modal" style="max-width:480px;">
-    <button class="modal-close" onclick="closeModal('import-url-modal')" aria-label="Zavrieť">✕</button>
+    <button class="modal-close" onclick="closeModal('import-url-modal')" aria-label="Zavrieť" data-lang-aria-label="uiClose">✕</button>
     <h2 data-lang="importUrlTitle">🌐 Importovať recept z URL</h2>
     <p style="color:var(--text2);margin-bottom:.5rem;font-size:.78rem;" data-lang="importUrlHint">Vlož odkaz na recept – aplikácia ho stiahne a predvyplní formulár.</p>
     <div style="display:flex;gap:.3rem;margin-bottom:.3rem;">
-      <input type="url" id="import-url-input" oninput="validateImportUrl()" placeholder="https://varecha.pravda.sk/recept/..." aria-label="URL adresa receptu" style="flex:1;padding:.55rem 1rem;border:1px solid var(--border);border-radius:var(--radius-lg);font-size:.82rem;background:var(--input-bg);color:var(--text);box-shadow:var(--inner-shadow);transition:border-color .2s;">
-      <button class="btn btn-secondary" onclick="pasteImportUrl()" title="Vložiť z klávesnice" style="padding:.3rem .5rem;font-size:.9rem;">📋</button>
+      <input type="url" id="import-url-input" oninput="validateImportUrl()" placeholder="https://varecha.pravda.sk/recept/..." aria-label="URL adresa receptu" style="flex:1;padding:.55rem 1rem;border:1px solid var(--border);border-radius:var(--radius-lg);font-size:.82rem;background:var(--input-bg);color:var(--text);box-shadow:var(--inner-shadow);transition:border-color .2s;" data-lang-aria-label="uiRecipeUrl">
+      <button class="btn btn-secondary" onclick="pasteImportUrl()" title="Vložiť z klávesnice" style="padding:.3rem .5rem;font-size:.9rem;" data-lang-title="uiPasteFromClipboard">📋</button>
     </div>
     <div id="import-url-status" style="margin-top:.3rem;font-size:.75rem;color:var(--text2);min-height:1.2rem;"></div>
     <div id="import-url-chips" style="display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.2rem;margin-bottom:.3rem;"></div>
@@ -479,56 +489,56 @@
 <nav class="bottom-nav">
   <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
     <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
-    <span class="nav-label">Domov</span>
+    <span class="nav-label" data-lang="uiHome">Domov</span>
   </button>
   <button class="nav-item" data-tab="planner" onclick="switchTab('planner')">
     <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
-    <span class="nav-label">Plán</span>
+    <span class="nav-label" data-lang="uiPlan">Plán</span>
   </button>
   <button class="nav-item" data-tab="tasks" onclick="switchTab('tasks')">
     <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
-    <span class="nav-label">Úlohy</span>
+    <span class="nav-label" data-lang="uiTasks">Úlohy</span>
   </button>
   <button class="nav-item" data-tab="shopping" onclick="switchTab('shopping')">
     <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
-    <span class="nav-label">Nákup</span>
+    <span class="nav-label" data-lang="uiShopping">Nákup</span>
   </button>
   <button class="nav-item" data-tab="home" onclick="switchTab('home')">
     <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
-    <span class="nav-label">Recepty</span>
+    <span class="nav-label" data-lang="uiRecipes">Recepty</span>
   </button>
 </nav>
 
 <!-- Floating FAB — Quick add -->
-<div id="floating-fab" onclick="toggleQuickAddSheet()" aria-label="Rýchlo pridať" role="button" tabindex="0">
+<div id="floating-fab" onclick="toggleQuickAddSheet()" aria-label="Rýchlo pridať" role="button" tabindex="0" data-lang-aria-label="uiQuickAdd">
   <span>+</span>
 </div>
 
 
 <!-- Bundled via esbuild (was 16 JS + 4 CSS files) -->
-<script src="dist/app.min.js?v=18" defer></script>
+<script src="dist/app.min.js?v=19" defer></script>
 
 <!-- Quick add FAB -->
 <div id="fab-quick-add" style="display:none">
   <div class="fab-backdrop"></div>
   <div class="fab-menu">
-    <button id="fab-btn-meal" class="fab-item" data-action="meal"><span style="font-size:1.3rem;">🍽️</span> Pridať jedlo</button>
-    <button id="fab-btn-task" class="fab-item" data-action="task"><span style="font-size:1.3rem;">✅</span> Pridať úlohu</button>
-    <button id="fab-btn-food" class="fab-item" data-action="food"><span style="font-size:1.3rem;">🛒</span> Pridať položku</button>
-    <button class="fab-item" data-action="import"><span style="font-size:1.3rem;">🌐</span> Importovať recept</button>
-    <button class="fab-item" data-action="ai"><span style="font-size:1.3rem;">🤖</span> Spýtať sa AI</button>
+    <button id="fab-btn-meal" class="fab-item" data-action="meal"><span style="font-size:1.3rem;">🍽️</span> <span data-lang="uiAddMeal">Pridať jedlo</span></button>
+    <button id="fab-btn-task" class="fab-item" data-action="task"><span style="font-size:1.3rem;">✅</span> <span data-lang="uiAddTaskLabel">Pridať úlohu</span></button>
+    <button id="fab-btn-food" class="fab-item" data-action="food"><span style="font-size:1.3rem;">🛒</span> <span data-lang="uiAddItemLabel">Pridať položku</span></button>
+    <button class="fab-item" data-action="import"><span style="font-size:1.3rem;">🌐</span> <span data-lang="uiImportRecipe">Importovať recept</span></button>
+    <button class="fab-item" data-action="ai"><span style="font-size:1.3rem;">🤖</span> <span data-lang="uiAskAi">Spýtať sa AI</span></button>
   </div>
 </div>
 
 <!-- CONFIRM MODAL -->
 <div class="modal-overlay" id="confirm-modal" style="display:none;z-index:10000;">
   <div class="modal" style="max-width:380px;text-align:center;">
-    <button class="modal-close" onclick="closeConfirmModal()" aria-label="Zavrieť">✕</button>
+    <button class="modal-close" onclick="closeConfirmModal()" aria-label="Zavrieť" data-lang-aria-label="uiClose">✕</button>
     <div style="font-size:2.2rem;margin-bottom:.5rem;" id="confirm-icon">⚠️</div>
-    <div style="font-size:.9rem;font-weight:600;margin-bottom:.6rem;line-height:1.3;" id="confirm-text">Naozaj chcete pokračovať?</div>
+    <div style="font-size:.9rem;font-weight:600;margin-bottom:.6rem;line-height:1.3;" id="confirm-text" data-lang="uiAreYouSureYouWantToContinue">Naozaj chcete pokračovať?</div>
     <div class="form-row" style="gap:.4rem;">
-      <button class="btn" onclick="closeConfirmModal()" style="flex:1;font-size:.8rem;" id="confirm-cancel-btn">Zrušiť</button>
-      <button class="btn primary" onclick="executeConfirm()" style="flex:1;font-size:.8rem;background:var(--danger);" id="confirm-ok-btn">Áno, vymazať</button>
+      <button class="btn" onclick="closeConfirmModal()" style="flex:1;font-size:.8rem;" id="confirm-cancel-btn" data-lang="uiCancel">Zrušiť</button>
+      <button class="btn primary" onclick="executeConfirm()" style="flex:1;font-size:.8rem;background:var(--danger);" id="confirm-ok-btn" data-lang="uiYesDelete">Áno, vymazať</button>
     </div>
   </div>
 </div>
@@ -543,7 +553,7 @@
   var indicator = document.createElement('div');
   indicator.id = 'ptr-indicator';
   indicator.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:12px;font-size:.75rem;color:var(--text3);font-weight:600;transform:translateY(-100%);transition:transform .3s var(--ease-out-expo);background:var(--surface);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);gap:6px;';
-  indicator.innerHTML = '<span class="ptr-icon">' + _seasonIcon + '</span> <span class="ptr-text">Potiahnutím obnovíš</span>';
+  indicator.innerHTML = '<span class="ptr-icon">' + _seasonIcon + '</span> <span class="ptr-text" data-lang="pullRefresh">Potiahnutím obnovíš</span>';
   document.body.appendChild(indicator);
 
   var ptrIcon = indicator.querySelector('.ptr-icon');
@@ -569,12 +579,12 @@
       pulled = true;
       ptrIcon.textContent = '↻';
       ptrIcon.style.animation = 'ptrSpin 1s linear infinite';
-      ptrText.textContent = 'Pustíš — obnovím';
+      ptrText.textContent = document.documentElement.lang === 'en' ? 'Release to refresh' : 'Pustíš — obnovím';
     } else if (progress < 1) {
       pulled = false;
       ptrIcon.textContent = _seasonIcon;
       ptrIcon.style.animation = '';
-      ptrText.textContent = 'Potiahnutím obnovíš';
+      ptrText.textContent = document.documentElement.lang === 'en' ? 'Pull to refresh' : 'Potiahnutím obnovíš';
     }
   }, { passive: true });
 
@@ -585,7 +595,7 @@
       // Refresh!
       ptrIcon.textContent = '↻';
       ptrIcon.style.animation = 'ptrSpin 1s linear infinite';
-      ptrText.textContent = 'Obnovujem...';
+      ptrText.textContent = document.documentElement.lang === 'en' ? 'Refreshing...' : 'Obnovujem...';
       indicator.style.transform = 'translateY(0)';
       
       // Call existing refresh functions
@@ -604,7 +614,7 @@
         indicator.style.transform = 'translateY(-100%)';
         ptrIcon.textContent = _seasonIcon;
         ptrIcon.style.animation = '';
-        ptrText.textContent = 'Potiahnutím obnovíš';
+        ptrText.textContent = document.documentElement.lang === 'en' ? 'Pull to refresh' : 'Potiahnutím obnovíš';
         pulled = false;
       }, 1500);
     } else {
