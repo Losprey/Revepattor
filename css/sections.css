@@ -683,7 +683,9 @@ body * { transition: background .35s ease, color .3s ease, border-color .3s ease
 .detail-section ul, .detail-section ol { padding-left: 1.2rem; margin: 0; }
 .detail-section li { font-size: .82rem; color: var(--text2); line-height: 1.5; margin-bottom: .3rem; }
 #ingredient-list li { list-style: none; padding: .2rem 0; display: flex; align-items: center; gap: .3rem; }
-#ingredient-list li::before { content: "•"; color: var(--primary); font-weight: 700; font-size: 1.1rem; }
+#ingredient-list label { display: flex; align-items: center; gap: .5rem; min-height: 2rem; cursor: pointer; }
+#ingredient-list input { accent-color: var(--primary); }
+#shop-store-mode { margin: .5rem 0; }
 
 
 /* ===== 2. GLASSMORFIZMUS ===== */

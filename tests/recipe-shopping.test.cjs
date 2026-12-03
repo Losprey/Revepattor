@@ -20,17 +20,17 @@ test('recipe transfers preserve displayed units, existing rows and repeat semant
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/shopping.js'), 'utf8'), context);
   const items = () => JSON.parse(storage.get('shoppingItems'));
-  context.addRecipeIngredientsToShop();
-  context.addRecipeIngredientsToShop();
+  context.addRecipeIngredientsToShop(new Set([0, 1]));
+  context.addRecipeIngredientsToShop(new Set([0, 1]));
   context.autoMergeShopItems();
   context.saveShopItems();
-  assert.deepEqual(items().slice(1).map(row => row.name), ingredients);
+  assert.deepEqual(items().slice(1).map(row => row.name), ingredients.slice(0, 2));
   for (const [field, value] of Object.entries(manual)) assert.equal(items()[0][field], value);
 
   const previous = items();
   previous[1].checked = true;
   storage.set('shoppingItems', JSON.stringify(previous));
-  context.addRecipeIngredientsToShop();
+  context.addRecipeIngredientsToShop(new Set([0, 1]));
   assert.equal(items().length, previous.length + 1);
   assert.equal(items()[1].checked, true);
   assert.equal(items().at(-1).name, ingredients[0]);

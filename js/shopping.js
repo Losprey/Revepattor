@@ -116,13 +116,20 @@ function generateShopId() {
   return 'si_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
 }
 
-function addRecipeIngredientsToShop() {
+function confirmShoppingIngredientChoices() {
+  const selected = new Set(Array.from(document.querySelectorAll('#ingredient-list input:checked'), input => Number(input.value)));
+  if (!selected.size) return showToast(t('Vyber aspoň jednu surovinu.', 'Select at least one ingredient.'), 'info');
+  addRecipeIngredientsToShop(selected);
+}
+
+function addRecipeIngredientsToShop(selected) {
   const recipe = getCurrentRecipe();
   if (!recipe) return;
   const ingredients = lang === 'en' && recipe.ingredientsEn ? recipe.ingredientsEn : recipe.ingredients;
   loadShopItems();
   let added = 0;
   scaleIngredients(ingredients, basePortion, currentPortion).forEach((line, index) => {
+    if (!selected.has(index)) return;
     // Keep the displayed quantity and unit together, including fractions, ranges and free text.
     const key = JSON.stringify([recipe.id, currentPortion, index, recipe.ingredients?.[index] || line]);
     if (!line.trim() || shopItems.some(item => !item.checked && item.ingredientKey === key)) return;
@@ -147,6 +154,9 @@ function toggleStoreMode() {
 
 function renderShoppingList() {
   const container = document.getElementById('shopping-list-view');
+  const modeButton = document.getElementById('shop-store-mode');
+  modeButton.textContent = appSettings.shopping.storeMode ? t('Ukončiť režim obchodu','Exit store mode') : t('Režim obchodu','Store mode');
+  modeButton.setAttribute('aria-pressed', String(appSettings.shopping.storeMode));
   const boughtWasOpen = container.querySelector('.shop-bought-section[open]') !== null;
   loadShopItems();
   if (!shopItems.length) {
@@ -202,7 +212,7 @@ function renderShoppingList() {
   html += `<details class="shop-more">
     <summary>${t('Viac','More')}</summary>
     <div class="shop-more-actions" onclick="this.parentElement.open = false">
-      <button type="button" class="sa-btn" onclick="toggleStoreMode()">${storeMode ? t('Ukončiť režim obchodu','Exit store mode') : t('Režim obchodu','Store mode')}</button>
+
       <button type="button" class="sa-btn" onclick="copyShopList()">${t('Kopírovať zoznam','Copy list')}</button>
       <button type="button" class="sa-btn" onclick="mergeDuplicateShopItems()">${t('Zlúčiť duplicity','Merge duplicates')}</button>
       <button type="button" class="sa-btn" onclick="clearCheckedShopItems()">${t('Odstrániť kúpené','Clear bought items')}</button>

@@ -276,24 +276,28 @@ function dashboardMealLabel(id) {
   return map[id] || id;
 }
 
-function pickDashboardAiRecipe() {
-  const todays = new Set(getTodayRecipes().map(r => r.id));
-  const candidates = (Array.isArray(recipes) ? recipes : []).filter(recipe => recipe && !todays.has(recipe.id));
-  if (!candidates.length) return recipes[0] || null;
-  const withImages = candidates.filter(getRecipeImageSource);
-  const pool = withImages.length >= 3 ? withImages : candidates;
+function dashboardDinnerPool() {
+  const preferred = preferredMealRecipes(recipes, 'večera', planType);
+  const planned = new Set(getTodayRecipes().map(recipe => recipe.id));
+  const unplanned = preferred.filter(recipe => !planned.has(recipe.id));
+  return unplanned.length ? unplanned : preferred;
+}
+
+function pickDashboardAiRecipe(pool = dashboardDinnerPool()) {
+  if (!pool.length) return null;
   const dayKey = new Date().toISOString().slice(0, 10);
   const seed = dayKey.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const preferenceSeed = (appSettings.dietPrefs || []).join('|').split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
-  return pool[(seed + preferenceSeed) % pool.length] || candidates[0] || null;
+  return pool[(seed + preferenceSeed + _aiSuggestionIndex) % pool.length];
 }
 
 function renderMobileAiRecommendation() {
-  const recipe = pickDashboardAiRecipe();
+  const pool = dashboardDinnerPool();
+  const recipe = pickDashboardAiRecipe(pool);
   const title = recipe && (lang === 'en' ? recipe.nameEn || recipe.name : recipe.name);
   return `<section class="today-card today-dinner">
     <div class="today-card-heading"><h2>${t('Tip na večeru','Dinner idea')}</h2>
-      ${recipe ? `<button type="button" class="today-link mn-ai-next" onclick="cycleAiSuggestion()">${t('Ďalší','Next')}</button>` : ''}
+      ${pool.length > 1 ? `<button type="button" class="today-link mn-ai-next" onclick="cycleAiSuggestion()">${t('Ďalší','Next')}</button>` : ''}
     </div>
     ${recipe ? `<button type="button" class="today-recipe" onclick="viewRecipe(${recipe.id})">
       <img src="${escAttr(getDashboardRecipeImage(recipe))}" alt="" loading="lazy" onerror="if (!this.src.endsWith('/ai-recommendation.png')) this.src='ai-recommendation.png'">
@@ -306,39 +310,15 @@ function renderMobileAiRecommendation() {
 let _aiSuggestionIndex = 0;
 
 function cycleAiSuggestion() {
-  // Show spinner in the "Ďalší" button for 1s
-  const nextBtn = document.querySelector('.mn-ai-next');
-  if (nextBtn) {
-    nextBtn.innerHTML = '<span class="ptr-spinner" style="display:inline-block;width:16px;height:16px;border-width:2px;vertical-align:middle;"></span>';
-    nextBtn.disabled = true;
-  }
-  setTimeout(function() {
-    const todays = new Set(getTodayRecipes().map(r => r.id));
-    const candidates = (Array.isArray(recipes) ? recipes : []).filter(recipe => recipe && !todays.has(recipe.id));
-    if (candidates.length < 2) { if (nextBtn) nextBtn.disabled = false; return; }
-    _aiSuggestionIndex = (_aiSuggestionIndex + 1) % candidates.length;
-    // Override pickDashboardAiRecipe temporarily via data attr
-    const dash = document.getElementById('dash-content');
-    if (dash) {
-      // Re-render with next recipe
-      pickDashboardAiRecipe._override = candidates[_aiSuggestionIndex];
-      renderDashboard();
-      pickDashboardAiRecipe._override = null;
-    }
-  }, 1000);
+  _aiSuggestionIndex++;
+  renderDashboard();
 }
-
-// Patch pickDashboardAiRecipe to support override
-const _origPick = pickDashboardAiRecipe;
-pickDashboardAiRecipe = function() {
-  if (pickDashboardAiRecipe._override) return pickDashboardAiRecipe._override;
-  return _origPick.call(this);
-};
 
 function addDashboardRecommendationToPlan(recipeId) {
   const ctx = getDashboardDayPlan();
   const preferred = ['večera', 'obed', 'raňajky', 'desiata', 'olovrant'];
-  const slot = preferred.find(id => !ctx.dayPlan[id]) || 'večera';
+  const slot = preferred.find(id => !ctx.dayPlan[id]);
+  if (!slot) return showToast(t('Dnešný plán je už plný.', 'Today’s plan is full.'), 'info');
   selectRecipe(ctx.todayName, slot, recipeId, ctx.weekKey);
   renderDashboard();
 }

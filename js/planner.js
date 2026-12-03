@@ -290,9 +290,35 @@ function openMealSlotActions(day, slot, weekKey) {
   dialog.showModal();
 }
 
+// Catalog tags describe the planner audience and meal, independently of UI language.
+function preferredMealRecipes(catalog, slot, audience) {
+  const breakfast = ['raňajky', 'breakfast'];
+  const snack = ['desiata', 'olovrant', 'snack', 'pečivo', 'dezerty', 'predjedlá', 'nátierka', 'sladké'];
+  const main = ['hlavné jedlá', 'main', 'mains', 'polievky', 'polievka', 'šaláty', 'mäso', 'ryba', 'cestoviny'];
+  const matches = slot === 'raňajky' ? breakfast :
+    ['desiata', 'olovrant'].includes(slot) ? snack : main;
+  const aliases = { obed: 'lunch', večera: 'dinner', desiata: 'snack', olovrant: 'snack', raňajky: 'breakfast' };
+  let best = -Infinity;
+  let result = [];
+  for (const recipe of catalog) {
+    if (!recipe) continue;
+    const labels = [recipe.category, ...(recipe.tags || []), ...(recipe.tagsEn || [])].filter(Boolean).map(value => value.toLowerCase());
+    const kids = labels.some(value => /^(?:detské|deti(?:-|$)|baby(?:-|$)|kids$)/.test(value));
+    const explicit = labels.includes(slot) || labels.includes(aliases[slot]);
+    const match = matches.some(value => labels.includes(value));
+    const otherMeal = [...breakfast, ...snack, ...main, ...Object.keys(aliases), ...Object.values(aliases), 'nápoje', 'nápoj', 'prílohy'].some(value => labels.includes(value));
+    const mealScore = explicit ? 4 : match ? 3 : otherMeal ? 0 : 2;
+    const score = mealScore + (kids ? (audience === 'kids' ? 2 : -6) : 0);
+    if (score > best) { best = score; result = []; }
+    if (score === best) result.push(recipe);
+  }
+  return result;
+}
+
 function createPickerModal() {
   const div = document.createElement('div');
   div.id = 'planner-picker';
+  div.lang = lang;
   div.className = '';
   div.onclick = function(e) { if (e.target === div) closePickerModal(); };
   div.innerHTML = `<div class="picker-sheet entry-sheet" role="dialog" aria-modal="true" aria-labelledby="picker-title">
@@ -304,7 +330,8 @@ function createPickerModal() {
       <input id="picker-search" type="text" placeholder="🔍 ${lang==='en'?'Search recipes...':'Hľadať recept...'}" aria-label="${lang==='en'?'Search recipes':'Hľadať recepty'}" oninput="filterPickerRecipes()">
     </div>
     <div class="picker-chips" id="picker-chips">
-      <span class="picker-chip active" data-cat="" onclick="setPickerFilter(this,'')">${lang==='en'?'All':'Všetky'}</span>
+      <button type="button" class="picker-chip" data-cat="suggested" onclick="setPickerFilter(this,'suggested')">${t('Odporúčané','Suggested')}</button>
+      <span class="picker-chip" data-cat="" onclick="setPickerFilter(this,'')">${lang==='en'?'All':'Všetky'}</span>
       <span class="picker-chip" data-cat="Raňajky" onclick="setPickerFilter(this,'Raňajky')">🌅 ${lang==='en'?'Breakfast':'Raňajky'}</span>
       <span class="picker-chip" data-cat="Polievky" onclick="setPickerFilter(this,'Polievky')">🥣 ${lang==='en'?'Soups':'Polievky'}</span>
       <span class="picker-chip" data-cat="Hlavné jedlá" onclick="setPickerFilter(this,'Hlavné jedlá')">🍽️ ${lang==='en'?'Mains':'Hlavné'}</span>
@@ -324,10 +351,12 @@ function createPickerModal() {
 
 let _pickerDay, _pickerSlot, _pickerWk, _pickerCat = '';
 function openPickerModal(day, slot, wk) {
-  _pickerDay = day; _pickerSlot = slot; _pickerWk = wk || currentWeekKey(); _pickerCat = '';
+  _pickerDay = day; _pickerSlot = slot; _pickerWk = wk || currentWeekKey(); _pickerCat = 'suggested';
+  const previous = document.getElementById('planner-picker');
+  if (previous && previous.lang !== lang) previous.remove();
   const el = document.getElementById('planner-picker') || createPickerModal();
   el.classList.add('active');
-  document.getElementById('picker-chips')?.querySelectorAll('.picker-chip').forEach(c => c.classList.toggle('active', c.dataset.cat === ''));
+  document.getElementById('picker-chips')?.querySelectorAll('.picker-chip').forEach(c => c.classList.toggle('active', c.dataset.cat === _pickerCat));
   document.getElementById('picker-search').value = '';
   const customInput = document.getElementById('picker-custom');
   const weekPlan = getWeekPlan(_pickerWk);
@@ -366,7 +395,8 @@ function renderPickerRecipes() {
   if (!list) return;
   const search = norm(document.getElementById('picker-search')?.value || '');
   let filtered = recipes;
-  if (_pickerCat === '__favs__') filtered = filtered.filter(r => r.favorite);
+  if (_pickerCat === 'suggested') filtered = preferredMealRecipes(filtered, _pickerSlot, planType);
+  else if (_pickerCat === '__favs__') filtered = filtered.filter(r => r.favorite);
   else if (_pickerCat) filtered = filtered.filter(r => r.category === _pickerCat);
   if (search) filtered = filtered.filter(r => {
     const name = norm(r.name + ' ' + (r.nameEn||''));

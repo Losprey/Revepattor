@@ -475,13 +475,23 @@ function recipeServingCount(recipe) {
   return Number.isInteger(servings) && servings > 0 ? servings : 4;
 }
 
+function renderShoppingIngredientChoices(ingredients) {
+  const water = /^(?:(?:trocha|trochu|a little|some|a bit of|[\d.,¼½¾/– -]+(?:\s*(?:ml|dl|l|cups?|tbsp|lyžice))?)\s*)?(?:voda|vody|vodu|water)$/iu;
+  return scaleIngredients(ingredients, basePortion, currentPortion).map((line, index) =>
+    `<li><label><input type="checkbox" value="${index}" ${water.test(line.trim()) ? '' : 'checked'}> <span>${esc(line)}</span></label></li>`
+  ).join('');
+}
+
 function changePortions(delta) {
   const recipe = getCurrentRecipe();
   if (!recipe) return;
   currentPortion = Math.max(1, Math.min(50, currentPortion + delta));
   document.getElementById('portion-display').textContent = currentPortion;
   const ingredients = lang === 'en' && recipe.ingredientsEn ? recipe.ingredientsEn : recipe.ingredients;
-  document.getElementById('ingredient-list').innerHTML = scaleIngredients(ingredients, basePortion, currentPortion).map(item => `<li>${esc(item)}</li>`).join('');
+  const labels = document.querySelectorAll('#ingredient-list label span');
+  scaleIngredients(ingredients, basePortion, currentPortion).forEach((line, index) => {
+    labels[index].textContent = line;
+  });
   updateRecipeNutrition(recipe);
 }
 
@@ -622,8 +632,9 @@ function viewRecipe(id, restoringHistory = false) {
     </div>
     <div class="recipe-detail-columns">
       <div class="detail-section"><h3>${t('Suroviny', 'Ingredients')}</h3>
-        <ul id="ingredient-list">${scaleIngredients(ingr, basePortion, currentPortion).map(item => `<li>${esc(item)}</li>`).join('')}</ul>
-        ${ingr.length ? `<button type="button" class="btn btn-secondary" onclick="addRecipeIngredientsToShop()">${t('Pridať suroviny do nákupu', 'Add ingredients to shopping list')}</button>` : ''}
+        ${ingr.length ? `<p id="ingredient-choice-hint">${t('Odškrtni suroviny, ktoré máš doma.', 'Uncheck ingredients you already have.')}</p>` : ''}
+        <ul id="ingredient-list" aria-describedby="ingredient-choice-hint">${renderShoppingIngredientChoices(ingr)}</ul>
+        ${ingr.length ? `<button type="button" class="btn btn-secondary" onclick="confirmShoppingIngredientChoices()">${t('Pridať suroviny do nákupu', 'Add ingredients to shopping list')}</button>` : ''}
       </div>
       <div class="detail-section recipe-steps"><h3>${t('Postup', 'Steps')}</h3><ol>${stps.map(step => `<li>${esc(step)}</li>`).join('')}</ol></div>
     </div>
