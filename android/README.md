@@ -1,8 +1,8 @@
-# Mealnest pre Android – pracovný prototyp
+# Mealnest pre Android – kandidát 1.3.0.4
 
-Zdrojom je webový manifest a ikony z tohto checkoutu. Konfigurácia Androidu je v `prototype.json`. Bubblewrap Core 1.28.1 poskytuje šablónu s compileSdk a targetSdk 36. Generátor pre tri skratky použije aj väčšiu ikonu Mealnestu a pre závislosti použije Google Maven a Maven Central.
+Zdrojom je webový manifest a ikony z tohto checkoutu. Konfigurácia Androidu je v `candidate.json`. Bubblewrap Core 1.25.0 poskytuje šablónu s compileSdk a targetSdk 36. Generátor pre tri skratky použije aj väčšiu ikonu Mealnestu a pre závislosti použije Google Maven a Maven Central.
 
-`minSdkVersion: 24` je minimum generátora. `appVersionCode: 1` a `appVersion: "0.0-prototype"` slúžia na lokálne overenie. Pred prípravou aktualizácie porovnajte pôvodný manifest s výstupom, vrátane minSdk, oprávnení, intent filtrov a delegovania notifikácií. Ak pôvodné minimum bolo nižšie ako 24, treba vyriešiť kompatibilitu wrappera. V Play Console skontrolujte najvyšší použitý versionCode naprieč vydaniami a nastavte vyššiu hodnotu.
+Kandidát používa minSdk 23 podľa dobového nastavenia PWABuilder. Presné minimum balíka Alpha 6 (1.3.0.3) zostáva neoverené. Pracovný versionCode 7 treba pred nahratím porovnať s úplnou históriou aplikácie v Play Console.
 
 ## Nepodpísaný build
 
@@ -26,4 +26,4 @@ java -jar "$BUNDLETOOL_JAR" dump resources --bundle="$AAB" --resource=string/lau
 jarsigner -verify "$AAB"
 ```
 
-Očakávaný výsledok je com.losprey.mealnest, targetSdkVersion 36, pracovné minSdkVersion 24 a versionCode 1, launchUrl https://losprey.github.io/Revepattor/ a nepodpísaný archív. Na zariadení s Androidom 16 overte aktualizáciu existujúcej testovacej inštalácie, otvorenie bez panela prehliadača, skratky, zdieľanie a notifikácie. Aktualizácia cez existujúci uzavretý test vyžaduje potvrdené hodnoty a pôvodný autorizovaný postup podpisu upload kľúčom. Digital Asset Links porovnajte s certifikátom podpisovania aplikácie v Play Console.
+Očakávaný výsledok je com.losprey.mealnest, targetSdkVersion 36, minSdkVersion 23, pracovný versionCode 7 a versionName 1.3.0.4, launchUrl https://losprey.github.io/Revepattor/ a nepodpísaný archív. Na zariadeniach s Androidom 6.0 a Androidom 16 overte aktualizáciu existujúcej testovacej inštalácie, otvorenie bez panela prehliadača, skratky, zdieľanie a notifikácie. Aktualizácia cez existujúci uzavretý test vyžaduje potvrdené hodnoty a pôvodný autorizovaný postup podpisu upload kľúčom. Digital Asset Links porovnajte s certifikátom podpisovania aplikácie v Play Console.
