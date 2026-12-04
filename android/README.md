@@ -22,7 +22,7 @@ Pri opakovaní generovania presuňte predchádzajúci adresár generated bokom. 
 AAB=app/build/outputs/bundle/release/app-release.aab
 java -jar "$BUNDLETOOL_JAR" validate --bundle="$AAB"
 java -jar "$BUNDLETOOL_JAR" dump manifest --bundle="$AAB" --module=base
-java -jar "$BUNDLETOOL_JAR" dump resources --bundle="$AAB" --resource=com.losprey.mealnest:string/launchUrl --values
+java -jar "$BUNDLETOOL_JAR" dump resources --bundle="$AAB" --resource=string/launchUrl --values
 jarsigner -verify "$AAB"
 ```
 
