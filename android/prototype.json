@@ -1,0 +1,7 @@
+{
+  "packageId": "com.losprey.mealnest",
+  "launchUrl": "https://losprey.github.io/Revepattor/",
+  "minSdkVersion": 24,
+  "appVersionCode": 1,
+  "appVersion": "0.0-prototype"
+}

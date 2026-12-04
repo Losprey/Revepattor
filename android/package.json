@@ -1,0 +1,6 @@
+{
+  "name": "mealnest-twa-prototype",
+  "private": true,
+  "scripts": { "generate": "node generate.cjs" },
+  "dependencies": { "@bubblewrap/core": "1.28.1" }
+}
