@@ -38,9 +38,9 @@ test('filter unrelated, unsafe and unlicensed internet images and preserve credi
   assert.equal(b.onlineRecipePhotoCandidates(data, 'Babkina polievka').length, 0);
 });
 
-test('only send a title and never replace an existing recipe image', () => {
+test('only a recipe title is eligible for online lookup', () => {
   const b = context();
-  assert.equal(b.onlineRecipePhotoAttributes({ name: 'Sviečková', notes: 'private' }, '/mine.jpg'), '');
+  assert.doesNotMatch(b.onlineRecipePhotoAttributes({ name: 'Sviečková', notes: 'private' }), /private/);
   assert.match(b.onlineRecipePhotoAttributes({ name: 'Sviečková' }, ''), /Sviečková/);
   assert.equal(b.onlineRecipePhotoQuery('Lunch for a@b.test'), '');
   assert.equal(b.onlineRecipePhotoQuery('https://private.example'), '');
@@ -51,7 +51,7 @@ test('duplicate views share one request and lookups without matches are cached',
   const b = context({
     fetch: async (url, opts) => {
       count++;
-      assert.equal(new URL(url).searchParams.get('gsrsearch'), '"Babkina polievka"');
+      assert.equal(new URL(url).searchParams.get('gsrsearch'), '"Babkina polievka" filetype:bitmap');
       assert.equal(opts.credentials, 'omit');
       return { ok: true, json: async () => ({}) };
     }
@@ -73,4 +73,68 @@ test('reject the Hot Chocolate band and prefer the drink even when the concert r
   assert.equal(photos.length, 2);
   assert.equal(photos[0].title, 'Hot chocolate (1)');
   assert.equal(b.onlineRecipePhotoCandidates({ query: { pages: [file('Hot chocolate.jpg', { Categories: undefined })] } }, 'Hot chocolate').length, 0);
+});
+
+test('matching description can clarify a foreign filename but still needs a food category', () => {
+  const b = context();
+  const photo = file('Apfelkompott.jpg', {
+    Categories: { value: 'Apple compote|Fruit compotes' }, ImageDescription: { value: 'A bowl of apple compote.' }
+  });
+  assert.equal(b.onlineRecipePhotoCandidates({ query: { pages: [photo] } }, 'Apple compote').length, 1);
+  photo.imageinfo[0].extmetadata.Categories.value = 'Archives|Manuscripts';
+  assert.equal(b.onlineRecipePhotoCandidates({ query: { pages: [photo] } }, 'Apple compote').length, 0);
+});
+
+test('open recipe is next after the in-flight lookup, and scrolled-past tiles make no request', async () => {
+  const ordered = [];
+  let release;
+  const b = context({
+    setTimeout: fn => fn(),
+    fetch: async url => {
+      const q = new URL(url).searchParams.get('gsrsearch');
+      ordered.push(q);
+      if (ordered.length === 1) await new Promise(resolve => { release = resolve; });
+      return { ok: true, json: async () => ({}) };
+    }
+  });
+  const first = b.lookupOnlineRecipePhoto('First dish');
+  const gone = b.lookupOnlineRecipePhoto('Gone dish', { active: () => false });
+  const tile = b.lookupOnlineRecipePhoto('Still visible dish');
+  const open = b.lookupOnlineRecipePhoto('Opened dish', { priority: true });
+  release();
+  await Promise.all([first, tile, open]);
+  assert.equal(await gone, null);
+  assert.deepEqual(ordered, ['"First dish" filetype:bitmap', '"Opened dish" filetype:bitmap', '"Still visible dish" filetype:bitmap']);
+});
+
+test('an existing photo prevents lookup, but a failed photo automatically falls back to the internet', () => {
+  const b = context();
+  let callbacks = 0;
+  let removed = false;
+  const node = { isConnected: true, dataset: {onlineRecipePhoto: 'Apple compote'},
+    querySelector: () => removed ? null : 'image', classList: { contains: () => true } };
+  b.requestOnlineRecipePhoto(node);
+  assert.equal(node.dataset.onlinePhotoStarted, undefined);
+  b.requestOnlineRecipePhoto = (n, priority) => { callbacks++; assert.equal(n,node); assert.equal(priority,true); };
+  b.retryMissingRecipePhoto({ parentElement: node, remove: () => { removed=true; } });
+  assert.equal(removed,true);
+  assert.equal(callbacks,1);
+});
+
+test('description must show the dish itself, not just mention a roadside vendor', () => {
+  const b=context();
+  const photo=file('Egypt photo.jpg', {Categories:{value:'Baked sweet potatoes|Tourism in Egypt'},
+    ImageDescription:{value:'A cart was selling baked sweet potatoes at the side of the road.'}});
+  assert.equal(b.onlineRecipePhotoCandidates({query:{pages:[photo]}},'Baked sweet potatoes').length,0);
+});
+
+test('broader food category is enough only when the file is named exactly for the dish',()=>{
+ const b=context();
+ const photos=b.onlineRecipePhotoCandidates({query:{pages:[
+   file('Chocolate fondant.jpg',{Categories:{value:'Chocolate lava cakes'}}),
+   file('Cake with Chocolate fondant sauce.jpg',{Categories:{value:'Chocolate lava cakes'}}),
+   file('Chocolate fondant (1).jpg',{Categories:{value:'Films|Film actors'}})
+ ]}},'Chocolate fondant');
+ assert.equal(photos.length,1);
+ assert.equal(photos[0].title,'Chocolate fondant');
 });

@@ -73,9 +73,9 @@ function renderRecipeCard(recipe, index) {
   return `<div class="recipe-card" style="animation-delay:${Math.min(index, 8) * .035}s" data-id="${recipe.id}">
     <button type="button" class="fav-btn${recipe.favorite ? ' fav-active' : ''}" aria-label="${escAttr(favoriteLabel)}"
       aria-pressed="${!!recipe.favorite}" onclick="event.stopPropagation();toggleFav(${recipe.id})">${recipe.favorite ? '❤️' : '🤍'}</button>
-    <div class="recipe-card-img" id="rcimg-${recipe.id}"${onlineRecipePhotoAttributes(recipe, image)}>
+    <div class="recipe-card-img" id="rcimg-${recipe.id}"${onlineRecipePhotoAttributes(recipe)}>
       ${renderRecipeIllustration(recipe.category)}
-      ${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="this.remove()" onload="this.classList.add('loaded')">` : ''}
+      ${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="retryMissingRecipePhoto(this)" onload="this.classList.add('loaded')">` : ''}
     </div>
     <div class="rc-info">
       <h3 class="rc-name">${esc(name)}</h3>
@@ -622,9 +622,9 @@ function viewRecipe(id, restoringHistory = false) {
   const image = getRecipeImageSource(r);
   el.innerHTML = `
     <div class="recipe-detail-shell">
-    <div id="detail-img-wrap" class="detail-img recipe-detail-hero"${onlineRecipePhotoAttributes(r, image)}>
+    <div id="detail-img-wrap" class="detail-img recipe-detail-hero"${onlineRecipePhotoAttributes(r)}>
       ${renderRecipeIllustration(r.category)}
-      ${image ? `<img src="${escAttr(image)}" alt="" decoding="async" onerror="document.getElementById('recipe-image-credit')?.replaceChildren();this.remove()" onload="this.classList.add('loaded')">` : ''}
+      ${image ? `<img src="${escAttr(image)}" alt="" decoding="async" onerror="document.getElementById('recipe-image-credit')?.replaceChildren();retryMissingRecipePhoto(this)" onload="this.classList.add('loaded')">` : ''}
     </div>
     <div id="recipe-image-credit" class="recipe-image-credit">${renderRecipeImageCredit(r, image)}</div>
     <div class="recipe-detail-head">
