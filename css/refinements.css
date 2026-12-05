@@ -1540,11 +1540,10 @@ html.light .weekly-overview {
   text-align: start;
 }
 
-.weekly-slot span {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+.weekly-slot > span {
+  display: block;
+  min-width: 0;
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 

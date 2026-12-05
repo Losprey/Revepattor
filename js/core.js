@@ -220,6 +220,7 @@ const FIREBASE_CONFIG = {
 let firebaseReady = false;
 let familyCode = '';
 let familyDbRef = null;
+let familyPullFailed = false;
 let familyMembers = {};
 const familyWrites = new Map();
 let firebaseListeners = []; // track active listeners for cleanup
@@ -328,6 +329,7 @@ function leaveFamily() {
   firebaseListeners = [];
   familyCode = '';
   familyDbRef = null;
+  familyPullFailed = false;
   familyMembers = {};
   familyWrites.clear();
   updateFamilyWriteStatus();
@@ -341,6 +343,7 @@ function connectToFamily(code) {
   if (!firebaseReady || !code) return;
   const db = firebase.database();
   familyDbRef = db.ref('families/' + code);
+  familyPullFailed = false;
   familyMembers = {};
   familyWrites.clear();
   updateFamilyWriteStatus();
@@ -524,6 +527,9 @@ function testFirebaseSync() {
 }
 
 function familyWriteStatus() {
+  if (familyCode && (!_isOnline || familyPullFailed || !firebaseReady || !familyDbRef)) {
+    return t('Rodinné zdieľanie je nedostupné · lokálne dáta ostávajú v zariadení', 'Family sharing unavailable · local data remains on this device');
+  }
   const states = [...familyWrites.values()].map(entry => entry.state);
   if (states.includes('pending')) return t('Čaká na synchronizáciu', 'Waiting to sync');
   if (states.includes('error')) return t('Zdieľanie zlyhalo · dáta sú v zariadení', 'Sharing failed · saved on this device');
@@ -601,7 +607,7 @@ function updateSyncIndicator() {
     return;
   }
   
-  if (firebaseReady) {
+  if (firebaseReady && familyDbRef && !familyPullFailed) {
     el.textContent = '🟢';
     el.title = familyWriteStatus();
     el.setAttribute('aria-label', familyWriteStatus());
@@ -612,7 +618,8 @@ function updateSyncIndicator() {
     }
   } else {
     el.textContent = '🔴';
-    el.title = 'Firebase nie je pripojený';
+    el.title = familyWriteStatus();
+    el.setAttribute('aria-label', el.title);
     el.classList.add('error');
   }
 }
@@ -691,21 +698,21 @@ try { familyCode = localStorage.getItem('familyCode') || ''; } catch(e) { family
 if (familyCode) { setTimeout(function() { initFirebase(); if (firebaseReady) { connectToFamily(familyCode); setTimeout(function() { autoPullFromFirebase(); }, 2500); } }, 1500); }
 
 function autoPullFromFirebase() {
-  var el = document.getElementById('boot-status');
-  if (el) { el.style.display = 'block'; el.textContent = t('⏳ Sťahujem dáta z Firebase...', '⏳ Loading family data...'); }
-  if (!familyDbRef) {
-    if (el) el.textContent = t('❌ Nepripojené k Firebase', '❌ Not connected to Firebase');
+  // A timed startup pull can run after a family change or before a reference exists.
+  // Never cover the app with boot/debug output for an optional family sync.
+  if (!familyCode) return;
+  const requestedFamily = familyDbRef;
+  if (!requestedFamily) {
+    familyPullFailed = true;
+    updateFamilyWriteStatus();
     return;
   }
-  const requestedFamily = familyDbRef;
   requestedFamily.once('value', function(snap) {
     if (familyDbRef !== requestedFamily) return;
-    var val = snap.val();
-    if (!val) {
-      if (el) el.textContent = t('⚪ Firebase prázdne – používam lokálne dáta', '⚪ No cloud data — using local data');
-      setTimeout(function() { if (el) el.style.display = 'none'; }, 3000);
-      return;
-    }
+    familyPullFailed = false;
+    updateFamilyWriteStatus();
+    const val = snap.val();
+    if (!val) return;
     // Merge recipes (preserve local recipes not in remote)
     if (val.recipes && Array.isArray(val.recipes)) {
       recipes = mergeRecipes(recipes, val.recipes);
@@ -722,10 +729,11 @@ function autoPullFromFirebase() {
     try { renderTasks(); } catch(e) {}
     try { renderDashboard(); } catch(e) {}
     try { renderTaskWidget(); } catch(e) {}
-    if (el) { el.textContent = t('✅ Načítané: ', '✅ Loaded: ') + recipes.length + t(' receptov', ' recipes'); el.style.background = 'rgba(0,128,0,.92)'; }
-    setTimeout(function() { if (el) { el.style.display = 'none'; } }, 2500);
-  }, function(err) {
-    if (el) { el.textContent = '❌ Chyba: ' + err.message; }
+  }, function(error) {
+    if (familyDbRef !== requestedFamily) return;
+    familyPullFailed = true;
+    updateFamilyWriteStatus();
+    console.warn('Family sync read failed:', error?.code || 'unknown');
   });
 }
 
