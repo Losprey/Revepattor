@@ -1,0 +1,499 @@
+{
+  "66": {
+    "name": "Compote de pommes",
+    "ingredients": [
+      "4 pommes",
+      "un peu d’eau"
+    ],
+    "steps": [
+      "Épluchez les pommes et coupez-les en dés.",
+      "Mettez-les dans une casserole avec un peu d’eau.",
+      "Faites cuire à couvert pendant 10 à 15 minutes, jusqu’à ce qu’elles soient tendres.",
+      "Mixez jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "67": {
+    "name": "Purée de carottes",
+    "ingredients": [
+      "4 carottes",
+      "un peu d’eau",
+      "une goutte d’huile d’olive"
+    ],
+    "steps": [
+      "Épluchez les carottes et coupez-les en rondelles.",
+      "Faites-les cuire dans un peu d’eau pendant 15 minutes.",
+      "Mixez avec l’eau de cuisson et l’huile."
+    ]
+  },
+  "68": {
+    "name": "Purée de courge",
+    "ingredients": [
+      "300 g de courge",
+      "un peu d’eau"
+    ],
+    "steps": [
+      "Coupez la courge en dés.",
+      "Faites cuire à couvert dans un peu d’eau pendant 15 à 20 minutes.",
+      "Mixez jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "69": {
+    "name": "Purée de patates douces",
+    "ingredients": [
+      "2 patates douces",
+      "un peu d’eau"
+    ],
+    "steps": [
+      "Épluchez les patates douces et coupez-les en dés.",
+      "Faites-les cuire dans un peu d’eau pendant 15 minutes.",
+      "Mixez jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "70": {
+    "name": "Purée de banane",
+    "ingredients": [
+      "1 banane mûre"
+    ],
+    "steps": [
+      "Écrasez la banane à la fourchette jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "71": {
+    "name": "Purée de carottes, pomme de terre et petits pois",
+    "ingredients": [
+      "2 carottes",
+      "1 pomme de terre",
+      "une poignée de petits pois",
+      "un peu d’eau",
+      "une goutte d’huile"
+    ],
+    "steps": [
+      "Épluchez les carottes et la pomme de terre, puis coupez-les en dés.",
+      "Faites cuire les légumes dans un peu d’eau pendant 20 minutes.",
+      "Ajoutez l’huile et mixez jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "72": {
+    "name": "Purée de poulet aux légumes",
+    "ingredients": [
+      "100 g de poulet",
+      "1 carotte",
+      "1 pomme de terre",
+      "un peu d’eau"
+    ],
+    "steps": [
+      "Coupez la viande et les légumes en dés.",
+      "Faites-les cuire dans l’eau pendant 20 à 25 minutes.",
+      "Mixez avec le bouillon de cuisson jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "73": {
+    "name": "Petits pancakes à la banane (dès 1 an)",
+    "ingredients": [
+      "1 banane mûre",
+      "1 œuf",
+      "2 cuillères à soupe de flocons d’avoine",
+      "un peu de beurre"
+    ],
+    "steps": [
+      "Écrasez la banane.",
+      "Mélangez-la avec l’œuf et les flocons d’avoine moulus.",
+      "Faites dorer les petits pancakes des deux côtés."
+    ]
+  },
+  "74": {
+    "name": "Purée de pommes de terre et de carotte",
+    "ingredients": [
+      "2 pommes de terre",
+      "1 carotte",
+      "un peu de beurre",
+      "un peu de lait",
+      "sel"
+    ],
+    "steps": [
+      "Épluchez et coupez les légumes.",
+      "Faites-les cuire jusqu’à ce qu’ils soient tendres.",
+      "Écrasez-les avec le beurre et le lait."
+    ]
+  },
+  "75": {
+    "name": "Carottes aux petits pois à l’étuvée",
+    "ingredients": [
+      "2 carottes",
+      "une poignée de petits pois",
+      "un peu de beurre",
+      "sel"
+    ],
+    "steps": [
+      "Coupez les carottes.",
+      "Faites-les cuire à couvert avec les petits pois pendant 15 minutes.",
+      "Ajoutez le beurre."
+    ]
+  },
+  "76": {
+    "name": "Boulettes de poulet à la vapeur",
+    "ingredients": [
+      "200 g de poulet haché",
+      "1 œuf",
+      "2 cuillères à soupe de chapelure",
+      "1 carotte"
+    ],
+    "steps": [
+      "Mélangez la viande avec l’œuf, la chapelure et la carotte.",
+      "Formez de petites boulettes.",
+      "Faites-les cuire à la vapeur pendant 15 minutes."
+    ]
+  },
+  "77": {
+    "name": "Tartinade au fromage blanc",
+    "ingredients": [
+      "200 g de fromage blanc lisse",
+      "2 cuillères à soupe de lait",
+      "sel"
+    ],
+    "steps": [
+      "Mélangez le fromage blanc avec le lait.",
+      "Assaisonnez."
+    ]
+  },
+  "78": {
+    "name": "Petites pâtes à la sauce douce",
+    "ingredients": [
+      "200 g de petites pâtes",
+      "4 tomates",
+      "1 carotte",
+      "1 oignon",
+      "huile d’olive"
+    ],
+    "steps": [
+      "Faites cuire les pâtes.",
+      "Faites revenir l’oignon, puis ajoutez la carotte et les tomates.",
+      "Laissez mijoter 10 minutes, puis mixez.",
+      "Mélangez avec les pâtes."
+    ]
+  },
+  "79": {
+    "name": "Fromage blanc aux fruits",
+    "ingredients": [
+      "200 g de fromage blanc",
+      "2 cuillères à soupe de yaourt",
+      "1 cuillère à soupe de miel",
+      "fruits"
+    ],
+    "steps": [
+      "Mélangez le fromage blanc avec le yaourt et le miel.",
+      "Garnissez de fruits."
+    ]
+  },
+  "80": {
+    "name": "Bâtonnets de poisson maison",
+    "ingredients": [
+      "400 g de cabillaud",
+      "1 œuf",
+      "100 g de chapelure",
+      "sel"
+    ],
+    "steps": [
+      "Coupez le poisson en bâtonnets.",
+      "Passez-les dans l’œuf, puis dans la chapelure.",
+      "Enfournez à 200 °C pendant 15 minutes."
+    ]
+  },
+  "81": {
+    "name": "Nuggets de poulet au four",
+    "ingredients": [
+      "300 g de blanc de poulet",
+      "1 œuf",
+      "100 g de chapelure",
+      "sel"
+    ],
+    "steps": [
+      "Coupez le poulet en dés.",
+      "Passez-les dans l’œuf, puis dans la chapelure.",
+      "Enfournez à 200 °C pendant 15 minutes."
+    ]
+  },
+  "82": {
+    "name": "Brocoli vapeur au fromage",
+    "ingredients": [
+      "1 brocoli",
+      "50 g de fromage",
+      "beurre"
+    ],
+    "steps": [
+      "Détaillez le brocoli en fleurettes.",
+      "Faites-les cuire à la vapeur pendant 8 à 10 minutes.",
+      "Parsemez de fromage."
+    ]
+  },
+  "83": {
+    "name": "Gratin de pâtes au fromage",
+    "ingredients": [
+      "300 g de pâtes",
+      "300 ml de crème",
+      "200 g de fromage",
+      "2 cuillères à soupe de beurre"
+    ],
+    "steps": [
+      "Faites cuire les pâtes.",
+      "Mélangez-les avec la crème et le fromage.",
+      "Faites gratiner à 180 °C pendant 15 minutes."
+    ]
+  },
+  "84": {
+    "name": "Mini-pizzas",
+    "ingredients": [
+      "4 pains pita",
+      "4 cuillères à soupe de sauce tomate",
+      "100 g de mozzarella"
+    ],
+    "steps": [
+      "Étalez la sauce sur les pains pita.",
+      "Parsemez de fromage.",
+      "Enfournez à 200 °C pendant 10 minutes."
+    ]
+  },
+  "85": {
+    "name": "Tartinade aux œufs",
+    "ingredients": [
+      "4 œufs",
+      "2 cuillères à soupe de beurre",
+      "sel"
+    ],
+    "steps": [
+      "Faites cuire les œufs durs.",
+      "Râpez-les et mélangez-les avec le beurre."
+    ]
+  },
+  "86": {
+    "name": "Semoule au lait aux fruits",
+    "ingredients": [
+      "500 ml de lait",
+      "4 cuillères à soupe de semoule",
+      "2 cuillères à soupe de sucre",
+      "beurre"
+    ],
+    "steps": [
+      "Faites chauffer le lait.",
+      "Versez la semoule en pluie en remuant constamment.",
+      "Faites cuire 2 minutes, puis ajoutez le sucre et le beurre."
+    ]
+  },
+  "87": {
+    "name": "Porridge aux fruits",
+    "ingredients": [
+      "50 g de flocons d’avoine",
+      "200 ml de lait",
+      "banane",
+      "fruits"
+    ],
+    "steps": [
+      "Versez le lait sur les flocons et faites cuire pendant 5 minutes.",
+      "Servez avec les fruits."
+    ]
+  },
+  "88": {
+    "name": "Yaourt aux fruits",
+    "ingredients": [
+      "200 g de yaourt nature",
+      "fruits",
+      "miel"
+    ],
+    "steps": [
+      "Versez le yaourt dans un bol.",
+      "Ajoutez les fruits et le miel."
+    ]
+  },
+  "89": {
+    "name": "Smoothie vert",
+    "ingredients": [
+      "1 banane",
+      "une poignée d’épinards",
+      "1 pomme",
+      "200 ml de lait"
+    ],
+    "steps": [
+      "Mixez le tout jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "90": {
+    "name": "Purée de poires",
+    "ingredients": [
+      "2 poires mûres",
+      "un peu d’eau"
+    ],
+    "steps": [
+      "Épluchez les poires et coupez-les en dés.",
+      "Mettez-les dans une casserole avec un peu d’eau.",
+      "Faites cuire à couvert pendant 8 à 10 minutes, jusqu’à ce qu’elles soient tendres.",
+      "Mixez jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "91": {
+    "name": "Purée de brocoli",
+    "ingredients": [
+      "1 petit brocoli",
+      "un peu d’eau"
+    ],
+    "steps": [
+      "Détaillez le brocoli en fleurettes et lavez-les soigneusement.",
+      "Mettez-les dans une casserole avec un peu d’eau.",
+      "Faites-les cuire pendant 10 minutes, jusqu’à ce qu’elles soient tendres.",
+      "Mixez jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "92": {
+    "name": "Purée de courgette",
+    "ingredients": [
+      "1 petite courgette",
+      "un peu d’eau"
+    ],
+    "steps": [
+      "Épluchez la courgette et coupez-la en rondelles.",
+      "Mettez-la dans une casserole avec un peu d’eau.",
+      "Faites cuire à couvert pendant 10 minutes, jusqu’à ce qu’elle soit tendre.",
+      "Mixez jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "93": {
+    "name": "Purée de prunes",
+    "ingredients": [
+      "5 prunes mûres",
+      "un peu d’eau"
+    ],
+    "steps": [
+      "Lavez les prunes, coupez-les en deux et dénoyautez-les.",
+      "Mettez-les dans une casserole avec un peu d’eau.",
+      "Faites cuire à couvert pendant 10 minutes, jusqu’à ce qu’elles soient tendres.",
+      "Mixez jusqu’à obtenir une texture lisse, puis passez au tamis."
+    ]
+  },
+  "94": {
+    "name": "Purée de chou-fleur",
+    "ingredients": [
+      "1/4 de chou-fleur",
+      "un peu d’eau",
+      "une goutte d’huile d’olive"
+    ],
+    "steps": [
+      "Détaillez le chou-fleur en fleurettes et lavez-les.",
+      "Mettez-les dans une casserole avec un peu d’eau.",
+      "Faites cuire pendant 12 minutes, jusqu’à ce qu’elles soient tendres.",
+      "Mixez avec une goutte d’huile jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "95": {
+    "name": "Purée de potimarron",
+    "ingredients": [
+      "200 g de potimarron",
+      "un peu d’eau"
+    ],
+    "steps": [
+      "Lavez le potimarron et coupez-le en morceaux, sans avoir besoin de l’éplucher.",
+      "Mettez-le dans une casserole avec un peu d’eau.",
+      "Faites cuire à couvert pendant 15 minutes, jusqu’à ce qu’il soit tendre.",
+      "Mixez jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "96": {
+    "name": "Purée de poulet aux carottes",
+    "ingredients": [
+      "50 g de poulet",
+      "2 carottes",
+      "un peu d’eau"
+    ],
+    "steps": [
+      "Faites cuire le poulet jusqu’à ce qu’il soit tendre.",
+      "Épluchez les carottes et coupez-les en rondelles.",
+      "Faites cuire les carottes jusqu’à ce qu’elles soient tendres.",
+      "Mixez le poulet et les carottes jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "97": {
+    "name": "Purée de saumon à la patate douce",
+    "ingredients": [
+      "50 g de saumon",
+      "1 petite patate douce",
+      "un peu d’eau"
+    ],
+    "steps": [
+      "Faites cuire le saumon à la vapeur.",
+      "Épluchez et coupez la patate douce.",
+      "Faites-la cuire jusqu’à ce qu’elle soit tendre.",
+      "Mixez le tout jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "98": {
+    "name": "Purée de bœuf à la courge",
+    "ingredients": [
+      "50 g de bœuf",
+      "150 g de courge",
+      "un peu d’eau"
+    ],
+    "steps": [
+      "Faites cuire le bœuf jusqu’à ce qu’il soit tendre.",
+      "Coupez la courge en dés et faites-la cuire.",
+      "Mixez la viande et la courge jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "99": {
+    "name": "Bouillie de riz à la carotte et au bœuf",
+    "ingredients": [
+      "30 g de riz",
+      "1 carotte",
+      "40 g de bœuf",
+      "eau"
+    ],
+    "steps": [
+      "Faites cuire le riz jusqu’à ce qu’il soit tendre.",
+      "Épluchez et faites cuire la carotte.",
+      "Faites cuire le bœuf jusqu’à ce qu’il soit tendre.",
+      "Mixez le tout jusqu’à obtenir une texture lisse."
+    ]
+  },
+  "100": {
+    "name": "Purée de petits pois à la dinde",
+    "ingredients": [
+      "50 g de petits pois",
+      "40 g de dinde",
+      "un peu d’eau"
+    ],
+    "steps": [
+      "Faites cuire la dinde jusqu’à ce qu’elle soit tendre.",
+      "Plongez les petits pois dans l’eau bouillante pendant 5 minutes.",
+      "Égouttez-les, puis mixez-les avec la viande."
+    ]
+  },
+  "101": {
+    "name": "Soupe de légumes au quinoa",
+    "ingredients": [
+      "1 carotte",
+      "1 pomme de terre",
+      "2 cuillères à soupe de quinoa",
+      "eau",
+      "une goutte d’huile"
+    ],
+    "steps": [
+      "Épluchez les légumes et coupez-les en dés.",
+      "Rincez le quinoa à l’eau.",
+      "Faites cuire le tout dans l’eau pendant 20 minutes.",
+      "Gardez quelques morceaux ou mixez légèrement."
+    ]
+  },
+  "102": {
+    "name": "Nuggets de légumes maison",
+    "ingredients": [
+      "1 carotte",
+      "1 courgette",
+      "1 œuf",
+      "2 cuillères à soupe de chapelure",
+      "sel"
+    ],
+    "steps": [
+      "Râpez grossièrement les légumes.",
+      "Mélangez-les avec l’œuf et la chapelure.",
+      "Formez de petits nuggets.",
+      "Enfournez à 180 °C pendant 15 minutes."
+    ]
+  }
+}
