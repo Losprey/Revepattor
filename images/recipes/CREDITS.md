@@ -81,3 +81,23 @@ These credits apply to the photographs, not to the app code. Photos marked resiz
 | 94.webp | Cauliflower puree | [DC Central Kitchen](https://commons.wikimedia.org/wiki/File:Mashed_Cauliflower-628.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | Resized and converted to WebP |
 | 101.webp | Vegetable soup with quinoa | [Robert Luna](https://commons.wikimedia.org/wiki/File:Sopa_de_Quinoa.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | Resized and converted to WebP |
 | 102.webp | Homemade veggie nuggets | [Titi Hidayanti](https://commons.wikimedia.org/wiki/File:Nugget_Sayur.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | Resized and converted to WebP |
+
+## AI-generated recipe images
+
+These assets are realistic synthetic depictions, generated for Mealnest and identified as AI-generated in the app. They do not depict an actual prepared meal.
+
+| File | Dish |
+| --- | --- |
+| 27.webp | Spinach risotto with egg |
+| 67.webp | Carrot puree |
+| 71.webp | Mixed vegetable puree |
+| 72.webp | Chicken and vegetable puree |
+| 76.webp | Steamed chicken patties |
+| 90.webp | Pear puree |
+| 91.webp | Broccoli puree |
+| 92.webp | Zucchini puree |
+| 96.webp | Chicken puree with carrots |
+| 97.webp | Salmon puree with sweet potato |
+| 98.webp | Beef puree with pumpkin |
+| 99.webp | Rice porridge with carrot and beef |
+| 100.webp | Pea porridge with turkey |

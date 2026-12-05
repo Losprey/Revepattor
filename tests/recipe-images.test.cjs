@@ -11,7 +11,7 @@ const cheese = { id: 13, name: 'Vyprážaný syr', image: 'https://placehold.co/
 test('a catalog photo belongs to its dish, including after editing or importing', () => {
   assert.equal(context.getRecipeImageSource(cheese), 'images/recipes/13.jpg');
   assert.equal(context.getRecipeImageSource({ ...cheese, name: 'Toast' }), '');
-  assert.equal(context.getRecipeImageSource({ id: 91, name: 'Brokolicové pyré' }), '');
+  assert.equal(context.getRecipeImageSource({ id: 91, name: 'Hrachové pyré' }), '');
 });
 
 test('explicit recipe photos take precedence and carry no catalog credit', () => {
@@ -50,9 +50,11 @@ test('fixed photo entries belong to existing built-ins and their assets and cred
     if (!photo.url.startsWith('images/recipes/')) continue;
     assert.ok(fs.existsSync(path.join(root, photo.url)), photo.url);
     assert.ok(credits.includes(path.basename(photo.url)), photo.url);
-    assert.ok(photo.source && photo.license);
+    if (photo.generated) assert.equal(photo.source, undefined);
+    else assert.ok(photo.source && photo.license);
   }
-  assert.ok(Object.keys(photos).length >= 40);
+  assert.equal(Object.keys(photos).length, recipes.length);
+  assert.equal(Object.values(photos).filter(p => p.generated).length, 13);
 });
 
 test('recipes and cooking do not run online title-based photo search', () => {
@@ -71,4 +73,16 @@ test('photo credit is available in recipe detail and under the cooking image, ne
   assert.doesNotMatch(recipes.slice(recipes.indexOf('function renderRecipeCard'), recipes.indexOf('let searchTimer;')), /renderRecipeImageCredit|photo-credit/);
   assert.match(recipes, /id="recipe-image-credit"[^>]*>\${renderRecipeImageCredit/);
   assert.match(read('js/cooking.js'), /creditEl\.innerHTML = credit \|\| ''/);
+});
+
+test('a generated image is labelled but a personal override and an existing real photo are not', () => {
+  context.t = (sk, en) => en;
+  const r = {id:67,name:'Mrkvové pyré'};
+  const img = context.getRecipeImageSource(r);
+  assert.equal(img,'images/recipes/67.webp');
+  assert.match(context.renderRecipeAIBadge(r,img),/AI-generated/);
+  assert.match(context.renderRecipeImageCredit(r,img),/AI-generated/);
+  assert.equal(context.renderRecipeAIBadge(r,'data:image/png;base64,ABCD'),'');
+  assert.equal(context.renderRecipeAIBadge(cheese,'images/recipes/13.jpg'),'');
+  assert.equal(context.getRecipeImageSource({...r,id:123456}),'');
 });

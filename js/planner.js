@@ -418,6 +418,7 @@ function renderPickerRecipes() {
       <div class="picker-card-img">${img ? `<img src="${escAttr(img)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px" loading="lazy" onerror="this.parentElement.textContent='🍽️'">` : '🍽️'}</div>
       <div class="picker-card-info">
         <div class="picker-card-name">${esc(name)}</div>
+        ${renderRecipeAIBadge(r, img)}
         <div class="picker-card-meta"><span>📂 ${esc(catLabel(r.category))}</span><span>${time}</span>${kcal?`<span>${kcal}</span>`:''}</div>
         ${tags.length ? `<div class="picker-card-tags">${tags.map(t => `<span class="picker-card-tag">${esc(t)}</span>`).join('')}</div>` : ''}
       </div>

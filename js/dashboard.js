@@ -144,6 +144,7 @@ function renderFamilyHubHero(stats) {
     <div class="mn-family-hero-overlay">
       <h2>${esc(title)}</h2>
       ${desc ? `<p>${esc(desc)}</p>` : ''}
+      ${renderRecipeAIBadge(dinner?.recipe, image)}
       <button onclick="${action}">${esc(cta)}</button>
     </div>
   </section>`;
@@ -264,6 +265,7 @@ function renderMobileMealRow(meal, ctx) {
     <span class="today-meal-icon">${todayIcon(meal.id)}${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>
     <span class="today-meal-copy"><strong>${esc(label)}</strong>
       <span class="${title ? 'today-meal-planned' : ''}">${esc(title || t('Pridať jedlo','Add meal'))}</span>
+      ${renderRecipeAIBadge(recipe, image)}
     </span>
     ${todayIcon('chevron')}
   </button>`;
@@ -301,6 +303,7 @@ function renderMobileDinnerRecommendation() {
     ${recipe ? `<button type="button" class="today-recipe" onclick="viewRecipe(${recipe.id})">
       ${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
       <strong>${esc(title)}</strong>
+      ${renderRecipeAIBadge(recipe, image)}
     </button>
     <div class="today-dinner-actions"><button type="button" class="today-plan-action" onclick="addDashboardRecommendationToPlan(${recipe.id})">${t('Pridať do plánu','Add to plan')}</button></div>` : `<p class="today-empty">${t('Pridaj recept a zobrazí sa tu návrh.','Add a recipe to see a suggestion.')}</p>`}
   </section>`;
@@ -468,6 +471,7 @@ function renderMealTimeline() {
       <div class="meal-info">
         <div class="meal-label">${mealLabel(m.id)}</div>
         ${filled ? `<div class="meal-name">${name}</div>` : `<div class="meal-empty-text">${lang==='en'?'+ Add meal':'+ Pridať'}</div>`}
+        ${renderRecipeAIBadge(r, img)}
         ${filled && time ? `<div class="meal-meta"><span>${time}</span>${kcal ? `<span>${kcal}</span>` : ''}</div>` : ''}
       </div>
       ${filled ? `<div class="meal-actions">

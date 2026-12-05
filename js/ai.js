@@ -28,6 +28,7 @@ const DEFAULT_RECIPE_PHOTOS = {
   24: {"source": "https://commons.wikimedia.org/wiki/File:Holunderlimonade_und_espresso.jpg", "author": "Takeaway", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "name": "Bazová limonáda", "nameEn": "Elderflower lemonade", "url": "images/recipes/24.webp", "resized": true},
   25: {"name": "Pečené zemiaky s rozmarínom", "nameEn": "Roasted rosemary potatoes", "url": "https://images.pexels.com/photos/273825/pexels-photo-273825.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
   26: {"source": "https://commons.wikimedia.org/wiki/File:Chickenbreast_and_Pea_Risotto_with_Lemon_and_Basil_(4356295826).jpg", "author": "Katrin Gilger", "license": "CC BY-SA 2.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0", "name": "Kuracie rizoto s hráškom", "nameEn": "Chicken risotto with peas", "url": "images/recipes/26.webp", "resized": true},
+  27: {"name": "Špenátové rizoto s vajíčkom", "nameEn": "Spinach risotto with egg", "url": "images/recipes/27.webp", "generated": true},
   28: {"source": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Homemade_chicken_lunch_with_roasted_vegetables_and_babaganoush.jpg", "author": "HaJunkiyada", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "name": "Pečené kuracie stehná so zeleninou", "nameEn": "Baked chicken thighs with vegetables", "url": "images/recipes/28.webp", "resized": true},
   29: {"source": "https://commons.wikimedia.org/wiki/File:Spaghetti_Bolognese.jpg", "license": "Public domain", "licenseUrl": "", "author": "No machine-readable author provided. Chingon assumed (based on copyright claims).", "url": "images/recipes/29.webp", "name": "Špagety bolognese", "nameEn": "Spaghetti bolognese", "resized": true},
   30: {"source": "https://commons.wikimedia.org/wiki/File:Chicken_paprikash.jpg", "license": "CC BY-SA 2.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0", "author": "stu_spivack", "url": "images/recipes/30.webp", "name": "Kurací paprikáš", "nameEn": "Chicken paprikash", "resized": true},
@@ -67,12 +68,16 @@ const DEFAULT_RECIPE_PHOTOS = {
   64: {"name": "Domáce hranolky", "nameEn": "Homemade fries", "url": "https://images.pexels.com/photos/3926126/pexels-photo-3926126.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
   65: {"source": "https://commons.wikimedia.org/wiki/File:Chocolate_mousse_dessert.jpg", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "author": "Misaochan", "url": "images/recipes/65.webp", "name": "Čokoládová pena", "nameEn": "Chocolate mousse", "resized": true},
   66: {"source": "https://commons.wikimedia.org/wiki/File:Homemade_apple_pur%C3%A9e.JPG", "author": "Lenka Zimkova", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "name": "Jablková presnidávka", "nameEn": "Apple puree", "url": "images/recipes/66.webp", "resized": true},
+  67: {"name": "Mrkvové pyré", "nameEn": "Carrot puree", "url": "images/recipes/67.webp", "generated": true},
   68: {"source": "https://commons.wikimedia.org/wiki/File:Mashedpumpkin.jpg", "author": "Tim1965", "license": "Public domain", "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "name": "Tekvicové pyré", "nameEn": "Pumpkin puree", "url": "images/recipes/68.webp", "resized": true},
   69: {"source": "https://commons.wikimedia.org/wiki/File:Whole_Foods_mashed_sweet_potatoes_-_November_2023_-_Sarah_Stierch.jpg", "author": "Missvain", "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0", "name": "Batatové pyré", "nameEn": "Sweet potato puree", "url": "images/recipes/69.webp", "resized": true},
   70: {"source": "https://commons.wikimedia.org/wiki/File:Mashed_banana_in_a_bowl_%2815279725312%29.jpg", "license": "CC BY 2.0", "licenseUrl": "https://creativecommons.org/licenses/by/2.0", "author": "Personal Creations", "url": "images/recipes/70.webp", "name": "Banánové pyré", "nameEn": "Banana puree", "resized": true},
+  71: {"name": "Zeleninová zmes (mrkva, zemiak, hrášok)", "nameEn": "Mixed vegetable puree", "url": "images/recipes/71.webp", "generated": true},
+  72: {"name": "Kuracie pyré so zeleninou", "nameEn": "Chicken and vegetable puree", "url": "images/recipes/72.webp", "generated": true},
   73: {"source": "https://commons.wikimedia.org/wiki/File:Banana_Pancakes_Pk021.jpg", "author": "PallaviKhale", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "name": "Banánové lievance (deti 1r+)", "nameEn": "Banana pancakes (toddler)", "url": "images/recipes/73.webp", "resized": true},
   74: {"source": "https://commons.wikimedia.org/wiki/File:Hutspot_in_pan.JPG", "author": "Ellywa", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "name": "Zemiaková kaša s mrkvou", "nameEn": "Mashed potatoes with carrot", "url": "images/recipes/74.webp", "resized": true},
   75: {"source": "https://commons.wikimedia.org/wiki/File:Peas_and_carrots_(19675818713).jpg", "author": "terri_bateman", "license": "CC0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en", "name": "Dusená mrkva s hráškom", "nameEn": "Steamed carrots with peas", "url": "images/recipes/75.webp", "resized": true},
+  76: {"name": "Kuracie fašírky v pare", "nameEn": "Steamed chicken patties", "url": "images/recipes/76.webp", "generated": true},
   77: {"source": "https://commons.wikimedia.org/wiki/File:Ziebelesk%C3%A4s_Schederndorf.jpg", "author": "Benreis", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "name": "Tvarohová nátierka", "nameEn": "Cottage cheese spread", "url": "images/recipes/77.webp", "resized": true},
   78: {"source": "https://commons.wikimedia.org/wiki/File:Pasta_rigatoni.jpg", "author": "Kagor at the Ukrainian language Wikipedia", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "name": "Cestoviny s jemnou omáčkou", "nameEn": "Pasta with mild sauce", "url": "images/recipes/78.webp", "resized": true},
   79: {"source": "https://commons.wikimedia.org/wiki/File:Blueberries,_bananas,_sour_cream_and_cottage_cheese.jpg", "author": "Alex Indigo from Toronto, Canada", "license": "CC BY 2.0", "licenseUrl": "https://creativecommons.org/licenses/by/2.0", "name": "Tvarohový dezert s ovocím", "nameEn": "Cottage cheese dessert", "url": "images/recipes/79.webp", "resized": true},
@@ -86,9 +91,17 @@ const DEFAULT_RECIPE_PHOTOS = {
   87: {"source": "https://commons.wikimedia.org/wiki/File:Banana_blueberry_oatmeal.jpg", "author": "Shisma", "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0", "name": "Ovsená kaša s ovocím", "nameEn": "Oatmeal with fruit", "url": "images/recipes/87.webp", "resized": true},
   88: {"name": "Jogurt s ovocím", "nameEn": "Yogurt with fruit", "url": "https://images.pexels.com/photos/4397236/pexels-photo-4397236.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
   89: {"source": "https://www.flickr.com/photos/36749444@N06/52617988966", "author": "Kanesue", "license": "CC BY 2.0", "licenseUrl": "https://creativecommons.org/licenses/by/2.0/", "url": "images/recipes/89.webp", "name": "Zelené smoothie", "nameEn": "Green smoothie", "resized": true},
+  90: {"name": "Hruškové pyré", "nameEn": "Pear puree", "url": "images/recipes/90.webp", "generated": true},
+  91: {"name": "Brokolicové pyré", "nameEn": "Broccoli puree", "url": "images/recipes/91.webp", "generated": true},
+  92: {"name": "Cuketové pyré", "nameEn": "Zucchini puree", "url": "images/recipes/92.webp", "generated": true},
   93: {"name": "Slivkové pyré", "nameEn": "Plum puree", "url": "images/recipes/93.jpg", "source": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BB%D0%B8%D0%B2%D0%BE%D0%B2%D0%BE%D0%B5_%D0%BF%D1%8E%D1%80%D0%B5_01.jpg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Anastasiya Lvova"},
   94: {"source": "https://commons.wikimedia.org/wiki/File:Mashed_Cauliflower-628.jpg", "author": "DC Central Kitchen", "license": "CC BY 2.0", "licenseUrl": "https://creativecommons.org/licenses/by/2.0", "name": "Karfiolové pyré", "nameEn": "Cauliflower puree", "url": "images/recipes/94.webp", "resized": true},
   95: {"name": "Hokkaido tekvicové pyré", "nameEn": "Hokkaido pumpkin puree", "url": "images/recipes/95.jpg", "source": "https://commons.wikimedia.org/wiki/File:Pumpkin_Puree_Drained_(4107746280).jpg", "license": "CC BY-SA 2.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0", "author": "Veganbaking.net"},
+  96: {"name": "Kuracie pyré s mrkvou", "nameEn": "Chicken puree with carrots", "url": "images/recipes/96.webp", "generated": true},
+  97: {"name": "Lososové pyré s batatom", "nameEn": "Salmon puree with sweet potato", "url": "images/recipes/97.webp", "generated": true},
+  98: {"name": "Hovädzie pyré s tekvicou", "nameEn": "Beef puree with pumpkin", "url": "images/recipes/98.webp", "generated": true},
+  99: {"name": "Ryžová kaša s mrkvou a hovädzím", "nameEn": "Rice porridge with carrot and beef", "url": "images/recipes/99.webp", "generated": true},
+  100: {"name": "Hrachová kaša s morčacím", "nameEn": "Pea porridge with turkey", "url": "images/recipes/100.webp", "generated": true},
   101: {"source": "https://commons.wikimedia.org/wiki/File:Sopa_de_Quinoa.jpg", "author": "Robert Luna", "license": "CC BY 2.0", "licenseUrl": "https://creativecommons.org/licenses/by/2.0", "name": "Zeleninová polievka s quinoou", "nameEn": "Vegetable soup with quinoa", "url": "images/recipes/101.webp", "resized": true},
   102: {"source": "https://commons.wikimedia.org/wiki/File:Nugget_Sayur.jpg", "author": "Titi Hidayanti", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "name": "Domáce zeleninové nugetky", "nameEn": "Homemade veggie nuggets", "url": "images/recipes/102.webp", "resized": true},
 };
@@ -101,6 +114,7 @@ function normalizeDishPhotoName(name) {
 
 const CATALOG_PHOTOS_BY_NAME = new Map();
 for (const photo of Object.values(DEFAULT_RECIPE_PHOTOS)) {
+  if (photo.generated) continue;
   for (const name of [photo.name, photo.nameEn]) {
     const key = normalizeDishPhotoName(name);
     if (!key) continue;
@@ -123,9 +137,17 @@ function getRecipeImageSource(recipe) {
   return catalogPhoto(recipe)?.url || '';
 }
 
+function renderRecipeAIBadge(recipe, image) {
+  if (!recipe || !image) return '';
+  const photo = catalogPhoto(recipe);
+  return photo?.generated && photo.url === image
+    ? `<span class="recipe-ai-badge">${t('Vygenerované AI', 'AI-generated')}</span>` : '';
+}
+
 function renderRecipeImageCredit(recipe, image) {
   const photo = catalogPhoto(recipe);
   if (!photo || photo.url !== image) return '';
+  if (photo.generated) return renderRecipeAIBadge(recipe, image);
   if (!photo.source) {
     const id = photo.url.match(/\/photos\/(\d+)\//)[1];
     return `<a href="https://www.pexels.com/photo/${id}/" target="_blank" rel="noopener noreferrer">Pexels</a>`;

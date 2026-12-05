@@ -1925,3 +1925,24 @@ body:is([data-tab="dashboard"], [data-tab="board"]) .app-family-write-status {
   text-align: center;
   font-size: .68rem;
 }
+
+
+/* Disclose generated recipe imagery without covering the food on scrolling cards. */
+.recipe-ai-badge,
+.today-meal-copy .recipe-ai-badge {
+  display: inline-block;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  margin: .2rem 0;
+  padding: .18rem .46rem;
+  border-radius: .35rem;
+  background: #e7f2eb;
+  color: #204333;
+  font-size: .68rem;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: normal;
+}
+#hero-ai-label:empty { display: none; }
+.recipe-card:has(.recipe-card-img:not(:has(img.loaded))) .recipe-ai-badge { display: none; }

@@ -65,6 +65,7 @@ function renderRecipeCard(recipe, index) {
     <div class="rc-info">
       <h3 class="rc-name">${esc(name)}</h3>
       ${recipe.time ? `<div class="rc-meta"><span class="rc-time">⏱ ${esc(recipe.time)} min</span></div>` : ''}
+      ${renderRecipeAIBadge(recipe, image)}
     </div>
   </div>`;
 }
@@ -885,6 +886,7 @@ function showTipOfDay() {
   } else {
     bg.style.background = 'linear-gradient(135deg, var(--primary), #1e1e1e)';
   }
+  document.getElementById('hero-ai-label').innerHTML = renderRecipeAIBadge(r, image);
   card.dataset.id = r.id;
   card.classList.add('show');
 }
