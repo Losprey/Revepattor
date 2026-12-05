@@ -1,0 +1,2325 @@
+{
+  "1": {
+    "name": "Espaguetis al ajo y aceite",
+    "ingredients": [
+      "200 g de espaguetis",
+      "4 dientes de ajo",
+      "5 cucharadas de aceite de oliva",
+      "1 chile picante",
+      "sal",
+      "perejil fresco"
+    ],
+    "steps": [
+      "Hierve agua con sal y cuece los espaguetis al dente.",
+      "Calienta el aceite de oliva en una sartén y añade el ajo y el chile.",
+      "Cuando el ajo empiece a dorarse, incorpora los espaguetis cocidos.",
+      "Decora con perejil y sirve."
+    ],
+    "tags": [
+      "rápido",
+      "cocina italiana",
+      "primavera",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "2": {
+    "name": "Crema de zanahoria",
+    "ingredients": [
+      "500 g de zanahorias",
+      "1 cebolla",
+      "1 papa",
+      "2 dientes de ajo",
+      "1 l de caldo de verduras",
+      "crema de leche para decorar",
+      "sal, pimienta y alcaravea"
+    ],
+    "steps": [
+      "Pela las zanahorias, la papa y la cebolla y córtalas en cubos.",
+      "Sofríe la cebolla y el ajo. Añade las zanahorias y la papa.",
+      "Vierte el caldo y cocina 20 minutos, hasta que las verduras estén tiernas.",
+      "Tritura hasta obtener una crema suave y sazona con sal, pimienta y alcaravea.",
+      "Sirve con un chorrito de crema de leche."
+    ],
+    "tags": [
+      "saludable",
+      "fácil",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "3": {
+    "name": "Bizcochitos de chocolate con centro fundido",
+    "ingredients": [
+      "200 g de chocolate negro",
+      "100 g de mantequilla",
+      "2 huevos",
+      "2 yemas",
+      "80 g de azúcar",
+      "40 g de harina de trigo"
+    ],
+    "steps": [
+      "Precalienta el horno a 200 °C y engrasa 4 moldes individuales.",
+      "Derrite el chocolate y la mantequilla al baño María.",
+      "Bate los huevos, las yemas y el azúcar hasta que estén espumosos.",
+      "Incorpora la mezcla de chocolate y la harina con movimientos envolventes.",
+      "Reparte la masa entre los moldes y hornea de 10 a 12 minutos."
+    ],
+    "tags": [
+      "postre",
+      "chocolate",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "4": {
+    "name": "Ensalada César",
+    "ingredients": [
+      "1 lechuga romana",
+      "2 pechugas de pollo",
+      "50 g de queso parmesano",
+      "dados de pan tostado",
+      "3 cucharadas de aceite de oliva",
+      "1 cucharada de jugo de limón",
+      "1 diente de ajo",
+      "1 cucharadita de mostaza",
+      "sal y pimienta"
+    ],
+    "steps": [
+      "Salpimienta las pechugas de pollo y dóralas en una sartén.",
+      "Trocea las hojas de lechuga con las manos.",
+      "Mezcla el aceite de oliva, el jugo de limón, el ajo y la mostaza para preparar el aderezo.",
+      "Mezcla la lechuga con el aderezo y añade el pollo, el pan tostado y el parmesano."
+    ],
+    "tags": [
+      "rápido",
+      "saludable",
+      "ensalada",
+      "primavera",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "5": {
+    "name": "Panqueques con fresas",
+    "ingredients": [
+      "250 g de harina de trigo",
+      "2 huevos",
+      "300 ml de leche",
+      "1 sobre de polvo de hornear",
+      "2 cucharadas de azúcar",
+      "una pizca de sal",
+      "mantequilla",
+      "fresas"
+    ],
+    "steps": [
+      "Mezcla la harina, el polvo de hornear, el azúcar y la sal.",
+      "Bate los huevos con la leche e incorpora los ingredientes secos.",
+      "Derrite la mantequilla en una sartén y vierte porciones de masa.",
+      "Dora los panqueques por ambos lados.",
+      "Sirve con fresas y jarabe de arce."
+    ],
+    "tags": [
+      "desayuno",
+      "dulce",
+      "primavera"
+    ],
+    "notes": ""
+  },
+  "6": {
+    "name": "Halušky de papa con queso de oveja",
+    "ingredients": [
+      "500 g de papas",
+      "250 g de harina de trigo",
+      "1 huevo",
+      "sal",
+      "250 g de bryndza (queso de oveja)",
+      "100 g de panceta",
+      "crema agria"
+    ],
+    "steps": [
+      "Pela las papas y rállalas finamente.",
+      "Añade la harina, el huevo y la sal y mezcla hasta formar una masa.",
+      "Pasa la masa por un colador de agujeros grandes sobre una olla de agua hirviendo con sal.",
+      "Retira los halušky cuando suban a la superficie.",
+      "Dora la panceta hasta que esté crujiente.",
+      "Mezcla los halušky con la bryndza y sirve con la panceta y la crema agria."
+    ],
+    "tags": [
+      "cocina eslovaca",
+      "tradicional",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "7": {
+    "name": "Pechugas de pollo en salsa cremosa",
+    "ingredients": [
+      "2 pechugas de pollo",
+      "1 cebolla",
+      "200 ml de crema de leche para cocinar",
+      "1 cucharadita de mostaza",
+      "sal y pimienta",
+      "aceite",
+      "eneldo"
+    ],
+    "steps": [
+      "Corta las pechugas en filetes y salpimiéntalas.",
+      "Dóralas por ambos lados y retíralas.",
+      "Sofríe la cebolla en el fondo de cocción y añade la mostaza.",
+      "Vierte la crema, vuelve a poner el pollo en la sartén y cocina a fuego lento durante 10 minutos.",
+      "Decora con eneldo y sirve con arroz."
+    ],
+    "tags": [
+      "rápido",
+      "cremoso",
+      "primavera",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "8": {
+    "name": "Risotto de verduras",
+    "ingredients": [
+      "300 g de arroz arborio",
+      "1 cebolla",
+      "2 zanahorias",
+      "1 calabacín",
+      "1 pimiento rojo",
+      "1 l de caldo de verduras",
+      "50 g de queso parmesano",
+      "sal, pimienta y hierbas aromáticas"
+    ],
+    "steps": [
+      "Sofríe la cebolla en el aceite de oliva.",
+      "Añade las verduras cortadas en cubos y saltéalas durante 5 minutos.",
+      "Agrega el arroz y un cucharón de caldo y remueve.",
+      "Añade el caldo poco a poco hasta que el arroz esté tierno.",
+      "Incorpora el parmesano y ajusta la sazón."
+    ],
+    "tags": [
+      "vegetariano",
+      "cocina italiana",
+      "primavera",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "9": {
+    "name": "Kapustnica (sopa eslovaca de chucrut)",
+    "ingredients": [
+      "500 g de chucrut",
+      "200 g de carne ahumada",
+      "100 g de salchicha",
+      "1 cebolla",
+      "2 dientes de ajo",
+      "sal, pimienta y laurel",
+      "200 ml de crema de leche",
+      "un puñado de hongos secos"
+    ],
+    "steps": [
+      "Remoja los hongos durante 30 minutos.",
+      "Pon a cocer el chucrut, la carne, la cebolla y los hongos.",
+      "Añade el laurel y cocina durante 45 minutos.",
+      "Agrega la salchicha en rodajas y cocina otros 15 minutos.",
+      "Espesa la sopa con la crema y sazona con el ajo."
+    ],
+    "tags": [
+      "cocina eslovaca",
+      "Navidad",
+      "saciante",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "10": {
+    "name": "Caldo de pollo",
+    "ingredients": [
+      "1 pollo",
+      "3 zanahorias",
+      "2 raíces de perejil",
+      "1 apionabo",
+      "1 cebolla",
+      "sal, pimienta en grano y laurel",
+      "fideos caseros"
+    ],
+    "steps": [
+      "Coloca el pollo en una olla y cúbrelo con agua fría.",
+      "Lleva a ebullición y retira la espuma.",
+      "Añade las verduras, la sal, la pimienta en grano y el laurel.",
+      "Cocina a fuego lento durante 1,5 horas.",
+      "Cuela el caldo y sirve con los fideos."
+    ],
+    "tags": [
+      "tradicional",
+      "sopa",
+      "saludable",
+      "otoño",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "11": {
+    "name": "Salmón con mantequilla de hierbas",
+    "ingredients": [
+      "4 filetes de salmón",
+      "80 g de mantequilla",
+      "3 dientes de ajo",
+      "hierbas aromáticas (eneldo y perejil)",
+      "limón",
+      "sal y pimienta"
+    ],
+    "steps": [
+      "Mezcla la mantequilla con las hierbas picadas y el ajo.",
+      "Salpimienta el salmón y rocíalo con jugo de limón.",
+      "Cocínalo en la mantequilla de hierbas de 3 a 4 minutos por cada lado.",
+      "Sirve con ensalada."
+    ],
+    "tags": [
+      "pescado",
+      "rápido",
+      "primavera",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "12": {
+    "name": "Gulash de res",
+    "ingredients": [
+      "500 g de carne de res",
+      "2 cebollas",
+      "3 dientes de ajo",
+      "2 cucharadas de pimentón molido",
+      "1 tomate",
+      "1 papa",
+      "sal, pimienta y mejorana",
+      "500 ml de caldo"
+    ],
+    "steps": [
+      "Pica las cebollas y dóralas en manteca de cerdo.",
+      "Añade la carne en cubos y dórala.",
+      "Espolvorea con el pimentón y agrega el caldo.",
+      "Añade el tomate, el ajo, la sal y la pimienta.",
+      "Cocina a fuego lento durante unas 1,5 horas, hasta que la carne esté tierna.",
+      "Espesa con la papa rallada y sazona con mejorana."
+    ],
+    "tags": [
+      "cocina eslovaca",
+      "saciante",
+      "cocción lenta",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "13": {
+    "name": "Queso edam empanado",
+    "ingredients": [
+      "4 rebanadas de queso edam",
+      "2 huevos",
+      "100 g de pan rallado",
+      "100 g de harina de trigo",
+      "sal",
+      "aceite para freír"
+    ],
+    "steps": [
+      "Corta el queso en rebanadas gruesas.",
+      "Pásalas por harina, huevo y pan rallado, en ese orden.",
+      "Fríelas en aceite de 2 a 3 minutos por cada lado.",
+      "Sirve con papas fritas y salsa tártara."
+    ],
+    "tags": [
+      "rápido",
+      "cocina eslovaca",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "14": {
+    "name": "Ensalada caprese",
+    "ingredients": [
+      "2 tomates grandes",
+      "200 g de mozzarella",
+      "albahaca fresca",
+      "aceite de oliva",
+      "vinagre balsámico",
+      "sal y pimienta"
+    ],
+    "steps": [
+      "Corta los tomates y la mozzarella en rodajas.",
+      "Alterna las rodajas en un plato con hojas de albahaca.",
+      "Rocía con aceite de oliva y vinagre balsámico.",
+      "Salpimienta al gusto."
+    ],
+    "tags": [
+      "rápido",
+      "cocina italiana",
+      "entrada",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "15": {
+    "name": "Empanadillas dulces de queso fresco",
+    "ingredients": [
+      "500 g de queso fresco tipo quark",
+      "2 huevos",
+      "100 g de azúcar",
+      "200 g de harina de trigo",
+      "1 sobre de polvo de hornear",
+      "100 g de mantequilla",
+      "una pizca de sal"
+    ],
+    "steps": [
+      "Amasa la harina con la mantequilla, el polvo de hornear y la sal.",
+      "Mezcla el queso fresco con los huevos y el azúcar.",
+      "Estira la masa y corta círculos.",
+      "Rellénalos con el queso y dóblalos por la mitad.",
+      "Hornea a 180 °C de 20 a 25 minutos."
+    ],
+    "tags": [
+      "dulce",
+      "fácil",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "16": {
+    "name": "Pastel de miel en capas",
+    "ingredients": [
+      "400 g de harina de trigo",
+      "150 g de azúcar",
+      "100 g de mantequilla",
+      "3 cucharadas de miel",
+      "3 huevos",
+      "1 sobre de polvo de hornear",
+      "500 ml de crema de leche para batir",
+      "1 envase de crema agria"
+    ],
+    "steps": [
+      "Forma una masa con la harina, el azúcar, la mantequilla, la miel, los huevos y el polvo de hornear.",
+      "Divídela en 8 porciones y estira cada una hasta formar una lámina fina.",
+      "Hornea cada lámina a 180 °C de 5 a 7 minutos.",
+      "Bate la crema de leche con la crema agria.",
+      "Alterna las láminas horneadas con capas de crema.",
+      "Refrigera durante al menos 4 horas antes de servir."
+    ],
+    "tags": [
+      "dulce",
+      "tradicional",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "17": {
+    "name": "Brownies de chocolate",
+    "ingredients": [
+      "200 g de chocolate negro",
+      "150 g de mantequilla",
+      "200 g de azúcar",
+      "3 huevos",
+      "100 g de harina de trigo",
+      "1 cucharadita de extracto de vainilla",
+      "una pizca de sal"
+    ],
+    "steps": [
+      "Precalienta el horno a 180 °C.",
+      "Derrite el chocolate y la mantequilla al baño María.",
+      "Bate los huevos con el azúcar hasta que estén espumosos.",
+      "Incorpora la mezcla de chocolate, la harina, la vainilla y la sal.",
+      "Hornea de 25 a 30 minutos. El centro debe quedar húmedo."
+    ],
+    "tags": [
+      "dulce",
+      "chocolate",
+      "rápido",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "18": {
+    "name": "Pan casero",
+    "ingredients": [
+      "500 g de harina de trigo",
+      "300 ml de agua tibia",
+      "1 cubo de levadura fresca (42 g)",
+      "1 cucharadita de azúcar",
+      "1 cucharadita de sal",
+      "2 cucharadas de aceite"
+    ],
+    "steps": [
+      "Mezcla la levadura con el azúcar y un poco de agua y deja reposar durante 10 minutos.",
+      "Mezcla la harina, la sal, la levadura activada, el aceite y el agua.",
+      "Amasa y deja que la masa suba durante 1 hora.",
+      "Pásala a un molde y deja que suba otros 30 minutos.",
+      "Hornea a 200 °C de 40 a 45 minutos."
+    ],
+    "tags": [
+      "panadería",
+      "tradicional",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "19": {
+    "name": "Pizza margarita",
+    "ingredients": [
+      "500 g de harina de trigo",
+      "300 ml de agua tibia",
+      "1 cubo de levadura fresca",
+      "1 cucharadita de sal",
+      "2 cucharadas de aceite de oliva",
+      "200 ml de salsa de tomate",
+      "200 g de mozzarella",
+      "albahaca fresca"
+    ],
+    "steps": [
+      "Amasa la harina con el agua, la levadura, la sal y el aceite de oliva.",
+      "Deja que la masa suba durante 1 hora.",
+      "Estírala hasta formar un disco fino.",
+      "Cubre con la salsa y distribuye la mozzarella por encima.",
+      "Hornea a 250 °C de 12 a 15 minutos.",
+      "Decora con albahaca."
+    ],
+    "tags": [
+      "cocina italiana",
+      "rápido",
+      "primavera",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "20": {
+    "name": "Sopa de frijoles",
+    "ingredients": [
+      "300 g de frijoles secos",
+      "1 cebolla",
+      "2 zanahorias",
+      "1 raíz de perejil",
+      "2 dientes de ajo",
+      "sal, pimienta y mejorana",
+      "200 ml de crema de leche",
+      "1 cucharada de harina de trigo"
+    ],
+    "steps": [
+      "Deja los frijoles en remojo desde el día anterior.",
+      "Cuécelos hasta que estén tiernos, aproximadamente 1 hora.",
+      "Sofríe la cebolla y añade las verduras cortadas en cubos.",
+      "Incorpora las verduras a los frijoles y sazona.",
+      "Mezcla la crema con la harina y añádela para espesar la sopa."
+    ],
+    "tags": [
+      "saciante",
+      "tradicional",
+      "otoño",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "21": {
+    "name": "Tostadas con aguacate",
+    "ingredients": [
+      "2 rebanadas de pan",
+      "1 aguacate maduro",
+      "jugo de limón",
+      "sal y pimienta",
+      "chile en hojuelas"
+    ],
+    "steps": [
+      "Tuesta el pan hasta que esté dorado.",
+      "Machaca el aguacate con jugo de limón, sal y pimienta.",
+      "Unta el pan con el aguacate.",
+      "Espolvorea con chile en hojuelas."
+    ],
+    "tags": [
+      "rápido",
+      "desayuno",
+      "saludable",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "22": {
+    "name": "Batido de frutas en tazón",
+    "ingredients": [
+      "1 banana",
+      "un puñado de fruta congelada",
+      "200 ml de bebida de almendras",
+      "granola",
+      "fruta fresca",
+      "semillas de chía"
+    ],
+    "steps": [
+      "Tritura la banana, la fruta congelada y la bebida de almendras hasta obtener una mezcla homogénea.",
+      "Vierte en un tazón.",
+      "Decora con granola, fruta fresca y semillas de chía."
+    ],
+    "tags": [
+      "desayuno",
+      "saludable",
+      "rápido",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "23": {
+    "name": "Chocolate caliente",
+    "ingredients": [
+      "500 ml de leche",
+      "100 g de chocolate negro",
+      "1 cucharada de cacao en polvo",
+      "1 cucharada de azúcar",
+      "crema batida"
+    ],
+    "steps": [
+      "Calienta la leche en una olla.",
+      "Añade el chocolate, el cacao y el azúcar.",
+      "Remueve hasta que el chocolate se derrita.",
+      "Reparte en tazas y decora con crema batida."
+    ],
+    "tags": [
+      "bebida",
+      "dulce",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "24": {
+    "name": "Limonada de flor de saúco",
+    "ingredients": [
+      "500 ml de jarabe de flor de saúco",
+      "1 l de agua con gas",
+      "1 limón",
+      "1 lima",
+      "hojas de menta",
+      "cubos de hielo"
+    ],
+    "steps": [
+      "Mezcla el jarabe con el agua con gas.",
+      "Añade el limón y la lima cortados en rodajas.",
+      "Agrega la menta y el hielo."
+    ],
+    "tags": [
+      "bebida",
+      "refrescante",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "25": {
+    "name": "Papas al horno con romero",
+    "ingredients": [
+      "800 g de papas",
+      "4 cucharadas de aceite de oliva",
+      "3 ramitas de romero",
+      "3 dientes de ajo",
+      "sal, pimienta y alcaravea"
+    ],
+    "steps": [
+      "Corta las papas en gajos sin pelarlas.",
+      "Mézclalas con el aceite de oliva, el romero, el ajo, la sal y la pimienta.",
+      "Extiende en una bandeja y hornea de 30 a 35 minutos a 200 °C."
+    ],
+    "tags": [
+      "fácil",
+      "guarnición",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "26": {
+    "name": "Risotto de pollo y guisantes",
+    "ingredients": [
+      "300 g de arroz arborio",
+      "2 pechugas de pollo",
+      "1 cebolla",
+      "150 g de guisantes",
+      "1 l de caldo",
+      "50 g de queso parmesano",
+      "sal y pimienta"
+    ],
+    "steps": [
+      "Corta el pollo en trozos, dóralo y resérvalo.",
+      "Sofríe la cebolla y añade el arroz.",
+      "Agrega el caldo poco a poco sin dejar de remover.",
+      "Después de 15 minutos, añade los guisantes y el pollo y ajusta la sazón.",
+      "Incorpora el parmesano."
+    ],
+    "tags": [
+      "rápido",
+      "arroz",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "27": {
+    "name": "Risotto de espinacas con huevo",
+    "ingredients": [
+      "300 g de arroz arborio",
+      "200 g de espinacas frescas",
+      "2 huevos",
+      "1 cebolla",
+      "750 ml de caldo",
+      "50 g de queso parmesano",
+      "sal y pimienta"
+    ],
+    "steps": [
+      "Sofríe la cebolla y añade el arroz.",
+      "Incorpora el caldo poco a poco.",
+      "Cuando el arroz esté casi listo, añade las espinacas.",
+      "Fríe los huevos.",
+      "Sirve el risotto con un huevo encima."
+    ],
+    "tags": [
+      "vegetariano",
+      "rápido",
+      "primavera",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "28": {
+    "name": "Muslos de pollo al horno con verduras",
+    "ingredients": [
+      "4 muslos de pollo",
+      "3 zanahorias",
+      "2 papas",
+      "1 calabacín",
+      "1 cebolla",
+      "4 dientes de ajo",
+      "aceite, sal, pimienta y romero"
+    ],
+    "steps": [
+      "Corta las verduras en cubos.",
+      "Mézclalas con el aceite y las especias en una bandeja.",
+      "Sala los muslos y colócalos sobre las verduras.",
+      "Hornea a 200 °C de 40 a 45 minutos."
+    ],
+    "tags": [
+      "fácil",
+      "horneado",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "29": {
+    "name": "Espaguetis a la boloñesa",
+    "ingredients": [
+      "500 g de espaguetis",
+      "300 g de carne molida",
+      "1 cebolla",
+      "2 dientes de ajo",
+      "400 g de puré de tomate",
+      "1 zanahoria",
+      "sal, pimienta y orégano"
+    ],
+    "steps": [
+      "Sofríe la cebolla y el ajo y agrega la carne.",
+      "Añade la zanahoria rallada y el puré de tomate.",
+      "Cocina a fuego lento durante 20 minutos y ajusta la sazón.",
+      "Cuece los espaguetis y mézclalos con la salsa."
+    ],
+    "tags": [
+      "cocina italiana",
+      "carne",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "30": {
+    "name": "Pollo al pimentón",
+    "ingredients": [
+      "4 muslos de pollo",
+      "2 cebollas",
+      "2 cucharadas de pimentón molido",
+      "200 ml de crema de leche",
+      "sal y pimienta"
+    ],
+    "steps": [
+      "Sofríe las cebollas hasta que estén transparentes.",
+      "Añade el pollo y dóralo.",
+      "Espolvorea con pimentón, añade un poco de agua y cocina a fuego lento durante 30 minutos.",
+      "Agrega la crema y ajusta la sazón."
+    ],
+    "tags": [
+      "cocina eslovaca",
+      "rápido",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "31": {
+    "name": "Pimientos rellenos de carne y arroz",
+    "ingredients": [
+      "6 pimientos grandes",
+      "300 g de carne molida",
+      "100 g de arroz",
+      "1 cebolla",
+      "500 ml de tomate triturado",
+      "sal, pimienta, alcaravea y crema agria"
+    ],
+    "steps": [
+      "Cuece el arroz hasta que esté a medio hacer.",
+      "Mézclalo con la carne, la cebolla y las especias.",
+      "Rellena los pimientos con la mezcla.",
+      "Cubre con el tomate triturado y cocina a fuego lento durante 35 minutos.",
+      "Sirve con crema agria."
+    ],
+    "tags": [
+      "cocina eslovaca",
+      "saciante",
+      "verano",
+      "otoño"
+    ],
+    "notes": ""
+  },
+  "32": {
+    "name": "Lasaña de carne",
+    "ingredients": [
+      "12 láminas de lasaña",
+      "400 g de carne molida",
+      "1 cebolla",
+      "3 dientes de ajo",
+      "500 ml de salsa de tomate",
+      "500 ml de salsa bechamel",
+      "200 g de mozzarella",
+      "sal, pimienta y orégano"
+    ],
+    "steps": [
+      "Sofríe la cebolla, el ajo y la carne.",
+      "Añade la salsa de tomate y cocina a fuego lento durante 10 minutos.",
+      "Alterna capas de pasta, carne, bechamel y queso.",
+      "Hornea a 180 °C durante 30 minutos."
+    ],
+    "tags": [
+      "cocina italiana",
+      "al horno",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "33": {
+    "name": "Papas al horno con carne molida",
+    "ingredients": [
+      "600 g de papas",
+      "300 g de carne molida",
+      "1 cebolla",
+      "200 ml de crema de leche",
+      "100 g de queso",
+      "sal, pimienta y mejorana"
+    ],
+    "steps": [
+      "Corta las papas en rodajas.",
+      "Sofríe la carne con la cebolla.",
+      "Coloca en una fuente una capa de papas, la carne y el resto de las papas.",
+      "Vierte la crema por encima y espolvorea con queso.",
+      "Hornea a 180 °C de 35 a 40 minutos."
+    ],
+    "tags": [
+      "saciante",
+      "al horno",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "34": {
+    "name": "Pastel de arroz con leche",
+    "ingredients": [
+      "200 g de arroz",
+      "500 ml de leche",
+      "2 huevos",
+      "3 cucharadas de azúcar",
+      "1 sobre de azúcar avainillado",
+      "un puñado de pasas",
+      "mantequilla"
+    ],
+    "steps": [
+      "Cuece el arroz en la leche hasta que esté tierno.",
+      "Mézclalo con los huevos, el azúcar y las pasas.",
+      "Vierte la mezcla en un molde engrasado.",
+      "Hornea a 180 °C durante 25 minutos."
+    ],
+    "tags": [
+      "dulce",
+      "al horno",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "35": {
+    "name": "Pollo asado con verduras",
+    "ingredients": [
+      "1 pollo entero",
+      "4 zanahorias",
+      "3 papas",
+      "2 cebollas",
+      "4 dientes de ajo",
+      "aceite, sal, pimienta y romero"
+    ],
+    "steps": [
+      "Sala el pollo.",
+      "Corta las verduras y distribúyelas en una bandeja.",
+      "Coloca el pollo sobre las verduras y úntalo con aceite.",
+      "Hornea a 190 °C de 55 a 60 minutos."
+    ],
+    "tags": [
+      "cocina eslovaca",
+      "al horno",
+      "domingo",
+      "otoño",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "36": {
+    "name": "Sopa de lentejas rojas",
+    "ingredients": [
+      "300 g de lentejas rojas",
+      "1 cebolla",
+      "2 zanahorias",
+      "2 dientes de ajo",
+      "1 l de caldo de verduras",
+      "sal, pimienta y mejorana",
+      "jugo de limón"
+    ],
+    "steps": [
+      "Sofríe la cebolla y el ajo.",
+      "Añade las zanahorias cortadas en cubos.",
+      "Agrega las lentejas y vierte el caldo.",
+      "Cocina durante 20 minutos, hasta que las lentejas estén tiernas.",
+      "Sazona con sal, pimienta y jugo de limón."
+    ],
+    "tags": [
+      "saludable",
+      "rápido",
+      "vegano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "37": {
+    "name": "Crema de calabaza",
+    "ingredients": [
+      "500 g de calabaza hokkaido",
+      "1 cebolla",
+      "2 dientes de ajo",
+      "400 ml de leche de coco",
+      "200 ml de caldo",
+      "sal, pimienta, jengibre y semillas de calabaza"
+    ],
+    "steps": [
+      "Corta la calabaza en cubos sin pelarla.",
+      "Sofríe la cebolla y el ajo.",
+      "Añade la calabaza, el jengibre y el caldo.",
+      "Cocina durante 20 minutos, hasta que la calabaza esté tierna.",
+      "Tritura, añade la leche de coco y ajusta la sazón."
+    ],
+    "tags": [
+      "saludable",
+      "vegano",
+      "otoño",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "38": {
+    "name": "Crema de brócoli",
+    "ingredients": [
+      "1 brócoli",
+      "1 cebolla",
+      "2 dientes de ajo",
+      "500 ml de caldo",
+      "200 ml de crema de leche",
+      "sal, pimienta y nuez moscada"
+    ],
+    "steps": [
+      "Separa el brócoli en ramitos.",
+      "Sofríe la cebolla y el ajo.",
+      "Añade el brócoli y el caldo y cocina durante 15 minutos.",
+      "Tritura, añade la crema y ajusta la sazón."
+    ],
+    "tags": [
+      "saludable",
+      "rápido",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "39": {
+    "name": "Crema de calabacín",
+    "ingredients": [
+      "2 calabacines",
+      "1 cebolla",
+      "2 dientes de ajo",
+      "500 ml de caldo",
+      "200 ml de crema de leche",
+      "sal, pimienta y albahaca"
+    ],
+    "steps": [
+      "Corta los calabacines en cubos.",
+      "Sofríe la cebolla y el ajo.",
+      "Añade los calabacines y el caldo y cocina durante 15 minutos.",
+      "Tritura, añade la crema y ajusta la sazón."
+    ],
+    "tags": [
+      "rápido",
+      "veraniego",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "40": {
+    "name": "Gazpacho",
+    "ingredients": [
+      "6 tomates",
+      "1 pepino",
+      "1 pimiento rojo",
+      "1 diente de ajo",
+      "3 cucharadas de aceite de oliva",
+      "2 cucharadas de vinagre de vino tinto",
+      "sal y pimienta"
+    ],
+    "steps": [
+      "Trocea todas las verduras.",
+      "Tritura con el aceite y el vinagre hasta obtener una mezcla homogénea.",
+      "Ajusta la sazón y refrigera durante 1 hora."
+    ],
+    "tags": [
+      "veraniego",
+      "frío",
+      "vegano",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "41": {
+    "name": "Ensalada griega",
+    "ingredients": [
+      "3 tomates",
+      "1 pepino",
+      "1 cebolla morada",
+      "200 g de queso feta",
+      "aceitunas negras",
+      "aceite de oliva",
+      "orégano"
+    ],
+    "steps": [
+      "Corta las verduras en cubos.",
+      "Añade las aceitunas y el queso feta cortado en cubos.",
+      "Rocía con aceite de oliva y espolvorea con orégano."
+    ],
+    "tags": [
+      "rápido",
+      "saludable",
+      "veraniego",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "42": {
+    "name": "Ensalada de quinua y aguacate",
+    "ingredients": [
+      "200 g de quinua",
+      "1 aguacate",
+      "1 pepino",
+      "1 pimiento rojo",
+      "100 g de tomates cherry",
+      "jugo de limón",
+      "aceite de oliva, sal y pimienta"
+    ],
+    "steps": [
+      "Cuece la quinua según las instrucciones del envase.",
+      "Corta las verduras en cubos.",
+      "Mezcla con la quinua y rocía con jugo de limón y aceite de oliva."
+    ],
+    "tags": [
+      "saludable",
+      "vegano",
+      "sin gluten",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "43": {
+    "name": "Falafel al horno",
+    "ingredients": [
+      "400 g de garbanzos en conserva",
+      "1 cebolla",
+      "3 dientes de ajo",
+      "un puñado de perejil",
+      "1 cucharadita de comino",
+      "1 cucharadita de cilantro",
+      "2 cucharadas de harina",
+      "sal y pimienta"
+    ],
+    "steps": [
+      "Escurre los garbanzos.",
+      "Tritúralos con la cebolla, el ajo, las hierbas y las especias.",
+      "Agrega la harina y forma bolitas.",
+      "Hornea a 200 °C de 20 a 25 minutos."
+    ],
+    "tags": [
+      "vegano",
+      "saludable",
+      "al horno",
+      "primavera",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "44": {
+    "name": "Hummus",
+    "ingredients": [
+      "400 g de garbanzos",
+      "2 cucharadas de tahini",
+      "2 cucharadas de aceite de oliva",
+      "1 limón",
+      "1 diente de ajo",
+      "sal y alcaravea"
+    ],
+    "steps": [
+      "Escurre los garbanzos.",
+      "Tritúralos con el tahini, el aceite de oliva, el jugo de limón y el ajo.",
+      "Sazona con sal y alcaravea."
+    ],
+    "tags": [
+      "vegano",
+      "rápido",
+      "para untar",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "45": {
+    "name": "Ensalada de atún",
+    "ingredients": [
+      "1 lata de atún",
+      "2 huevos duros",
+      "1 cebolla morada",
+      "2 cucharadas de mayonesa",
+      "1 cucharada de jugo de limón",
+      "sal y pimienta"
+    ],
+    "steps": [
+      "Escurre el atún y desmenúzalo con un tenedor.",
+      "Pica finamente los huevos.",
+      "Mezcla todo con la cebolla, la mayonesa y el jugo de limón."
+    ],
+    "tags": [
+      "rápido",
+      "fácil",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "46": {
+    "name": "Verduras asadas con queso feta",
+    "ingredients": [
+      "1 calabacín",
+      "1 berenjena",
+      "1 pimiento rojo",
+      "200 g de tomates cherry",
+      "200 g de queso feta",
+      "aceite de oliva, sal, pimienta y orégano"
+    ],
+    "steps": [
+      "Corta las verduras en cubos.",
+      "Mézclalas con aceite y especias en una bandeja.",
+      "Coloca el queso feta sobre las verduras.",
+      "Hornea a 200 °C de 25 a 30 minutos."
+    ],
+    "tags": [
+      "vegetariano",
+      "al horno",
+      "fácil",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "47": {
+    "name": "Sopa de garbanzos",
+    "ingredients": [
+      "400 g de garbanzos",
+      "1 cebolla",
+      "2 zanahorias",
+      "2 dientes de ajo",
+      "1 l de caldo de verduras",
+      "alcaravea, sal y pimienta",
+      "jugo de limón"
+    ],
+    "steps": [
+      "Sofríe la cebolla y el ajo.",
+      "Agrega las zanahorias, los garbanzos y el caldo.",
+      "Cocina durante 15 minutos, ajusta la sazón y añade el jugo de limón."
+    ],
+    "tags": [
+      "vegano",
+      "saludable",
+      "saciante",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "48": {
+    "name": "Hamburguesas caseras",
+    "ingredients": [
+      "500 g de carne molida",
+      "4 panes para hamburguesa",
+      "1 cebolla",
+      "hojas de lechuga",
+      "2 tomates",
+      "queso cheddar",
+      "sal, pimienta, mostaza y kétchup"
+    ],
+    "steps": [
+      "Sala la carne y forma las hamburguesas.",
+      "Cocínalas en una sartén de 4 a 5 minutos por cada lado.",
+      "Tuesta los panes y rellénalos con las hamburguesas y los demás ingredientes."
+    ],
+    "tags": [
+      "carne",
+      "rápido",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "49": {
+    "name": "Crepas de espinacas y ricotta",
+    "ingredients": [
+      "250 g de harina de trigo",
+      "2 huevos",
+      "300 ml de leche",
+      "200 g de espinacas",
+      "200 g de ricotta",
+      "50 g de queso parmesano",
+      "sal y pimienta"
+    ],
+    "steps": [
+      "Mezcla la harina, los huevos y la leche para preparar la masa.",
+      "Cocina las espinacas en una sartén hasta que se ablanden.",
+      "Mézclalas con la ricotta y el parmesano.",
+      "Rellena las crepas y enróllalas."
+    ],
+    "tags": [
+      "vegetariano",
+      "primavera",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "50": {
+    "name": "Risotto de hongos",
+    "ingredients": [
+      "300 g de arroz arborio",
+      "300 g de hongos",
+      "1 cebolla",
+      "2 dientes de ajo",
+      "750 ml de caldo",
+      "50 g de queso parmesano",
+      "sal, pimienta y tomillo"
+    ],
+    "steps": [
+      "Saltea los hongos y resérvalos.",
+      "Sofríe la cebolla y el ajo y agrega el arroz.",
+      "Incorpora el caldo poco a poco.",
+      "Añade los hongos y el parmesano."
+    ],
+    "tags": [
+      "vegetariano",
+      "cocina italiana",
+      "otoño",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "51": {
+    "name": "Crema de maíz",
+    "ingredients": [
+      "400 g de maíz",
+      "1 cebolla",
+      "2 papas",
+      "500 ml de caldo",
+      "200 ml de crema de leche",
+      "sal y pimienta"
+    ],
+    "steps": [
+      "Sofríe la cebolla.",
+      "Añade las papas en cubos y el caldo.",
+      "Cocina durante 15 minutos y agrega el maíz.",
+      "Tritura, añade la crema y ajusta la sazón."
+    ],
+    "tags": [
+      "rápido",
+      "fácil",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "52": {
+    "name": "Queso hermelín a la parrilla",
+    "ingredients": [
+      "2 quesos hermelín",
+      "4 lonchas de panceta",
+      "salsa de arándanos rojos",
+      "pimentón"
+    ],
+    "steps": [
+      "Envuelve los quesos con las lonchas de panceta.",
+      "Cocina a la parrilla de 4 a 5 minutos por cada lado.",
+      "Sirve con salsa de arándanos rojos."
+    ],
+    "tags": [
+      "cocina eslovaca",
+      "rápido",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "53": {
+    "name": "Filetes de cerdo",
+    "ingredients": [
+      "4 filetes de cerdo",
+      "2 dientes de ajo",
+      "sal, pimienta y alcaravea",
+      "aceite",
+      "1 cebolla"
+    ],
+    "steps": [
+      "Aplana los filetes con un mazo y sálalos.",
+      "Dóralos en aceite por ambos lados.",
+      "Añade la cebolla y el ajo y cocina a fuego lento durante 10 minutos."
+    ],
+    "tags": [
+      "rápido",
+      "carne",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "54": {
+    "name": "Batatas al horno",
+    "ingredients": [
+      "4 batatas",
+      "aceite de oliva",
+      "sal, pimienta y romero"
+    ],
+    "steps": [
+      "Corta las batatas en gajos.",
+      "Mézclalas con el aceite y las especias.",
+      "Hornea a 200 °C de 30 a 35 minutos."
+    ],
+    "tags": [
+      "saludable",
+      "guarnición",
+      "otoño",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "55": {
+    "name": "Strudel de manzana",
+    "ingredients": [
+      "1 lámina de hojaldre",
+      "4 manzanas",
+      "2 cucharadas de azúcar",
+      "1 cucharadita de canela",
+      "un puñado de pasas",
+      "pan rallado",
+      "mantequilla"
+    ],
+    "steps": [
+      "Ralla las manzanas y mézclalas con el azúcar y la canela.",
+      "Espolvorea el hojaldre con pan rallado y distribuye el relleno por encima.",
+      "Enrolla la masa y úntala con mantequilla.",
+      "Hornea a 180 °C durante 30 minutos."
+    ],
+    "tags": [
+      "dulce",
+      "al horno",
+      "tradicional",
+      "otoño"
+    ],
+    "notes": ""
+  },
+  "56": {
+    "name": "Cuernitos de canela",
+    "ingredients": [
+      "500 g de harina de trigo",
+      "250 ml de leche",
+      "1 cubo de levadura fresca",
+      "80 g de azúcar",
+      "80 g de mantequilla",
+      "1 huevo",
+      "2 cucharaditas de canela",
+      "una pizca de sal"
+    ],
+    "steps": [
+      "Amasa y deja que la masa suba durante 1 hora.",
+      "Estira la masa, úntala con mantequilla y espolvorea con azúcar y canela.",
+      "Enrolla y corta en porciones para formar los cuernitos.",
+      "Hornea a 180 °C de 20 a 25 minutos."
+    ],
+    "tags": [
+      "panadería",
+      "dulce",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "57": {
+    "name": "Granola casera",
+    "ingredients": [
+      "300 g de hojuelas de avena",
+      "100 g de frutos secos",
+      "50 g de miel",
+      "50 g de mantequilla",
+      "100 g de fruta deshidratada",
+      "1 cucharadita de canela"
+    ],
+    "steps": [
+      "Mezcla la avena con los frutos secos y la canela.",
+      "Derrite la miel con la mantequilla y vierte sobre los ingredientes secos.",
+      "Extiende la mezcla en una bandeja y hornea a 160 °C de 20 a 25 minutos."
+    ],
+    "tags": [
+      "desayuno",
+      "saludable",
+      "otoño"
+    ],
+    "notes": ""
+  },
+  "58": {
+    "name": "Tomates rellenos de ricotta",
+    "ingredients": [
+      "8 tomates",
+      "200 g de ricotta",
+      "2 cucharadas de albahaca",
+      "1 diente de ajo",
+      "sal, pimienta y aceite de oliva"
+    ],
+    "steps": [
+      "Corta la parte superior de los tomates y vacíalos.",
+      "Mezcla la ricotta con la albahaca, el ajo y las especias.",
+      "Rellena los tomates con la mezcla.",
+      "Hornea a 180 °C durante 15 minutos."
+    ],
+    "tags": [
+      "vegetariano",
+      "entrada",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "59": {
+    "name": "Halloumi a la parrilla",
+    "ingredients": [
+      "200 g de queso halloumi",
+      "aceite de oliva",
+      "limón",
+      "orégano"
+    ],
+    "steps": [
+      "Corta el queso en rebanadas.",
+      "Cocina a la parrilla de 2 a 3 minutos por cada lado.",
+      "Rocía con jugo de limón y espolvorea con orégano."
+    ],
+    "tags": [
+      "rápido",
+      "vegetariano",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "60": {
+    "name": "Compota de manzana en trozos",
+    "ingredients": [
+      "6 manzanas",
+      "3 cucharadas de azúcar",
+      "1 l de agua",
+      "1 rama de canela",
+      "3 clavos de olor"
+    ],
+    "steps": [
+      "Pela y corta las manzanas.",
+      "Hierve el agua con el azúcar y las especias.",
+      "Añade las manzanas y cocina durante 15 minutos.",
+      "Deja enfriar."
+    ],
+    "tags": [
+      "dulce",
+      "fácil",
+      "tradicional",
+      "otoño"
+    ],
+    "notes": ""
+  },
+  "61": {
+    "name": "Mantequilla de hierbas",
+    "ingredients": [
+      "100 g de mantequilla",
+      "2 dientes de ajo",
+      "hierbas aromáticas (cebollino y perejil)",
+      "sal y pimienta"
+    ],
+    "steps": [
+      "Deja que la mantequilla se ablande.",
+      "Mézclala con el ajo machacado y las hierbas picadas.",
+      "Ajusta la sazón y refrigera hasta que esté firme."
+    ],
+    "tags": [
+      "rápido",
+      "para untar",
+      "primavera",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "62": {
+    "name": "Remolachas asadas con queso de cabra",
+    "ingredients": [
+      "4 remolachas",
+      "100 g de queso de cabra",
+      "nueces",
+      "aceite de oliva, sal, pimienta y vinagre balsámico"
+    ],
+    "steps": [
+      "Envuelve las remolachas en papel de aluminio.",
+      "Hornea a 200 °C durante 40 minutos.",
+      "Deja enfriar y pela las remolachas.",
+      "Córtalas en rodajas y reparte por encima el queso y las nueces."
+    ],
+    "tags": [
+      "vegetariano",
+      "al horno",
+      "verano",
+      "otoño"
+    ],
+    "notes": ""
+  },
+  "63": {
+    "name": "Ensalada de pollo a la parrilla",
+    "ingredients": [
+      "2 pechugas de pollo",
+      "mezcla de hojas verdes",
+      "100 g de tomates cherry",
+      "1 pepino",
+      "aguacate",
+      "aceite de oliva, limón y sal"
+    ],
+    "steps": [
+      "Sala las pechugas y cocínalas a la parrilla de 5 a 6 minutos por cada lado.",
+      "Corta las verduras y el aguacate.",
+      "Mezcla con el pollo en trozos.",
+      "Rocía con aceite de oliva y jugo de limón."
+    ],
+    "tags": [
+      "rápido",
+      "saludable",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "64": {
+    "name": "Papas fritas al horno",
+    "ingredients": [
+      "600 g de papas",
+      "aceite",
+      "sal, pimienta y pimentón"
+    ],
+    "steps": [
+      "Corta las papas en bastones.",
+      "Mézclalas con el aceite y las especias.",
+      "Hornea a 220 °C de 25 a 30 minutos."
+    ],
+    "tags": [
+      "rápido",
+      "guarnición",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "65": {
+    "name": "Mousse de chocolate",
+    "ingredients": [
+      "200 g de chocolate negro",
+      "3 huevos",
+      "2 cucharadas de azúcar",
+      "200 ml de crema de leche para batir"
+    ],
+    "steps": [
+      "Derrite el chocolate al baño María.",
+      "Separa las claras de las yemas.",
+      "Bate las claras con el azúcar a punto de nieve firme.",
+      "Incorpora el chocolate y la crema batida con movimientos envolventes.",
+      "Refrigera hasta que la mousse esté firme."
+    ],
+    "tags": [
+      "dulce",
+      "frío",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "66": {
+    "name": "Puré de manzana",
+    "ingredients": [
+      "4 manzanas",
+      "un poco de agua"
+    ],
+    "steps": [
+      "Pela las manzanas y córtalas en cubos.",
+      "Ponlas en una olla con un poco de agua.",
+      "Cocina a fuego lento de 10 a 15 minutos, hasta que estén tiernas.",
+      "Tritura hasta obtener un puré suave."
+    ],
+    "tags": [
+      "a partir de 6 meses",
+      "para bebés",
+      "primeras comidas",
+      "otoño"
+    ],
+    "notes": ""
+  },
+  "67": {
+    "name": "Puré de zanahoria",
+    "ingredients": [
+      "4 zanahorias",
+      "un poco de agua",
+      "una gota de aceite de oliva"
+    ],
+    "steps": [
+      "Pela las zanahorias y córtalas en rodajas.",
+      "Cuécelas en poca agua durante 15 minutos.",
+      "Tritura con el agua de cocción y el aceite."
+    ],
+    "tags": [
+      "a partir de 6 meses",
+      "para bebés",
+      "primeras comidas",
+      "otoño",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "68": {
+    "name": "Puré de calabaza",
+    "ingredients": [
+      "300 g de calabaza",
+      "un poco de agua"
+    ],
+    "steps": [
+      "Corta la calabaza en cubos.",
+      "Cocina a fuego lento con poca agua de 15 a 20 minutos.",
+      "Tritura hasta obtener un puré suave."
+    ],
+    "tags": [
+      "a partir de 6 meses",
+      "para bebés",
+      "primeras comidas",
+      "otoño"
+    ],
+    "notes": ""
+  },
+  "69": {
+    "name": "Puré de batata",
+    "ingredients": [
+      "2 batatas",
+      "un poco de agua"
+    ],
+    "steps": [
+      "Pela las batatas y córtalas en cubos.",
+      "Cuécelas en poca agua durante 15 minutos.",
+      "Tritura hasta obtener un puré suave."
+    ],
+    "tags": [
+      "a partir de 6 meses",
+      "para bebés",
+      "primeras comidas",
+      "otoño",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "70": {
+    "name": "Puré de banana",
+    "ingredients": [
+      "1 banana madura"
+    ],
+    "steps": [
+      "Machaca la banana con un tenedor hasta obtener un puré suave."
+    ],
+    "tags": [
+      "a partir de 6 meses",
+      "para bebés",
+      "primeras comidas",
+      "rápido",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "71": {
+    "name": "Puré de zanahoria, papa y guisantes",
+    "ingredients": [
+      "2 zanahorias",
+      "1 papa",
+      "un puñado de guisantes",
+      "un poco de agua",
+      "una gota de aceite"
+    ],
+    "steps": [
+      "Pela las zanahorias y la papa y córtalas en cubos.",
+      "Cuece las verduras en poca agua durante 20 minutos.",
+      "Agrega el aceite y tritura hasta obtener un puré suave."
+    ],
+    "tags": [
+      "a partir de 8 meses",
+      "para bebés",
+      "otoño",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "72": {
+    "name": "Puré de pollo con verduras",
+    "ingredients": [
+      "100 g de carne de pollo",
+      "1 zanahoria",
+      "1 papa",
+      "un poco de agua"
+    ],
+    "steps": [
+      "Corta el pollo y las verduras en cubos.",
+      "Cuece en agua de 20 a 25 minutos.",
+      "Tritura con el caldo de cocción hasta obtener un puré suave."
+    ],
+    "tags": [
+      "a partir de 8 meses",
+      "para bebés",
+      "carne",
+      "otoño",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "73": {
+    "name": "Panqueques de banana para niños a partir de 1 año",
+    "ingredients": [
+      "1 banana madura",
+      "1 huevo",
+      "2 cucharadas de hojuelas de avena",
+      "un poco de mantequilla"
+    ],
+    "steps": [
+      "Machaca la banana.",
+      "Mézclala con el huevo y las hojuelas de avena molidas.",
+      "Forma pequeños panqueques y dóralos por ambos lados."
+    ],
+    "tags": [
+      "a partir de 1 año",
+      "desayuno",
+      "dulce",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "74": {
+    "name": "Puré de papa y zanahoria",
+    "ingredients": [
+      "2 papas",
+      "1 zanahoria",
+      "un poco de mantequilla",
+      "un poco de leche",
+      "sal"
+    ],
+    "steps": [
+      "Pela y corta las verduras.",
+      "Cuécelas hasta que estén tiernas.",
+      "Machácalas con la mantequilla y la leche."
+    ],
+    "tags": [
+      "a partir de 1 año",
+      "guarnición",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "75": {
+    "name": "Zanahorias guisadas con guisantes",
+    "ingredients": [
+      "2 zanahorias",
+      "un puñado de guisantes",
+      "un poco de mantequilla",
+      "sal"
+    ],
+    "steps": [
+      "Corta las zanahorias.",
+      "Cocínalas a fuego lento con los guisantes durante 15 minutos.",
+      "Añade la mantequilla."
+    ],
+    "tags": [
+      "a partir de 1 año",
+      "verduras",
+      "otoño",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "76": {
+    "name": "Tortitas de pollo al vapor",
+    "ingredients": [
+      "200 g de pollo molido",
+      "1 huevo",
+      "2 cucharadas de pan rallado",
+      "1 zanahoria"
+    ],
+    "steps": [
+      "Mezcla la carne con el huevo, el pan rallado y la zanahoria.",
+      "Forma pequeñas tortitas con la mezcla.",
+      "Cocina al vapor durante 15 minutos."
+    ],
+    "tags": [
+      "a partir de 1 año",
+      "carne",
+      "otoño",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "77": {
+    "name": "Queso fresco para untar",
+    "ingredients": [
+      "200 g de queso fresco batido tipo quark",
+      "2 cucharadas de leche",
+      "sal"
+    ],
+    "steps": [
+      "Mezcla el queso con la leche hasta que quede cremoso.",
+      "Sazona al gusto."
+    ],
+    "tags": [
+      "a partir de 1 año",
+      "rápido",
+      "para untar",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "78": {
+    "name": "Pasta con salsa suave de verduras",
+    "ingredients": [
+      "200 g de pasta corta pequeña",
+      "4 tomates",
+      "1 zanahoria",
+      "1 cebolla",
+      "aceite de oliva"
+    ],
+    "steps": [
+      "Cuece la pasta.",
+      "Sofríe la cebolla y agrega la zanahoria y los tomates.",
+      "Cocina a fuego lento durante 10 minutos y tritura.",
+      "Mezcla la salsa con la pasta."
+    ],
+    "tags": [
+      "a partir de 1 año",
+      "pasta",
+      "verano",
+      "otoño"
+    ],
+    "notes": ""
+  },
+  "79": {
+    "name": "Postre de queso fresco con fruta",
+    "ingredients": [
+      "200 g de queso fresco tipo quark",
+      "2 cucharadas de yogur",
+      "1 cucharada de miel",
+      "fruta"
+    ],
+    "steps": [
+      "Mezcla el queso fresco con el yogur y la miel.",
+      "Decora con fruta."
+    ],
+    "tags": [
+      "a partir de 1 año",
+      "rápido",
+      "dulce",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "80": {
+    "name": "Bastones de pescado caseros",
+    "ingredients": [
+      "400 g de bacalao",
+      "1 huevo",
+      "100 g de pan rallado",
+      "sal"
+    ],
+    "steps": [
+      "Corta el pescado en tiras.",
+      "Pásalas por huevo y pan rallado.",
+      "Hornea a 200 °C durante 15 minutos."
+    ],
+    "tags": [
+      "a partir de 2 años",
+      "pescado",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "81": {
+    "name": "Nuggets de pollo al horno",
+    "ingredients": [
+      "300 g de pechuga de pollo",
+      "1 huevo",
+      "100 g de pan rallado",
+      "sal"
+    ],
+    "steps": [
+      "Corta el pollo en cubos.",
+      "Pasa los trozos por huevo y pan rallado.",
+      "Hornea a 200 °C durante 15 minutos."
+    ],
+    "tags": [
+      "a partir de 2 años",
+      "pollo",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "82": {
+    "name": "Brócoli al vapor con queso",
+    "ingredients": [
+      "1 brócoli",
+      "50 g de queso",
+      "mantequilla"
+    ],
+    "steps": [
+      "Separa el brócoli en ramitos.",
+      "Cocina al vapor de 8 a 10 minutos.",
+      "Espolvorea con queso."
+    ],
+    "tags": [
+      "a partir de 2 años",
+      "verduras",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "83": {
+    "name": "Pasta gratinada con queso",
+    "ingredients": [
+      "300 g de pasta",
+      "300 ml de crema de leche",
+      "200 g de queso",
+      "2 cucharadas de mantequilla"
+    ],
+    "steps": [
+      "Cuece la pasta.",
+      "Mézclala con la crema de leche y el queso.",
+      "Gratina a 180 °C durante 15 minutos."
+    ],
+    "tags": [
+      "a partir de 2 años",
+      "al horno",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "84": {
+    "name": "Minipizzas",
+    "ingredients": [
+      "4 panes pita",
+      "4 cucharadas de salsa de tomate",
+      "100 g de mozzarella"
+    ],
+    "steps": [
+      "Unta los panes pita con la salsa de tomate.",
+      "Espolvorea con queso.",
+      "Hornea a 200 °C durante 10 minutos."
+    ],
+    "tags": [
+      "a partir de 3 años",
+      "rápido",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "85": {
+    "name": "Pasta de huevo para untar",
+    "ingredients": [
+      "4 huevos",
+      "2 cucharadas de mantequilla",
+      "sal"
+    ],
+    "steps": [
+      "Cuece los huevos hasta que estén duros.",
+      "Rállalos y mézclalos con la mantequilla."
+    ],
+    "tags": [
+      "a partir de 3 años",
+      "rápido",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "86": {
+    "name": "Sémola con leche y fruta",
+    "ingredients": [
+      "500 ml de leche",
+      "4 cucharadas de sémola de trigo",
+      "2 cucharadas de azúcar",
+      "mantequilla"
+    ],
+    "steps": [
+      "Calienta la leche.",
+      "Añade la sémola en forma de lluvia sin dejar de remover.",
+      "Cocina durante 2 minutos y añade el azúcar y la mantequilla."
+    ],
+    "tags": [
+      "a partir de 1 año",
+      "desayuno",
+      "dulce",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "87": {
+    "name": "Avena con leche y fruta",
+    "ingredients": [
+      "50 g de hojuelas de avena",
+      "200 ml de leche",
+      "banana",
+      "fruta"
+    ],
+    "steps": [
+      "Vierte la leche sobre la avena y cocina durante 5 minutos.",
+      "Sirve con fruta."
+    ],
+    "tags": [
+      "a partir de 1 año",
+      "desayuno",
+      "saludable",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "88": {
+    "name": "Yogur con fruta",
+    "ingredients": [
+      "200 g de yogur natural",
+      "fruta",
+      "miel"
+    ],
+    "steps": [
+      "Pon el yogur en un tazón.",
+      "Añade la fruta y la miel."
+    ],
+    "tags": [
+      "a partir de 1 año",
+      "rápido",
+      "desayuno",
+      "verano",
+      "invierno"
+    ],
+    "notes": ""
+  },
+  "89": {
+    "name": "Batido verde",
+    "ingredients": [
+      "1 banana",
+      "un puñado de espinacas",
+      "1 manzana",
+      "200 ml de leche"
+    ],
+    "steps": [
+      "Tritura todos los ingredientes hasta obtener una mezcla homogénea."
+    ],
+    "tags": [
+      "a partir de 1 año",
+      "bebida",
+      "saludable",
+      "primavera",
+      "otoño"
+    ],
+    "notes": ""
+  },
+  "90": {
+    "name": "Puré de pera",
+    "ingredients": [
+      "2 peras maduras",
+      "un poco de agua"
+    ],
+    "steps": [
+      "Pela las peras y córtalas en cubos.",
+      "Ponlas en una olla con un poco de agua.",
+      "Cocina a fuego lento de 8 a 10 minutos, hasta que estén tiernas.",
+      "Tritura hasta obtener un puré suave."
+    ],
+    "tags": [
+      "a partir de 6 meses",
+      "para bebés",
+      "primeras comidas",
+      "otoño"
+    ],
+    "notes": ""
+  },
+  "91": {
+    "name": "Puré de brócoli",
+    "ingredients": [
+      "1 brócoli pequeño",
+      "un poco de agua"
+    ],
+    "steps": [
+      "Separa el brócoli en ramitos y lávalos bien.",
+      "Ponlos en una olla con un poco de agua.",
+      "Cocina durante 10 minutos, hasta que estén tiernos.",
+      "Tritura hasta obtener un puré suave."
+    ],
+    "tags": [
+      "a partir de 6 meses",
+      "para bebés",
+      "primeras comidas"
+    ],
+    "notes": ""
+  },
+  "92": {
+    "name": "Puré de calabacín",
+    "ingredients": [
+      "1 calabacín pequeño",
+      "un poco de agua"
+    ],
+    "steps": [
+      "Pela el calabacín y córtalo en rodajas.",
+      "Ponlo en una olla con un poco de agua.",
+      "Cocina a fuego lento durante 10 minutos, hasta que esté tierno.",
+      "Tritura hasta obtener un puré suave."
+    ],
+    "tags": [
+      "a partir de 6 meses",
+      "para bebés",
+      "primeras comidas",
+      "verano"
+    ],
+    "notes": ""
+  },
+  "93": {
+    "name": "Puré de ciruela",
+    "ingredients": [
+      "5 ciruelas maduras",
+      "un poco de agua"
+    ],
+    "steps": [
+      "Lava las ciruelas, córtalas por la mitad y retira los huesos.",
+      "Ponlas en una olla con un poco de agua.",
+      "Cocina a fuego lento durante 10 minutos, hasta que estén tiernas.",
+      "Tritura hasta obtener un puré suave y pásalo por un colador."
+    ],
+    "tags": [
+      "a partir de 6 meses",
+      "para bebés",
+      "primeras comidas",
+      "otoño"
+    ],
+    "notes": "Adecuado en caso de estreñimiento."
+  },
+  "94": {
+    "name": "Puré de coliflor",
+    "ingredients": [
+      "1/4 de coliflor",
+      "un poco de agua",
+      "una gota de aceite de oliva"
+    ],
+    "steps": [
+      "Separa la coliflor en ramitos y lávalos.",
+      "Ponlos en una olla con un poco de agua.",
+      "Cocina durante 12 minutos, hasta que estén tiernos.",
+      "Añade una gota de aceite y tritura hasta obtener un puré suave."
+    ],
+    "tags": [
+      "a partir de 6 meses",
+      "para bebés",
+      "primeras comidas"
+    ],
+    "notes": ""
+  },
+  "95": {
+    "name": "Puré de calabaza hokkaido",
+    "ingredients": [
+      "200 g de calabaza hokkaido",
+      "un poco de agua"
+    ],
+    "steps": [
+      "Lava la calabaza y córtala en trozos. La calabaza hokkaido no necesita pelarse.",
+      "Ponla en una olla con un poco de agua.",
+      "Cocina a fuego lento durante 15 minutos, hasta que esté tierna.",
+      "Tritura hasta obtener un puré suave."
+    ],
+    "tags": [
+      "a partir de 6 meses",
+      "para bebés",
+      "primeras comidas",
+      "otoño"
+    ],
+    "notes": "No hace falta pelar la calabaza hokkaido."
+  },
+  "96": {
+    "name": "Puré de pollo y zanahoria",
+    "ingredients": [
+      "50 g de carne de pollo",
+      "2 zanahorias",
+      "un poco de agua"
+    ],
+    "steps": [
+      "Cuece el pollo hasta que esté tierno.",
+      "Pela las zanahorias y córtalas en rodajas.",
+      "Cuécelas hasta que estén tiernas.",
+      "Tritura el pollo con las zanahorias hasta obtener un puré suave."
+    ],
+    "tags": [
+      "a partir de 8 meses",
+      "para bebés"
+    ],
+    "notes": ""
+  },
+  "97": {
+    "name": "Puré de salmón y batata",
+    "ingredients": [
+      "50 g de salmón",
+      "1 batata pequeña",
+      "un poco de agua"
+    ],
+    "steps": [
+      "Cocina el salmón al vapor.",
+      "Pela y corta la batata.",
+      "Cuécela hasta que esté tierna.",
+      "Tritura todo hasta obtener un puré suave."
+    ],
+    "tags": [
+      "a partir de 8 meses",
+      "para bebés"
+    ],
+    "notes": "Contiene ácidos grasos omega-3."
+  },
+  "98": {
+    "name": "Puré de carne de res y calabaza",
+    "ingredients": [
+      "50 g de carne de res",
+      "150 g de calabaza",
+      "un poco de agua"
+    ],
+    "steps": [
+      "Cuece la carne hasta que esté tierna.",
+      "Corta la calabaza en cubos y cuécela.",
+      "Tritura la carne con la calabaza hasta obtener un puré suave."
+    ],
+    "tags": [
+      "a partir de 8 meses",
+      "para bebés"
+    ],
+    "notes": ""
+  },
+  "99": {
+    "name": "Papilla de arroz con zanahoria y carne de res",
+    "ingredients": [
+      "30 g de arroz",
+      "1 zanahoria",
+      "40 g de carne de res",
+      "agua"
+    ],
+    "steps": [
+      "Cuece el arroz hasta que esté tierno.",
+      "Pela la zanahoria y cuécela.",
+      "Cuece la carne hasta que esté tierna.",
+      "Tritura todo hasta obtener una papilla suave."
+    ],
+    "tags": [
+      "a partir de 8 meses",
+      "para bebés"
+    ],
+    "notes": "Una comida más sustanciosa para bebés."
+  },
+  "100": {
+    "name": "Puré de guisantes con pavo",
+    "ingredients": [
+      "50 g de guisantes",
+      "40 g de carne de pavo",
+      "un poco de agua"
+    ],
+    "steps": [
+      "Cuece el pavo hasta que esté tierno.",
+      "Pon los guisantes en agua hirviendo durante 5 minutos.",
+      "Escúrrelos y tritúralos con la carne."
+    ],
+    "tags": [
+      "a partir de 8 meses",
+      "para bebés"
+    ],
+    "notes": ""
+  },
+  "101": {
+    "name": "Sopa de verduras con quinua",
+    "ingredients": [
+      "1 zanahoria",
+      "1 papa",
+      "2 cucharadas de quinua",
+      "agua",
+      "una gota de aceite"
+    ],
+    "steps": [
+      "Pela las verduras y córtalas en cubos.",
+      "Enjuaga la quinua con agua.",
+      "Cuece todo en agua durante 20 minutos.",
+      "Puedes dejar las verduras en trozos o triturar ligeramente la sopa."
+    ],
+    "tags": [
+      "a partir de 1 año",
+      "para bebés"
+    ],
+    "notes": ""
+  },
+  "102": {
+    "name": "Nuggets caseros de verduras",
+    "ingredients": [
+      "1 zanahoria",
+      "1 calabacín",
+      "1 huevo",
+      "2 cucharadas de pan rallado",
+      "sal"
+    ],
+    "steps": [
+      "Ralla las verduras con un rallador grueso.",
+      "Mézclalas con el huevo y el pan rallado.",
+      "Forma pequeños nuggets.",
+      "Hornea durante 15 minutos a 180 °C."
+    ],
+    "tags": [
+      "a partir de 1 año",
+      "para bebés"
+    ],
+    "notes": "Se pueden servir con una salsa de yogur."
+  }
+}
