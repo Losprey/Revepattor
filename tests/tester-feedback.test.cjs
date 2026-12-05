@@ -44,3 +44,12 @@ test('weekly grid names wrap rather than being clipped after two lines', () => {
   assert.match(block, /overflow-wrap:\s*anywhere/);
   assert.doesNotMatch(block, /line-clamp|overflow:\s*hidden/);
 });
+
+test('cooking steps use the overlay text color, not the general app theme', () => {
+  const layout = read('css/components.css');
+  const step = layout.match(/^\.cooking-step-text\s*\{([^}]+)\}/m)[1];
+  assert.match(step, /color:\s*var\(--cooking-text\)/);
+  assert.match(layout, /\.cooking-step-indicator\s*\{[^}]*color:\s*#C4BFB9/i);
+  assert.doesNotMatch(read('css/sections.css'), /\.cooking-step-text\s*\{[^}]*\bcolor\s*:/);
+  assert.match(read('css/base.css'), /--cooking-bg:\s*#0B0B0B;\s*--cooking-text:\s*#FFFFFF/i);
+});

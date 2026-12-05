@@ -671,7 +671,6 @@ body * { transition: background .35s ease, color .3s ease, border-color .3s ease
 /* ===== COOKING MODE V2 ===== */
 .cooking-header { display: flex; align-items: center; gap: .5rem; padding: .5rem 0; }
 .cooking-step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-gradient); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .85rem; flex-shrink: 0; }
-.cooking-step-text { flex: 1; font-size: .92rem; line-height: 1.5; color: var(--text); }
 .cooking-timer { display: flex; align-items: center; gap: .4rem; padding: .35rem .5rem; background: var(--section-bg); border-radius: var(--radius-sm); cursor: pointer; font-size: .82rem; color: var(--text2); }
 .cooking-timer.active { color: var(--primary); background: var(--primary-glow); }
 .cooking-progress { height: 3px; background: var(--border); border-radius: 3px; margin: .5rem 0; overflow: hidden; }

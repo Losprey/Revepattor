@@ -51,12 +51,12 @@ self.addEventListener('message', function(e) {
   }
 });
 
-var CACHE = 'mealnest-v91';
+var CACHE = 'mealnest-v92';
 const appShell = new URL('index.html', self.registration.scope).href;
 const PRECACHE = [
   appShell,
   'dist/app.min.js?v=28',
-  'dist/styles.min.css?v=21',
+  'dist/styles.min.css?v=22',
   'recipes-default.json',
   'images/recipes/93.jpg',
   'images/recipes/95.jpg',
