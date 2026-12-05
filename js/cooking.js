@@ -26,7 +26,9 @@ function renderCookingStep() {
     const node = document.getElementById('cooking-img');
     const image = getRecipeImageSource(r);
     const credit = image && renderRecipeImageCredit(r, image);
-    if (image) node.innerHTML = `<img src="${escAttr(image)}" alt="" decoding="async" onload="this.classList.add('loaded')" onerror="this.parentElement.querySelector('.online-recipe-photo-credit')?.remove();this.remove()">${credit ? '<span class="online-recipe-photo-credit">' + credit + '</span>' : ''}`;
+    const creditEl = document.getElementById('cooking-image-credit');
+    creditEl.innerHTML = credit || '';
+    if (image) node.innerHTML = `<img src="${escAttr(image)}" alt="" decoding="async" onload="this.classList.add('loaded')" onerror="document.getElementById('cooking-image-credit').replaceChildren();this.remove()">`;
   }
   document.getElementById('cooking-step-indicator').textContent = `${lang==='en'?'Step':'Krok'} ${cookingStep+1}/${total}`;
   document.getElementById('cooking-step-text').textContent = stps[cookingStep];
@@ -68,6 +70,7 @@ function closeCookingMode() {
   document.getElementById('cooking-mode').classList.remove('active');
   const photo = document.getElementById('cooking-img');
   photo.outerHTML = '<div id="cooking-img" class="cooking-img"></div>';
+  document.getElementById('cooking-image-credit').replaceChildren();
   stopTimer();
   stopVoice();
 }

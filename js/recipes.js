@@ -55,14 +55,12 @@ function render() {
 function renderRecipeCard(recipe, index) {
   const name = lang === 'en' && recipe.nameEn ? recipe.nameEn : recipe.name;
   const image = getRecipeImageSource(recipe);
-  const credit = image && renderRecipeImageCredit(recipe, image);
   const favoriteLabel = t('Obľúbené', 'Favorites') + ': ' + name;
   return `<div class="recipe-card" style="animation-delay:${Math.min(index, 8) * .035}s" data-id="${recipe.id}">
     <button type="button" class="fav-btn${recipe.favorite ? ' fav-active' : ''}" aria-label="${escAttr(favoriteLabel)}"
       aria-pressed="${!!recipe.favorite}" onclick="event.stopPropagation();toggleFav(${recipe.id})">${recipe.favorite ? '❤️' : '🤍'}</button>
     <div class="recipe-card-img" id="rcimg-${recipe.id}">
-      ${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="this.parentElement.querySelector('.online-recipe-photo-credit')?.remove();this.remove()" onload="this.classList.add('loaded')">` : ''}
-      ${credit ? `<span class="online-recipe-photo-credit" onclick="event.stopPropagation()">${credit}</span>` : ''}
+      ${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="this.remove()" onload="this.classList.add('loaded')">` : ''}
     </div>
     <div class="rc-info">
       <h3 class="rc-name">${esc(name)}</h3>

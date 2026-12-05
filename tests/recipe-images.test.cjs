@@ -62,3 +62,13 @@ test('recipes and cooking do not run online title-based photo search', () => {
       /(?:recipe-online-photos\.js|requestOnlineRecipePhoto|lookupOnlineRecipePhoto|api\.openverse\.org|wbsearchentities)/);
   }
 });
+
+test('photo credit is available in recipe detail and under the cooking image, never over the grid image', () => {
+  const root = path.join(__dirname, '..');
+  const read = p => fs.readFileSync(path.join(root,p),'utf8');
+  assert.match(read('index.html'), /id="cooking-img"[^>]*><\/div>\s+<div id="cooking-image-credit"/);
+  const recipes = read('js/recipes.js');
+  assert.doesNotMatch(recipes.slice(recipes.indexOf('function renderRecipeCard'), recipes.indexOf('let searchTimer;')), /renderRecipeImageCredit|photo-credit/);
+  assert.match(recipes, /id="recipe-image-credit"[^>]*>\${renderRecipeImageCredit/);
+  assert.match(read('js/cooking.js'), /creditEl\.innerHTML = credit \|\| ''/);
+});
