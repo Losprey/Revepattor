@@ -7,7 +7,7 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "background_color": "#0f0e0d",
-  "theme_color": "#dc2626",
+  "theme_color": "#faf5e9",
   "orientation": "any",
   "categories": ["food", "lifestyle", "productivity"],
   "lang": "sk",

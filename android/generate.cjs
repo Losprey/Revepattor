@@ -11,7 +11,15 @@ async function generate() {
   for (const shortcut of androidManifest.shortcuts ?? []) {
     shortcut.icons.push(...webManifest.icons);
   }
-  const manifest = TwaManifest.fromWebManifestJson(manifestUrl, androidManifest);
+  const defaults = TwaManifest.fromWebManifestJson(manifestUrl, androidManifest).toJson();
+  const manifest = new TwaManifest({
+    ...defaults,
+    themeColorDark: settings.themeColorDark,
+    navigationColor: defaults.themeColor,
+    navigationColorDark: settings.themeColorDark,
+    navigationDividerColor: defaults.themeColor,
+    navigationDividerColorDark: settings.themeColorDark,
+  });
   if (new URL(manifest.startUrl, manifestUrl).href !== settings.launchUrl) {
     throw new Error('The PWA start_url differs from the Android launch URL.');
   }

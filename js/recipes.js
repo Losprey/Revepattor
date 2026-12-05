@@ -136,8 +136,10 @@ function applyTheme() {
     document.body.classList.toggle('light', resolvedTheme === 'light');
   }
   document.getElementById('today-theme')?.setAttribute('aria-pressed', String(resolvedTheme === 'dark'));
-  const themeMeta = document.querySelector('meta[name="theme-color"]:not([media])');
-  if (themeMeta) themeMeta.setAttribute('content', resolvedTheme === 'dark' ? '#0B0B0B' : '#FAF7F5');
+  const barColor = getComputedStyle(document.documentElement).getPropertyValue('--today-bg').trim();
+  if (barColor) {
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.content = barColor);
+  }
 }
 if (window.matchMedia) {
   try {
