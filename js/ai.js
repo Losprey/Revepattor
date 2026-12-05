@@ -38,26 +38,45 @@ async function aiGenerateFullWeekRun() {
 
 // Match both catalog ID and dish name so an edited or imported recipe cannot inherit an unrelated photo.
 const DEFAULT_RECIPE_PHOTOS = {
-  5: {"name": "Lievance s jahodami", "url": "https://images.pexels.com/photos/53483/strawberries-crepe-dessert-sweet-53483.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
-  13: {"name": "Vyprážaný syr", "url": "images/recipes/13.jpg", "source": "https://commons.wikimedia.org/wiki/File:SMAZENY_SYR_2020.jpg", "author": "GALAXY 2018 A7", "license": "CC0 1.0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"},
-  14: {"name": "Šalát Caprese", "url": "https://images.pexels.com/photos/34307857/pexels-photo-34307857.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
-  18: {"name": "Domáci chlieb", "url": "https://images.pexels.com/photos/30895291/pexels-photo-30895291.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
-  25: {"name": "Pečené zemiaky s rozmarínom", "url": "https://images.pexels.com/photos/273825/pexels-photo-273825.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
-  32: {"name": "Lasagne", "url": "https://images.pexels.com/photos/6046493/pexels-photo-6046493.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
-  37: {"name": "Tekvicová polievka", "url": "https://images.pexels.com/photos/1277483/pexels-photo-1277483.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
-  40: {"name": "Gazpacho", "url": "https://images.pexels.com/photos/3832348/pexels-photo-3832348.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
-  44: {"name": "Hummus", "url": "https://images.pexels.com/photos/17749740/pexels-photo-17749740.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
-  48: {"name": "Domáci burger", "url": "https://images.pexels.com/photos/7715715/pexels-photo-7715715.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
-  55: {"name": "Jablkový závin", "url": "https://images.pexels.com/photos/8520760/pexels-photo-8520760.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
-  64: {"name": "Domáce hranolky", "url": "https://images.pexels.com/photos/3926126/pexels-photo-3926126.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
-  88: {"name": "Jogurt s ovocím", "url": "https://images.pexels.com/photos/4397236/pexels-photo-4397236.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
-  93: {"name": "Slivkové pyré", "url": "images/recipes/93.jpg", "source": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BB%D0%B8%D0%B2%D0%BE%D0%B2%D0%BE%D0%B5_%D0%BF%D1%8E%D1%80%D0%B5_01.jpg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Anastasiya Lvova"},
-  95: {"name": "Hokkaido tekvicové pyré", "url": "images/recipes/95.jpg", "source": "https://commons.wikimedia.org/wiki/File:Pumpkin_Puree_Drained_(4107746280).jpg", "license": "CC BY-SA 2.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0", "author": "Veganbaking.net"},
+  5: {"name": "Lievance s jahodami", "nameEn": "Pancakes with strawberries", "url": "https://images.pexels.com/photos/53483/strawberries-crepe-dessert-sweet-53483.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  13: {"name": "Vyprážaný syr", "nameEn": "Fried cheese", "url": "images/recipes/13.jpg", "source": "https://commons.wikimedia.org/wiki/File:SMAZENY_SYR_2020.jpg", "author": "GALAXY 2018 A7", "license": "CC0 1.0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"},
+  14: {"name": "Šalát Caprese", "nameEn": "Caprese salad", "url": "https://images.pexels.com/photos/34307857/pexels-photo-34307857.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  18: {"name": "Domáci chlieb", "nameEn": "Homemade bread", "url": "https://images.pexels.com/photos/30895291/pexels-photo-30895291.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  25: {"name": "Pečené zemiaky s rozmarínom", "nameEn": "Roasted rosemary potatoes", "url": "https://images.pexels.com/photos/273825/pexels-photo-273825.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  32: {"name": "Lasagne", "nameEn": "Lasagna", "url": "https://images.pexels.com/photos/6046493/pexels-photo-6046493.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  37: {"name": "Tekvicová polievka", "nameEn": "Pumpkin soup", "url": "https://images.pexels.com/photos/1277483/pexels-photo-1277483.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  40: {"name": "Gazpacho", "nameEn": "Gazpacho", "url": "https://images.pexels.com/photos/3832348/pexels-photo-3832348.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  44: {"name": "Hummus", "nameEn": "Hummus", "url": "https://images.pexels.com/photos/17749740/pexels-photo-17749740.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  48: {"name": "Domáci burger", "nameEn": "Homemade burger", "url": "https://images.pexels.com/photos/7715715/pexels-photo-7715715.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  55: {"name": "Jablkový závin", "nameEn": "Apple strudel", "url": "https://images.pexels.com/photos/8520760/pexels-photo-8520760.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  64: {"name": "Domáce hranolky", "nameEn": "Homemade fries", "url": "https://images.pexels.com/photos/3926126/pexels-photo-3926126.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  88: {"name": "Jogurt s ovocím", "nameEn": "Yogurt with fruit", "url": "https://images.pexels.com/photos/4397236/pexels-photo-4397236.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"},
+  93: {"name": "Slivkové pyré", "nameEn": "Plum puree", "url": "images/recipes/93.jpg", "source": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BB%D0%B8%D0%B2%D0%BE%D0%B2%D0%BE%D0%B5_%D0%BF%D1%8E%D1%80%D0%B5_01.jpg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Anastasiya Lvova"},
+  95: {"name": "Hokkaido tekvicové pyré", "nameEn": "Hokkaido pumpkin puree", "url": "images/recipes/95.jpg", "source": "https://commons.wikimedia.org/wiki/File:Pumpkin_Puree_Drained_(4107746280).jpg", "license": "CC BY-SA 2.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0", "author": "Veganbaking.net"},
 };
+
+function normalizeDishPhotoName(name) {
+  return typeof name === 'string'
+    ? name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
+    : '';
+}
+
+const CATALOG_PHOTOS_BY_NAME = new Map();
+for (const photo of Object.values(DEFAULT_RECIPE_PHOTOS)) {
+  for (const name of [photo.name, photo.nameEn]) {
+    const key = normalizeDishPhotoName(name);
+    if (!key) continue;
+    if (!CATALOG_PHOTOS_BY_NAME.has(key)) CATALOG_PHOTOS_BY_NAME.set(key, photo);
+    else if (CATALOG_PHOTOS_BY_NAME.get(key) !== photo) CATALOG_PHOTOS_BY_NAME.set(key, null);
+  }
+}
 
 function catalogPhoto(recipe) {
   const photo = DEFAULT_RECIPE_PHOTOS[recipe.id];
-  return photo?.name === recipe.name ? photo : null;
+  if (photo?.name === recipe.name) return photo;
+  // Bundled and imported recipes retain their existing photo rules.
+  if (recipe.source || !(Number(recipe.id) > 102)) return null;
+  return CATALOG_PHOTOS_BY_NAME.get(normalizeDishPhotoName(recipe.name)) || null;
 }
 
 function getRecipeImageSource(recipe) {

@@ -52,6 +52,19 @@ function render() {
   } catch(e) { var el = document.getElementById('boot-status'); if (el) { el.style.display = 'block'; el.style.background = 'rgba(200,0,0,.92)'; el.textContent = '❌ render: ' + (e.message || ''); } }
 }
 
+const recipeIllustrations = new Map([
+  ['Hlavné jedlá', '🍲'], ['Polievky', '🥣'], ['Šaláty', '🥗'], ['Dezerty', '🍰'],
+  ['Pečivo', '🍞'], ['Nápoje', '🥤'], ['Predjedlá', '🫒'], ['Raňajky', '🍳'],
+  ['Prílohy', '🥔'], ['Detské', '🍎']
+]);
+
+function renderRecipeIllustration(category) {
+  return `<span class="recipe-illustration" aria-hidden="true">
+    <span class="recipe-illustration-icon">${recipeIllustrations.get(category) || '🍽️'}</span>
+    <span class="recipe-illustration-label">${esc(catLabel(category) || t('Recept', 'Recipe'))}</span>
+  </span>`;
+}
+
 function renderRecipeCard(recipe, index) {
   const name = lang === 'en' && recipe.nameEn ? recipe.nameEn : recipe.name;
   const image = getRecipeImageSource(recipe);
@@ -60,7 +73,7 @@ function renderRecipeCard(recipe, index) {
     <button type="button" class="fav-btn${recipe.favorite ? ' fav-active' : ''}" aria-label="${escAttr(favoriteLabel)}"
       aria-pressed="${!!recipe.favorite}" onclick="event.stopPropagation();toggleFav(${recipe.id})">${recipe.favorite ? '❤️' : '🤍'}</button>
     <div class="recipe-card-img" id="rcimg-${recipe.id}">
-      <span class="recipe-card-placeholder" aria-hidden="true">🍽️</span>
+      ${renderRecipeIllustration(recipe.category)}
       ${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="this.remove()" onload="this.classList.add('loaded')">` : ''}
     </div>
     <div class="rc-info">
@@ -609,8 +622,8 @@ function viewRecipe(id, restoringHistory = false) {
   el.innerHTML = `
     <div class="recipe-detail-shell">
     <div id="detail-img-wrap" class="detail-img recipe-detail-hero">
-      <span aria-hidden="true">🍽️</span>
-      ${image ? `<img src="${escAttr(image)}" alt="" decoding="async" onerror="this.remove()" onload="this.classList.add('loaded')">` : ''}
+      ${renderRecipeIllustration(r.category)}
+      ${image ? `<img src="${escAttr(image)}" alt="" decoding="async" onerror="document.getElementById('recipe-image-credit')?.replaceChildren();this.remove()" onload="this.classList.add('loaded')">` : ''}
     </div>
     <div id="recipe-image-credit" class="recipe-image-credit">${renderRecipeImageCredit(r, image)}</div>
     <div class="recipe-detail-head">

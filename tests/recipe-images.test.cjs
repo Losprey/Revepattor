@@ -21,3 +21,14 @@ test('explicit recipe photos take precedence and carry no catalog credit', () =>
   recipe.imageData = 'data:image/png;base64,AA==';
   assert.equal(context.getRecipeImageSource(recipe), recipe.imageData);
 });
+
+test('existing user-created recipes get an exact Slovak or English catalog match without changing stored data', () => {
+  const manual = { id: 1770000000000000, name: '  VYPRÁŽANÝ   SYR  ' };
+  assert.equal(context.getRecipeImageSource(manual), 'images/recipes/13.jpg');
+  assert.equal(context.getRecipeImageSource({ ...manual, name: 'Fried cheese' }), 'images/recipes/13.jpg');
+  assert.equal(context.getRecipeImageSource({ ...manual, name: 'Babkin vyprážaný syr' }), '');
+  assert.equal(context.getRecipeImageSource({ ...manual, source: 'https://example.com/recipe' }), '');
+  assert.equal(context.getRecipeImageSource({ ...manual, imageData: 'data:image/png;base64,AA==' }), 'data:image/png;base64,AA==');
+  assert.equal(context.getRecipeImageSource({ ...manual, image: 'https://example.com/own.webp' }), 'https://example.com/own.webp');
+  assert.equal(Object.keys(manual).length, 2);
+});

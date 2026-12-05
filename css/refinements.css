@@ -1898,3 +1898,20 @@ body:is([data-tab="dashboard"], [data-tab="board"]) .app-family-write-status {
 .shop-bought-section[open] .shop-bought-chevron {
   transform: rotate(180deg);
 }
+
+/* Category art for recipes without a usable photograph. */
+.recipe-illustration {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .35rem;
+  padding: .5rem;
+  background: radial-gradient(ellipse at 50% 34%, rgba(84, 146, 104, .18), transparent 68%), var(--today-row, var(--surface));
+  color: var(--text2);
+}
+.recipe-illustration-icon { font-size: clamp(1.65rem, 5vw, 2.8rem); line-height: 1.15; }
+.recipe-illustration-label { font-size: .73rem; font-weight: 650; text-align: center; }
+.recipe-card-img > img, .recipe-detail-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.recipe-detail-hero:has(.recipe-illustration):not(:has(img.loaded))::after { display: none; }
