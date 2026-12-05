@@ -101,8 +101,8 @@ function formatTaskDate(dateStr) {
   const diff = Math.floor((d - today) / (1000*60*60*24));
   if (diff === 0) return lang === 'en' ? 'Today' : 'Dnes';
   if (diff === 1) return lang === 'en' ? 'Tomorrow' : 'Zajtra';
-  if (diff > 0 && diff < 7) return d.toLocaleDateString(lang === 'en' ? 'en-GB' : 'sk-SK', { weekday: 'long' });
-  return d.toLocaleDateString(lang === 'en' ? 'en-GB' : 'sk-SK', { day: 'numeric', month: 'short' });
+  if (diff > 0 && diff < 7) return d.toLocaleDateString(lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK', { weekday: 'long' });
+  return d.toLocaleDateString(lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK', { day: 'numeric', month: 'short' });
 }
 
 // ===== DASHBOARD WIDGET =====

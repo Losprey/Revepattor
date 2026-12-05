@@ -128,7 +128,7 @@ function addRecipeIngredientsToShop(selected) {
   const ingredients = lang === 'en' && recipe.ingredientsEn ? recipe.ingredientsEn : recipe.ingredients;
   loadShopItems();
   let added = 0;
-  scaleIngredients(ingredients, basePortion, currentPortion).forEach((line, index) => {
+  scaleIngredients(ingredients, basePortion, currentPortion, lang === 'fr' ? 'sk' : lang).forEach((line, index) => {
     if (!selected.has(index)) return;
     // Keep the displayed quantity and unit together, including fractions, ranges and free text.
     const key = JSON.stringify([recipe.id, currentPortion, index, recipe.ingredients?.[index] || line]);
@@ -168,6 +168,7 @@ function shoppingItemName(item) {
   const factor = servings / recipeServingCount(recipe);
   const skLine = scaleAmount(sk, factor, 'sk'), enLine = scaleAmount(en, factor, 'en');
   if (item.name !== skLine && item.name !== enLine) return item.name;
+  if (lang === 'fr') return scaleAmount(frenchRecipeField(recipe, 'ingredients')[index], factor, 'fr');
   return lang === 'en' ? enLine : skLine;
 }
 

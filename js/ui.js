@@ -275,7 +275,7 @@ function renderMoreHome() {
     </div>
     <div class="more-list">
       ${renderMoreRow('family', '👨‍👩‍👧‍👦', familyState, familyCode ? t("Členovia, zdieľanie a aktivita", "Members, sharing and activity") : t("Pozvánky a spoločné plánovanie", "Invites and shared planning"))}
-      ${renderMoreRow('language', '🌐', t("Jazyk", "Language"), 'Slovenčina / English')}
+      ${renderMoreRow('language', '🌐', t("Jazyk", "Language"), 'Slovenčina / English / Français')}
       ${renderMoreRow('notifications', '🔔', t("Oznámenia", "Notifications"), t("Pripomienky a push povolenia", "Reminders and push permissions"))}
       ${renderMoreRow('backup-sync', '☁️', t("Backup a synchronizácia", "Backup and sync"), t("Zálohy, obnovenie a história", "Backups, restore and history"))}
       ${renderMoreRow('privacy-security', '🔒', t("Súkromie a bezpečnosť", "Privacy and security"), t("Oprávnenia, export a vymazanie dát", "Permissions, data export and deletion"))}
@@ -666,14 +666,15 @@ function renderMoreLanguagePage() {
     ${moreCard(t("Výber jazyka", "Language cards"), `<div class="more-language-grid">
       <button class="${current === 'sk' ? 'active' : ''}" onclick="setMoreLanguage('sk')"><span>🇸🇰</span><strong>Slovenčina</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
       <button class="${current === 'en' ? 'active' : ''}" onclick="setMoreLanguage('en')"><span>🇬🇧</span><strong>English</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
+      <button class="${current === 'fr' ? 'active' : ''}" onclick="setMoreLanguage('fr')"><span>🇫🇷</span><strong>Français</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
     </div>`)}
-    ${moreCard(t("Živý náhľad", "Instant preview"), `<div class="more-live-preview"><span>🌐</span><div><strong>${current === 'sk' ? t("Dnešné jedlá", "Today's meals") : "Today's meals"}</strong><small>${current === 'sk' ? 'Recepty, nákup, úlohy a plánovač v slovenčine' : 'Recipes, shopping, tasks and planner in English'}</small></div><button onclick="setMoreLanguage('${current === 'sk' ? 'en' : 'sk'}')">↻</button></div>`)}
+    ${moreCard(t("Živý náhľad", "Instant preview"), `<div class="more-live-preview"><span>🌐</span><div><strong>${t("Dnešné jedlá", "Today's meals")}</strong><small>${current === 'fr' ? 'Recettes, courses, tâches et planning en français' : current === 'sk' ? 'Recepty, nákup, úlohy a plánovač v slovenčine' : 'Recipes, shopping, tasks and planner in English'}</small></div><button onclick="setMoreLanguage('${current === 'sk' ? 'en' : 'sk'}')">↻</button></div>`)}
   `;
   return renderMoreShell(t("Jazyk", "Language"), t("Vyber jazyk aplikácie", "Choose the app language"), body);
 }
 
 function setMoreLanguage(value) {
-  if (value !== 'en' && value !== 'sk') return;
+  if (!['en', 'sk', 'fr'].includes(value)) return;
   appSettings.lang = value;
   saveSettings();
   openMorePage('language');
@@ -749,7 +750,7 @@ function renderMoreNotificationsAccountPage() {
 function renderMoreBackupSyncPage() {
   const syncText = familyCode ? t("Rodinný sync aktívny", "Family sync active") : t("Lokálny režim", "Local mode");
   const lastBackup = parseInt(localStorage.getItem('_lastBackup') || '0', 10);
-  const lastBackupText = lastBackup ? new Date(lastBackup).toLocaleString(lang === 'en' ? 'en-GB' : 'sk-SK') : t("Zatiaľ nebola vytvorená záloha", "No backup has been created yet");
+  const lastBackupText = lastBackup ? new Date(lastBackup).toLocaleString(lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK') : t("Zatiaľ nebola vytvorená záloha", "No backup has been created yet");
   let backupHistory = [];
   try { backupHistory = JSON.parse(localStorage.getItem('_backupHistoryLocal') || '[]'); } catch(e) { backupHistory = []; }
   const body = `

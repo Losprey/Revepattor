@@ -25,6 +25,39 @@ function bundledRecipes() {
   return bundledRecipeRequest;
 }
 
+let frenchCatalog;
+let frenchCatalogRequest;
+function loadFrenchCatalog() {
+  if (!frenchCatalogRequest) {
+    frenchCatalogRequest = Promise.all([bundledRecipes(), fetch('locales/fr/recipes.json').then(response => {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    })]).then(([originals, translations]) => {
+      frenchCatalog = new Map(originals.map(row => [row.id, { original: row, translation: translations[row.id] }]));
+    }).catch(error => { frenchCatalogRequest = null; throw error; });
+  }
+  return frenchCatalogRequest;
+}
+
+function frenchRecipeField(recipe, field) {
+  const entry = !recipe.source && frenchCatalog?.get(recipe.id);
+  const value = recipe[field];
+  if (!entry?.translation || !Object.hasOwn(entry.original, field)) return value;
+  const original = entry.original[field];
+  const english = recipe[field + 'En'];
+  const originalEnglish = entry.original[field + 'En'];
+  if (Array.isArray(value)) {
+    return value.map((line, index) => {
+      if (line !== original[index]) return line;
+      if (english?.[index] && english[index] !== originalEnglish?.[index]) return english[index];
+      return entry.translation[field][index] ?? line;
+    });
+  }
+  if (value !== original) return value;
+  if (english && english !== originalEnglish) return english;
+  return entry.translation[field];
+}
+
 async function loadDefaultRecipes() {
   if (recipes && recipes.length > 0) return;
   try {
@@ -161,20 +194,21 @@ mealPlanKids = migrateFlatMealPlan(mealPlanKids);
 
 // ======================== LANGUAGE ========================
 function t(key, enFallback) {
-  if (enFallback !== undefined) return lang === 'en' ? enFallback : key;
+  if (enFallback !== undefined) return lang === 'fr' ? frenchPhrases.get(enFallback) || enFallback : lang === 'en' ? enFallback : key;
   return (LANG[lang] && LANG[lang][key]) || LANG.sk[key] || key;
 }
 
 function applyLang() {
-  document.documentElement.lang = lang === 'en' ? 'en' : 'sk';
+  document.documentElement.lang = lang;
+  if (lang === 'fr' && !frenchCatalog) loadFrenchCatalog().then(() => { if (lang === 'fr') refreshActiveTab(); }).catch(() => {});
   const loginSub = document.getElementById('login-sub');
-  if (loginSub) loginSub.textContent = lang === 'en'
+  if (loginSub) loginSub.textContent = lang === 'fr' ? 'Retrouvez votre planning, vos courses et vos tâches sur tous vos appareils.' : lang === 'en'
     ? 'Save your meal plan, shopping list and tasks across devices.'
     : 'Ulož si jedálniček, nákupný zoznam a úlohy naprieč zariadeniami.';
   const loginGoogleLabel = document.getElementById('login-google-label');
-  if (loginGoogleLabel) loginGoogleLabel.textContent = lang === 'en' ? 'Continue with Google' : 'Pokračovať cez Google';
+  if (loginGoogleLabel) loginGoogleLabel.textContent = lang === 'fr' ? 'Continuer avec Google' : lang === 'en' ? 'Continue with Google' : 'Pokračovať cez Google';
   const loginGuestBtn = document.getElementById('login-guest-btn');
-  if (loginGuestBtn) loginGuestBtn.textContent = lang === 'en' ? 'Continue without signing in' : 'Pokračovať bez prihlásenia';
+  if (loginGuestBtn) loginGuestBtn.textContent = lang === 'fr' ? 'Continuer sans se connecter' : lang === 'en' ? 'Continue without signing in' : 'Pokračovať bez prihlásenia';
   document.querySelectorAll('[data-lang]').forEach(el => {
     const key = el.dataset.lang;
     if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {

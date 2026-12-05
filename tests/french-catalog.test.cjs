@@ -29,3 +29,30 @@ test('French quantities, fractions, times and temperatures match each source lin
     }
   }
 });
+
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = file => fs.readFileSync(require.resolve('../js/' + file), 'utf8');
+
+test('French registers every keyed English interface label', () => {
+  const languages = vm.runInNewContext(source('i18n.js') + '; LANG');
+  assert.deepEqual(Object.keys(languages.fr).sort(), Object.keys(languages.en).sort());
+  for (const [key, value] of Object.entries(languages.fr)) assert.ok(value.trim(), key);
+  assert.equal(languages.fr.uiCloseCookingMode, 'Quitter le mode cuisine');
+});
+
+test('French catalog fields preserve personal edits and imported recipe content', () => {
+  const data = source('data.js');
+  const recipe = recipes.find(entry => entry.id === 77);
+  const box = vm.createContext({recipe, translation: french[77]});
+  vm.runInContext(data.slice(data.indexOf('let frenchCatalog;'), data.indexOf('async function loadDefaultRecipes')) +
+    '; frenchCatalog = new Map([[77, { original: recipe, translation }]])', box);
+  assert.equal(box.frenchRecipeField(recipe, 'name'), french[77].name);
+  assert.equal(box.frenchRecipeField({...recipe, name:'Moja nátierka'}, 'name'), 'Moja nátierka');
+  assert.equal(box.frenchRecipeField({...recipe, nameEn:'My own spread'}, 'name'), 'My own spread');
+  assert.equal(box.frenchRecipeField({...recipe, source:'https://example.org'}, 'name'), recipe.name);
+  const ingredients = [...recipe.ingredients];
+  ingredients[1] = 'my milk';
+  assert.deepEqual(Array.from(box.frenchRecipeField({...recipe, ingredients}, 'ingredients')),
+    [french[77].ingredients[0], 'my milk', french[77].ingredients[2]]);
+});

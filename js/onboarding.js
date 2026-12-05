@@ -4,15 +4,15 @@
 // ======================== ONBOARDING ========================
 const ONBOARDING_SLIDES = [
   {
-    icon: '🌐', title: 'Vyber si jazyk', titleEn: 'Choose language',
+    icon: '🌐', title: 'Vyber si jazyk', titleFr: "Choisissez votre langue", titleEn: 'Choose language',
     sub: 'Vyber si preferovaný jazyk aplikácie.',
-    subEn: 'Select your preferred language for the app.',
+    subFr: "Sélectionnez la langue de l’application.", subEn: 'Select your preferred language for the app.',
     langPicker: true
   },
   {
-    icon: '👋', title: 'Vitaj v aplikácii Mealnest', titleEn: 'Welcome to Mealnest',
+    icon: '👋', title: 'Vitaj v aplikácii Mealnest', titleFr: "Bienvenue dans Mealnest", titleEn: 'Welcome to Mealnest',
     sub: 'Tvoj moderný plánovač jedál, nákupov a úloh pre celú rodinu.',
-    subEn: 'Your modern meal planner, shopping list & task manager for the whole family.',
+    subFr: "Planifiez les repas, les courses et les tâches de toute la famille.", subEn: 'Your modern meal planner, shopping list & task manager for the whole family.',
     mockup: `<div class="onboard-mockup">
       <div class="onboard-mockup-row"><div class="onboard-mockup-item">📅 Plán</div><div class="onboard-mockup-item">📖 Recepty</div><div class="onboard-mockup-item">🛒 Nákup</div></div>
       <div class="onboard-mockup-row"><div class="onboard-mockup-item">✅ Úlohy</div><div class="onboard-mockup-item">🍽️ Recepty</div><div class="onboard-mockup-item">🏠 Domov</div></div>
@@ -23,9 +23,9 @@ const ONBOARDING_SLIDES = [
     </div>`
   },
   {
-    icon: '📅', title: 'Plánovač jedál', titleEn: 'Meal Planner',
+    icon: '📅', title: 'Plánovač jedál', titleFr: "Planning des repas", titleEn: 'Meal Planner',
     sub: 'Naplánuj si celý týždeň na pár kliknutí. Režim pre dospelých aj pre deti.',
-    subEn: 'Plan your whole week in a few taps. Adult & kids mode.',
+    subFr: "Organisez la semaine en quelques gestes, pour les adultes comme pour les enfants.", subEn: 'Plan your whole week in a few taps. Adult & kids mode.',
     mockup: `<div class="onboard-mockup">
       <div class="onboard-mockup-row"><div class="onboard-mockup-item" style="background:var(--primary-light);color:#fff;">🌅 Raňajky: Palacinky</div></div>
       <div class="onboard-mockup-row"><div class="onboard-mockup-item">🍽️ Obed: Rizoto</div></div>
@@ -38,9 +38,9 @@ const ONBOARDING_SLIDES = [
     </div>`
   },
   {
-    icon: '📖', title: 'Recepty', titleEn: 'Recipes',
+    icon: '📖', title: 'Recepty', titleFr: "Recettes", titleEn: 'Recipes',
     sub: 'Ukladaj si obľúbené recepty, prezeraj nutričné hodnoty a importuj z webu.',
-    subEn: 'Save your favorite recipes, check nutrition & import from the web.',
+    subFr: "Enregistrez vos recettes préférées, consultez leurs valeurs nutritionnelles et importez des recettes du Web.", subEn: 'Save your favorite recipes, check nutrition & import from the web.',
     mockup: `<div class="onboard-mockup">
       <div class="onboard-mockup-bar" style="background:var(--primary);width:60%;"></div>
       <div style="font-size:.7rem;color:var(--text2);">🍽️ 65 receptov · 🔥 nutričné hodnoty · ❤️ obľúbené</div>
@@ -51,9 +51,9 @@ const ONBOARDING_SLIDES = [
     </div>`
   },
   {
-    icon: '🌐', title: 'Import z URL', titleEn: 'Import from URL',
+    icon: '🌐', title: 'Import z URL', titleFr: "Importer depuis un lien", titleEn: 'Import from URL',
     sub: 'Stačí skopírovať odkaz na recept z webu a aplikácia ho spracuje za teba.',
-    subEn: 'Just copy a recipe link from the web and the app imports it automatically.',
+    subFr: "Copiez le lien d’une recette pour l’importer automatiquement.", subEn: 'Just copy a recipe link from the web and the app imports it automatically.',
     mockup: `<div class="onboard-steps">
       <div class="onboard-step"><div class="onboard-step-num">1</div><span>Skopíruj URL receptu z webu</span></div>
       <div class="onboard-step"><div class="onboard-step-num">2</div><span>Klikni Import z URL v aplikácii</span></div>
@@ -66,9 +66,9 @@ const ONBOARDING_SLIDES = [
     </div>`
   },
   {
-    icon: '🛒', title: 'Nákupný zoznam', titleEn: 'Shopping List',
+    icon: '🛒', title: 'Nákupný zoznam', titleFr: "Liste de courses", titleEn: 'Shopping List',
     sub: 'Vytvor si zoznam potravín, rozdeľ ho do kategórií a odškrtávaj priamo v obchode.',
-    subEn: 'Create grocery lists, organize by categories, and check off items in the store.',
+    subFr: "Créez vos listes par catégorie et cochez vos achats en magasin.", subEn: 'Create grocery lists, organize by categories, and check off items in the store.',
     mockup: `<div class="onboard-mockup">
       <div class="onboard-mockup-row"><div class="onboard-mockup-item">🥦 Zelenina</div><div class="onboard-mockup-item">2/5 ✅</div></div>
       <div class="onboard-mockup-row"><div class="onboard-mockup-item">🥩 Mäso</div><div class="onboard-mockup-item">0/3</div></div>
@@ -81,9 +81,9 @@ const ONBOARDING_SLIDES = [
     </div>`
   },
   {
-    icon: '✅', title: 'Úlohy', titleEn: 'Tasks',
+    icon: '✅', title: 'Úlohy', titleFr: "Tâches", titleEn: 'Tasks',
     sub: 'Maj prehľad o tom, čo treba uvariť, nakúpiť a vybaviť — každý deň.',
-    subEn: 'Keep track of what to cook, buy, and organize. Every day.',
+    subFr: "Gardez une vue sur les repas à préparer, les courses et les tâches du jour.", subEn: 'Keep track of what to cook, buy, and organize. Every day.',
     mockup: `<div class="onboard-mockup" style="text-align:left;">
       <div style="font-size:.7rem;">📅 Dnes</div>
       <div style="background:var(--bg);border-radius:6px;padding:.3rem;margin:.2rem 0;font-size:.68rem;">☐ Tvoja úloha <span style="color:var(--primary-light);float:right;">●</span></div>
@@ -98,9 +98,9 @@ const ONBOARDING_SLIDES = [
     </div>`
   },
   {
-    icon: '✨', title: 'Všetko pripravené!', titleEn: 'All set!',
+    icon: '✨', title: 'Všetko pripravené!', titleFr: "Tout est prêt !", titleEn: 'All set!',
     sub: 'Môžeš začať plánovať, variť a organizovať. Dobrú chuť!',
-    subEn: 'You\'re ready to plan, cook, and organize. Enjoy your meal!',
+    subFr: "Vous pouvez commencer à planifier et à cuisiner. Bon appétit !", subEn: 'You\'re ready to plan, cook, and organize. Enjoy your meal!',
     mockup: `<div style="font-size:4rem;margin-top:.5rem;">🍽️</div>`
   },
 ];
@@ -141,19 +141,20 @@ function showOnboarding(forceShow) {
 function renderOnboardSlide() {
   const slides = document.getElementById('onboard-slides');
   const s = ONBOARDING_SLIDES[_onboardIndex];
-  const l = lang === 'en' ? 'en' : 'sk';
+  const l = lang;
   slides.innerHTML = ONBOARDING_SLIDES.map((s2, i) => {
     let cls = 'onboard-slide';
     if (i < _onboardIndex) cls += ' prev';
     else if (i > _onboardIndex) cls += ' next';
-    const title = l === 'en' ? s2.titleEn : s2.title;
-    const sub = l === 'en' ? s2.subEn : s2.sub;
+    const title = l === 'fr' ? s2.titleFr : l === 'en' ? s2.titleEn : s2.title;
+    const sub = l === 'fr' ? s2.subFr : l === 'en' ? s2.subEn : s2.sub;
     const mockup = s2.langPicker
       ? `<div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;justify-content:center;">
           <button id="onboard-lang-en" aria-pressed="${l === 'en'}" onclick="event.stopPropagation();pickOnboardLang('en')" style="padding:1rem 1.5rem;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;min-width:140px;">🇬🇧 English</button>
           <button id="onboard-lang-sk" aria-pressed="${l === 'sk'}" onclick="event.stopPropagation();pickOnboardLang('sk')" style="padding:1rem 1.5rem;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;min-width:140px;">🇸🇰 Slovenčina</button>
+          <button id="onboard-lang-fr" aria-pressed="${l === 'fr'}" onclick="event.stopPropagation();pickOnboardLang('fr')" style="padding:1rem 1.5rem;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;min-width:140px;">🇫🇷 Français</button>
         </div>`
-      : l === 'en' && s2.mockupEn ? s2.mockupEn : s2.mockup || '';
+      : l === 'fr' ? '' : l === 'en' && s2.mockupEn ? s2.mockupEn : s2.mockup || '';
     return `<div class="${cls}"><div class="onboard-illustration">${s2.icon}</div><div class="onboard-title">${title}</div><div class="onboard-sub">${sub}</div>${mockup}</div>`;
   }).join('');
   // Dots
@@ -164,8 +165,8 @@ function renderOnboardSlide() {
   const isLast = _onboardIndex === ONBOARDING_SLIDES.length - 1;
   const skip = document.getElementById('onboard-skip');
   skip.hidden = isLast;
-  skip.textContent = t('Preskočiť', 'Skip');
-  btn.textContent = isLast ? (l==='en'?'Start using Mealnest':'Začať používať') : (l==='en'?'Next →':'Ďalej →');
+  skip.textContent = l === 'fr' ? 'Passer' : t('Preskočiť', 'Skip');
+  btn.textContent = isLast ? (l==='fr'?'Commencer':l==='en'?'Start using Mealnest':'Začať používať') : (l==='fr'?'Suivant →':l==='en'?'Next →':'Ďalej →');
 }
 
 function nextOnboardSlide() {

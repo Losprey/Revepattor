@@ -89,7 +89,7 @@ function recipeCountBadge() {
 }
 function formatDashboardDate(date) {
   try {
-    return date.toLocaleDateString(lang === 'en' ? 'en-US' : 'sk-SK', {
+    return date.toLocaleDateString(lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-US' : 'sk-SK', {
       weekday: 'long',
       day: 'numeric',
       month: 'long'
@@ -258,7 +258,7 @@ function renderMobileMealsCard() {
 function renderMobileMealRow(meal, ctx) {
   const resolved = resolveMealEntry(ctx.dayPlan[meal.id]);
   const recipe = resolved?.recipe;
-  const title = recipe ? (lang === 'en' ? recipe.nameEn || recipe.name : recipe.name) : resolved?.title;
+  const title = recipe ? (lang === 'fr' ? frenchRecipeField(recipe, 'name') : lang === 'en' ? recipe.nameEn || recipe.name : recipe.name) : resolved?.title;
   const label = lang === 'en' ? mealLabel(meal.id) : dashboardMealLabel(meal.id);
   const image = recipe && getRecipeImageSource(recipe);
   const edit = `pickRecipe('${ctx.todayName}','${meal.id}','${ctx.weekKey}')`;
@@ -295,7 +295,7 @@ function pickDashboardDinnerRecipe(pool = dashboardDinnerPool()) {
 function renderMobileDinnerRecommendation() {
   const pool = dashboardDinnerPool();
   const recipe = pickDashboardDinnerRecipe(pool);
-  const title = recipe && (lang === 'en' ? recipe.nameEn || recipe.name : recipe.name);
+  const title = recipe && (lang === 'fr' ? frenchRecipeField(recipe, 'name') : lang === 'en' ? recipe.nameEn || recipe.name : recipe.name);
   const image = recipe && getRecipeImageSource(recipe);
   return `<section class="today-card today-dinner">
     <div class="today-card-heading"><h2>${t('Tip na večeru','Dinner idea')}</h2>
@@ -457,7 +457,7 @@ function renderMealTimeline() {
       if (typeof entry === 'number') r = recipes.find(rec => rec.id === entry);
       else if (entry.type === 'recipe') r = recipes.find(rec => rec.id === entry.id);
       if (r) {
-        const rName = lang === 'en' && r.nameEn ? r.nameEn : r.name;
+        const rName = lang === 'fr' ? frenchRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
         name = esc(rName); img = getRecipeImageSource(r); kcal = r.nutrition ? '🔥' + (r.nutrition.kcal||'') : ''; time = '⏱' + r.time;
       } else if (entry.type === 'custom') {
         name = esc(entry.text || '—');
@@ -569,7 +569,7 @@ function renderSuggestions() {
   const all = [...suggs, ...extra].slice(0, 6);
 
   return all.map(r => {
-    const name = lang === 'en' && r.nameEn ? r.nameEn : r.name;
+    const name = lang === 'fr' ? frenchRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
     const tags = [...(r.tags||[]), ...(r.tagsEn||[])];
     let icon = '🍽️';
     if (isCold && tags.some(t => ['polievka','soup'].includes(t))) icon = '🍲';

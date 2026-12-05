@@ -13,12 +13,12 @@ const MEALS = [
 ];
 
 function mealLabel(id) {
-  const map = { 'raňajky':{sk:'raňajky',en:'Breakfast'}, 'desiata':{sk:'desiata',en:'Snack'}, 'obed':{sk:'obed',en:'Lunch'}, 'olovrant':{sk:'olovrant',en:'Afternoon'}, 'večera':{sk:'večera',en:'Dinner'} };
+  const map = { 'raňajky':{sk:'raňajky',en:'Breakfast',fr:'Petit déjeuner'}, 'desiata':{sk:'desiata',en:'Snack',fr:'Collation'}, 'obed':{sk:'obed',en:'Lunch',fr:'Déjeuner'}, 'olovrant':{sk:'olovrant',en:'Afternoon',fr:'Goûter'}, 'večera':{sk:'večera',en:'Dinner',fr:'Dîner'} };
   return map[id] ? map[id][lang] || map[id].sk : id;
 }
 
 function mealShortLabel(id) {
-  const map = { 'raňajky':{sk:'Raň',en:'Brk'}, 'desiata':{sk:'Des',en:'Snk'}, 'obed':{sk:'Obed',en:'Lunch'}, 'olovrant':{sk:'Olov',en:'Aft'}, 'večera':{sk:'Več',en:'Din'} };
+  const map = { 'raňajky':{sk:'Raň',en:'Brk',fr:'Matin'}, 'desiata':{sk:'Des',en:'Snk',fr:'Coll.'}, 'obed':{sk:'Obed',en:'Lunch',fr:'Déjeuner'}, 'olovrant':{sk:'Olov',en:'Aft',fr:'Goûter'}, 'večera':{sk:'Več',en:'Din',fr:'Dîner'} };
   return map[id] ? map[id][lang] || map[id].sk : id;
 }
 
@@ -49,7 +49,7 @@ function renderPlanner() {
   const start = plannerWeekStart(plannerWeekOffset);
   const end = new Date(start);
   end.setDate(start.getDate() + DAYS.length - 1);
-  const locale = lang === 'en' ? 'en-GB' : 'sk-SK';
+  const locale = lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK';
   const dateFormat = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', ...(start.getFullYear() !== end.getFullYear() ? { year: 'numeric' } : {}) });
   const startLabel = start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()
     ? String(start.getDate()) + (lang === 'sk' ? '.' : '')
@@ -71,7 +71,7 @@ function renderPlanner() {
   });
 
   const today = localDateKey(new Date());
-  const dayNames = lang === 'en' ? DAYS_EN : DAYS_SK;
+  const dayNames = lang === 'fr' ? DAYS_FR : lang === 'en' ? DAYS_EN : DAYS_SK;
   let totalMeals = 0, totalKcal = 0, totalTime = 0;
   const rows = DAYS.map((day, index) => {
     const date = new Date(start);
@@ -121,7 +121,7 @@ function renderPlanner() {
 
 function renderPlannerDayView(info, weekKey, totalSlots) {
   if (!info) return '';
-  const dayTitle = (lang === 'en' ? DAYS_EN : DAYS_SK)[info.index] || '';
+  const dayTitle = (lang === 'fr' ? DAYS_FR : lang === 'en' ? DAYS_EN : DAYS_SK)[info.index] || '';
   const rows = MEALS.map(function(meal) {
     const entry = info.day[meal.id];
     const recipe = getSlotRecipe(entry);
@@ -168,7 +168,7 @@ function goToWeek(offset) {
 function showDayDetail(dayKey) {
   var weekPlan = getWeekPlan(currentWeekKey());
   var d = weekPlan[dayKey] || {};
-  var dayNames = lang==='en'?DAYS_EN:DAYS_SK;
+  var dayNames = lang==='fr'?DAYS_FR:lang==='en'?DAYS_EN:DAYS_SK;
   var idx = DAYS.indexOf(dayKey);
   var date = plannerWeekStart(plannerWeekOffset); date.setDate(date.getDate()+idx);
   var name = dayNames[idx]+' '+date.getDate()+'.'+(date.getMonth()+1)+'.';
@@ -240,7 +240,7 @@ function getSlotName(entry) {
   if (entry.type === 'custom') return entry.text;
   const r = typeof entry === 'number' ? recipes.find(rr => rr.id === entry) : recipes.find(rr => rr.id === entry.id);
   if (!r) return '';
-  return lang === 'en' && r.nameEn ? r.nameEn : r.name;
+  return lang === 'fr' ? frenchRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
 }
 function selectCustomMeal(day, slot, text, weekKey) {
   const wk = weekKey || currentWeekKey();
@@ -398,7 +398,7 @@ function renderPickerRecipes() {
   else if (_pickerCat === '__favs__') filtered = filtered.filter(r => r.favorite);
   else if (_pickerCat) filtered = filtered.filter(r => r.category === _pickerCat);
   if (search) filtered = filtered.filter(r => {
-    const name = norm(r.name + ' ' + (r.nameEn||''));
+    const name = norm(r.name + ' ' + (r.nameEn||'') + (lang === 'fr' ? ' ' + frenchRecipeField(r, 'name') : ''));
     const tags = norm([...(r.tags||[]), ...(r.tagsEn||[])].join(' '));
     return name.includes(search) || tags.includes(search);
   });
@@ -409,7 +409,7 @@ function renderPickerRecipes() {
   }
 
   list.innerHTML = filtered.map(r => {
-    const name = lang === 'en' && r.nameEn ? r.nameEn : r.name;
+    const name = lang === 'fr' ? frenchRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
     const img = getRecipeImageSource(r);
     const kcal = r.nutrition && r.nutrition.kcal ? '🔥' + r.nutrition.kcal : '';
     const time = '⏱' + r.time + ' min';
@@ -485,7 +485,7 @@ function copyWeekPlan() {
   const lines = [];
   DAYS.forEach((d, i) => {
     const day = weekPlan[d] || {};
-    const dayName = lang === 'en' ? DAYS_EN[i] : DAYS_SK[i];
+    const dayName = lang === 'fr' ? DAYS_FR[i] : lang === 'en' ? DAYS_EN[i] : DAYS_SK[i];
     const meals = MEALS.map(m => {
       const entry = day[m.id];
       return entry ? getSlotName(entry) : '';
