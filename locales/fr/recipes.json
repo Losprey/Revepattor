@@ -1,4 +1,1138 @@
 {
+  "1": {
+    "name": "Spaghettis à l’ail et à l’huile d’olive",
+    "ingredients": [
+      "200 g de spaghettis",
+      "4 gousses d’ail",
+      "5 cuillères à soupe d’huile d’olive",
+      "1 piment",
+      "sel",
+      "persil"
+    ],
+    "steps": [
+      "Portez de l’eau salée à ébullition et faites-y cuire les pâtes al dente.",
+      "Faites chauffer l’huile d’olive dans une poêle et ajoutez l’ail et le piment.",
+      "Dès que l’ail commence à dorer, ajoutez les pâtes cuites.",
+      "Parsemez de persil et servez."
+    ]
+  },
+  "2": {
+    "name": "Soupe de carottes",
+    "ingredients": [
+      "500 g de carottes",
+      "1 oignon",
+      "1 pomme de terre",
+      "2 gousses d’ail",
+      "1 l de bouillon de légumes",
+      "crème pour servir",
+      "sel, poivre, carvi"
+    ],
+    "steps": [
+      "Épluchez les carottes, la pomme de terre et l’oignon et coupez-les en dés.",
+      "Faites revenir l’oignon et l’ail, puis ajoutez les carottes et la pomme de terre.",
+      "Versez le bouillon et faites cuire 20 minutes, jusqu’à ce que les légumes soient tendres.",
+      "Mixez finement, puis assaisonnez de sel, de poivre et de carvi.",
+      "Servez avec un filet de crème."
+    ]
+  },
+  "3": {
+    "name": "Fondants au chocolat",
+    "ingredients": [
+      "200 g de chocolat noir",
+      "100 g de beurre",
+      "2 œufs",
+      "2 jaunes d’œufs",
+      "80 g de sucre",
+      "40 g de farine de blé fine"
+    ],
+    "steps": [
+      "Préchauffez le four à 200 °C et beurrez 4 ramequins.",
+      "Faites fondre le chocolat avec le beurre au bain-marie.",
+      "Fouettez les œufs, les jaunes et le sucre jusqu’à obtenir un mélange mousseux.",
+      "Incorporez le mélange au chocolat et la farine.",
+      "Répartissez dans les ramequins et enfournez 10 à 12 minutes."
+    ]
+  },
+  "4": {
+    "name": "Salade César",
+    "ingredients": [
+      "1 laitue romaine",
+      "2 blancs de poulet",
+      "50 g de parmesan",
+      "croûtons",
+      "3 cuillères à soupe d’huile d’olive",
+      "1 cuillère à soupe de jus de citron",
+      "1 gousse d’ail",
+      "1 cuillère à café de moutarde",
+      "sel, poivre"
+    ],
+    "steps": [
+      "Salez et poivrez les blancs de poulet, puis faites-les dorer à la poêle.",
+      "Déchirez les feuilles de laitue en morceaux.",
+      "Préparez la sauce avec l’huile, le citron, l’ail et la moutarde.",
+      "Mélangez la laitue avec la sauce, puis ajoutez le poulet, les croûtons et le parmesan."
+    ]
+  },
+  "5": {
+    "name": "Pancakes aux fraises",
+    "ingredients": [
+      "250 g de farine de blé fine",
+      "2 œufs",
+      "300 ml de lait",
+      "1 sachet de levure chimique",
+      "2 cuillères à soupe de sucre",
+      "une pincée de sel",
+      "beurre",
+      "fraises"
+    ],
+    "steps": [
+      "Mélangez la farine, la levure, le sucre et le sel.",
+      "Battez les œufs avec le lait et incorporez-les aux ingrédients secs.",
+      "Faites fondre le beurre dans une poêle et déposez-y de petites portions de pâte.",
+      "Faites dorer des deux côtés.",
+      "Servez avec les fraises et du sirop d’érable."
+    ]
+  },
+  "6": {
+    "name": "Halušky à la bryndza",
+    "ingredients": [
+      "500 g de pommes de terre",
+      "250 g de farine de blé fine",
+      "1 œuf",
+      "sel",
+      "250 g de bryndza (fromage de brebis)",
+      "100 g de lard",
+      "crème aigre"
+    ],
+    "steps": [
+      "Épluchez les pommes de terre et râpez-les finement.",
+      "Mélangez-les avec la farine, l’œuf et le sel pour former une pâte.",
+      "Faites passer la pâte à travers une passoire à gros trous au-dessus d’une casserole d’eau bouillante salée.",
+      "Retirez les halušky dès qu’ils remontent à la surface.",
+      "Faites revenir le lard jusqu’à ce qu’il soit croustillant.",
+      "Mélangez les halušky avec la bryndza, parsemez de lard et garnissez de crème aigre."
+    ]
+  },
+  "7": {
+    "name": "Blancs de poulet à la crème",
+    "ingredients": [
+      "2 blancs de poulet",
+      "1 oignon",
+      "200 ml de crème de cuisson",
+      "1 cuillère à café de moutarde",
+      "sel, poivre",
+      "huile",
+      "aneth"
+    ],
+    "steps": [
+      "Coupez les blancs de poulet en tranches, salez et poivrez.",
+      "Faites-les dorer des deux côtés et réservez.",
+      "Faites revenir l’oignon dans le jus de cuisson et ajoutez la moutarde.",
+      "Versez la crème, remettez le poulet et laissez mijoter 10 minutes.",
+      "Parsemez d’aneth et servez avec du riz."
+    ]
+  },
+  "8": {
+    "name": "Risotto aux légumes",
+    "ingredients": [
+      "300 g de riz arborio",
+      "1 oignon",
+      "2 carottes",
+      "1 courgette",
+      "1 poivron rouge",
+      "1 l de bouillon de légumes",
+      "50 g de parmesan",
+      "sel, poivre, herbes aromatiques"
+    ],
+    "steps": [
+      "Faites revenir l’oignon dans l’huile d’olive.",
+      "Ajoutez les légumes coupés en dés et faites-les revenir 5 minutes.",
+      "Ajoutez le riz, versez une louche de bouillon et remuez.",
+      "Incorporez progressivement le bouillon jusqu’à ce que le riz soit tendre.",
+      "Incorporez le parmesan et rectifiez l’assaisonnement."
+    ]
+  },
+  "9": {
+    "name": "Kapustnica (soupe slovaque à la choucroute)",
+    "ingredients": [
+      "500 g de choucroute",
+      "200 g de viande fumée",
+      "100 g de saucisse",
+      "1 oignon",
+      "2 gousses d’ail",
+      "sel, poivre, feuille de laurier",
+      "200 ml de crème",
+      "une poignée de champignons séchés"
+    ],
+    "steps": [
+      "Faites tremper les champignons pendant 30 minutes.",
+      "Mettez à cuire la choucroute, la viande, l’oignon et les champignons.",
+      "Ajoutez le laurier et faites cuire 45 minutes.",
+      "Ajoutez la saucisse coupée en rondelles et poursuivez la cuisson 15 minutes.",
+      "Liez avec la crème et relevez avec l’ail."
+    ]
+  },
+  "10": {
+    "name": "Bouillon de poule",
+    "ingredients": [
+      "1 poulet",
+      "3 carottes",
+      "2 racines de persil",
+      "1 céleri-rave",
+      "1 oignon",
+      "sel, poivre en grains, feuille de laurier",
+      "nouilles maison"
+    ],
+    "steps": [
+      "Placez le poulet dans une marmite et couvrez d’eau froide.",
+      "Portez à ébullition et écumez.",
+      "Ajoutez les légumes, le sel, le poivre et le laurier.",
+      "Laissez frémir pendant 1,5 heure.",
+      "Filtrez le bouillon et servez avec les nouilles."
+    ]
+  },
+  "11": {
+    "name": "Saumon au beurre aux herbes",
+    "ingredients": [
+      "4 filets de saumon",
+      "80 g de beurre",
+      "3 gousses d’ail",
+      "herbes aromatiques (aneth, persil)",
+      "citron",
+      "sel, poivre"
+    ],
+    "steps": [
+      "Mélangez le beurre avec les herbes hachées et l’ail.",
+      "Salez et poivrez le saumon, puis arrosez-le de jus de citron.",
+      "Faites-le cuire dans le beurre aux herbes 3 à 4 minutes de chaque côté.",
+      "Servez avec une salade."
+    ]
+  },
+  "12": {
+    "name": "Goulasch de bœuf",
+    "ingredients": [
+      "500 g de bœuf",
+      "2 oignons",
+      "3 gousses d’ail",
+      "2 cuillères à soupe de paprika moulu",
+      "1 tomate",
+      "1 pomme de terre",
+      "sel, poivre, marjolaine",
+      "500 ml de bouillon"
+    ],
+    "steps": [
+      "Émincez les oignons et faites-les dorer dans du saindoux.",
+      "Ajoutez la viande coupée en dés et faites-la revenir.",
+      "Saupoudrez de paprika et versez le bouillon.",
+      "Ajoutez la tomate, l’ail, le sel et le poivre.",
+      "Laissez mijoter environ 1,5 heure, jusqu’à ce que la viande soit tendre.",
+      "Liez avec la pomme de terre râpée et assaisonnez de marjolaine."
+    ]
+  },
+  "13": {
+    "name": "Edam pané et frit",
+    "ingredients": [
+      "4 tranches d’edam",
+      "2 œufs",
+      "100 g de chapelure",
+      "100 g de farine de blé fine",
+      "sel",
+      "huile de friture"
+    ],
+    "steps": [
+      "Coupez le fromage en tranches épaisses.",
+      "Passez-les dans la farine, puis dans l’œuf et la chapelure.",
+      "Faites frire dans l’huile 2 à 3 minutes de chaque côté.",
+      "Servez avec des frites et de la sauce tartare."
+    ]
+  },
+  "14": {
+    "name": "Salade caprese",
+    "ingredients": [
+      "2 grosses tomates",
+      "200 g de mozzarella",
+      "basilic frais",
+      "huile d’olive",
+      "vinaigre balsamique",
+      "sel, poivre"
+    ],
+    "steps": [
+      "Coupez les tomates et la mozzarella en tranches.",
+      "Alternez les tranches dans une assiette avec le basilic.",
+      "Arrosez d’huile et de vinaigre balsamique.",
+      "Salez et poivrez."
+    ]
+  },
+  "15": {
+    "name": "Chaussons au fromage blanc",
+    "ingredients": [
+      "500 g de fromage blanc égoutté",
+      "2 œufs",
+      "100 g de sucre",
+      "200 g de farine de blé fine",
+      "1 sachet de levure chimique",
+      "100 g de beurre",
+      "une pincée de sel"
+    ],
+    "steps": [
+      "Préparez une pâte avec la farine, le beurre, la levure et le sel.",
+      "Mélangez le fromage blanc avec les œufs et le sucre.",
+      "Étalez la pâte et découpez des disques.",
+      "Garnissez-les de fromage blanc et repliez-les.",
+      "Enfournez à 180 °C pendant 20 à 25 minutes."
+    ]
+  },
+  "16": {
+    "name": "Gâteau au miel à étages",
+    "ingredients": [
+      "400 g de farine de blé fine",
+      "150 g de sucre",
+      "100 g de beurre",
+      "3 cuillères à soupe de miel",
+      "3 œufs",
+      "1 sachet de levure chimique",
+      "500 ml de crème à fouetter",
+      "1 pot de crème aigre"
+    ],
+    "steps": [
+      "Préparez une pâte avec la farine, le sucre, le beurre, le miel, les œufs et la levure.",
+      "Divisez-la en 8 portions et étalez chacune en une fine abaisse.",
+      "Faites cuire chaque abaisse à 180 °C pendant 5 à 7 minutes.",
+      "Fouettez ensemble la crème à fouetter et la crème aigre.",
+      "Alternez les couches de biscuit et de crème.",
+      "Laissez reposer au frais au moins 4 heures."
+    ]
+  },
+  "17": {
+    "name": "Brownies au chocolat",
+    "ingredients": [
+      "200 g de chocolat noir",
+      "150 g de beurre",
+      "200 g de sucre",
+      "3 œufs",
+      "100 g de farine de blé fine",
+      "1 cuillère à café d’extrait de vanille",
+      "une pincée de sel"
+    ],
+    "steps": [
+      "Préchauffez le four à 180 °C.",
+      "Faites fondre le chocolat et le beurre au bain-marie.",
+      "Fouettez les œufs avec le sucre jusqu’à obtenir un mélange mousseux.",
+      "Incorporez le mélange au chocolat, la farine, la vanille et le sel.",
+      "Enfournez 25 à 30 minutes en gardant le cœur moelleux."
+    ]
+  },
+  "18": {
+    "name": "Pain maison",
+    "ingredients": [
+      "500 g de farine de blé fine",
+      "300 ml d’eau tiède",
+      "1 cube de levure de boulanger fraîche (42 g)",
+      "1 cuillère à café de sucre",
+      "1 cuillère à café de sel",
+      "2 cuillères à soupe d’huile"
+    ],
+    "steps": [
+      "Délayez la levure avec le sucre et un peu d’eau et laissez reposer 10 minutes.",
+      "Mélangez la farine, le sel, la levure délayée, l’huile et l’eau.",
+      "Pétrissez la pâte et laissez-la lever 1 heure.",
+      "Versez-la dans un moule et laissez-la lever 30 minutes.",
+      "Enfournez à 200 °C pendant 40 à 45 minutes."
+    ]
+  },
+  "19": {
+    "name": "Pizza Margherita",
+    "ingredients": [
+      "500 g de farine de blé fine",
+      "300 ml d’eau tiède",
+      "1 cube de levure de boulanger fraîche",
+      "1 cuillère à café de sel",
+      "2 cuillères à soupe d’huile d’olive",
+      "200 ml de sauce tomate",
+      "200 g de mozzarella",
+      "basilic frais"
+    ],
+    "steps": [
+      "Préparez une pâte avec la farine, l’eau, la levure, le sel et l’huile.",
+      "Laissez lever 1 heure.",
+      "Étalez la pâte en un disque fin.",
+      "Étalez la sauce et répartissez la mozzarella.",
+      "Enfournez à 250 °C pendant 12 à 15 minutes.",
+      "Garnissez de basilic."
+    ]
+  },
+  "20": {
+    "name": "Soupe aux haricots secs",
+    "ingredients": [
+      "300 g de haricots secs",
+      "1 oignon",
+      "2 carottes",
+      "1 racine de persil",
+      "2 gousses d’ail",
+      "sel, poivre, marjolaine",
+      "200 ml de crème",
+      "1 cuillère à soupe de farine de blé fine"
+    ],
+    "steps": [
+      "Faites tremper les haricots la veille.",
+      "Faites-les cuire environ 1 heure, jusqu’à ce qu’ils soient tendres.",
+      "Faites revenir l’oignon, puis ajoutez les légumes coupés en dés.",
+      "Ajoutez le tout aux haricots et assaisonnez.",
+      "Liez avec la crème mélangée à la farine."
+    ]
+  },
+  "21": {
+    "name": "Tartines à l’avocat",
+    "ingredients": [
+      "2 tranches de pain",
+      "1 avocat mûr",
+      "jus de citron",
+      "sel, poivre",
+      "flocons de piment"
+    ],
+    "steps": [
+      "Faites griller le pain jusqu’à ce qu’il soit doré.",
+      "Écrasez l’avocat avec le jus de citron, le sel et le poivre.",
+      "Tartinez le pain grillé de cette préparation.",
+      "Parsemez de flocons de piment."
+    ]
+  },
+  "22": {
+    "name": "Bol de smoothie aux fruits",
+    "ingredients": [
+      "1 banane",
+      "une poignée de fruits surgelés",
+      "200 ml de lait d’amande",
+      "granola",
+      "fruits frais",
+      "graines de chia"
+    ],
+    "steps": [
+      "Mixez la banane, les fruits surgelés et le lait d’amande jusqu’à obtenir une texture lisse.",
+      "Versez dans un bol.",
+      "Garnissez de granola, de fruits frais et de graines de chia."
+    ]
+  },
+  "23": {
+    "name": "Chocolat chaud",
+    "ingredients": [
+      "500 ml de lait",
+      "100 g de chocolat noir",
+      "1 cuillère à soupe de cacao",
+      "1 cuillère à soupe de sucre",
+      "crème fouettée"
+    ],
+    "steps": [
+      "Faites chauffer le lait dans une casserole.",
+      "Ajoutez le chocolat, le cacao et le sucre.",
+      "Remuez jusqu’à ce que le chocolat soit fondu.",
+      "Versez dans des tasses et garnissez de crème fouettée."
+    ]
+  },
+  "24": {
+    "name": "Limonade aux fleurs de sureau",
+    "ingredients": [
+      "500 ml de sirop de fleurs de sureau",
+      "1 l d’eau gazeuse",
+      "1 citron",
+      "1 citron vert",
+      "feuilles de menthe",
+      "glaçons"
+    ],
+    "steps": [
+      "Mélangez le sirop et l’eau gazeuse.",
+      "Ajoutez le citron et le citron vert coupés en rondelles.",
+      "Ajoutez la menthe et les glaçons."
+    ]
+  },
+  "25": {
+    "name": "Pommes de terre rôties au romarin",
+    "ingredients": [
+      "800 g de pommes de terre",
+      "4 cuillères à soupe d’huile d’olive",
+      "3 brins de romarin",
+      "3 gousses d’ail",
+      "sel, poivre, carvi"
+    ],
+    "steps": [
+      "Coupez les pommes de terre en quartiers en gardant la peau.",
+      "Mélangez-les avec l’huile, le romarin, l’ail, le sel et le poivre.",
+      "Étalez-les sur une plaque et enfournez 30 à 35 minutes à 200 °C."
+    ]
+  },
+  "26": {
+    "name": "Risotto au poulet et aux petits pois",
+    "ingredients": [
+      "300 g de riz arborio",
+      "2 blancs de poulet",
+      "1 oignon",
+      "150 g de petits pois",
+      "1 l de bouillon",
+      "50 g de parmesan",
+      "sel, poivre"
+    ],
+    "steps": [
+      "Coupez le poulet, faites-le revenir et réservez.",
+      "Faites revenir l’oignon, puis ajoutez le riz.",
+      "Incorporez progressivement le bouillon en remuant.",
+      "Après 15 minutes, ajoutez les petits pois et le poulet, puis assaisonnez.",
+      "Incorporez le parmesan."
+    ]
+  },
+  "27": {
+    "name": "Risotto aux épinards et à l’œuf",
+    "ingredients": [
+      "300 g de riz arborio",
+      "200 g d’épinards frais",
+      "2 œufs",
+      "1 oignon",
+      "750 ml de bouillon",
+      "50 g de parmesan",
+      "sel, poivre"
+    ],
+    "steps": [
+      "Faites revenir l’oignon, puis ajoutez le riz.",
+      "Incorporez progressivement le bouillon.",
+      "Quand le riz est presque cuit, ajoutez les épinards.",
+      "Faites cuire les œufs au plat.",
+      "Servez le risotto surmonté d’un œuf."
+    ]
+  },
+  "28": {
+    "name": "Cuisses de poulet rôties aux légumes",
+    "ingredients": [
+      "4 cuisses de poulet",
+      "3 carottes",
+      "2 pommes de terre",
+      "1 courgette",
+      "1 oignon",
+      "4 gousses d’ail",
+      "huile, sel, poivre, romarin"
+    ],
+    "steps": [
+      "Coupez les légumes en dés.",
+      "Mélangez-les avec l’huile et les aromates sur une plaque.",
+      "Salez les cuisses de poulet et posez-les sur les légumes.",
+      "Enfournez à 200 °C pendant 40 à 45 minutes."
+    ]
+  },
+  "29": {
+    "name": "Spaghettis à la bolognaise",
+    "ingredients": [
+      "500 g de spaghettis",
+      "300 g de viande hachée",
+      "1 oignon",
+      "2 gousses d’ail",
+      "400 g de purée de tomates",
+      "1 carotte",
+      "sel, poivre, origan"
+    ],
+    "steps": [
+      "Faites revenir l’oignon et l’ail, puis ajoutez la viande.",
+      "Ajoutez la carotte râpée et la purée de tomates.",
+      "Laissez mijoter 20 minutes et assaisonnez.",
+      "Faites cuire les spaghettis et mélangez-les avec la sauce."
+    ]
+  },
+  "30": {
+    "name": "Poulet au paprika et à la crème",
+    "ingredients": [
+      "4 cuisses de poulet",
+      "2 oignons",
+      "2 cuillères à soupe de paprika moulu",
+      "200 ml de crème",
+      "sel, poivre"
+    ],
+    "steps": [
+      "Faites revenir les oignons jusqu’à ce qu’ils soient translucides.",
+      "Ajoutez le poulet et faites-le dorer.",
+      "Saupoudrez de paprika, ajoutez un peu d’eau et laissez mijoter 30 minutes.",
+      "Versez la crème et rectifiez l’assaisonnement."
+    ]
+  },
+  "31": {
+    "name": "Poivrons farcis",
+    "ingredients": [
+      "6 gros poivrons",
+      "300 g de viande hachée",
+      "100 g de riz",
+      "1 oignon",
+      "500 ml de purée de tomates",
+      "sel, poivre, carvi, crème aigre"
+    ],
+    "steps": [
+      "Faites cuire le riz à moitié.",
+      "Mélangez-le avec la viande, l’oignon et les épices.",
+      "Remplissez les poivrons de farce.",
+      "Versez la purée de tomates et laissez mijoter 35 minutes.",
+      "Servez avec la crème aigre."
+    ]
+  },
+  "32": {
+    "name": "Lasagnes à la viande",
+    "ingredients": [
+      "12 feuilles de lasagnes",
+      "400 g de viande hachée",
+      "1 oignon",
+      "3 gousses d’ail",
+      "500 ml de sauce tomate",
+      "500 ml de béchamel",
+      "200 g de mozzarella",
+      "sel, poivre, origan"
+    ],
+    "steps": [
+      "Faites revenir l’oignon, l’ail et la viande.",
+      "Ajoutez la sauce tomate et laissez mijoter 10 minutes.",
+      "Alternez les couches de pâtes, de viande, de béchamel et de fromage.",
+      "Enfournez à 180 °C pendant 30 minutes."
+    ]
+  },
+  "33": {
+    "name": "Gratin de pommes de terre à la viande",
+    "ingredients": [
+      "600 g de pommes de terre",
+      "300 g de viande hachée",
+      "1 oignon",
+      "200 ml de crème",
+      "100 g de fromage",
+      "sel, poivre, marjolaine"
+    ],
+    "steps": [
+      "Coupez les pommes de terre en rondelles.",
+      "Faites revenir la viande avec l’oignon.",
+      "Dans un plat, disposez une couche de pommes de terre, puis la viande, puis le reste des pommes de terre.",
+      "Versez la crème et parsemez de fromage.",
+      "Enfournez à 180 °C pendant 35 à 40 minutes."
+    ]
+  },
+  "34": {
+    "name": "Gâteau de riz au four",
+    "ingredients": [
+      "200 g de riz",
+      "500 ml de lait",
+      "2 œufs",
+      "3 cuillères à soupe de sucre",
+      "1 sachet de sucre vanillé",
+      "une poignée de raisins secs",
+      "beurre"
+    ],
+    "steps": [
+      "Faites cuire le riz dans le lait jusqu’à ce qu’il soit tendre.",
+      "Mélangez-le avec les œufs, le sucre et les raisins secs.",
+      "Versez dans un moule beurré.",
+      "Enfournez à 180 °C pendant 25 minutes."
+    ]
+  },
+  "35": {
+    "name": "Poulet rôti aux légumes",
+    "ingredients": [
+      "1 poulet entier",
+      "4 carottes",
+      "3 pommes de terre",
+      "2 oignons",
+      "4 gousses d’ail",
+      "huile, sel, poivre, romarin"
+    ],
+    "steps": [
+      "Salez le poulet.",
+      "Coupez les légumes et placez-les dans un plat à four.",
+      "Posez le poulet sur les légumes et badigeonnez-le d’huile.",
+      "Enfournez à 190 °C pendant 55 à 60 minutes."
+    ]
+  },
+  "36": {
+    "name": "Soupe de lentilles corail",
+    "ingredients": [
+      "300 g de lentilles corail",
+      "1 oignon",
+      "2 carottes",
+      "2 gousses d’ail",
+      "1 l de bouillon de légumes",
+      "sel, poivre, marjolaine",
+      "jus de citron"
+    ],
+    "steps": [
+      "Faites revenir l’oignon et l’ail.",
+      "Ajoutez les carottes coupées en dés.",
+      "Ajoutez les lentilles et versez le bouillon.",
+      "Faites cuire 20 minutes, jusqu’à ce que les lentilles soient tendres.",
+      "Assaisonnez avec le sel, le poivre et le jus de citron."
+    ]
+  },
+  "37": {
+    "name": "Velouté de potimarron",
+    "ingredients": [
+      "500 g de potimarron",
+      "1 oignon",
+      "2 gousses d’ail",
+      "400 ml de lait de coco",
+      "200 ml de bouillon",
+      "sel, poivre, gingembre, graines de courge"
+    ],
+    "steps": [
+      "Coupez le potimarron en dés sans l’éplucher.",
+      "Faites revenir l’oignon et l’ail.",
+      "Ajoutez le potimarron, le gingembre et le bouillon.",
+      "Faites cuire 20 minutes, jusqu’à ce que le potimarron soit tendre.",
+      "Mixez, ajoutez le lait de coco et rectifiez l’assaisonnement."
+    ]
+  },
+  "38": {
+    "name": "Velouté de brocoli",
+    "ingredients": [
+      "1 brocoli",
+      "1 oignon",
+      "2 gousses d’ail",
+      "500 ml de bouillon",
+      "200 ml de crème",
+      "sel, poivre, noix de muscade"
+    ],
+    "steps": [
+      "Détaillez le brocoli en fleurettes.",
+      "Faites revenir l’oignon et l’ail.",
+      "Ajoutez le brocoli et le bouillon et faites cuire 15 minutes.",
+      "Mixez, ajoutez la crème et rectifiez l’assaisonnement."
+    ]
+  },
+  "39": {
+    "name": "Velouté de courgettes",
+    "ingredients": [
+      "2 courgettes",
+      "1 oignon",
+      "2 gousses d’ail",
+      "500 ml de bouillon",
+      "200 ml de crème",
+      "sel, poivre, basilic"
+    ],
+    "steps": [
+      "Coupez les courgettes en dés.",
+      "Faites revenir l’oignon et l’ail.",
+      "Ajoutez les courgettes et le bouillon et faites cuire 15 minutes.",
+      "Mixez, ajoutez la crème et rectifiez l’assaisonnement."
+    ]
+  },
+  "40": {
+    "name": "Gaspacho",
+    "ingredients": [
+      "6 tomates",
+      "1 concombre",
+      "1 poivron rouge",
+      "1 gousse d’ail",
+      "3 cuillères à soupe d’huile d’olive",
+      "2 cuillères à soupe de vinaigre de vin rouge",
+      "sel, poivre"
+    ],
+    "steps": [
+      "Coupez tous les légumes.",
+      "Mixez-les avec l’huile et le vinaigre jusqu’à obtenir une texture lisse.",
+      "Rectifiez l’assaisonnement et laissez refroidir au réfrigérateur pendant 1 heure."
+    ]
+  },
+  "41": {
+    "name": "Salade grecque",
+    "ingredients": [
+      "3 tomates",
+      "1 concombre",
+      "1 oignon rouge",
+      "200 g de feta",
+      "olives noires",
+      "huile d’olive",
+      "origan"
+    ],
+    "steps": [
+      "Coupez les légumes en dés.",
+      "Ajoutez les olives et la feta coupée en dés.",
+      "Arrosez d’huile et parsemez d’origan."
+    ]
+  },
+  "42": {
+    "name": "Salade de quinoa à l’avocat",
+    "ingredients": [
+      "200 g de quinoa",
+      "1 avocat",
+      "1 concombre",
+      "1 poivron rouge",
+      "100 g de tomates cerises",
+      "jus de citron",
+      "huile d’olive, sel, poivre"
+    ],
+    "steps": [
+      "Faites cuire le quinoa selon les indications du paquet.",
+      "Coupez les légumes en dés.",
+      "Mélangez-les avec le quinoa et arrosez de jus de citron et d’huile."
+    ]
+  },
+  "43": {
+    "name": "Falafels au four",
+    "ingredients": [
+      "400 g de pois chiches en conserve",
+      "1 oignon",
+      "3 gousses d’ail",
+      "une poignée de persil",
+      "1 cuillère à café de cumin",
+      "1 cuillère à café de coriandre",
+      "2 cuillères à soupe de farine",
+      "sel, poivre"
+    ],
+    "steps": [
+      "Égouttez les pois chiches.",
+      "Mixez-les avec l’oignon, l’ail, les herbes et les épices.",
+      "Ajoutez la farine et formez des boulettes.",
+      "Enfournez à 200 °C pendant 20 à 25 minutes."
+    ]
+  },
+  "44": {
+    "name": "Houmous",
+    "ingredients": [
+      "400 g de pois chiches",
+      "2 cuillères à soupe de tahini (purée de sésame)",
+      "2 cuillères à soupe d’huile d’olive",
+      "1 citron",
+      "1 gousse d’ail",
+      "sel, carvi"
+    ],
+    "steps": [
+      "Égouttez les pois chiches.",
+      "Mixez-les avec le tahini, l’huile, le jus de citron et l’ail.",
+      "Assaisonnez de sel et de carvi."
+    ]
+  },
+  "45": {
+    "name": "Salade de thon",
+    "ingredients": [
+      "1 boîte de thon",
+      "2 œufs durs",
+      "1 oignon rouge",
+      "2 cuillères à soupe de mayonnaise",
+      "1 cuillère à soupe de jus de citron",
+      "sel, poivre"
+    ],
+    "steps": [
+      "Égouttez le thon et émiettez-le.",
+      "Coupez finement les œufs.",
+      "Mélangez le tout avec l’oignon, la mayonnaise et le jus de citron."
+    ]
+  },
+  "46": {
+    "name": "Légumes rôtis à la feta",
+    "ingredients": [
+      "1 courgette",
+      "1 aubergine",
+      "1 poivron rouge",
+      "200 g de tomates cerises",
+      "200 g de feta",
+      "huile d’olive, sel, poivre, origan"
+    ],
+    "steps": [
+      "Coupez les légumes en dés.",
+      "Mélangez-les avec l’huile et les aromates sur une plaque.",
+      "Posez la feta sur les légumes.",
+      "Enfournez à 200 °C pendant 25 à 30 minutes."
+    ]
+  },
+  "47": {
+    "name": "Soupe de pois chiches",
+    "ingredients": [
+      "400 g de pois chiches",
+      "1 oignon",
+      "2 carottes",
+      "2 gousses d’ail",
+      "1 l de bouillon de légumes",
+      "carvi, sel, poivre",
+      "jus de citron"
+    ],
+    "steps": [
+      "Faites revenir l’oignon et l’ail.",
+      "Ajoutez les carottes, les pois chiches et le bouillon.",
+      "Faites cuire 15 minutes, assaisonnez et ajoutez le jus de citron."
+    ]
+  },
+  "48": {
+    "name": "Burgers maison",
+    "ingredients": [
+      "500 g de viande hachée",
+      "4 pains à burger",
+      "1 oignon",
+      "feuilles de laitue",
+      "2 tomates",
+      "cheddar",
+      "sel, poivre, moutarde, ketchup"
+    ],
+    "steps": [
+      "Salez la viande et formez des steaks hachés.",
+      "Faites-les cuire à la poêle 4 à 5 minutes de chaque côté.",
+      "Faites griller les pains et garnissez-les en superposant les ingrédients."
+    ]
+  },
+  "49": {
+    "name": "Crêpes salées aux épinards",
+    "ingredients": [
+      "250 g de farine de blé fine",
+      "2 œufs",
+      "300 ml de lait",
+      "200 g d’épinards",
+      "200 g de ricotta",
+      "50 g de parmesan",
+      "sel, poivre"
+    ],
+    "steps": [
+      "Préparez une pâte à crêpes avec la farine, les œufs et le lait.",
+      "Faites tomber les épinards à la poêle.",
+      "Mélangez-les avec la ricotta et le parmesan.",
+      "Garnissez les crêpes et roulez-les."
+    ]
+  },
+  "50": {
+    "name": "Risotto aux champignons",
+    "ingredients": [
+      "300 g de riz arborio",
+      "300 g de champignons",
+      "1 oignon",
+      "2 gousses d’ail",
+      "750 ml de bouillon",
+      "50 g de parmesan",
+      "sel, poivre, thym"
+    ],
+    "steps": [
+      "Faites revenir les champignons et réservez.",
+      "Faites revenir l’oignon et l’ail, puis ajoutez le riz.",
+      "Incorporez progressivement le bouillon.",
+      "Ajoutez les champignons et le parmesan."
+    ]
+  },
+  "51": {
+    "name": "Velouté de maïs",
+    "ingredients": [
+      "400 g de maïs",
+      "1 oignon",
+      "2 pommes de terre",
+      "500 ml de bouillon",
+      "200 ml de crème",
+      "sel, poivre"
+    ],
+    "steps": [
+      "Faites revenir l’oignon.",
+      "Ajoutez les pommes de terre coupées en dés et le bouillon.",
+      "Faites cuire 15 minutes, puis ajoutez le maïs.",
+      "Mixez, ajoutez la crème et rectifiez l’assaisonnement."
+    ]
+  },
+  "52": {
+    "name": "Hermelín grillé au lard",
+    "ingredients": [
+      "2 fromages hermelín",
+      "4 tranches de lard",
+      "sauce aux airelles",
+      "paprika"
+    ],
+    "steps": [
+      "Enveloppez les fromages de tranches de lard.",
+      "Faites-les griller 4 à 5 minutes de chaque côté.",
+      "Servez avec la sauce aux airelles."
+    ]
+  },
+  "53": {
+    "name": "Steaks de porc",
+    "ingredients": [
+      "4 steaks de porc",
+      "2 gousses d’ail",
+      "sel, poivre, carvi",
+      "huile",
+      "1 oignon"
+    ],
+    "steps": [
+      "Aplatissez la viande au maillet et salez-la.",
+      "Faites-la dorer dans l’huile des deux côtés.",
+      "Ajoutez l’oignon et l’ail et laissez mijoter 10 minutes."
+    ]
+  },
+  "54": {
+    "name": "Patates douces rôties",
+    "ingredients": [
+      "4 patates douces",
+      "huile d’olive",
+      "sel, poivre, romarin"
+    ],
+    "steps": [
+      "Coupez les patates douces en quartiers.",
+      "Mélangez-les avec l’huile et les aromates.",
+      "Enfournez à 200 °C pendant 30 à 35 minutes."
+    ]
+  },
+  "55": {
+    "name": "Strudel aux pommes",
+    "ingredients": [
+      "1 pâte feuilletée",
+      "4 pommes",
+      "2 cuillères à soupe de sucre",
+      "1 cuillère à café de cannelle",
+      "une poignée de raisins secs",
+      "chapelure",
+      "beurre"
+    ],
+    "steps": [
+      "Râpez les pommes et mélangez-les avec le sucre et la cannelle.",
+      "Saupoudrez la pâte de chapelure et répartissez la garniture.",
+      "Roulez la pâte et badigeonnez-la de beurre.",
+      "Enfournez à 180 °C pendant 30 minutes."
+    ]
+  },
+  "56": {
+    "name": "Petits roulés à la cannelle",
+    "ingredients": [
+      "500 g de farine de blé fine",
+      "250 ml de lait",
+      "1 cube de levure de boulanger fraîche",
+      "80 g de sucre",
+      "80 g de beurre",
+      "1 œuf",
+      "2 cuillères à café de cannelle",
+      "une pincée de sel"
+    ],
+    "steps": [
+      "Pétrissez la pâte et laissez-la lever 1 heure.",
+      "Étalez-la, badigeonnez-la de beurre et saupoudrez-la de sucre à la cannelle.",
+      "Roulez la pâte et découpez-la en petits roulés.",
+      "Enfournez à 180 °C pendant 20 à 25 minutes."
+    ]
+  },
+  "57": {
+    "name": "Granola maison",
+    "ingredients": [
+      "300 g de flocons d’avoine",
+      "100 g de fruits à coque",
+      "50 g de miel",
+      "50 g de beurre",
+      "100 g de fruits séchés",
+      "1 cuillère à café de cannelle"
+    ],
+    "steps": [
+      "Mélangez les flocons, les fruits à coque et la cannelle.",
+      "Faites fondre le miel avec le beurre et versez sur les ingrédients secs.",
+      "Étalez sur une plaque et enfournez à 160 °C pendant 20 à 25 minutes."
+    ]
+  },
+  "58": {
+    "name": "Tomates farcies à la ricotta",
+    "ingredients": [
+      "8 tomates",
+      "200 g de ricotta",
+      "2 cuillères à soupe de basilic",
+      "1 gousse d’ail",
+      "sel, poivre, huile d’olive"
+    ],
+    "steps": [
+      "Coupez le chapeau des tomates et évidez-les.",
+      "Mélangez la ricotta avec le basilic, l’ail et l’assaisonnement.",
+      "Remplissez les tomates de farce.",
+      "Enfournez à 180 °C pendant 15 minutes."
+    ]
+  },
+  "59": {
+    "name": "Halloumi grillé",
+    "ingredients": [
+      "200 g de halloumi",
+      "huile d’olive",
+      "citron",
+      "origan"
+    ],
+    "steps": [
+      "Coupez le fromage en tranches.",
+      "Faites-les griller 2 à 3 minutes de chaque côté.",
+      "Arrosez de jus de citron et parsemez d’origan."
+    ]
+  },
+  "60": {
+    "name": "Pommes en morceaux au sirop épicé",
+    "ingredients": [
+      "6 pommes",
+      "3 cuillères à soupe de sucre",
+      "1 l d’eau",
+      "1 bâton de cannelle",
+      "3 clous de girofle"
+    ],
+    "steps": [
+      "Épluchez les pommes et coupez-les en morceaux.",
+      "Portez à ébullition l’eau avec le sucre et les épices.",
+      "Ajoutez les pommes et faites cuire 15 minutes.",
+      "Laissez refroidir."
+    ]
+  },
+  "61": {
+    "name": "Beurre aux herbes",
+    "ingredients": [
+      "100 g de beurre",
+      "2 gousses d’ail",
+      "herbes aromatiques (ciboulette, persil)",
+      "sel, poivre"
+    ],
+    "steps": [
+      "Laissez ramollir le beurre.",
+      "Mélangez-le avec l’ail pressé et les herbes hachées.",
+      "Rectifiez l’assaisonnement et laissez raffermir au frais."
+    ]
+  },
+  "62": {
+    "name": "Betteraves rôties au fromage de chèvre",
+    "ingredients": [
+      "4 betteraves",
+      "100 g de fromage de chèvre",
+      "noix",
+      "huile d’olive, sel, poivre, vinaigre balsamique"
+    ],
+    "steps": [
+      "Enveloppez les betteraves de papier aluminium.",
+      "Enfournez à 200 °C pendant 40 minutes.",
+      "Laissez refroidir et épluchez-les.",
+      "Coupez-les en tranches et parsemez de fromage et de noix."
+    ]
+  },
+  "63": {
+    "name": "Salade de poulet grillé",
+    "ingredients": [
+      "2 blancs de poulet",
+      "mesclun",
+      "100 g de tomates cerises",
+      "1 concombre",
+      "avocat",
+      "huile d’olive, citron, sel"
+    ],
+    "steps": [
+      "Salez le poulet et faites-le griller 5 à 6 minutes de chaque côté.",
+      "Coupez les légumes et l’avocat.",
+      "Mélangez-les avec le poulet coupé en morceaux.",
+      "Arrosez d’huile et de jus de citron."
+    ]
+  },
+  "64": {
+    "name": "Frites maison au four",
+    "ingredients": [
+      "600 g de pommes de terre",
+      "huile",
+      "sel, poivre, paprika"
+    ],
+    "steps": [
+      "Taillez les pommes de terre en bâtonnets.",
+      "Mélangez-les avec l’huile et les épices.",
+      "Enfournez à 220 °C pendant 25 à 30 minutes."
+    ]
+  },
+  "65": {
+    "name": "Mousse au chocolat",
+    "ingredients": [
+      "200 g de chocolat noir",
+      "3 œufs",
+      "2 cuillères à soupe de sucre",
+      "200 ml de crème à fouetter"
+    ],
+    "steps": [
+      "Faites fondre le chocolat au bain-marie.",
+      "Séparez les blancs des jaunes.",
+      "Montez les blancs en neige ferme avec le sucre.",
+      "Incorporez le chocolat et la crème préalablement fouettée.",
+      "Laissez prendre au réfrigérateur."
+    ]
+  },
   "66": {
     "name": "Compote de pommes",
     "ingredients": [
@@ -493,7 +1627,7 @@
       "Râpez grossièrement les légumes.",
       "Mélangez-les avec l’œuf et la chapelure.",
       "Formez de petits nuggets.",
-      "Enfournez à 180 °C pendant 15 minutes."
+      "Enfournez pendant 15 minutes à 180 °C."
     ]
   }
 }
