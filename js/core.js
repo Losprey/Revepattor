@@ -1,6 +1,9 @@
 // Mealnest — Auth, Firebase, Sync, Theme
 // ==========================================
 
+// Web build version, independent of optional features.
+const APP_VERSION = '1.0.55';
+
 // ======================== AUTH + DATA NAMESPACE ========================
 let authUser = null;      // Firebase user object
 let authIsGuest = false;  // true = guest mode, false = logged in

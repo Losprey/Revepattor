@@ -32,3 +32,24 @@ test('offline cache includes the exact JS asset requested by the app shell', () 
   assert.ok(bundle);
   assert.ok(source('sw.js').includes("'" + bundle + "'"), bundle);
 });
+
+test('startup registers the service worker without relying on removed features', async () => {
+  const calls = [];
+  const registration = { addEventListener() {} };
+  const ctx = vm.createContext({ navigator:{serviceWorker:{
+    addEventListener(){}, register(url){calls.push(url);return Promise.resolve(registration);}
+  }}});
+  const version = source('js/core.js').match(/^const APP_VERSION = '[^']+';/m)?.[0];
+  const boot = source('js/init.js').slice(source('js/init.js').indexOf("// Register service worker for PWA"));
+  assert.ok(version);
+  assert.doesNotThrow(() => vm.runInContext(version+'\n'+boot,ctx));
+  await Promise.resolve();
+  assert.deepEqual(calls, ['sw.js?v=1.0.55']);
+});
+
+test('push configuration lives with push code, not in removed AI code', () => {
+  const push = source('js/push.js');
+  assert.match(push,/^const VAPID_PUBLIC_KEY = '[A-Za-z0-9_-]+';/m);
+  assert.match(push,/^const PUSH_PROXY_URL = 'https:\/\/[^']+';/m);
+  assert.match(push,/PUSH_PROXY_URL \+ '\/api\/notify'/);
+});
