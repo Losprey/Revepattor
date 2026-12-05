@@ -62,7 +62,6 @@ function renderPlanner() {
   document.getElementById('week-next').setAttribute('aria-label', t('Nasledujúci týždeň', 'Next week'));
   document.querySelector('.weekly-search').setAttribute('aria-label', t('Hľadať recepty', 'Search recipes'));
   document.getElementById('weekly-reset').textContent = t('Tento týždeň', 'This week');
-  document.getElementById('weekly-ai').textContent = t('AI týždeň', 'AI week');
   document.getElementById('pt-adults-label').textContent = t('Dospelí', 'Adults');
   document.getElementById('pt-kids-label').textContent = t('Deti', 'Kids');
   document.querySelectorAll('.weekly-types .plan-type-btn').forEach(button => {

@@ -15,11 +15,11 @@ const ONBOARDING_SLIDES = [
     subEn: 'Your modern meal planner, shopping list & task manager for the whole family.',
     mockup: `<div class="onboard-mockup">
       <div class="onboard-mockup-row"><div class="onboard-mockup-item">📅 Plán</div><div class="onboard-mockup-item">📖 Recepty</div><div class="onboard-mockup-item">🛒 Nákup</div></div>
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item">✅ Úlohy</div><div class="onboard-mockup-item">🍽️ AI</div><div class="onboard-mockup-item">🏠 Domov</div></div>
+      <div class="onboard-mockup-row"><div class="onboard-mockup-item">✅ Úlohy</div><div class="onboard-mockup-item">🍽️ Recepty</div><div class="onboard-mockup-item">🏠 Domov</div></div>
     </div>`,
     mockupEn: `<div class="onboard-mockup">
       <div class="onboard-mockup-row"><div class="onboard-mockup-item">📅 Plan</div><div class="onboard-mockup-item">📖 Recipes</div><div class="onboard-mockup-item">🛒 Shop</div></div>
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item">✅ Tasks</div><div class="onboard-mockup-item">🍽️ AI</div><div class="onboard-mockup-item">🏠 Home</div></div>
+      <div class="onboard-mockup-row"><div class="onboard-mockup-item">✅ Tasks</div><div class="onboard-mockup-item">🍽️ Recipes</div><div class="onboard-mockup-item">🏠 Home</div></div>
     </div>`
   },
   {

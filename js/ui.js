@@ -14,22 +14,12 @@ function closeModal(id) {
     history.replaceState({ tab }, '', '#tab-' + tab);
   }
 }
-function toggleRecipeAiTools() {
-  const tools = document.getElementById('recipe-ai-tools');
-  const toggle = document.querySelector('.recipe-ai-toggle');
-  if (!tools) return;
-  const isOpen = tools.classList.toggle('active');
-  if (toggle) toggle.classList.toggle('btn-primary', isOpen);
-}
-
 function toggleRecipeMoreTools() {
   const tools = document.getElementById('recipe-more-tools');
-  const aiTools = document.getElementById('recipe-ai-tools');
   const toggle = document.querySelector('.recipe-more-toggle');
   if (!tools) return;
   const isOpen = tools.classList.toggle('active');
   if (toggle) toggle.classList.toggle('btn-primary', isOpen);
-  if (!isOpen && aiTools) aiTools.classList.remove('active');
 }
 // Close any overlay/modal/sheet by tapping outside the content
 document.addEventListener('click', function(e) {
@@ -239,7 +229,6 @@ document.addEventListener('click', function(e) {
         case 'task': switchTab('tasks'); setTimeout(function() { try { openTaskSheet(); } catch(e) {} }, 120); break;
         case 'food': switchTab('shopping'); setTimeout(function() { try { openAddItemSheet(); } catch(e) {} }, 120); break;
         case 'import': openImportUrlModal(); break;
-        case 'ai': aiDailyTip(true); break;
       }
     } catch(e) { console.warn('FAB action error:', e); }
   } catch(e) { console.warn('FAB click error:', e); }
@@ -282,7 +271,6 @@ function renderMoreHome() {
       ${renderMoreTile('shopping', '🛒', t("Nákup", "Shopping"), `${shoppingCount} ${esc(t("položiek", "items"))}`, t("Aktuálny zoznam", "Current list"), "switchTab('shopping')")}
       ${renderMoreTile('tasks', '✅', t("Úlohy", "Tasks"), `${openTasks} ${esc(t("otvorených", "open"))}`, t("Pôvodná sekcia úloh", "Task list"), "switchTab('tasks')")}
       ${renderMoreTile('family-board', '📌', t("Nástenka", "Board"), t("Dnešný prehľad", "Today's overview"), t("Jedlá, nákup a úlohy", "Meals, shopping and tasks"))}
-      ${renderMoreTile('ai-week', '🚀', t("AI Týždeň", "AI weekly planner"), t("Plán na mieru", "Personalized plan"), t("Preferencie a návrhy AI", "AI preferences and suggestions"))}
       ${renderMoreTile('settings', '⚙️', t("Nastavenia", "Settings"), t("Účet, jazyk, dáta", "Account, language and data"), t("Moderné nastavenia", "App preferences"))}
     </div>
     <div class="more-list">
@@ -327,7 +315,6 @@ function openMorePage(page) {
     'recipes-shortcut': renderMoreRecipesShortcutPage,
     'family-permissions': renderMoreFamilyPermissionsPage,
     language: renderMoreLanguagePage,
-    'ai-week': renderMoreAiWeekPage,
     onboarding: renderMoreOnboardingPage,
     'notifications-account': renderMoreNotificationsAccountPage,
     'backup-sync': renderMoreBackupSyncPage,
@@ -591,8 +578,7 @@ function renderMoreMealSettingsPage() {
       ${moreInputRow('🍽️',t("Predvolené porcie", "Default servings"),t("Použité pri plánovaní a receptoch", "Used in planning and recipes"), m.defaultServings || 4, "setMoreNumber('mealPlanner.defaultServings', this.value, 1, 8, 'meal-settings')", 'number')}
       ${moreToggleRow('📊',t("Zobrazovať nutričné hodnoty", "Show nutrition"),t("Kalórie a makrá v pláne", "Calories and macros in the plan"), !!m.showNutrition, "setMoreCheckbox('mealPlanner.showNutrition', this.checked, 'meal-settings')")}
     `)}
-    ${moreCard(t("AI plánovanie", "AI planning"), `
-      ${moreActionRow('🚀',t("AI Týždeň", "AI weekly planner"),t("Generovanie týždenného plánu", "Generate a weekly plan"),"openMorePage('ai-week')")}
+    ${moreCard(t("Plánovanie", "Planning"), `
       ${moreActionRow('📅',t("Týždenný plán", "Weekly plan"),t("Otvoriť plánovač", "Open planner"),"switchTab('planner')")}
     `)}
   `;
@@ -607,7 +593,6 @@ function renderMoreShoppingSettingsPage() {
     ${moreCard(t("Nákup", "Shopping"), `
       ${moreToggleRow('🛒',t("Režim obchodu", "Store mode"),t("Prispôsobí nákupný zoznam pre obchod", "Adapts the shopping list for use in the store"), !!shopping.storeMode, "setMoreCheckbox('shopping.storeMode', this.checked, 'shopping-settings')")}
       ${moreToggleRow('📦',t("Auto kategórie", "Auto-categorize"),t("Automaticky triedi položky", "Automatically sorts items by category"), !!shopping.autoCategories, "setMoreCheckbox('shopping.autoCategories', this.checked, 'shopping-settings')")}
-      ${moreToggleRow('🤖',t("AI nákupný zoznam", "AI shopping list"),t("AI návrhy položiek z plánu", "AI suggestions from the meal plan"), !!shopping.aiShoppingList, "setMoreCheckbox('shopping.aiShoppingList', this.checked, 'shopping-settings')")}
       ${moreToggleRow('➕',t("Rýchle pridanie", "Quick add"),t("Plávajúce tlačidlo pre pridanie", "Floating quick-add button"), !!quickAdd.enabled, "setMoreCheckbox('quickAdd.enabled', this.checked, 'shopping-settings')")}
     `)}
     ${moreCard(t("Prepojenia", "Shortcuts"), `
@@ -615,7 +600,7 @@ function renderMoreShoppingSettingsPage() {
       ${moreActionRow('👨‍👩‍👧‍👦',t("Zdieľané položky", "Shared items"), familyCode ? t("Aktívne s rodinou", "Active with family") : t("Rodina nepripojená", "Family not connected"),"openMorePage('family')")}
     `)}
   `;
-  return renderMoreShell(t("Nákup nastavenia", "Shopping settings"), t("Režim obchodu, kategórie a AI", "Store mode, categories and AI"), body);
+  return renderMoreShell(t("Nákup nastavenia", "Shopping settings"), t("Režim obchodu a kategórie", "Store mode and categories"), body);
 }
 
 function renderMoreDataSettingsPage() {
@@ -627,7 +612,6 @@ function renderMoreDataSettingsPage() {
     ${moreCard(t("Import a recepty", "Imports and recipes"), `
       ${moreActionRow('🌐',t("Import receptu z URL", "Import recipe from URL"),t("Otvorí import URL obrazovku", "Opens the recipe link importer"),'showImportUrlModal()')}
       ${moreActionRow('🖼️',t("Obnoviť obrázky", "Refresh images"),t("Znovu načíta obrázky receptov", "Reloads recipe images"),"refreshRecipeImages();openMorePage('data-settings')")}
-      ${moreActionRow('🤖',t("AI nutričné hodnoty", "AI nutrition estimates"),t("Doplniť výživu cez AI", "Estimate nutrition with AI"),'aiBatchNutrition()')}
     `)}
     ${moreCard(t("Záloha", "Backup"), `
       ${moreActionRow('📦',t("Export / backup", "Export / backup"),t("Stiahnuť zálohu dát", "Download a data backup"),"createBackup();openMorePage('data-settings')")}
@@ -658,7 +642,6 @@ function renderMoreRecipesShortcutPage() {
     ${moreCard(t("Akcie", "Actions"), `<div class="more-option-grid">${[
       [t("Otvoriť recepty", "Open recipes"),"switchTab('home')"],
       [t("Importovať URL", "Import from a link"),"showImportUrlModal()"],
-      [t("AI odporúčanie", "AI suggestions"),"aiDailyTip()"]
     ].map(x => morePill(x[0], false, x[1])).join('')}</div>`)}
   `;
   return renderMoreShell(t("Recepty", "Recipes"), t("Receptár, import a odporúčania", "Recipes, import and suggestions"), body, `<button class="more-top-action" onclick="switchTab('home')">${esc(t("Receptár", "Recipe book"))}</button>`);
@@ -669,12 +652,10 @@ function renderMoreBoardPage() {
   const shoppingCount = Array.isArray(shopItems) ? shopItems.filter(i => i && !i.checked).length : 0;
   const todayTasks = getTodayTasks();
   const openTasks = Array.isArray(tasks) ? tasks.filter(t => !t.completed).length : 0;
-  const aiRecipe = pickDashboardAiRecipe();
   const body = `
     ${moreCard(t("Dnešné jedlá", "Today's meals"), todaysRecipes.length ? `<div class="more-feed">${todaysRecipes.slice(0, 3).map(r => `<div><span>🍽️</span><strong>${esc(lang === 'en' ? r.nameEn || r.name : r.name)}</strong><small>${r.time || 20} min</small></div>`).join('')}</div>` : `<div class="more-empty-line">${esc(t("Dnes ešte nie sú naplánované jedlá.", "No meals are planned for today yet."))}</div>`)}
     ${moreCard(t("Nákup", "Shopping"), `<div class="more-board-row"><span>🛒</span><strong>${shoppingCount} ${esc(t("položiek čaká", "items left"))}</strong><button onclick="switchTab('shopping')">${esc(t("Otvoriť", "Open"))}</button></div>`)}
     ${moreCard(t("Úlohy", "Tasks"), todayTasks.length ? renderMoreTaskRows(todayTasks, '', t("Otvoriť úlohy", "Open tasks")) : `<div class="more-board-row"><span>✅</span><strong>${openTasks} ${esc(t("otvorených úloh spolu", "open tasks in total"))}</strong><button onclick="switchTab('tasks')">${esc(t("Otvoriť", "Open"))}</button></div>`)}
-    ${moreCard(t("AI odporúčanie", "AI suggestions"), aiRecipe ? `<div class="more-board-row"><span>🤖</span><strong>${esc(lang === 'en' ? aiRecipe.nameEn || aiRecipe.name : aiRecipe.name)}</strong><button onclick="viewRecipe(${aiRecipe.id})">${esc(t("Pozrieť", "View"))}</button></div>` : moreEmptyState('🤖', t("AI nemá návrh", "No AI suggestion"), t("Pridaj recepty pre odporúčanie.", "Add recipes to get suggestions.")))}
   `;
   return renderMoreShell(t("Nástenka", "Board"), t("Dnešný prehľad jedál, nákupu a úloh", "Today's meals, shopping and tasks"), body);
 }
@@ -698,33 +679,15 @@ function setMoreLanguage(value) {
   openMorePage('language');
 }
 
-function renderMoreAiWeekPage() {
-  const plannedMeals = Object.values(mealPlan || {}).reduce((sum, week) => sum + Object.values(week || {}).reduce((daySum, day) => daySum + Object.values(day || {}).filter(Boolean).length, 0), 0);
-  const childAge = localStorage.getItem('childAge') || '';
-  const previousPlans = plannedMeals
-    ? `<div class="more-feed"><div><span>📅</span><strong>${esc(t("Aktuálny plán", "Current plan"))}</strong><small>${plannedMeals} ${esc(t("jedál v plánovači", "meals in the planner"))}</small></div></div>`
-    : moreEmptyState('📅', t("Zatiaľ žiadny uložený plán", "No saved plan yet"), t("Keď naplánuješ týždeň, zobrazí sa tu reálny stav.", "Your plan will appear here after you plan a week."));
-  const body = `
-    ${moreCard(t("Vytvoriť týždenný plán", "Generate week plan"), `<div class="more-ai-panel"><span>🚀</span><strong>${esc(t("AI pripraví týždeň podľa aktuálnych dát", "AI creates a week of meals using your current data"))}</strong><small>${esc(t("Recepty:", "Recipes:"))} ${recipes.length} ${esc(t("· naplánované jedlá:", "· planned meals:"))} ${plannedMeals}</small><button class="more-primary" onclick="aiGenerateFullWeek()">${esc(t("Generovať plán", "Generate plan"))}</button></div>`)}
-    ${moreCard(t("Rodina a dieťa", "Family and child"), `<div class="more-chip-row"><span>${familyCode ? t("👨👩👧👦 Rodina pripojená", "👨👩👧👦 Family connected") : t("👤 Lokálny režim", "👤 Local mode")}</span>${childAge ? `<span>${esc(t("👶 Dieťa", "👶 Child"))} ${esc(childAge)} ${esc(t("rokov", "years old"))}</span>` : `<span>${esc(t("👶 Vek dieťaťa nenastavený", "👶 Child's age not set"))}</span>`}<button class="more-pill" onclick="openMorePage('home-settings')" style="border-color:var(--primary);color:var(--primary)">${esc(t("✏️ Upraviť", "✏️ Edit"))}</button></div>`)}
-    ${moreCard(t("Stravovacie preferencie", "Diet preferences"), (appSettings.dietPrefs && appSettings.dietPrefs.length) ? `<div class="more-chip-row">${appSettings.dietPrefs.map(d => `<span>${d}</span>`).join('')}</div>` : moreEmptyState('🥗', t("Diétne preferencie nie sú nastavené", "No dietary preferences set"), t("Nastav ich v Nastavenia → Jedálniček pre lepšie AI návrhy.", "Set them in Settings → Meal plan for better AI suggestions."), t("Nastaviť", "Set up"), "openMorePage('meal-settings')"))}
-    ${moreCard(t("Aktuálny plán", "Current plan"), previousPlans + `<button class="more-secondary" onclick="switchTab('planner')" style="margin-top:.5rem">📅 ${lang==='en' ? 'Open planner' : t("Otvoriť plánovač", "Open planner")}</button>`)}
-    ${moreCard(t("Návrhy AI", "AI suggestions"), recipes.length ? `<div class="more-feed">${recipes.slice(0, 5).map(r => `<div onclick="viewRecipe(${r.id})" style="cursor:pointer"><span>🍽️</span><strong>${esc(lang === 'en' ? r.nameEn || r.name : r.name)}</strong><small>${r.time || 20} min</small></div>`).join('')}</div><small class="more-muted" style="display:block;margin-top:.3rem;color:var(--text3);font-size:.7rem">${lang==='en' ? 'Click a recipe to view details' : 'Klikni na recept pre zobrazenie detailu'}</small>` : moreEmptyState('🤖', t("AI nemá z čoho odporúčať", "Not enough recipes for AI suggestions"), t("Pridaj recepty alebo importuj recept z URL.", "Add recipes or import a recipe from a link.")))}
-  `;
-  return renderMoreShell(t("AI Týždeň", "AI weekly planner"), t("Plánovanie s preferenciami", "Planning with your preferences"), body);
-}
-
 function renderMoreOnboardingPage() {
   const onboardDone = localStorage.getItem('onboardingCompleted') ? true : false;
   const hasData = recipes.length > 0 || tasks.length > 0 || Object.keys(mealPlan || {}).length > 0;
   const hasFamily = !!familyCode;
-  const hasAiPlan = localStorage.getItem('_aiPlanGenerated') ? true : false;
   const steps = [
     { label: t("Úvod", "Introduction"), desc: t("Základy aplikácie", "App basics"), done: onboardDone },
     { label: t("Funkcie", "Features"), desc: t("Jedlá, recepty, nákup, úlohy", "Meals, recipes, shopping and tasks"), done: hasData },
     { label: t("Rodinná synchronizácia", "Family sync"), desc: t("Zdieľanie v rodine", "Family sharing"), done: hasFamily },
     { label: t("Import receptov", "Recipe import"), desc: t("Import receptov z URL", "Import recipes from a link"), done: recipes.length > 0 },
-    { label: t("AI plánovač", "AI planner"), desc: t("Týždenný plán cez AI", "Weekly AI meal plan"), done: hasAiPlan }
   ];
   const completed = steps.filter(s => s.done).length;
   const progress = Math.round(completed / steps.length * 100);
@@ -734,7 +697,6 @@ function renderMoreOnboardingPage() {
     ${moreCard(t("Ďalší krok", "Next step"), `<div class="more-option-grid">${[
       [t("Importovať recept", "Import recipe"),"showImportUrlModal()"],
       [t("Nastaviť rodinu", "Set up family sharing"),"openMorePage('family')"],
-      [t("AI plánovač", "AI planner"),"openMorePage('ai-week')"]
     ].map(x => morePill(x[0], false, x[1])).join('')}</div>`)}
   `;
   return renderMoreShell(t("Začíname", "Onboarding"), t("Návody bez modálneho okna", "Guides you can open any time"), body);
@@ -1218,10 +1180,8 @@ document.addEventListener('click', function(e) {
         dashboard: [
           { icon: '🌙', label: t("Tmavý režim", "Dark mode"), action: 'toggleDark' },
           { icon: '🌐', label: t("Jazyk", "Language"), action: 'toggleLang' },
-          { icon: '🤖', label: t("AI tip", "AI tip"), action: 'aiTip' }
         ],
         planner: [
-          { icon: '🤖', label: t("AI týždeň", "AI week"), action: 'aiWeek' },
           { icon: '↺', label: t("Obnoviť", "Reset"), action: 'resetWeek' }
         ],
         shopping: [
@@ -1296,12 +1256,6 @@ document.addEventListener('click', function(e) {
         break;
       case 'toggleLang':
         try { openMorePageFromAnywhere('language'); } catch(e) {}
-        break;
-      case 'aiTip':
-        try { aiDailyTip(true); } catch(e) {}
-        break;
-      case 'aiWeek':
-        try { switchTab('planner'); setTimeout(function() { try { aiGenerateFullWeek(); } catch(e) {} }, 200); } catch(e) {}
         break;
       case 'resetWeek':
         try { switchTab('planner'); setTimeout(function() { try { resetWeek(); } catch(e) {} }, 200); } catch(e) {}

@@ -116,7 +116,7 @@ function loadSettings() {
     homeWidgets: { weather: true, todayTasks: true, hydration: true, calories: true, quickRecipes: true, seasonal: true },
     mealPlanner: { defaultServings: 4, showNutrition: true },
     notifications: { breakfastReminder: false, todayCookingReminder: false, shoppingReminder: false, hydrationReminder: false, childMealReminder: false, eveningPlanningReminder: false },
-    shopping: { storeMode: false, autoCategories: true, aiShoppingList: false },
+    shopping: { storeMode: false, autoCategories: true },
     quickAdd: { enabled: false },
     notifTimes: { breakfast: '08:00', whatCook: '10:00', shopping: '16:00', water: '12:00', kids: '07:30', evening: '20:00' },
     weather: { enabled: true, location: '', lat: null, lon: null },

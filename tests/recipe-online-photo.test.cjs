@@ -138,3 +138,20 @@ test('broader food category is enough only when the file is named exactly for th
  assert.equal(photos.length,1);
  assert.equal(photos[0].title,'Chocolate fondant');
 });
+
+test('Openverse accepts independent food evidence, rejects ingredient mismatches and artwork', () => {
+  const b = context();
+  const base = {
+    title: 'Apple compote', source: 'flickr', category: 'photograph', license: 'cc0',
+    license_url: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    thumbnail: 'https://api.openverse.org/v1/images/f47ebc5e-851e-4fc1-91e9-f6c595b0ed81/thumb/',
+    foreign_landing_url: 'https://www.flickr.com/photos/source/12345'
+  };
+  const photos = (tags, other = {}) => ({results:[{...base,...other,tags:tags.map(name=>({name}))}]});
+  const mask = b.recipePhotoIngredientMask(['apples', 'sugar', 'water', 'cinnamon']);
+  assert.equal(b.openversePhotoCandidates(photos(['food','cream','egg']), 'Apple compote', mask).length, 0);
+  assert.equal(b.openversePhotoCandidates(photos(['dessert','painting']), 'Apple compote', mask).length, 0);
+  assert.equal(b.openversePhotoCandidates(photos(['food'], {title:'Black pudding with apple compote'}), 'Apple compote', mask).length, 0);
+  assert.equal(b.openversePhotoCandidates(photos([]), 'Apple compote', mask).length, 0);
+  assert.equal(b.openversePhotoCandidates(photos(['food','apple','cinnamon']), 'Apple compote', mask).length, 1);
+});

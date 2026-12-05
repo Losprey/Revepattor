@@ -17,18 +17,14 @@ test('HTML localization keys exist in both languages and cover the five bottom t
   assert.deepEqual(keys.map(key => local.sk[key]), ['Domov', 'Plán', 'Úlohy', 'Nákup', 'Recepty']);
 });
 
-test('English and Slovak AI plans both map morning and afternoon snacks correctly', () => {
-  const js = source('js/push.js');
-  const parse = vm.runInNewContext(js.slice(js.indexOf('function parseAIPlanText('), js.indexOf('function parseAndFillAIPlan(')) + '\nparseAIPlanText;');
-  const en = parse('Monday:\nBreakfast: Toast with afternoon snack ideas\nMorning snack: Apple\nLunch: Soup\nAfternoon snack: Yogurt\nDinner: Rice');
-  assert.equal(en.pondelok.raňajky.text, 'Toast with afternoon snack ideas');
-  assert.equal(en.pondelok.desiata.text, 'Apple');
-  assert.equal(en.pondelok.olovrant.text, 'Yogurt');
-  assert.equal(en.pondelok.večera.text, 'Rice');
-  const sk = parse('Štvrtok:\nRaňajky: Chlieb\nDesiata: Banán\nObed: Polievka\nOlovrant: Jogurt\nVečera: Ryža');
-  assert.equal(sk.štvrtok.desiata.text, 'Banán');
-  assert.equal(sk.štvrtok.olovrant.text, 'Jogurt');
-  assert.equal(sk.štvrtok.večera.text, 'Ryža');
+test('generative AI controls and requests are absent while core features remain', () => {
+  const sources = ['index.html', 'js/push.js', 'js/ai.js', 'js/ui.js', 'js/core.js', 'js/dashboard.js', 'js/planner.js', 'js/onboarding.js'];
+  for (const name of sources) {
+    assert.doesNotMatch(source(name), /DeepSeek|AI_PROXY_URL|aiGenerateFullWeek|aiGenerateShoppingList|aiDailyTip|aiEstimateNutrition|aiIngredientSuggest|AI weekly planner|recipe-ai-tools|data-action="ai"/i, name);
+  }
+  assert.match(source('js/push.js'), /function registerPushSubscription/);
+  assert.match(source('js/ai.js'), /function getRecipeImageSource/);
+  assert.match(source('index.html'), /Import URL|showImportUrlModal/);
 });
 
 test('offline cache includes the exact JS asset requested by the app shell', () => {

@@ -6,6 +6,7 @@ let onlineRecipePhotoCacheLoaded = false;
 const onlineRecipePhotoQueue = [];
 let onlineRecipePhotoRunning = false;
 let onlineRecipePhotoBackoff = 0;
+let openverseRecipePhotoBackoff = 0;
 let onlineRecipePhotoNext = 0;
 let onlineRecipePhotoObserver;
 
@@ -98,6 +99,53 @@ function onlineRecipePhotoCandidates(body, query) {
   return candidates.sort((a, b) => a.score - b.score);
 }
 
+// Openverse supplements Commons, but titles alone are not visual evidence.
+const recipePhotoIngredientGroups = [
+  /\b(cream|whippedcream|whippingcream|dairy|milk|cheese|yogou?rt|smotan\w*|mliek\w*|syrom|syr|jogurt\w*)\b/,
+  /\b(eggs?|eggwhite|eggyolk|vajc\w*|zlt\w*|bielk\w*)\b/,
+  /\b(beef|steak|hovadz\w*)\b/,
+  /\b(pork|bacon|ham|bravcov\w*|slanin\w*|sunk\w*)\b/,
+  /\b(chicken|poultry|kurac\w*|kurc\w*)\b/,
+  /\b(fish|salmon|tuna|shrimp|seafood|ryb\w*|losos\w*|tuniak\w*|krevety)\b/
+];
+
+function recipePhotoIngredientMask(items) {
+  const words = onlineRecipePhotoWords(Array.isArray(items) ? items.join(' ') : items || '');
+  return recipePhotoIngredientGroups.reduce((mask, group, index) => group.test(words) ? mask | 1 << index : mask, 0);
+}
+
+function openverseThumb(value) {
+  const valid = onlineRecipePhotoUrl(value, 'api.openverse.org');
+  return valid && /^\/v1\/images\/[0-9a-f-]{36}\/thumb\/$/i.test(new URL(valid).pathname) ? valid : '';
+}
+
+function openversePhotoCandidates(body, query, ingredientMask) {
+  const match = onlineRecipePhotoWords(query);
+  if (!match) return [];
+  const tokens = match.split(' ').filter(token => token.length > 2);
+  return (body.results || []).flatMap(photo => {
+    if (photo.source !== 'flickr' || photo.category !== 'photograph' || photo.mature || (Array.isArray(photo.unstable__sensitivity) && photo.unstable__sensitivity.some(Boolean))) return [];
+    const title = String(photo.title || '').trim();
+    const label = onlineRecipePhotoWords(title.replace(/\s*\(\d+\)$/, ''));
+    if (label !== match) return [];
+    const tags = Array.isArray(photo.tags) ? photo.tags.map(tag => onlineRecipePhotoWords(tag.name || '')).filter(Boolean) : [];
+    if (!tags.length || tags.some(tag => /\b(art|painting|illustration|concert|band|logo|people|customers|streetphotography|advertising|signage)\b/.test(tag))) return [];
+    const tagWords = ' ' + tags.join(' ') + ' ';
+    const culinary = tags.some(tag => /\b(food|preparedfood|recipe|cuisine|meal|dish|drinks?|beverages?|soup|salad|dessert|vegetable)\b/.test(tag));
+    if (!culinary && (!tokens.length || !tokens.every(token => tagWords.includes(' ' + token + ' ')))) return [];
+    if ((recipePhotoIngredientMask(tags) & ~ingredientMask) !== 0) return [];
+    const licenses = { by: 'CC BY', 'by-sa': 'CC BY-SA', cc0: 'CC0' };
+    const licenseName = licenses[photo.license];
+    const licenseUrl = onlineRecipePhotoUrl(photo.license_url, 'creativecommons.org');
+    const pageUrl = onlineRecipePhotoUrl(photo.foreign_landing_url, 'www.flickr.com');
+    const url = openverseThumb(photo.thumbnail);
+    const author = String(photo.creator || '').trim();
+    if (!licenseName || !licenseUrl || !pageUrl || !new URL(pageUrl).pathname.startsWith('/photos/') || !url || (photo.license !== 'cc0' && !author)) return [];
+    const version = /^\d\.\d$/.test(photo.license_version || '') ? ' ' + photo.license_version : '';
+    return [{ provider: 'openverse', url, pageUrl, licenseUrl, license: licenseName + version, author, title }];
+  }).slice(0, 3);
+}
+
 function loadOnlineRecipePhotoCache() {
   if (onlineRecipePhotoCacheLoaded) return;
   onlineRecipePhotoCacheLoaded = true;
@@ -124,6 +172,21 @@ function cachedOnlineRecipePhoto(name) {
 }
 
 async function fetchOnlineRecipePhoto(job) {
+  if (job.provider === 'openverse') {
+    const params = new URLSearchParams({ q: '"' + job.query + '"', category: 'photograph', source: 'flickr',
+      license: 'by,by-sa,cc0', page_size: '20' });
+    const response = await fetch('https://api.openverse.org/v1/images/?' + params, {
+      credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(4500)
+    });
+    if (response.status === 429 || response.status === 503) {
+      const after = Number(response.headers.get('retry-after')) || 60;
+      openverseRecipePhotoBackoff = Date.now() + Math.max(60, after) * 1000;
+    }
+    if (!response.ok) return null;
+    const photos = openversePhotoCandidates(await response.json(), job.query, job.ingredientMask);
+    storeOnlineRecipePhoto(job.key, photos);
+    return photos;
+  }
   const params = new URLSearchParams({
     action: 'query', generator: 'search', gsrsearch: '"' + job.query + '" filetype:bitmap',
     gsrnamespace: '6', gsrlimit: '12', prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '640',
@@ -155,7 +218,7 @@ async function drainOnlineRecipePhotos() {
       const urgent = onlineRecipePhotoQueue.findIndex(job => job.priority);
       const job = onlineRecipePhotoQueue.splice(urgent < 0 ? 0 : urgent, 1)[0];
       let photos = null;
-      if (job.watchers.some(wanted => wanted()) && Date.now() >= onlineRecipePhotoBackoff) {
+      if (job.watchers.some(wanted => wanted()) && Date.now() >= (job.provider === 'openverse' ? openverseRecipePhotoBackoff : onlineRecipePhotoBackoff)) {
         onlineRecipePhotoNext = Date.now() + 500;
         try { photos = await fetchOnlineRecipePhoto(job); } catch (_) {}
       }
@@ -165,19 +228,19 @@ async function drainOnlineRecipePhotos() {
   } finally { onlineRecipePhotoRunning = false; }
 }
 
-function lookupOnlineRecipePhoto(name, { priority = false, active = () => true } = {}) {
+function lookupOnlineRecipePhoto(name, { priority = false, active = () => true, provider = 'commons', ingredientMask = 0 } = {}) {
   const query = onlineRecipePhotoQuery(name);
   if (!query) return Promise.resolve([]);
-  const existing = cachedOnlineRecipePhoto(query);
+  const key = provider === 'openverse' ? 'ov:' + ingredientMask + ':' + query.toLowerCase() : query.toLowerCase();
+  const existing = cachedOnlineRecipePhoto(key);
   if (existing !== null) return Promise.resolve(existing);
-  const key = query.toLowerCase();
   const pending = onlineRecipePhotoPending.get(key);
   if (pending) {
     pending.priority ||= priority;
     pending.watchers.push(active);
     return pending.result;
   }
-  const job = { query, key, priority, watchers: [active] };
+  const job = { query, key, priority, provider, ingredientMask, watchers: [active] };
   job.result = new Promise(resolve => { job.resolve = resolve; });
   onlineRecipePhotoPending.set(key, job);
   onlineRecipePhotoQueue.push(job);
@@ -188,8 +251,9 @@ function lookupOnlineRecipePhoto(name, { priority = false, active = () => true }
 function appendOnlineRecipePhoto(node, photos) {
   if (!node.isConnected || !photos.length || node.querySelector('img')) return;
   const [photo, ...rest] = photos;
-  const url = onlineRecipeThumbnail(photo.url);
-  const pageUrl = onlineRecipePhotoUrl(photo.pageUrl, 'commons.wikimedia.org');
+  const secondary = photo.provider === 'openverse';
+  const url = secondary ? openverseThumb(photo.url) : onlineRecipeThumbnail(photo.url);
+  const pageUrl = onlineRecipePhotoUrl(photo.pageUrl, secondary ? 'www.flickr.com' : 'commons.wikimedia.org');
   if (!url || !pageUrl) { appendOnlineRecipePhoto(node, rest); return; }
   const image = document.createElement('img');
   image.alt = '';
@@ -236,11 +300,18 @@ function requestOnlineRecipePhoto(node, priority = false) {
   (async () => {
     const cached = names.map(cachedOnlineRecipePhoto).find(photos => photos?.length);
     if (cached) { appendOnlineRecipePhoto(node, cached); return; }
+    const ovName = onlineRecipePhotoQuery(node.dataset.onlineRecipePhotoEnglish) || names[0];
+    const ingredientMask = Number(node.dataset.onlinePhotoIngredientMask) || 0;
+    const savedFallback = ovName && cachedOnlineRecipePhoto('ov:' + ingredientMask + ':' + ovName);
+    if (savedFallback?.length) { appendOnlineRecipePhoto(node, savedFallback); return; }
     for (const name of names) {
       if (!active()) return;
       const photos = await lookupOnlineRecipePhoto(name, { priority, active });
-      if (photos === null) return; // transient error or a tile scrolled out of view
-      if (photos.length) { if (active()) appendOnlineRecipePhoto(node, photos); return; }
+      if (photos?.length) { if (active()) appendOnlineRecipePhoto(node, photos); return; }
+    }
+    if (ovName && active()) {
+      const photos = await lookupOnlineRecipePhoto(ovName, { priority, active, provider: 'openverse', ingredientMask });
+      if (photos?.length && active()) appendOnlineRecipePhoto(node, photos);
     }
   })().catch(() => {}).finally(() => { delete node.dataset.onlinePhotoStarted; });
 }
@@ -269,5 +340,7 @@ function onlineRecipePhotoAttributes(recipe) {
   const englishFirst = typeof lang !== 'undefined' && lang === 'en';
   const name = onlineRecipePhotoQuery(englishFirst ? recipe.nameEn : recipe.name);
   const alt = onlineRecipePhotoQuery(englishFirst ? recipe.name : recipe.nameEn);
-  return name || alt ? ` data-online-recipe-photo="${escAttr(name || alt)}" data-online-recipe-photo-alt="${escAttr(alt)}"` : '';
+  const mask = recipePhotoIngredientMask(recipe.ingredients) | recipePhotoIngredientMask(recipe.ingredientsEn);
+  const english = onlineRecipePhotoQuery(recipe.nameEn);
+  return name || alt ? ` data-online-recipe-photo="${escAttr(name || alt)}" data-online-recipe-photo-alt="${escAttr(alt)}" data-online-recipe-photo-english="${escAttr(english)}" data-online-photo-ingredient-mask="${mask}"` : '';
 }

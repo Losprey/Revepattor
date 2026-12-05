@@ -143,7 +143,6 @@
       <button class="btn btn-secondary recipe-tools-toggle" onclick="toggleRecipeToolsPanel()" aria-label="Ďalšie možnosti" data-lang-aria-label="uiMoreOptions">☰ <span id="recipe-tools-label" data-lang="uiMore">Viac</span></button>
     </div>
     <div class="recipe-tools-panel" id="recipe-tools-panel">
-      <button class="btn" onclick="aiIngredientSuggest()" id="recipe-ai-btn" aria-label="AI návrh čo uvariť" data-lang-aria-label="uiAiCookingSuggestion">🤖 Čo uvariť?</button>
       <button class="btn btn-primary" onclick="showImportUrlModal()" title="Import receptu z URL" data-lang-title="uiImportRecipeFromUrl" data-lang="uiImport">🌐 Import</button>
       <select id="sort-by" aria-label="Zoradiť podľa" onchange="render()" style="padding:.3rem .5rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.72rem;background:var(--input-bg);color:var(--text);" data-lang-aria-label="uiSortBy">
         <option value="name" data-lang="sortName">📋 Názov</option>
@@ -205,9 +204,7 @@
   <!-- ACTIONS -->
   <div class="planner-actions">
     <button class="pa-btn" id="weekly-reset" onclick="resetWeek()" data-lang="uiThisWeek">Tento týždeň</button>
-    <button class="pa-btn" id="weekly-ai" onclick="aiGenerateFullWeek()" data-lang="uiAiWeek">AI týždeň</button>
     <button class="pa-btn" onclick="clearPlan()" aria-label="Vymazať týždeň" data-lang-aria-label="uiClearWeek">🗑 <span id="pa-clear-label" data-lang="uiClearWeek">Vymazať týždeň</span></button>
-    <button class="pa-btn" onclick="aiGenerateShoppingList()" style="background:linear-gradient(135deg,#059669,#047857);color:#fff;border:none;" id="pa-ai-label" data-lang="uiAiShopping">📝 AI nákup</button>
   </div>
 </div>
 
@@ -330,7 +327,7 @@
     </div>
     <div class="form-section">
       <div class="form-section-title" data-lang="formImage">Obrázok</div>
-      <p class="form-hint" data-lang="formOnlinePhotoHint">Bez vlastnej fotky Mealnest hľadá podľa názvu receptu na Wikimedia Commons.</p>
+      <p class="form-hint" data-lang="formOnlinePhotoHint">Bez vlastnej fotky Mealnest hľadá podľa názvu receptu na Wikimedia Commons a Openverse.</p>
       <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
         <input id="r-image" data-lang="formImagePlace" placeholder="URL" style="flex:1;">
         <input type="file" id="r-image-file" accept="image/*" style="display:none">
@@ -391,14 +388,7 @@
         <button class="btn btn-secondary" onclick="printRecipe()">🖨️ <span data-lang="btnPrint">Tlačiť</span></button>
         <button class="btn btn-secondary" onclick="shareRecipe()">📤 <span data-lang="btnShare">Zdieľať</span></button>
         <button class="btn btn-secondary" onclick="copyRecipe(event)" data-lang="btnCopy" aria-label="Kopírovať recept" title="Kopírovať" data-lang-title="uiCopy" data-lang-aria-label="uiCopyRecipe">📋</button>
-        <button class="btn btn-secondary recipe-ai-toggle" onclick="toggleRecipeAiTools()">🤖 AI</button>
         <button class="btn btn-danger" onclick="deleteCurrent()" aria-label="Vymazať recept" title="Vymazať" data-lang-title="uiDelete" data-lang-aria-label="uiDeleteRecipe">🗑</button>
-      </div>
-      <div class="recipe-ai-tools" id="recipe-ai-tools">
-        <button class="btn btn-secondary" onclick="aiAdjustPortions(viewingId)" title="Upraviť počet porcií" data-lang-title="uiAdjustServings" data-lang="uiServings">🍽️ Porcie</button>
-        <button class="btn btn-secondary" onclick="aiSimplifyRecipe(viewingId)" title="Zjednodušiť postup" data-lang-title="uiSimplifySteps" data-lang="uiSimplify">📝 Skrátiť</button>
-        <button class="btn btn-secondary" onclick="aiSubstituteIngredient()" title="Čím nahradiť surovinu" data-lang-title="uiFindAnIngredientSubstitute" data-lang="uiSubstitute">🔄 Náhrada</button>
-        <button class="btn btn-secondary" onclick="aiEstimateNutrition(viewingId)" title="Odhadnúť nutričné hodnoty cez AI" data-lang-title="uiEstimateNutritionWithAi">🔥 Nutri</button>
       </div>
     </div>
   </div>
@@ -517,7 +507,7 @@
 
 
 <!-- Bundled via esbuild (was 16 JS + 4 CSS files) -->
-<script src="dist/app.min.js?v=26" defer></script>
+<script src="dist/app.min.js?v=27" defer></script>
 
 <!-- Quick add FAB -->
 <div id="fab-quick-add" style="display:none">
@@ -527,7 +517,6 @@
     <button id="fab-btn-task" class="fab-item" data-action="task"><span style="font-size:1.3rem;">✅</span> <span data-lang="uiAddTaskLabel">Pridať úlohu</span></button>
     <button id="fab-btn-food" class="fab-item" data-action="food"><span style="font-size:1.3rem;">🛒</span> <span data-lang="uiAddItemLabel">Pridať položku</span></button>
     <button class="fab-item" data-action="import"><span style="font-size:1.3rem;">🌐</span> <span data-lang="uiImportRecipe">Importovať recept</span></button>
-    <button class="fab-item" data-action="ai"><span style="font-size:1.3rem;">🤖</span> <span data-lang="uiAskAi">Spýtať sa AI</span></button>
   </div>
 </div>
 

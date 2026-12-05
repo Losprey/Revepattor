@@ -36,7 +36,7 @@ function renderDashboard() {
         ${renderMobileMealsCard()}
       </div>
       <div class="today-secondary">
-        ${renderMobileAiRecommendation()}
+        ${renderMobileDinnerRecommendation()}
         <section class="today-card">
           <div class="today-card-heading">
             <h2>${t('Rodinné úlohy','Family tasks')}</h2>
@@ -159,13 +159,11 @@ function getDashboardDinnerEntry() {
 
 function renderFamilyOverviewCards(stats) {
   const streak = calcPlanningStreak();
-  const aiText = stats.aiRecipe ? '1' : '0';
   return `<section class="mn-hub-section">
     <div class="mn-mini-label">DNES RÝCHLO</div>
     <div class="mn-overview-grid">
     <button class="shop" onclick="switchTab('shopping')"><span>🛒</span><strong>Nákup</strong><em>${stats.uncheckedShop}</em><small>položky</small></button>
     <button class="tasks" onclick="switchTab('tasks')"><span>✓</span><strong>Úlohy</strong><em>${stats.todayTasks}</em><small>čakajú</small></button>
-    <button class="streak" onclick="${stats.aiRecipe ? `viewRecipe(${stats.aiRecipe.id})` : 'aiGenerateFullWeek()'}"><span>🔥</span><strong>AI</strong><em>${aiText}</em><small>návrh</small></button>
     <button class="meals" onclick="switchTab('planner')"><span>📊</span><strong>Šnúra</strong><em>${streak > 0 ? streak : '—'}</em><small>${streak > 0 ? 'dní' : 'začni dnes'}</small></button>
     </div>
   </section>`;
@@ -283,22 +281,22 @@ function dashboardDinnerPool() {
   return unplanned.length ? unplanned : preferred;
 }
 
-function pickDashboardAiRecipe(pool = dashboardDinnerPool()) {
+function pickDashboardDinnerRecipe(pool = dashboardDinnerPool()) {
   if (!pool.length) return null;
   const dayKey = new Date().toISOString().slice(0, 10);
   const seed = dayKey.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const preferenceSeed = (appSettings.dietPrefs || []).join('|').split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
-  return pool[(seed + preferenceSeed + _aiSuggestionIndex) % pool.length];
+  return pool[(seed + preferenceSeed + _dinnerSuggestionIndex) % pool.length];
 }
 
-function renderMobileAiRecommendation() {
+function renderMobileDinnerRecommendation() {
   const pool = dashboardDinnerPool();
-  const recipe = pickDashboardAiRecipe(pool);
+  const recipe = pickDashboardDinnerRecipe(pool);
   const title = recipe && (lang === 'en' ? recipe.nameEn || recipe.name : recipe.name);
   const image = recipe && getRecipeImageSource(recipe);
   return `<section class="today-card today-dinner">
     <div class="today-card-heading"><h2>${t('Tip na večeru','Dinner idea')}</h2>
-      ${pool.length > 1 ? `<button type="button" class="today-link mn-ai-next" onclick="cycleAiSuggestion()">${t('Ďalší','Next')}</button>` : ''}
+      ${pool.length > 1 ? `<button type="button" class="today-link mn-ai-next" onclick="cycleDinnerSuggestion()">${t('Ďalší','Next')}</button>` : ''}
     </div>
     ${recipe ? `<button type="button" class="today-recipe" onclick="viewRecipe(${recipe.id})">
       ${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
@@ -308,10 +306,10 @@ function renderMobileAiRecommendation() {
   </section>`;
 }
 
-let _aiSuggestionIndex = 0;
+let _dinnerSuggestionIndex = 0;
 
-function cycleAiSuggestion() {
-  _aiSuggestionIndex++;
+function cycleDinnerSuggestion() {
+  _dinnerSuggestionIndex++;
   renderDashboard();
 }
 
@@ -329,7 +327,6 @@ function renderMobileQuickActions() {
     { icon:'📖', label: 'Recepty', action:"switchTab('home')" },
     { icon:'🛒', label: 'Nákup', action:"switchTab('shopping')" },
     { icon:'✅', label: 'Úlohy', action:"switchTab('tasks')" },
-    { icon:'🚀', label: 'AI Týždeň', action:'aiGenerateFullWeek()' },
     { icon:'🌐', label: 'Import receptu', action:'openImportUrlModal()' },
   ];
   return `<section class="mn-quick-grid">${actions.map(item => `<button onclick="${item.action}"><span>${item.icon}</span><strong>${item.label}</strong></button>`).join('')}</section>`;
@@ -394,31 +391,6 @@ function renderDashboardCockpit(data) {
   </section>`;
 }
 
-function renderAiTipCard() {
-  const suggestionsHtml = renderSuggestions();
-  const firstSuggestionMatch = suggestionsHtml.match(/onclick="viewRecipe\((\d+)\)"[\s\S]*?<div class="sugg-icon">([^<]*)<\/div>[\s\S]*?<div class="sugg-name">([^<]*)<\/div>[\s\S]*?<div class="sugg-meta">([^<]*)<\/div>/);
-  if (firstSuggestionMatch) {
-    return `<div class="dash-card ai-tip-card" onclick="viewRecipe(${firstSuggestionMatch[1]})">
-      <div class="ai-tip-icon">${firstSuggestionMatch[2]}</div>
-      <div class="ai-tip-copy">
-        <div class="ai-tip-kicker">🤖 ${lang === 'en' ? 'AI tip of the day' : 'AI tip dňa'}</div>
-        <div class="ai-tip-title">${firstSuggestionMatch[3]}</div>
-        <div class="ai-tip-meta">${firstSuggestionMatch[4]}</div>
-      </div>
-      <button class="ai-tip-btn" onclick="event.stopPropagation();viewRecipe(${firstSuggestionMatch[1]})">${lang === 'en' ? 'Open' : 'Otvoriť'} ›</button>
-    </div>`;
-  }
-  return `<div class="dash-card ai-tip-card" onclick="aiDailyTip()">
-    <div class="ai-tip-icon">🤖</div>
-    <div class="ai-tip-copy">
-      <div class="ai-tip-kicker">${lang === 'en' ? 'AI tip of the day' : 'AI tip dňa'}</div>
-      <div class="ai-tip-title">${lang === 'en' ? 'Let AI suggest something light' : 'Nechaj AI navrhnúť niečo ľahké'}</div>
-      <div class="ai-tip-meta">${lang === 'en' ? 'Based on weather and your recipes' : 'Podľa počasia a tvojich receptov'}</div>
-    </div>
-    <button class="ai-tip-btn" onclick="event.stopPropagation();aiDailyTip()">${lang === 'en' ? 'Suggest' : 'Navrhnúť'} ›</button>
-  </div>`;
-}
-
 function getTodayMealCount() {
   const weekKey = getWeekKey(new Date());
   const todayName = DAYS[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1];
@@ -464,7 +436,7 @@ function renderTodayFocusPanel(stats) {
       <button class="today-focus-item" onclick="switchTab('planner')"><span>🍽️</span><strong>${stats.todayMeals}/${MEALS.length}</strong><small>${mealLabel}</small></button>
       <button class="today-focus-item" onclick="switchTab('tasks')"><span>✅</span><strong>${stats.todayDone}/${stats.todayDone + stats.todayTasks}</strong><small>${taskLabel}</small></button>
       <button class="today-focus-item" onclick="switchTab('shopping')"><span>🛒</span><strong>${stats.uncheckedShop}</strong><small>${shopLabel}</small></button>
-      <button class="today-focus-item" onclick="aiGenerateFullWeek()"><span>✨</span><strong>${stats.streak}</strong><small>${lang === 'en' ? 'day streak' : 'dní v rade'}</small></button>
+      <button class="today-focus-item" onclick="switchTab('planner')"><span>✨</span><strong>${stats.streak}</strong><small>${lang === 'en' ? 'day streak' : 'dní v rade'}</small></button>
     </div>
   </div>`;
 }

@@ -778,7 +778,6 @@ function closeTopModal() {
   }
   // Close any open modal/sheet/overlay
   const selectors = [
-    '#ai-modal', '#ai-plan-modal',          // AI modals
     '#detail-modal.active',                  // Recipe detail
     '#cooking-overlay.active',               // Cooking mode
     '#import-url-modal.active',              // Import URL
@@ -801,7 +800,6 @@ function closeTopModal() {
         else if (el.id === 'shop-sheet') closeShopSheet();
         else if (el.id === 'task-sheet') closeTaskSheet();
         else if (el.id === 'login-overlay') { el.style.display = 'none'; }
-        else if (el.id === 'ai-modal' || el.id === 'ai-plan-modal') el.remove();
         else if (el.id === 'board-form-modal') el.remove();
         else el.classList.remove('active');
         return true; // Closed something
