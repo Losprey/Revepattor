@@ -48,7 +48,6 @@ function render() {
   });
   if (document.body.dataset.tab === 'home') updateMainHeader('home', filtered.length);
   grid.innerHTML = filtered.map(renderRecipeCard).join('');
-  observeOnlineRecipePhotos(grid);
   updateFavFilter();
   } catch(e) { var el = document.getElementById('boot-status'); if (el) { el.style.display = 'block'; el.style.background = 'rgba(200,0,0,.92)'; el.textContent = '❌ render: ' + (e.message || ''); } }
 }
@@ -61,8 +60,8 @@ function renderRecipeCard(recipe, index) {
   return `<div class="recipe-card" style="animation-delay:${Math.min(index, 8) * .035}s" data-id="${recipe.id}">
     <button type="button" class="fav-btn${recipe.favorite ? ' fav-active' : ''}" aria-label="${escAttr(favoriteLabel)}"
       aria-pressed="${!!recipe.favorite}" onclick="event.stopPropagation();toggleFav(${recipe.id})">${recipe.favorite ? '❤️' : '🤍'}</button>
-    <div class="recipe-card-img" id="rcimg-${recipe.id}"${onlineRecipePhotoAttributes(recipe)}>
-      ${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="this.parentElement.querySelector('.online-recipe-photo-credit')?.remove();retryMissingRecipePhoto(this)" onload="this.classList.add('loaded')">` : ''}
+    <div class="recipe-card-img" id="rcimg-${recipe.id}">
+      ${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="this.parentElement.querySelector('.online-recipe-photo-credit')?.remove();this.remove()" onload="this.classList.add('loaded')">` : ''}
       ${credit ? `<span class="online-recipe-photo-credit" onclick="event.stopPropagation()">${credit}</span>` : ''}
     </div>
     <div class="rc-info">
@@ -610,8 +609,8 @@ function viewRecipe(id, restoringHistory = false) {
   const image = getRecipeImageSource(r);
   el.innerHTML = `
     <div class="recipe-detail-shell">
-    <div id="detail-img-wrap" class="detail-img recipe-detail-hero"${onlineRecipePhotoAttributes(r)}>
-      ${image ? `<img src="${escAttr(image)}" alt="" decoding="async" onerror="document.getElementById('recipe-image-credit')?.replaceChildren();retryMissingRecipePhoto(this)" onload="this.classList.add('loaded')">` : ''}
+    <div id="detail-img-wrap" class="detail-img recipe-detail-hero">
+      ${image ? `<img src="${escAttr(image)}" alt="" decoding="async" onerror="document.getElementById('recipe-image-credit')?.replaceChildren();this.remove()" onload="this.classList.add('loaded')">` : ''}
     </div>
     <div id="recipe-image-credit" class="recipe-image-credit">${renderRecipeImageCredit(r, image)}</div>
     <div class="recipe-detail-head">
@@ -669,7 +668,6 @@ function viewRecipe(id, restoringHistory = false) {
   if (sameRecipeOpen || restoringHistory) history.replaceState({ modal: 'detail', id: id }, '', '#recipe-' + id);
   else history.pushState({ modal: 'detail', id: id }, '', '#recipe-' + id);
   openModal('detail-modal');
-  observeOnlineRecipePhotos(el, true);
   const detailModal = document.querySelector('#detail-modal .modal');
   if (detailModal) detailModal.scrollTop = 0;
   // Add swipe-to-close gesture on detail modal
@@ -1052,7 +1050,6 @@ function applyIngredientSearch() {
     const grid = document.getElementById('recipe-grid');
     if (!matching.length) { grid.innerHTML = `<div class="empty-state"><h3>😕 ${t('noRecipes')}</h3></div>`; return; }
     grid.innerHTML = matching.map(renderRecipeCard).join('');
-    observeOnlineRecipePhotos(grid);
   } else {
     render();
   }

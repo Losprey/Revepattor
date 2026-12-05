@@ -35,7 +35,30 @@ test('existing user-created recipes get an exact Slovak or English catalog match
 
 test('previously saved apple compote uses the real Commons photo without changing saved recipes', () => {
   const compote = { id:60, name:'Jablkový kompót', image:'https://placehold.co/400x300' };
-  assert.match(context.getRecipeImageSource(compote), /Apfelkompott\.jpg/);
+  assert.equal(context.getRecipeImageSource(compote), 'images/recipes/60.webp');
   assert.equal(context.getRecipeImageSource({...compote,name:'Slivkový kompót'}), '');
   assert.equal(compote.image, 'https://placehold.co/400x300');
+});
+
+test('fixed photo entries belong to existing built-ins and their assets and credits ship together', () => {
+  const root = path.join(__dirname, '..');
+  const photos = vm.runInContext('DEFAULT_RECIPE_PHOTOS', context);
+  const recipes = JSON.parse(fs.readFileSync(path.join(root, 'recipes-default.json')));
+  const credits = fs.readFileSync(path.join(root, 'images/recipes/CREDITS.md'), 'utf8');
+  for (const [id, photo] of Object.entries(photos)) {
+    assert.equal(recipes.find(r => String(r.id) === id).name, photo.name);
+    if (!photo.url.startsWith('images/recipes/')) continue;
+    assert.ok(fs.existsSync(path.join(root, photo.url)), photo.url);
+    assert.ok(credits.includes(path.basename(photo.url)), photo.url);
+    assert.ok(photo.source && photo.license);
+  }
+  assert.ok(Object.keys(photos).length >= 40);
+});
+
+test('recipes and cooking do not run online title-based photo search', () => {
+  const root = path.join(__dirname, '..');
+  for (const file of ['build.sh', 'js/recipes.js', 'js/cooking.js', 'dist/app.min.js']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(root, file), 'utf8'),
+      /(?:recipe-online-photos\.js|requestOnlineRecipePhoto|lookupOnlineRecipePhoto|api\.openverse\.org|wbsearchentities)/);
+  }
 });

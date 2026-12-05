@@ -51,11 +51,11 @@ self.addEventListener('message', function(e) {
   }
 });
 
-var CACHE = 'mealnest-v93';
+var CACHE = 'mealnest-v94';
 const appShell = new URL('index.html', self.registration.scope).href;
 const PRECACHE = [
   appShell,
-  'dist/app.min.js?v=29',
+  'dist/app.min.js?v=30',
   'dist/styles.min.css?v=23',
   'recipes-default.json',
   'images/recipes/93.jpg',
@@ -88,6 +88,21 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(request).catch(async () => {
       const cache = await caches.open(CACHE);
       return await cache.match(appShell) || Response.error();
+    }));
+    return;
+  }
+
+  // Cache a fixed recipe photo after it is first needed, not all photos at startup.
+  const path = new URL(request.url).pathname;
+  if (/\/images\/recipes\/\d+\.webp$/.test(path)) {
+    event.respondWith(caches.open(CACHE).then(async cache => {
+      const existing = await cache.match(request);
+      if (existing) return existing;
+      const response = await fetch(request);
+      if (response.ok && response.headers.get('Content-Type')?.startsWith('image/')) {
+        try { await cache.put(request, response.clone()); } catch (_) {}
+      }
+      return response;
     }));
     return;
   }

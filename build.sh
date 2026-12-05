@@ -59,7 +59,6 @@ JS_ORDER=(
   js/ai.js
   js/push.js
   js/onboarding.js
-  js/recipe-online-photos.js
   js/recipes.js
   js/dashboard.js
   js/planner.js

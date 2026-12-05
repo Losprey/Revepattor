@@ -22,13 +22,11 @@ function renderCookingStep() {
   document.getElementById('cooking-title').textContent = name;
   const imgEl = document.getElementById('cooking-img');
   if (imgEl.dataset.recipeId !== String(r.id)) {
-    // Replace the node so a lookup for a previously opened dish cannot update this one.
-    imgEl.outerHTML = `<div id="cooking-img" class="cooking-img" data-recipe-id="${escAttr(String(r.id))}"${onlineRecipePhotoAttributes(r)}></div>`;
+    imgEl.outerHTML = `<div id="cooking-img" class="cooking-img" data-recipe-id="${escAttr(String(r.id))}"></div>`;
     const node = document.getElementById('cooking-img');
     const image = getRecipeImageSource(r);
     const credit = image && renderRecipeImageCredit(r, image);
-    if (image) node.innerHTML = `<img src="${escAttr(image)}" alt="" decoding="async" onload="this.classList.add('loaded')" onerror="this.parentElement.querySelector('.online-recipe-photo-credit')?.remove();retryMissingRecipePhoto(this)">${credit ? '<span class="online-recipe-photo-credit">' + credit + '</span>' : ''}`;
-    else requestOnlineRecipePhoto(node, true);
+    if (image) node.innerHTML = `<img src="${escAttr(image)}" alt="" decoding="async" onload="this.classList.add('loaded')" onerror="this.parentElement.querySelector('.online-recipe-photo-credit')?.remove();this.remove()">${credit ? '<span class="online-recipe-photo-credit">' + credit + '</span>' : ''}`;
   }
   document.getElementById('cooking-step-indicator').textContent = `${lang==='en'?'Step':'Krok'} ${cookingStep+1}/${total}`;
   document.getElementById('cooking-step-text').textContent = stps[cookingStep];
