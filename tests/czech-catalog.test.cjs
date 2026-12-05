@@ -81,3 +81,17 @@ test('Saving a Czech recipe edit does not write unchanged translations over orig
   assert.strictEqual(fields.tags,recipe.tags);
   assert.deepEqual(fields.steps,['Nový vlastní krok']);
 });
+
+test('Czech translates every data-driven shopping category', () => {
+  const box = vm.createContext({lang:'cs'});
+  const data = fs.readFileSync(require.resolve('../js/data.js'), 'utf8');
+  const shopping = fs.readFileSync(require.resolve('../js/shopping.js'), 'utf8');
+  const i18n = fs.readFileSync(require.resolve('../js/i18n.js'), 'utf8');
+  vm.runInContext(i18n + '\n' +
+    data.slice(data.indexOf('function localizedPhrase'),data.indexOf('function closeRecipeLocaleDialog')) +
+    shopping.slice(shopping.indexOf('const SHOP_CATEGORIES'),shopping.indexOf('function loadShopItems')),box);
+  for (const [id,label,en] of vm.runInContext('SHOP_CATEGORIES.map(c=>[c.id,shopCatLabel(c.id),c.nameEn])',box)) {
+    assert.ok(label && label !== en,id);
+  }
+  assert.equal(box.shopCatLabel('meat'),'Maso a ryby');
+});

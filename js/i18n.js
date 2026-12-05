@@ -2017,3 +2017,5 @@ for (const [english, czech] of Object.entries({
   "Showers": "Přeháňky",
   "Thunderstorm": "Bouřka"
 })) if (!czechPhrases.has(english)) czechPhrases.set(english, czech);
+
+czechPhrases.set('Meat & Fish', 'Maso a ryby');
