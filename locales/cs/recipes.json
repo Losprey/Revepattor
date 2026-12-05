@@ -1,0 +1,2325 @@
+{
+  "1": {
+    "name": "Špagety aglio e olio",
+    "ingredients": [
+      "200 g špaget",
+      "4 stroužky česneku",
+      "5 lžic olivového oleje",
+      "1 chilli paprička",
+      "sůl",
+      "petrželová nať"
+    ],
+    "steps": [
+      "Přiveďte osolenou vodu k varu a uvařte v ní špagety al dente.",
+      "Na pánvi rozehřejte olivový olej a přidejte česnek a chilli.",
+      "Jakmile česnek začne zlátnout, přidejte uvařené špagety.",
+      "Posypte petrželovou natí a podávejte."
+    ],
+    "tags": [
+      "rychlé",
+      "italské",
+      "jaro",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "2": {
+    "name": "Mrkvová polévka",
+    "ingredients": [
+      "500 g mrkve",
+      "1 cibule",
+      "1 brambor",
+      "2 stroužky česneku",
+      "1 l zeleninového vývaru",
+      "smetana na ozdobu",
+      "sůl, pepř, kmín"
+    ],
+    "steps": [
+      "Mrkev, brambor a cibuli oloupejte a nakrájejte na kostičky.",
+      "Orestujte cibuli a česnek, pak přidejte mrkev a brambor.",
+      "Zalijte vývarem a vařte 20 minut doměkka.",
+      "Rozmixujte dohladka a dochuťte solí, pepřem a kmínem.",
+      "Podávejte s kapkou smetany."
+    ],
+    "tags": [
+      "zdravé",
+      "jednoduché",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "3": {
+    "name": "Čokoládový fondant",
+    "ingredients": [
+      "200 g hořké čokolády",
+      "100 g másla",
+      "2 vejce",
+      "2 žloutky",
+      "80 g cukru",
+      "40 g hladké mouky"
+    ],
+    "steps": [
+      "Troubu předehřejte na 200 °C a vymažte 4 formičky.",
+      "Ve vodní lázni rozpusťte čokoládu s máslem.",
+      "Vejce, žloutky a cukr vyšlehejte do pěny.",
+      "Vmíchejte čokoládovou směs a mouku.",
+      "Těsto rozdělte do formiček a pečte 10–12 minut."
+    ],
+    "tags": [
+      "dezert",
+      "čokoláda",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "4": {
+    "name": "Salát Caesar",
+    "ingredients": [
+      "1 hlávka římského salátu",
+      "2 kuřecí prsa",
+      "50 g parmazánu",
+      "krutony",
+      "3 lžíce olivového oleje",
+      "1 lžíce citronové šťávy",
+      "1 stroužek česneku",
+      "1 lžička hořčice",
+      "sůl, pepř"
+    ],
+    "steps": [
+      "Kuřecí prsa osolte, opepřete a opečte dozlatova.",
+      "Listy salátu natrhejte na kousky.",
+      "Z oleje, citronové šťávy, česneku a hořčice umíchejte zálivku.",
+      "Salát promíchejte se zálivkou a přidejte kuře, krutony a parmazán."
+    ],
+    "tags": [
+      "rychlé",
+      "zdravé",
+      "salát",
+      "jaro",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "5": {
+    "name": "Lívance s jahodami",
+    "ingredients": [
+      "250 g hladké mouky",
+      "2 vejce",
+      "300 ml mléka",
+      "1 sáček kypřicího prášku",
+      "2 lžíce cukru",
+      "špetka soli",
+      "máslo",
+      "jahody"
+    ],
+    "steps": [
+      "Smíchejte mouku, kypřicí prášek, cukr a sůl.",
+      "Rozšlehejte vejce s mlékem a vmíchejte je do suché směsi.",
+      "Na pánvi rozpusťte máslo a lžící na ni nanášejte těsto.",
+      "Lívance opečte z obou stran dozlatova.",
+      "Podávejte s jahodami a javorovým sirupem."
+    ],
+    "tags": [
+      "snídaně",
+      "sladké",
+      "jaro"
+    ],
+    "notes": ""
+  },
+  "6": {
+    "name": "Halušky s brynzou",
+    "ingredients": [
+      "500 g brambor",
+      "250 g hladké mouky",
+      "1 vejce",
+      "sůl",
+      "250 g brynzy",
+      "100 g slaniny",
+      "zakysaná smetana"
+    ],
+    "steps": [
+      "Brambory oloupejte a nastrouhejte najemno.",
+      "Smíchejte je s moukou, vejcem a solí a vypracujte těsto.",
+      "Těsto protlačujte přes síto na halušky do vroucí osolené vody.",
+      "Halušky vyjměte, jakmile vyplavou na hladinu.",
+      "Slaninu opečte dokřupava.",
+      "Halušky promíchejte s brynzou, posypte slaninou a ozdobte smetanou."
+    ],
+    "tags": [
+      "slovenské",
+      "tradiční",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "7": {
+    "name": "Kuřecí prsa na smetaně",
+    "ingredients": [
+      "2 kuřecí prsa",
+      "1 cibule",
+      "200 ml smetany na vaření",
+      "1 lžička hořčice",
+      "sůl, pepř",
+      "olej",
+      "kopr"
+    ],
+    "steps": [
+      "Kuřecí prsa nakrájejte na plátky, osolte a opepřete.",
+      "Opečte je z obou stran a vyjměte z pánve.",
+      "Ve výpeku orestujte cibuli a přidejte hořčici.",
+      "Zalijte smetanou, vraťte maso do pánve a duste 10 minut.",
+      "Ozdobte koprem a podávejte s rýží."
+    ],
+    "tags": [
+      "rychlé",
+      "smetanové",
+      "jaro",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "8": {
+    "name": "Zeleninové rizoto",
+    "ingredients": [
+      "300 g rýže arborio",
+      "1 cibule",
+      "2 mrkve",
+      "1 cuketa",
+      "1 červená paprika",
+      "1 l zeleninového vývaru",
+      "50 g parmazánu",
+      "sůl, pepř, bylinky"
+    ],
+    "steps": [
+      "Na olivovém oleji orestujte cibuli.",
+      "Přidejte zeleninu nakrájenou na kostičky a opékejte 5 minut.",
+      "Přisypte rýži, přilijte naběračku vývaru a míchejte.",
+      "Postupně přilévejte vývar, dokud rýže nezměkne.",
+      "Vmíchejte parmazán a dochuťte."
+    ],
+    "tags": [
+      "vegetariánské",
+      "italské",
+      "jaro",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "9": {
+    "name": "Slovenská zelňačka",
+    "ingredients": [
+      "500 g kysaného zelí",
+      "200 g uzeného masa",
+      "100 g klobásy",
+      "1 cibule",
+      "2 stroužky česneku",
+      "sůl, pepř, bobkový list",
+      "200 ml smetany",
+      "hrst sušených hub"
+    ],
+    "steps": [
+      "Houby namočte na 30 minut.",
+      "Dejte vařit zelí, maso, cibuli a houby.",
+      "Přidejte bobkový list a vařte 45 minut.",
+      "Přidejte nakrájenou klobásu a vařte dalších 15 minut.",
+      "Polévku zahustěte smetanou a dochuťte česnekem."
+    ],
+    "tags": [
+      "slovenské",
+      "Vánoce",
+      "syté",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "10": {
+    "name": "Slepičí vývar",
+    "ingredients": [
+      "1 kuře",
+      "3 mrkve",
+      "2 kořeny petržele",
+      "1 celer",
+      "1 cibule",
+      "sůl, celý pepř, bobkový list",
+      "domácí nudle"
+    ],
+    "steps": [
+      "Kuře vložte do hrnce a zalijte studenou vodou.",
+      "Přiveďte k varu a seberte pěnu.",
+      "Přidejte zeleninu, sůl, pepř a bobkový list.",
+      "Vařte na mírném ohni 1,5 hodiny.",
+      "Vývar přeceďte a podávejte s nudlemi."
+    ],
+    "tags": [
+      "tradiční",
+      "polévka",
+      "zdravé",
+      "podzim",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "11": {
+    "name": "Losos na bylinkovém másle",
+    "ingredients": [
+      "4 filety z lososa",
+      "80 g másla",
+      "3 stroužky česneku",
+      "bylinky (kopr, petržel)",
+      "citron",
+      "sůl, pepř"
+    ],
+    "steps": [
+      "Máslo promíchejte s nasekanými bylinkami a česnekem.",
+      "Lososa osolte, opepřete a pokapejte citronovou šťávou.",
+      "Na bylinkovém másle ho opékejte 3–4 minuty z každé strany.",
+      "Podávejte se salátem."
+    ],
+    "tags": [
+      "ryba",
+      "rychlé",
+      "jaro",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "12": {
+    "name": "Hovězí guláš",
+    "ingredients": [
+      "500 g hovězího masa",
+      "2 cibule",
+      "3 stroužky česneku",
+      "2 lžíce mleté červené papriky",
+      "1 rajče",
+      "1 brambor",
+      "sůl, pepř, majoránka",
+      "500 ml vývaru"
+    ],
+    "steps": [
+      "Cibuli nakrájejte a na sádle ji opečte dozlatova.",
+      "Přidejte maso nakrájené na kostky a opečte.",
+      "Zaprašte paprikou a zalijte vývarem.",
+      "Přidejte rajče, česnek, sůl a pepř.",
+      "Duste doměkka asi 1,5 hodiny.",
+      "Zahustěte nastrouhaným bramborem a dochuťte majoránkou."
+    ],
+    "tags": [
+      "slovenské",
+      "syté",
+      "pomalá příprava",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "13": {
+    "name": "Smažený sýr",
+    "ingredients": [
+      "4 plátky eidamu",
+      "2 vejce",
+      "100 g strouhanky",
+      "100 g hladké mouky",
+      "sůl",
+      "olej na smažení"
+    ],
+    "steps": [
+      "Sýr nakrájejte na silnější plátky.",
+      "Obalte je postupně v mouce, vejci a strouhance.",
+      "Smažte na oleji 2–3 minuty z každé strany.",
+      "Podávejte s hranolky a tatarskou omáčkou."
+    ],
+    "tags": [
+      "rychlé",
+      "slovenské",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "14": {
+    "name": "Salát caprese",
+    "ingredients": [
+      "2 velká rajčata",
+      "200 g mozzarelly",
+      "čerstvá bazalka",
+      "olivový olej",
+      "balzamikový ocet",
+      "sůl, pepř"
+    ],
+    "steps": [
+      "Rajčata a mozzarellu nakrájejte na plátky.",
+      "Na talíři je střídavě prokládejte lístky bazalky.",
+      "Pokapejte olejem a balzamikovým octem.",
+      "Osolte a opepřete."
+    ],
+    "tags": [
+      "rychlé",
+      "italské",
+      "předkrm",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "15": {
+    "name": "Tvarohové šátečky",
+    "ingredients": [
+      "500 g tvarohu",
+      "2 vejce",
+      "100 g cukru",
+      "200 g hladké mouky",
+      "1 sáček kypřicího prášku",
+      "100 g másla",
+      "špetka soli"
+    ],
+    "steps": [
+      "Z mouky, másla, kypřicího prášku a soli vypracujte těsto.",
+      "Tvaroh smíchejte s vejci a cukrem.",
+      "Těsto vyválejte a vykrajujte z něj kolečka.",
+      "Naplňte je tvarohem a přeložte.",
+      "Pečte při 180 °C po dobu 20–25 minut."
+    ],
+    "tags": [
+      "sladké",
+      "jednoduché",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "16": {
+    "name": "Medovník",
+    "ingredients": [
+      "400 g hladké mouky",
+      "150 g cukru",
+      "100 g másla",
+      "3 lžíce medu",
+      "3 vejce",
+      "1 sáček kypřicího prášku",
+      "500 ml smetany ke šlehání",
+      "1 kelímek zakysané smetany"
+    ],
+    "steps": [
+      "Z mouky, cukru, másla, medu, vajec a kypřicího prášku vypracujte těsto.",
+      "Rozdělte ho na 8 dílů a vyválejte tenké pláty.",
+      "Každý plát pečte při 180 °C po dobu 5–7 minut.",
+      "Smetanu ke šlehání vyšlehejte se zakysanou smetanou.",
+      "Pláty střídavě prokládejte krémem.",
+      "Nechte v chladu odležet alespoň 4 hodiny."
+    ],
+    "tags": [
+      "sladké",
+      "tradiční",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "17": {
+    "name": "Čokoládové brownies",
+    "ingredients": [
+      "200 g hořké čokolády",
+      "150 g másla",
+      "200 g cukru",
+      "3 vejce",
+      "100 g hladké mouky",
+      "1 lžička vanilkového extraktu",
+      "špetka soli"
+    ],
+    "steps": [
+      "Předehřejte troubu na 180 °C.",
+      "Ve vodní lázni rozpusťte čokoládu s máslem.",
+      "Vejce s cukrem vyšlehejte do pěny.",
+      "Vmíchejte čokoládovou směs, mouku, vanilku a sůl.",
+      "Pečte 25–30 minut tak, aby brownies zůstaly uvnitř vláčné."
+    ],
+    "tags": [
+      "sladké",
+      "čokoláda",
+      "rychlé",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "18": {
+    "name": "Domácí chléb",
+    "ingredients": [
+      "500 g hladké mouky",
+      "300 ml vlažné vody",
+      "1 kostka droždí (42 g)",
+      "1 lžička cukru",
+      "1 lžička soli",
+      "2 lžíce oleje"
+    ],
+    "steps": [
+      "Z droždí, cukru a trochy vody nechte vzejít kvásek (10 minut).",
+      "Smíchejte mouku, sůl, kvásek, olej a vodu.",
+      "Vypracujte těsto a nechte ho 1 hodinu kynout.",
+      "Přesuňte těsto do formy a nechte ještě 30 minut kynout.",
+      "Pečte při 200 °C po dobu 40–45 minut."
+    ],
+    "tags": [
+      "pečivo",
+      "tradiční",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "19": {
+    "name": "Pizza Margherita",
+    "ingredients": [
+      "500 g hladké mouky",
+      "300 ml vlažné vody",
+      "1 kostka droždí",
+      "1 lžička soli",
+      "2 lžíce olivového oleje",
+      "200 ml rajčatové omáčky",
+      "200 g mozzarelly",
+      "čerstvá bazalka"
+    ],
+    "steps": [
+      "Z mouky, vody, droždí, soli a oleje vypracujte těsto.",
+      "Nechte ho 1 hodinu kynout.",
+      "Vyválejte těsto do tenkého kruhu.",
+      "Potřete omáčkou a poklaďte mozzarellou.",
+      "Pečte při 250 °C po dobu 12–15 minut.",
+      "Ozdobte bazalkou."
+    ],
+    "tags": [
+      "italské",
+      "rychlé",
+      "jaro",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "20": {
+    "name": "Fazolová polévka",
+    "ingredients": [
+      "300 g suchých fazolí",
+      "1 cibule",
+      "2 mrkve",
+      "1 kořen petržele",
+      "2 stroužky česneku",
+      "sůl, pepř, majoránka",
+      "200 ml smetany",
+      "1 lžíce hladké mouky"
+    ],
+    "steps": [
+      "Fazole namočte den předem.",
+      "Uvařte je doměkka, trvá to asi 1 hodinu.",
+      "Orestujte cibuli a přidejte zeleninu nakrájenou na kostičky.",
+      "Přidejte zeleninu k fazolím a dochuťte.",
+      "Zahustěte smetanou rozmíchanou s moukou."
+    ],
+    "tags": [
+      "syté",
+      "tradiční",
+      "podzim",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "21": {
+    "name": "Avokádový toast",
+    "ingredients": [
+      "2 krajíce chleba",
+      "1 zralé avokádo",
+      "citronová šťáva",
+      "sůl, pepř",
+      "chilli vločky"
+    ],
+    "steps": [
+      "Chléb opečte dozlatova.",
+      "Avokádo rozmačkejte s citronovou šťávou, solí a pepřem.",
+      "Směsí potřete opečený chléb.",
+      "Posypte chilli vločkami."
+    ],
+    "tags": [
+      "rychlé",
+      "snídaně",
+      "zdravé",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "22": {
+    "name": "Ovocná smoothie miska",
+    "ingredients": [
+      "1 banán",
+      "hrst mraženého ovoce",
+      "200 ml mandlového mléka",
+      "granola",
+      "čerstvé ovoce",
+      "chia semínka"
+    ],
+    "steps": [
+      "Banán, mražené ovoce a mandlové mléko rozmixujte dohladka.",
+      "Nalijte do misky.",
+      "Ozdobte granolou, čerstvým ovocem a chia semínky."
+    ],
+    "tags": [
+      "snídaně",
+      "zdravé",
+      "rychlé",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "23": {
+    "name": "Horká čokoláda",
+    "ingredients": [
+      "500 ml mléka",
+      "100 g hořké čokolády",
+      "1 lžíce kakaa",
+      "1 lžíce cukru",
+      "šlehačka"
+    ],
+    "steps": [
+      "V hrnci zahřejte mléko.",
+      "Přidejte čokoládu, kakao a cukr.",
+      "Míchejte, dokud se čokoláda nerozpustí.",
+      "Nalijte do šálků a ozdobte šlehačkou."
+    ],
+    "tags": [
+      "nápoj",
+      "sladké",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "24": {
+    "name": "Bezová limonáda",
+    "ingredients": [
+      "500 ml bezového sirupu",
+      "1 l perlivé vody",
+      "1 citron",
+      "1 limetka",
+      "lístky máty",
+      "kostky ledu"
+    ],
+    "steps": [
+      "Sirup smíchejte s perlivou vodou.",
+      "Přidejte citron a limetku nakrájené na plátky.",
+      "Přidejte mátu a led."
+    ],
+    "tags": [
+      "nápoj",
+      "osvěžující",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "25": {
+    "name": "Pečené brambory s rozmarýnem",
+    "ingredients": [
+      "800 g brambor",
+      "4 lžíce olivového oleje",
+      "3 snítky rozmarýnu",
+      "3 stroužky česneku",
+      "sůl, pepř, kmín"
+    ],
+    "steps": [
+      "Brambory i se slupkou nakrájejte na měsíčky.",
+      "Promíchejte je s olejem, rozmarýnem, česnekem, solí a pepřem.",
+      "Rozložte na plech a pečte 30–35 minut při 200 °C."
+    ],
+    "tags": [
+      "jednoduché",
+      "příloha",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "26": {
+    "name": "Kuřecí rizoto s hráškem",
+    "ingredients": [
+      "300 g rýže arborio",
+      "2 kuřecí prsa",
+      "1 cibule",
+      "150 g hrášku",
+      "1 l vývaru",
+      "50 g parmazánu",
+      "sůl, pepř"
+    ],
+    "steps": [
+      "Kuře nakrájejte, opečte a dejte stranou.",
+      "Orestujte cibuli a přisypte rýži.",
+      "Za stálého míchání postupně přilévejte vývar.",
+      "Po 15 minutách přidejte hrášek a kuře a dochuťte.",
+      "Vmíchejte parmazán."
+    ],
+    "tags": [
+      "rychlé",
+      "rýže",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "27": {
+    "name": "Špenátové rizoto s vejcem",
+    "ingredients": [
+      "300 g rýže arborio",
+      "200 g čerstvého špenátu",
+      "2 vejce",
+      "1 cibule",
+      "750 ml vývaru",
+      "50 g parmazánu",
+      "sůl, pepř"
+    ],
+    "steps": [
+      "Orestujte cibuli a přisypte rýži.",
+      "Postupně přilévejte vývar.",
+      "Když je rýže téměř hotová, přidejte špenát.",
+      "Na pánvi připravte sázená vejce.",
+      "Rizoto podávejte s vejcem navrchu."
+    ],
+    "tags": [
+      "vegetariánské",
+      "rychlé",
+      "jaro",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "28": {
+    "name": "Pečená kuřecí stehna se zeleninou",
+    "ingredients": [
+      "4 kuřecí stehna",
+      "3 mrkve",
+      "2 brambory",
+      "1 cuketa",
+      "1 cibule",
+      "4 stroužky česneku",
+      "olej, sůl, pepř, rozmarýn"
+    ],
+    "steps": [
+      "Zeleninu nakrájejte na kostky.",
+      "Na plechu ji promíchejte s olejem a kořením.",
+      "Stehna osolte a položte na zeleninu.",
+      "Pečte při 200 °C po dobu 40–45 minut."
+    ],
+    "tags": [
+      "jednoduché",
+      "pečené",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "29": {
+    "name": "Boloňské špagety",
+    "ingredients": [
+      "500 g špaget",
+      "300 g mletého masa",
+      "1 cibule",
+      "2 stroužky česneku",
+      "400 g rajčatového pyré",
+      "1 mrkev",
+      "sůl, pepř, oregano"
+    ],
+    "steps": [
+      "Orestujte cibuli s česnekem a přidejte maso.",
+      "Přidejte nastrouhanou mrkev a rajčatové pyré.",
+      "Duste 20 minut a dochuťte.",
+      "Uvařte špagety a promíchejte je s omáčkou."
+    ],
+    "tags": [
+      "italské",
+      "maso",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "30": {
+    "name": "Kuřecí paprikáš",
+    "ingredients": [
+      "4 kuřecí stehna",
+      "2 cibule",
+      "2 lžíce mleté červené papriky",
+      "200 ml smetany",
+      "sůl, pepř"
+    ],
+    "steps": [
+      "Cibuli orestujte dosklovita.",
+      "Přidejte kuře a opečte.",
+      "Zaprašte paprikou, podlijte vodou a duste 30 minut.",
+      "Zalijte smetanou a dochuťte."
+    ],
+    "tags": [
+      "slovenské",
+      "rychlé",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "31": {
+    "name": "Plněné papriky",
+    "ingredients": [
+      "6 větších paprik",
+      "300 g mletého masa",
+      "100 g rýže",
+      "1 cibule",
+      "500 ml rajčatového protlaku",
+      "sůl, pepř, kmín, zakysaná smetana"
+    ],
+    "steps": [
+      "Rýži uvařte do poloměkka.",
+      "Smíchejte ji s masem, cibulí a kořením.",
+      "Směsí naplňte papriky.",
+      "Zalijte rajčatovým protlakem a duste 35 minut.",
+      "Podávejte se zakysanou smetanou."
+    ],
+    "tags": [
+      "slovenské",
+      "syté",
+      "léto",
+      "podzim"
+    ],
+    "notes": ""
+  },
+  "32": {
+    "name": "Lasagne",
+    "ingredients": [
+      "12 plátků lasagní",
+      "400 g mletého masa",
+      "1 cibule",
+      "3 stroužky česneku",
+      "500 ml rajčatové omáčky",
+      "500 ml bešamelu",
+      "200 g mozzarelly",
+      "sůl, pepř, oregano"
+    ],
+    "steps": [
+      "Orestujte cibuli, česnek a maso.",
+      "Přidejte rajčatovou omáčku a duste 10 minut.",
+      "Do zapékací mísy střídavě vrstvěte těstoviny, maso, bešamel a sýr.",
+      "Pečte při 180 °C po dobu 30 minut."
+    ],
+    "tags": [
+      "italské",
+      "trouba",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "33": {
+    "name": "Zapečené brambory s masem",
+    "ingredients": [
+      "600 g brambor",
+      "300 g mletého masa",
+      "1 cibule",
+      "200 ml smetany",
+      "100 g sýra",
+      "sůl, pepř, majoránka"
+    ],
+    "steps": [
+      "Brambory nakrájejte na plátky.",
+      "Orestujte maso s cibulí.",
+      "Do zapékací mísy rozložte vrstvu brambor, maso a zbytek brambor.",
+      "Zalijte smetanou a posypte sýrem.",
+      "Pečte při 180 °C po dobu 35–40 minut."
+    ],
+    "tags": [
+      "syté",
+      "trouba",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "34": {
+    "name": "Rýžový nákyp",
+    "ingredients": [
+      "200 g rýže",
+      "500 ml mléka",
+      "2 vejce",
+      "3 lžíce cukru",
+      "1 sáček vanilkového cukru",
+      "hrst rozinek",
+      "máslo"
+    ],
+    "steps": [
+      "Rýži uvařte v mléce doměkka.",
+      "Smíchejte ji s vejci, cukrem a rozinkami.",
+      "Směs nalijte do vymazané formy.",
+      "Pečte při 180 °C po dobu 25 minut."
+    ],
+    "tags": [
+      "sladké",
+      "trouba",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "35": {
+    "name": "Pečené kuře se zeleninou",
+    "ingredients": [
+      "1 celé kuře",
+      "4 mrkve",
+      "3 brambory",
+      "2 cibule",
+      "4 stroužky česneku",
+      "olej, sůl, pepř, rozmarýn"
+    ],
+    "steps": [
+      "Kuře osolte.",
+      "Zeleninu nakrájejte a rozložte na plech.",
+      "Kuře položte na zeleninu a potřete olejem.",
+      "Pečte při 190 °C po dobu 55–60 minut."
+    ],
+    "tags": [
+      "slovenské",
+      "trouba",
+      "neděle",
+      "podzim",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "36": {
+    "name": "Čočková polévka",
+    "ingredients": [
+      "300 g červené čočky",
+      "1 cibule",
+      "2 mrkve",
+      "2 stroužky česneku",
+      "1 l zeleninového vývaru",
+      "sůl, pepř, majoránka",
+      "citronová šťáva"
+    ],
+    "steps": [
+      "Orestujte cibuli a česnek.",
+      "Přidejte mrkev nakrájenou na kostičky.",
+      "Přisypte čočku a zalijte vývarem.",
+      "Vařte 20 minut doměkka.",
+      "Dochuťte solí, pepřem a citronovou šťávou."
+    ],
+    "tags": [
+      "zdravé",
+      "rychlé",
+      "veganské",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "37": {
+    "name": "Dýňová polévka",
+    "ingredients": [
+      "500 g dýně hokkaidó",
+      "1 cibule",
+      "2 stroužky česneku",
+      "400 ml kokosového mléka",
+      "200 ml vývaru",
+      "sůl, pepř, zázvor, dýňová semínka"
+    ],
+    "steps": [
+      "Dýni i se slupkou nakrájejte na kostky.",
+      "Orestujte cibuli a česnek.",
+      "Přidejte dýni, zázvor a vývar.",
+      "Vařte 20 minut doměkka.",
+      "Rozmixujte, přilijte kokosové mléko a dochuťte."
+    ],
+    "tags": [
+      "zdravé",
+      "veganské",
+      "podzim",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "38": {
+    "name": "Brokolicová polévka",
+    "ingredients": [
+      "1 brokolice",
+      "1 cibule",
+      "2 stroužky česneku",
+      "500 ml vývaru",
+      "200 ml smetany",
+      "sůl, pepř, muškátový oříšek"
+    ],
+    "steps": [
+      "Brokolici rozdělte na růžičky.",
+      "Orestujte cibuli a česnek.",
+      "Přidejte brokolici a vývar a vařte 15 minut.",
+      "Rozmixujte, přilijte smetanu a dochuťte."
+    ],
+    "tags": [
+      "zdravé",
+      "rychlé",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "39": {
+    "name": "Cuketová polévka",
+    "ingredients": [
+      "2 cukety",
+      "1 cibule",
+      "2 stroužky česneku",
+      "500 ml vývaru",
+      "200 ml smetany",
+      "sůl, pepř, bazalka"
+    ],
+    "steps": [
+      "Cukety nakrájejte na kostky.",
+      "Orestujte cibuli a česnek.",
+      "Přidejte cukety a vývar a vařte 15 minut.",
+      "Rozmixujte, přilijte smetanu a dochuťte."
+    ],
+    "tags": [
+      "rychlé",
+      "letní",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "40": {
+    "name": "Gazpacho",
+    "ingredients": [
+      "6 rajčat",
+      "1 okurka",
+      "1 červená paprika",
+      "1 stroužek česneku",
+      "3 lžíce olivového oleje",
+      "2 lžíce červeného vinného octa",
+      "sůl, pepř"
+    ],
+    "steps": [
+      "Nakrájejte všechnu zeleninu.",
+      "Rozmixujte ji s olejem a octem dohladka.",
+      "Dochuťte a nechte 1 hodinu vychladit."
+    ],
+    "tags": [
+      "letní",
+      "studené",
+      "veganské",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "41": {
+    "name": "Řecký salát",
+    "ingredients": [
+      "3 rajčata",
+      "1 okurka",
+      "1 červená cibule",
+      "200 g fety",
+      "černé olivy",
+      "olivový olej",
+      "oregano"
+    ],
+    "steps": [
+      "Zeleninu nakrájejte na kostičky.",
+      "Přidejte olivy a fetu nakrájenou na kostky.",
+      "Pokapejte olejem a posypte oreganem."
+    ],
+    "tags": [
+      "rychlé",
+      "zdravé",
+      "letní",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "42": {
+    "name": "Quinoový salát s avokádem",
+    "ingredients": [
+      "200 g quinoy",
+      "1 avokádo",
+      "1 okurka",
+      "1 červená paprika",
+      "100 g cherry rajčat",
+      "citronová šťáva",
+      "olivový olej, sůl, pepř"
+    ],
+    "steps": [
+      "Quinou uvařte podle návodu.",
+      "Zeleninu nakrájejte na kostičky.",
+      "Promíchejte s quinoou a pokapejte citronovou šťávou a olejem."
+    ],
+    "tags": [
+      "zdravé",
+      "veganské",
+      "bezlepkové",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "43": {
+    "name": "Pečený falafel",
+    "ingredients": [
+      "400 g cizrny z konzervy",
+      "1 cibule",
+      "3 stroužky česneku",
+      "hrst petrželové natě",
+      "1 lžička římského kmínu",
+      "1 lžička koriandru",
+      "2 lžíce mouky",
+      "sůl, pepř"
+    ],
+    "steps": [
+      "Cizrnu sceďte.",
+      "Rozmixujte ji s cibulí, česnekem, bylinkami a kořením.",
+      "Přidejte mouku a vytvarujte kuličky.",
+      "Pečte při 200 °C po dobu 20–25 minut."
+    ],
+    "tags": [
+      "veganské",
+      "zdravé",
+      "trouba",
+      "jaro",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "44": {
+    "name": "Hummus",
+    "ingredients": [
+      "400 g cizrny",
+      "2 lžíce tahini",
+      "2 lžíce olivového oleje",
+      "1 citron",
+      "1 stroužek česneku",
+      "sůl, kmín"
+    ],
+    "steps": [
+      "Cizrnu sceďte.",
+      "Rozmixujte ji s tahini, olejem, citronovou šťávou a česnekem.",
+      "Dochuťte solí a kmínem."
+    ],
+    "tags": [
+      "veganské",
+      "rychlé",
+      "pomazánka",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "45": {
+    "name": "Tuňákový salát",
+    "ingredients": [
+      "1 konzerva tuňáka",
+      "2 vejce uvařená natvrdo",
+      "1 červená cibule",
+      "2 lžíce majonézy",
+      "1 lžíce citronové šťávy",
+      "sůl, pepř"
+    ],
+    "steps": [
+      "Tuňáka sceďte a rozmělněte vidličkou.",
+      "Vejce nakrájejte nadrobno.",
+      "Vše smíchejte s cibulí, majonézou a citronovou šťávou."
+    ],
+    "tags": [
+      "rychlé",
+      "jednoduché",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "46": {
+    "name": "Pečená zelenina s fetou",
+    "ingredients": [
+      "1 cuketa",
+      "1 lilek",
+      "1 červená paprika",
+      "200 g cherry rajčat",
+      "200 g fety",
+      "olivový olej, sůl, pepř, oregano"
+    ],
+    "steps": [
+      "Zeleninu nakrájejte na kostky.",
+      "Na plechu ji promíchejte s olejem a kořením.",
+      "Na zeleninu položte fetu.",
+      "Pečte při 200 °C po dobu 25–30 minut."
+    ],
+    "tags": [
+      "vegetariánské",
+      "trouba",
+      "jednoduché",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "47": {
+    "name": "Cizrnová polévka",
+    "ingredients": [
+      "400 g cizrny",
+      "1 cibule",
+      "2 mrkve",
+      "2 stroužky česneku",
+      "1 l zeleninového vývaru",
+      "kmín, sůl, pepř",
+      "citronová šťáva"
+    ],
+    "steps": [
+      "Orestujte cibuli a česnek.",
+      "Přidejte mrkev, cizrnu a vývar.",
+      "Vařte 15 minut, dochuťte a přidejte citronovou šťávu."
+    ],
+    "tags": [
+      "veganské",
+      "zdravé",
+      "syté",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "48": {
+    "name": "Domácí burger",
+    "ingredients": [
+      "500 g mletého masa",
+      "4 housky",
+      "1 cibule",
+      "listy salátu",
+      "2 rajčata",
+      "čedar",
+      "sůl, pepř, hořčice, kečup"
+    ],
+    "steps": [
+      "Mleté maso osolte a vytvarujte z něj placky.",
+      "Na pánvi je opékejte 4–5 minut z každé strany.",
+      "Housky opečte a navrstvěte do nich maso a ostatní suroviny."
+    ],
+    "tags": [
+      "maso",
+      "rychlé",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "49": {
+    "name": "Slané palačinky se špenátem",
+    "ingredients": [
+      "250 g hladké mouky",
+      "2 vejce",
+      "300 ml mléka",
+      "200 g špenátu",
+      "200 g ricotty",
+      "50 g parmazánu",
+      "sůl, pepř"
+    ],
+    "steps": [
+      "Z mouky, vajec a mléka připravte těsto.",
+      "Špenát poduste na pánvi.",
+      "Smíchejte ho s ricottou a parmazánem.",
+      "Palačinky naplňte a srolujte."
+    ],
+    "tags": [
+      "vegetariánské",
+      "jaro",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "50": {
+    "name": "Houbové rizoto",
+    "ingredients": [
+      "300 g rýže arborio",
+      "300 g hub",
+      "1 cibule",
+      "2 stroužky česneku",
+      "750 ml vývaru",
+      "50 g parmazánu",
+      "sůl, pepř, tymián"
+    ],
+    "steps": [
+      "Houby opečte a dejte stranou.",
+      "Orestujte cibuli a česnek a přisypte rýži.",
+      "Postupně přilévejte vývar.",
+      "Přidejte houby a parmazán."
+    ],
+    "tags": [
+      "vegetariánské",
+      "italské",
+      "podzim",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "51": {
+    "name": "Krémová kukuřičná polévka",
+    "ingredients": [
+      "400 g kukuřice",
+      "1 cibule",
+      "2 brambory",
+      "500 ml vývaru",
+      "200 ml smetany",
+      "sůl, pepř"
+    ],
+    "steps": [
+      "Orestujte cibuli.",
+      "Přidejte brambory nakrájené na kostky a zalijte vývarem.",
+      "Vařte 15 minut a přidejte kukuřici.",
+      "Rozmixujte, přilijte smetanu a dochuťte."
+    ],
+    "tags": [
+      "rychlé",
+      "jednoduché",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "52": {
+    "name": "Grilovaný hermelín",
+    "ingredients": [
+      "2 hermelíny",
+      "4 plátky slaniny",
+      "brusinková omáčka",
+      "paprika"
+    ],
+    "steps": [
+      "Hermelíny zabalte do slaniny.",
+      "Grilujte 4–5 minut z každé strany.",
+      "Podávejte s brusinkovou omáčkou."
+    ],
+    "tags": [
+      "slovenské",
+      "rychlé",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "53": {
+    "name": "Vepřové steaky",
+    "ingredients": [
+      "4 vepřové steaky",
+      "2 stroužky česneku",
+      "sůl, pepř, kmín",
+      "olej",
+      "1 cibule"
+    ],
+    "steps": [
+      "Maso naklepejte a osolte.",
+      "Opečte ho na oleji z obou stran.",
+      "Přidejte cibuli a česnek a duste 10 minut."
+    ],
+    "tags": [
+      "rychlé",
+      "maso",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "54": {
+    "name": "Pečené batáty",
+    "ingredients": [
+      "4 batáty",
+      "olivový olej",
+      "sůl, pepř, rozmarýn"
+    ],
+    "steps": [
+      "Batáty nakrájejte na měsíčky.",
+      "Promíchejte je s olejem a kořením.",
+      "Pečte při 200 °C po dobu 30–35 minut."
+    ],
+    "tags": [
+      "zdravé",
+      "příloha",
+      "podzim",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "55": {
+    "name": "Jablečný závin",
+    "ingredients": [
+      "1 balení listového těsta",
+      "4 jablka",
+      "2 lžíce cukru",
+      "1 lžička skořice",
+      "hrst rozinek",
+      "strouhanka",
+      "máslo"
+    ],
+    "steps": [
+      "Jablka nastrouhejte a promíchejte s cukrem a skořicí.",
+      "Těsto posypte strouhankou a rozložte na něj náplň.",
+      "Závin srolujte a potřete máslem.",
+      "Pečte při 180 °C po dobu 30 minut."
+    ],
+    "tags": [
+      "sladké",
+      "trouba",
+      "tradiční",
+      "podzim"
+    ],
+    "notes": ""
+  },
+  "56": {
+    "name": "Skořicové rohlíčky",
+    "ingredients": [
+      "500 g hladké mouky",
+      "250 ml mléka",
+      "1 kostka droždí",
+      "80 g cukru",
+      "80 g másla",
+      "1 vejce",
+      "2 lžičky skořice",
+      "špetka soli"
+    ],
+    "steps": [
+      "Vypracujte těsto a nechte ho 1 hodinu kynout.",
+      "Vyválejte ho, potřete máslem a posypte skořicovým cukrem.",
+      "Těsto srolujte a nakrájejte na rohlíčky.",
+      "Pečte při 180 °C po dobu 20–25 minut."
+    ],
+    "tags": [
+      "pečivo",
+      "sladké",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "57": {
+    "name": "Domácí granola",
+    "ingredients": [
+      "300 g ovesných vloček",
+      "100 g ořechů",
+      "50 g medu",
+      "50 g másla",
+      "100 g sušeného ovoce",
+      "1 lžička skořice"
+    ],
+    "steps": [
+      "Vločky promíchejte s ořechy a skořicí.",
+      "Rozpusťte med s máslem a přilijte k suché směsi.",
+      "Rozprostřete na plech a pečte při 160 °C po dobu 20–25 minut."
+    ],
+    "tags": [
+      "snídaně",
+      "zdravé",
+      "podzim"
+    ],
+    "notes": ""
+  },
+  "58": {
+    "name": "Plněná rajčata",
+    "ingredients": [
+      "8 rajčat",
+      "200 g ricotty",
+      "2 lžíce bazalky",
+      "1 stroužek česneku",
+      "sůl, pepř, olivový olej"
+    ],
+    "steps": [
+      "Rajčatům odkrojte vršky a vydlabejte je.",
+      "Ricottu promíchejte s bazalkou, česnekem a kořením.",
+      "Směsí naplňte rajčata.",
+      "Pečte při 180 °C po dobu 15 minut."
+    ],
+    "tags": [
+      "vegetariánské",
+      "předkrm",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "59": {
+    "name": "Grilovaný sýr halloumi",
+    "ingredients": [
+      "200 g sýra halloumi",
+      "olivový olej",
+      "citron",
+      "oregano"
+    ],
+    "steps": [
+      "Sýr nakrájejte na plátky.",
+      "Grilujte 2–3 minuty z každé strany.",
+      "Pokapejte citronovou šťávou a posypte oreganem."
+    ],
+    "tags": [
+      "rychlé",
+      "vegetariánské",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "60": {
+    "name": "Jablečný kompot",
+    "ingredients": [
+      "6 jablek",
+      "3 lžíce cukru",
+      "1 l vody",
+      "1 svitek skořice",
+      "3 hřebíčky"
+    ],
+    "steps": [
+      "Jablka oloupejte a nakrájejte.",
+      "Vodu s cukrem a kořením přiveďte k varu.",
+      "Přidejte jablka a vařte 15 minut.",
+      "Nechte vychladnout."
+    ],
+    "tags": [
+      "sladké",
+      "jednoduché",
+      "tradiční",
+      "podzim"
+    ],
+    "notes": ""
+  },
+  "61": {
+    "name": "Bylinkové máslo",
+    "ingredients": [
+      "100 g másla",
+      "2 stroužky česneku",
+      "bylinky (pažitka, petržel)",
+      "sůl, pepř"
+    ],
+    "steps": [
+      "Máslo nechte změknout.",
+      "Promíchejte ho s prolisovaným česnekem a nasekanými bylinkami.",
+      "Dochuťte a nechte ztuhnout."
+    ],
+    "tags": [
+      "rychlé",
+      "pomazánka",
+      "jaro",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "62": {
+    "name": "Pečená červená řepa s kozím sýrem",
+    "ingredients": [
+      "4 červené řepy",
+      "100 g kozího sýra",
+      "vlašské ořechy",
+      "olivový olej, sůl, pepř, balzamikový ocet"
+    ],
+    "steps": [
+      "Řepy zabalte do alobalu.",
+      "Pečte při 200 °C po dobu 40 minut.",
+      "Nechte vychladnout a oloupejte.",
+      "Nakrájejte na plátky a posypte sýrem a ořechy."
+    ],
+    "tags": [
+      "vegetariánské",
+      "trouba",
+      "léto",
+      "podzim"
+    ],
+    "notes": ""
+  },
+  "63": {
+    "name": "Salát s grilovaným kuřetem",
+    "ingredients": [
+      "2 kuřecí prsa",
+      "směs listových salátů",
+      "100 g cherry rajčat",
+      "1 okurka",
+      "avokádo",
+      "olivový olej, citron, sůl"
+    ],
+    "steps": [
+      "Kuřecí prsa osolte a grilujte 5–6 minut z každé strany.",
+      "Nakrájejte zeleninu a avokádo.",
+      "Promíchejte s kousky kuřete.",
+      "Pokapejte olejem a citronovou šťávou."
+    ],
+    "tags": [
+      "rychlé",
+      "zdravé",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "64": {
+    "name": "Domácí hranolky",
+    "ingredients": [
+      "600 g brambor",
+      "olej",
+      "sůl, pepř, paprika"
+    ],
+    "steps": [
+      "Brambory nakrájejte na hranolky.",
+      "Promíchejte je s olejem a kořením.",
+      "Pečte při 220 °C po dobu 25–30 minut."
+    ],
+    "tags": [
+      "rychlé",
+      "příloha",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "65": {
+    "name": "Čokoládová pěna",
+    "ingredients": [
+      "200 g hořké čokolády",
+      "3 vejce",
+      "2 lžíce cukru",
+      "200 ml smetany ke šlehání"
+    ],
+    "steps": [
+      "Čokoládu rozpusťte ve vodní lázni.",
+      "Oddělte bílky od žloutků.",
+      "Z bílků a cukru vyšlehejte tuhý sníh.",
+      "Vmíchejte čokoládu a ušlehanou smetanu.",
+      "Nechte ztuhnout v lednici."
+    ],
+    "tags": [
+      "sladké",
+      "studené",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "66": {
+    "name": "Jablečná přesnídávka",
+    "ingredients": [
+      "4 jablka",
+      "trocha vody"
+    ],
+    "steps": [
+      "Jablka oloupejte a nakrájejte na kostičky.",
+      "Dejte je do hrnce s trochou vody.",
+      "Duste 10–15 minut doměkka.",
+      "Rozmixujte dohladka."
+    ],
+    "tags": [
+      "děti od 6 měsíců",
+      "pro nejmenší",
+      "první příkrm",
+      "podzim"
+    ],
+    "notes": ""
+  },
+  "67": {
+    "name": "Mrkvové pyré",
+    "ingredients": [
+      "4 mrkve",
+      "trocha vody",
+      "kapka olivového oleje"
+    ],
+    "steps": [
+      "Mrkev oloupejte a nakrájejte na kolečka.",
+      "Vařte v malém množství vody 15 minut.",
+      "Rozmixujte s vodou z vaření a olejem."
+    ],
+    "tags": [
+      "děti od 6 měsíců",
+      "pro nejmenší",
+      "první příkrm",
+      "podzim",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "68": {
+    "name": "Dýňové pyré",
+    "ingredients": [
+      "300 g dýně",
+      "trocha vody"
+    ],
+    "steps": [
+      "Dýni nakrájejte na kostky.",
+      "Duste v malém množství vody 15–20 minut.",
+      "Rozmixujte dohladka."
+    ],
+    "tags": [
+      "děti od 6 měsíců",
+      "pro nejmenší",
+      "první příkrm",
+      "podzim"
+    ],
+    "notes": ""
+  },
+  "69": {
+    "name": "Batátové pyré",
+    "ingredients": [
+      "2 batáty",
+      "trocha vody"
+    ],
+    "steps": [
+      "Batáty oloupejte a nakrájejte na kostky.",
+      "Vařte v malém množství vody 15 minut.",
+      "Rozmixujte dohladka."
+    ],
+    "tags": [
+      "děti od 6 měsíců",
+      "pro nejmenší",
+      "první příkrm",
+      "podzim",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "70": {
+    "name": "Banánové pyré",
+    "ingredients": [
+      "1 zralý banán"
+    ],
+    "steps": [
+      "Banán rozmačkejte vidličkou dohladka."
+    ],
+    "tags": [
+      "děti od 6 měsíců",
+      "pro nejmenší",
+      "první příkrm",
+      "rychlé",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "71": {
+    "name": "Zeleninové pyré z mrkve, bramboru a hrášku",
+    "ingredients": [
+      "2 mrkve",
+      "1 brambor",
+      "hrst hrášku",
+      "trocha vody",
+      "kapka oleje"
+    ],
+    "steps": [
+      "Zeleninu očistěte a nakrájejte na kostičky.",
+      "Vařte v malém množství vody 20 minut.",
+      "Přidejte olej a rozmixujte dohladka."
+    ],
+    "tags": [
+      "děti od 8 měsíců",
+      "pro nejmenší",
+      "podzim",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "72": {
+    "name": "Kuřecí pyré se zeleninou",
+    "ingredients": [
+      "100 g kuřecího masa",
+      "1 mrkev",
+      "1 brambor",
+      "trocha vody"
+    ],
+    "steps": [
+      "Maso a zeleninu nakrájejte na kostičky.",
+      "Vařte ve vodě 20–25 minut.",
+      "Rozmixujte dohladka i s vývarem."
+    ],
+    "tags": [
+      "děti od 8 měsíců",
+      "pro nejmenší",
+      "maso",
+      "podzim",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "73": {
+    "name": "Banánové lívance pro děti od 1 roku",
+    "ingredients": [
+      "1 zralý banán",
+      "1 vejce",
+      "2 lžíce ovesných vloček",
+      "trocha másla"
+    ],
+    "steps": [
+      "Banán rozmačkejte.",
+      "Smíchejte ho s vejcem a namletými ovesnými vločkami.",
+      "Malé lívance opečte z obou stran."
+    ],
+    "tags": [
+      "děti od 1 roku",
+      "snídaně",
+      "sladké",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "74": {
+    "name": "Bramborová kaše s mrkví",
+    "ingredients": [
+      "2 brambory",
+      "1 mrkev",
+      "trocha másla",
+      "trocha mléka",
+      "sůl"
+    ],
+    "steps": [
+      "Zeleninu oloupejte a nakrájejte.",
+      "Uvařte ji doměkka.",
+      "Rozmačkejte s máslem a mlékem."
+    ],
+    "tags": [
+      "děti od 1 roku",
+      "příloha",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "75": {
+    "name": "Dušená mrkev s hráškem",
+    "ingredients": [
+      "2 mrkve",
+      "hrst hrášku",
+      "trocha másla",
+      "sůl"
+    ],
+    "steps": [
+      "Nakrájejte mrkev.",
+      "Duste ji s hráškem 15 minut.",
+      "Přidejte máslo."
+    ],
+    "tags": [
+      "děti od 1 roku",
+      "zelenina",
+      "podzim",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "76": {
+    "name": "Kuřecí karbanátky v páře",
+    "ingredients": [
+      "200 g mletého kuřecího masa",
+      "1 vejce",
+      "2 lžíce strouhanky",
+      "1 mrkev"
+    ],
+    "steps": [
+      "Mleté maso promíchejte s vejcem, strouhankou a mrkví.",
+      "Vytvarujte malé karbanátky.",
+      "Vařte v páře 15 minut."
+    ],
+    "tags": [
+      "děti od 1 roku",
+      "maso",
+      "podzim",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "77": {
+    "name": "Tvarohová pomazánka",
+    "ingredients": [
+      "200 g jemného tvarohu",
+      "2 lžíce mléka",
+      "sůl"
+    ],
+    "steps": [
+      "Tvaroh rozmíchejte s mlékem.",
+      "Dochuťte."
+    ],
+    "tags": [
+      "děti od 1 roku",
+      "rychlé",
+      "pomazánka",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "78": {
+    "name": "Těstoviny s jemnou omáčkou",
+    "ingredients": [
+      "200 g drobných těstovin",
+      "4 rajčata",
+      "1 mrkev",
+      "1 cibule",
+      "olivový olej"
+    ],
+    "steps": [
+      "Uvařte těstoviny.",
+      "Orestujte cibuli a přidejte mrkev a rajčata.",
+      "Duste 10 minut a rozmixujte.",
+      "Omáčku promíchejte s těstovinami."
+    ],
+    "tags": [
+      "děti od 1 roku",
+      "těstoviny",
+      "léto",
+      "podzim"
+    ],
+    "notes": ""
+  },
+  "79": {
+    "name": "Tvarohový dezert s ovocem",
+    "ingredients": [
+      "200 g tvarohu",
+      "2 lžíce jogurtu",
+      "1 lžíce medu",
+      "ovoce"
+    ],
+    "steps": [
+      "Tvaroh smíchejte s jogurtem a medem.",
+      "Ozdobte ovocem."
+    ],
+    "tags": [
+      "děti od 1 roku",
+      "rychlé",
+      "sladké",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "80": {
+    "name": "Domácí rybí prsty",
+    "ingredients": [
+      "400 g tresky",
+      "1 vejce",
+      "100 g strouhanky",
+      "sůl"
+    ],
+    "steps": [
+      "Rybu nakrájejte na proužky.",
+      "Obalte je ve vejci a strouhance.",
+      "Pečte při 200 °C po dobu 15 minut."
+    ],
+    "tags": [
+      "děti od 2 let",
+      "ryba",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "81": {
+    "name": "Pečené kuřecí nugetky",
+    "ingredients": [
+      "300 g kuřecích prsou",
+      "1 vejce",
+      "100 g strouhanky",
+      "sůl"
+    ],
+    "steps": [
+      "Kuřecí maso nakrájejte na kostky.",
+      "Obalte je ve vejci a strouhance.",
+      "Pečte při 200 °C po dobu 15 minut."
+    ],
+    "tags": [
+      "děti od 2 let",
+      "kuře",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "82": {
+    "name": "Brokolice v páře se sýrem",
+    "ingredients": [
+      "1 brokolice",
+      "50 g sýra",
+      "máslo"
+    ],
+    "steps": [
+      "Brokolici rozdělte na růžičky.",
+      "Vařte v páře 8–10 minut.",
+      "Posypte sýrem."
+    ],
+    "tags": [
+      "děti od 2 let",
+      "zelenina",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "83": {
+    "name": "Zapečené těstoviny se sýrem",
+    "ingredients": [
+      "300 g těstovin",
+      "300 ml smetany",
+      "200 g sýra",
+      "2 lžíce másla"
+    ],
+    "steps": [
+      "Uvařte těstoviny.",
+      "Promíchejte je se smetanou a sýrem.",
+      "Zapékejte při 180 °C po dobu 15 minut."
+    ],
+    "tags": [
+      "děti od 2 let",
+      "trouba",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "84": {
+    "name": "Minipizzy",
+    "ingredients": [
+      "4 chleby pita",
+      "4 lžíce rajčatové omáčky",
+      "100 g mozzarelly"
+    ],
+    "steps": [
+      "Pita chleby potřete omáčkou.",
+      "Posypte sýrem.",
+      "Pečte při 200 °C po dobu 10 minut."
+    ],
+    "tags": [
+      "děti od 3 let",
+      "rychlé",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "85": {
+    "name": "Vajíčková pomazánka",
+    "ingredients": [
+      "4 vejce",
+      "2 lžíce másla",
+      "sůl"
+    ],
+    "steps": [
+      "Vejce uvařte natvrdo.",
+      "Nastrouhejte je a promíchejte s máslem."
+    ],
+    "tags": [
+      "děti od 3 let",
+      "rychlé",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "86": {
+    "name": "Krupicová kaše s ovocem",
+    "ingredients": [
+      "500 ml mléka",
+      "4 lžíce krupice",
+      "2 lžíce cukru",
+      "máslo"
+    ],
+    "steps": [
+      "Ohřejte mléko.",
+      "Za stálého míchání přisypte krupici.",
+      "Vařte 2 minuty a přidejte cukr a máslo."
+    ],
+    "tags": [
+      "děti od 1 roku",
+      "snídaně",
+      "sladké",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "87": {
+    "name": "Ovesná kaše s ovocem",
+    "ingredients": [
+      "50 g ovesných vloček",
+      "200 ml mléka",
+      "banán",
+      "ovoce"
+    ],
+    "steps": [
+      "Vločky zalijte mlékem a vařte 5 minut.",
+      "Podávejte s ovocem."
+    ],
+    "tags": [
+      "děti od 1 roku",
+      "snídaně",
+      "zdravé",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "88": {
+    "name": "Jogurt s ovocem",
+    "ingredients": [
+      "200 g bílého jogurtu",
+      "ovoce",
+      "med"
+    ],
+    "steps": [
+      "Jogurt dejte do misky.",
+      "Přidejte ovoce a med."
+    ],
+    "tags": [
+      "děti od 1 roku",
+      "rychlé",
+      "snídaně",
+      "léto",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "89": {
+    "name": "Zelené smoothie",
+    "ingredients": [
+      "1 banán",
+      "hrst špenátu",
+      "1 jablko",
+      "200 ml mléka"
+    ],
+    "steps": [
+      "Vše rozmixujte dohladka."
+    ],
+    "tags": [
+      "děti od 1 roku",
+      "nápoj",
+      "zdravé",
+      "jaro",
+      "podzim"
+    ],
+    "notes": ""
+  },
+  "90": {
+    "name": "Hruškové pyré",
+    "ingredients": [
+      "2 zralé hrušky",
+      "trocha vody"
+    ],
+    "steps": [
+      "Hrušky oloupejte a nakrájejte na kostičky.",
+      "Dejte je do hrnce s trochou vody.",
+      "Duste 8–10 minut doměkka.",
+      "Rozmixujte dohladka."
+    ],
+    "tags": [
+      "děti od 6 měsíců",
+      "pro nejmenší",
+      "první příkrm",
+      "podzim"
+    ],
+    "notes": ""
+  },
+  "91": {
+    "name": "Brokolicové pyré",
+    "ingredients": [
+      "1 menší brokolice",
+      "trocha vody"
+    ],
+    "steps": [
+      "Brokolici rozdělte na růžičky a důkladně omyjte.",
+      "Dejte ji do hrnce s trochou vody.",
+      "Vařte 10 minut doměkka.",
+      "Rozmixujte dohladka."
+    ],
+    "tags": [
+      "děti od 6 měsíců",
+      "pro nejmenší",
+      "první příkrm"
+    ],
+    "notes": ""
+  },
+  "92": {
+    "name": "Cuketové pyré",
+    "ingredients": [
+      "1 menší cuketa",
+      "trocha vody"
+    ],
+    "steps": [
+      "Cuketu oloupejte a nakrájejte na kolečka.",
+      "Dejte ji do hrnce s trochou vody.",
+      "Duste 10 minut doměkka.",
+      "Rozmixujte dohladka."
+    ],
+    "tags": [
+      "děti od 6 měsíců",
+      "pro nejmenší",
+      "první příkrm",
+      "léto"
+    ],
+    "notes": ""
+  },
+  "93": {
+    "name": "Švestkové pyré",
+    "ingredients": [
+      "5 zralých švestek",
+      "trocha vody"
+    ],
+    "steps": [
+      "Švestky omyjte, rozpulte a vypeckujte.",
+      "Dejte je do hrnce s trochou vody.",
+      "Duste 10 minut doměkka.",
+      "Rozmixujte dohladka a propasírujte přes síto."
+    ],
+    "tags": [
+      "děti od 6 měsíců",
+      "pro nejmenší",
+      "první příkrm",
+      "podzim"
+    ],
+    "notes": "Vhodné při zácpě."
+  },
+  "94": {
+    "name": "Květákové pyré",
+    "ingredients": [
+      "1/4 květáku",
+      "trocha vody",
+      "kapka olivového oleje"
+    ],
+    "steps": [
+      "Květák rozdělte na růžičky a omyjte.",
+      "Dejte ho do hrnce s trochou vody.",
+      "Vařte 12 minut doměkka.",
+      "Rozmixujte dohladka s kapkou oleje."
+    ],
+    "tags": [
+      "děti od 6 měsíců",
+      "pro nejmenší",
+      "první příkrm"
+    ],
+    "notes": ""
+  },
+  "95": {
+    "name": "Pyré z dýně hokkaidó",
+    "ingredients": [
+      "200 g dýně hokkaidó",
+      "trocha vody"
+    ],
+    "steps": [
+      "Dýni omyjte a nakrájejte na kousky. Hokkaidó nemusíte loupat.",
+      "Dejte ji do hrnce s trochou vody.",
+      "Duste 15 minut doměkka.",
+      "Rozmixujte dohladka."
+    ],
+    "tags": [
+      "děti od 6 měsíců",
+      "pro nejmenší",
+      "první příkrm",
+      "podzim"
+    ],
+    "notes": "Dýni hokkaidó není třeba loupat."
+  },
+  "96": {
+    "name": "Kuřecí pyré s mrkví",
+    "ingredients": [
+      "50 g kuřecího masa",
+      "2 mrkve",
+      "trocha vody"
+    ],
+    "steps": [
+      "Kuřecí maso uvařte doměkka.",
+      "Mrkev oloupejte a nakrájejte na kolečka.",
+      "Uvařte ji doměkka.",
+      "Maso a mrkev rozmixujte dohladka."
+    ],
+    "tags": [
+      "děti od 8 měsíců",
+      "pro nejmenší"
+    ],
+    "notes": ""
+  },
+  "97": {
+    "name": "Lososové pyré s batátem",
+    "ingredients": [
+      "50 g lososa",
+      "1 malý batát",
+      "trocha vody"
+    ],
+    "steps": [
+      "Lososa uvařte v páře.",
+      "Batát oloupejte a nakrájejte.",
+      "Uvařte ho doměkka.",
+      "Rozmixujte dohladka."
+    ],
+    "tags": [
+      "děti od 8 měsíců",
+      "pro nejmenší"
+    ],
+    "notes": "Obsahuje omega-3 mastné kyseliny."
+  },
+  "98": {
+    "name": "Hovězí pyré s dýní",
+    "ingredients": [
+      "50 g hovězího masa",
+      "150 g dýně",
+      "trocha vody"
+    ],
+    "steps": [
+      "Hovězí maso uvařte doměkka.",
+      "Dýni nakrájejte na kostky a uvařte.",
+      "Maso a dýni rozmixujte dohladka."
+    ],
+    "tags": [
+      "děti od 8 měsíců",
+      "pro nejmenší"
+    ],
+    "notes": ""
+  },
+  "99": {
+    "name": "Rýžová kaše s mrkví a hovězím masem",
+    "ingredients": [
+      "30 g rýže",
+      "1 mrkev",
+      "40 g hovězího masa",
+      "voda"
+    ],
+    "steps": [
+      "Rýži uvařte doměkka.",
+      "Mrkev oloupejte a uvařte.",
+      "Hovězí maso uvařte doměkka.",
+      "Vše společně rozmixujte dohladka."
+    ],
+    "tags": [
+      "děti od 8 měsíců",
+      "pro nejmenší"
+    ],
+    "notes": "Sytější příkrm pro nejmenší."
+  },
+  "100": {
+    "name": "Hrášková kaše s krůtím masem",
+    "ingredients": [
+      "50 g hrášku",
+      "40 g krůtího masa",
+      "trocha vody"
+    ],
+    "steps": [
+      "Krůtí maso uvařte doměkka.",
+      "Hrášek vložte na 5 minut do vroucí vody.",
+      "Sceďte ho a rozmixujte společně s masem."
+    ],
+    "tags": [
+      "děti od 8 měsíců",
+      "pro nejmenší"
+    ],
+    "notes": ""
+  },
+  "101": {
+    "name": "Zeleninová polévka s quinoou",
+    "ingredients": [
+      "1 mrkev",
+      "1 brambor",
+      "2 lžíce quinoy",
+      "voda",
+      "kapka oleje"
+    ],
+    "steps": [
+      "Zeleninu oloupejte a nakrájejte na kostičky.",
+      "Quinou propláchněte vodou.",
+      "Vše společně vařte ve vodě 20 minut.",
+      "Zeleninu můžete nechat na kousky nebo polévku lehce rozmixovat."
+    ],
+    "tags": [
+      "děti od 1 roku",
+      "pro nejmenší"
+    ],
+    "notes": ""
+  },
+  "102": {
+    "name": "Domácí zeleninové nugetky",
+    "ingredients": [
+      "1 mrkev",
+      "1 cuketa",
+      "1 vejce",
+      "2 lžíce strouhanky",
+      "sůl"
+    ],
+    "steps": [
+      "Zeleninu nastrouhejte nahrubo.",
+      "Smíchejte ji s vejcem a strouhankou.",
+      "Vytvarujte malé nugetky.",
+      "Pečte v troubě 15 minut při 180 °C."
+    ],
+    "tags": [
+      "děti od 1 roku",
+      "pro nejmenší"
+    ],
+    "notes": "Můžete podávat s jogurtovým dipem."
+  }
+}
