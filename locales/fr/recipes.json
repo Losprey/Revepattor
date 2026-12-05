@@ -14,7 +14,14 @@
       "Faites chauffer l’huile d’olive dans une poêle et ajoutez l’ail et le piment.",
       "Dès que l’ail commence à dorer, ajoutez les pâtes cuites.",
       "Parsemez de persil et servez."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "italien",
+      "printemps",
+      "été"
+    ],
+    "notes": ""
   },
   "2": {
     "name": "Soupe de carottes",
@@ -33,7 +40,13 @@
       "Versez le bouillon et faites cuire 20 minutes, jusqu’à ce que les légumes soient tendres.",
       "Mixez finement, puis assaisonnez de sel, de poivre et de carvi.",
       "Servez avec un filet de crème."
-    ]
+    ],
+    "tags": [
+      "équilibré",
+      "facile",
+      "hiver"
+    ],
+    "notes": ""
   },
   "3": {
     "name": "Fondants au chocolat",
@@ -51,7 +64,13 @@
       "Fouettez les œufs, les jaunes et le sucre jusqu’à obtenir un mélange mousseux.",
       "Incorporez le mélange au chocolat et la farine.",
       "Répartissez dans les ramequins et enfournez 10 à 12 minutes."
-    ]
+    ],
+    "tags": [
+      "dessert",
+      "chocolat",
+      "été"
+    ],
+    "notes": ""
   },
   "4": {
     "name": "Salade César",
@@ -71,7 +90,15 @@
       "Déchirez les feuilles de laitue en morceaux.",
       "Préparez la sauce avec l’huile, le citron, l’ail et la moutarde.",
       "Mélangez la laitue avec la sauce, puis ajoutez le poulet, les croûtons et le parmesan."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "équilibré",
+      "salade",
+      "printemps",
+      "été"
+    ],
+    "notes": ""
   },
   "5": {
     "name": "Pancakes aux fraises",
@@ -91,7 +118,13 @@
       "Faites fondre le beurre dans une poêle et déposez-y de petites portions de pâte.",
       "Faites dorer des deux côtés.",
       "Servez avec les fraises et du sirop d’érable."
-    ]
+    ],
+    "tags": [
+      "petit-déjeuner",
+      "sucré",
+      "printemps"
+    ],
+    "notes": ""
   },
   "6": {
     "name": "Halušky à la bryndza",
@@ -111,7 +144,13 @@
       "Retirez les halušky dès qu’ils remontent à la surface.",
       "Faites revenir le lard jusqu’à ce qu’il soit croustillant.",
       "Mélangez les halušky avec la bryndza, parsemez de lard et garnissez de crème aigre."
-    ]
+    ],
+    "tags": [
+      "slovaque",
+      "traditionnel",
+      "hiver"
+    ],
+    "notes": ""
   },
   "7": {
     "name": "Blancs de poulet à la crème",
@@ -130,7 +169,14 @@
       "Faites revenir l’oignon dans le jus de cuisson et ajoutez la moutarde.",
       "Versez la crème, remettez le poulet et laissez mijoter 10 minutes.",
       "Parsemez d’aneth et servez avec du riz."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "à la crème",
+      "printemps",
+      "été"
+    ],
+    "notes": ""
   },
   "8": {
     "name": "Risotto aux légumes",
@@ -150,7 +196,14 @@
       "Ajoutez le riz, versez une louche de bouillon et remuez.",
       "Incorporez progressivement le bouillon jusqu’à ce que le riz soit tendre.",
       "Incorporez le parmesan et rectifiez l’assaisonnement."
-    ]
+    ],
+    "tags": [
+      "végétarien",
+      "italien",
+      "printemps",
+      "été"
+    ],
+    "notes": ""
   },
   "9": {
     "name": "Kapustnica (soupe slovaque à la choucroute)",
@@ -170,7 +223,14 @@
       "Ajoutez le laurier et faites cuire 45 minutes.",
       "Ajoutez la saucisse coupée en rondelles et poursuivez la cuisson 15 minutes.",
       "Liez avec la crème et relevez avec l’ail."
-    ]
+    ],
+    "tags": [
+      "slovaque",
+      "Noël",
+      "rassasiant",
+      "hiver"
+    ],
+    "notes": ""
   },
   "10": {
     "name": "Bouillon de poule",
@@ -189,7 +249,15 @@
       "Ajoutez les légumes, le sel, le poivre et le laurier.",
       "Laissez frémir pendant 1,5 heure.",
       "Filtrez le bouillon et servez avec les nouilles."
-    ]
+    ],
+    "tags": [
+      "traditionnel",
+      "soupe",
+      "équilibré",
+      "automne",
+      "hiver"
+    ],
+    "notes": ""
   },
   "11": {
     "name": "Saumon au beurre aux herbes",
@@ -206,7 +274,14 @@
       "Salez et poivrez le saumon, puis arrosez-le de jus de citron.",
       "Faites-le cuire dans le beurre aux herbes 3 à 4 minutes de chaque côté.",
       "Servez avec une salade."
-    ]
+    ],
+    "tags": [
+      "poisson",
+      "rapide",
+      "printemps",
+      "hiver"
+    ],
+    "notes": ""
   },
   "12": {
     "name": "Goulasch de bœuf",
@@ -227,7 +302,15 @@
       "Ajoutez la tomate, l’ail, le sel et le poivre.",
       "Laissez mijoter environ 1,5 heure, jusqu’à ce que la viande soit tendre.",
       "Liez avec la pomme de terre râpée et assaisonnez de marjolaine."
-    ]
+    ],
+    "tags": [
+      "slovaque",
+      "rassasiant",
+      "cuisson lente",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "13": {
     "name": "Edam pané et frit",
@@ -244,7 +327,14 @@
       "Passez-les dans la farine, puis dans l’œuf et la chapelure.",
       "Faites frire dans l’huile 2 à 3 minutes de chaque côté.",
       "Servez avec des frites et de la sauce tartare."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "slovaque",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "14": {
     "name": "Salade caprese",
@@ -261,7 +351,14 @@
       "Alternez les tranches dans une assiette avec le basilic.",
       "Arrosez d’huile et de vinaigre balsamique.",
       "Salez et poivrez."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "italien",
+      "entrée",
+      "été"
+    ],
+    "notes": ""
   },
   "15": {
     "name": "Chaussons au fromage blanc",
@@ -280,7 +377,13 @@
       "Étalez la pâte et découpez des disques.",
       "Garnissez-les de fromage blanc et repliez-les.",
       "Enfournez à 180 °C pendant 20 à 25 minutes."
-    ]
+    ],
+    "tags": [
+      "sucré",
+      "facile",
+      "été"
+    ],
+    "notes": ""
   },
   "16": {
     "name": "Gâteau au miel à étages",
@@ -301,7 +404,13 @@
       "Fouettez ensemble la crème à fouetter et la crème aigre.",
       "Alternez les couches de biscuit et de crème.",
       "Laissez reposer au frais au moins 4 heures."
-    ]
+    ],
+    "tags": [
+      "sucré",
+      "traditionnel",
+      "été"
+    ],
+    "notes": ""
   },
   "17": {
     "name": "Brownies au chocolat",
@@ -320,7 +429,14 @@
       "Fouettez les œufs avec le sucre jusqu’à obtenir un mélange mousseux.",
       "Incorporez le mélange au chocolat, la farine, la vanille et le sel.",
       "Enfournez 25 à 30 minutes en gardant le cœur moelleux."
-    ]
+    ],
+    "tags": [
+      "sucré",
+      "chocolat",
+      "rapide",
+      "été"
+    ],
+    "notes": ""
   },
   "18": {
     "name": "Pain maison",
@@ -338,7 +454,13 @@
       "Pétrissez la pâte et laissez-la lever 1 heure.",
       "Versez-la dans un moule et laissez-la lever 30 minutes.",
       "Enfournez à 200 °C pendant 40 à 45 minutes."
-    ]
+    ],
+    "tags": [
+      "boulangerie",
+      "traditionnel",
+      "été"
+    ],
+    "notes": ""
   },
   "19": {
     "name": "Pizza Margherita",
@@ -359,7 +481,14 @@
       "Étalez la sauce et répartissez la mozzarella.",
       "Enfournez à 250 °C pendant 12 à 15 minutes.",
       "Garnissez de basilic."
-    ]
+    ],
+    "tags": [
+      "italien",
+      "rapide",
+      "printemps",
+      "été"
+    ],
+    "notes": ""
   },
   "20": {
     "name": "Soupe aux haricots secs",
@@ -379,7 +508,14 @@
       "Faites revenir l’oignon, puis ajoutez les légumes coupés en dés.",
       "Ajoutez le tout aux haricots et assaisonnez.",
       "Liez avec la crème mélangée à la farine."
-    ]
+    ],
+    "tags": [
+      "rassasiant",
+      "traditionnel",
+      "automne",
+      "hiver"
+    ],
+    "notes": ""
   },
   "21": {
     "name": "Tartines à l’avocat",
@@ -395,7 +531,15 @@
       "Écrasez l’avocat avec le jus de citron, le sel et le poivre.",
       "Tartinez le pain grillé de cette préparation.",
       "Parsemez de flocons de piment."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "petit-déjeuner",
+      "équilibré",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "22": {
     "name": "Bol de smoothie aux fruits",
@@ -411,7 +555,14 @@
       "Mixez la banane, les fruits surgelés et le lait d’amande jusqu’à obtenir une texture lisse.",
       "Versez dans un bol.",
       "Garnissez de granola, de fruits frais et de graines de chia."
-    ]
+    ],
+    "tags": [
+      "petit-déjeuner",
+      "équilibré",
+      "rapide",
+      "été"
+    ],
+    "notes": ""
   },
   "23": {
     "name": "Chocolat chaud",
@@ -427,7 +578,13 @@
       "Ajoutez le chocolat, le cacao et le sucre.",
       "Remuez jusqu’à ce que le chocolat soit fondu.",
       "Versez dans des tasses et garnissez de crème fouettée."
-    ]
+    ],
+    "tags": [
+      "boisson",
+      "sucré",
+      "hiver"
+    ],
+    "notes": ""
   },
   "24": {
     "name": "Limonade aux fleurs de sureau",
@@ -443,7 +600,14 @@
       "Mélangez le sirop et l’eau gazeuse.",
       "Ajoutez le citron et le citron vert coupés en rondelles.",
       "Ajoutez la menthe et les glaçons."
-    ]
+    ],
+    "tags": [
+      "boisson",
+      "rafraîchissant",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "25": {
     "name": "Pommes de terre rôties au romarin",
@@ -458,7 +622,13 @@
       "Coupez les pommes de terre en quartiers en gardant la peau.",
       "Mélangez-les avec l’huile, le romarin, l’ail, le sel et le poivre.",
       "Étalez-les sur une plaque et enfournez 30 à 35 minutes à 200 °C."
-    ]
+    ],
+    "tags": [
+      "facile",
+      "accompagnement",
+      "hiver"
+    ],
+    "notes": ""
   },
   "26": {
     "name": "Risotto au poulet et aux petits pois",
@@ -477,7 +647,14 @@
       "Incorporez progressivement le bouillon en remuant.",
       "Après 15 minutes, ajoutez les petits pois et le poulet, puis assaisonnez.",
       "Incorporez le parmesan."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "riz",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "27": {
     "name": "Risotto aux épinards et à l’œuf",
@@ -496,7 +673,14 @@
       "Quand le riz est presque cuit, ajoutez les épinards.",
       "Faites cuire les œufs au plat.",
       "Servez le risotto surmonté d’un œuf."
-    ]
+    ],
+    "tags": [
+      "végétarien",
+      "rapide",
+      "printemps",
+      "été"
+    ],
+    "notes": ""
   },
   "28": {
     "name": "Cuisses de poulet rôties aux légumes",
@@ -514,7 +698,13 @@
       "Mélangez-les avec l’huile et les aromates sur une plaque.",
       "Salez les cuisses de poulet et posez-les sur les légumes.",
       "Enfournez à 200 °C pendant 40 à 45 minutes."
-    ]
+    ],
+    "tags": [
+      "facile",
+      "rôti",
+      "hiver"
+    ],
+    "notes": ""
   },
   "29": {
     "name": "Spaghettis à la bolognaise",
@@ -532,7 +722,14 @@
       "Ajoutez la carotte râpée et la purée de tomates.",
       "Laissez mijoter 20 minutes et assaisonnez.",
       "Faites cuire les spaghettis et mélangez-les avec la sauce."
-    ]
+    ],
+    "tags": [
+      "italien",
+      "viande",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "30": {
     "name": "Poulet au paprika et à la crème",
@@ -548,7 +745,13 @@
       "Ajoutez le poulet et faites-le dorer.",
       "Saupoudrez de paprika, ajoutez un peu d’eau et laissez mijoter 30 minutes.",
       "Versez la crème et rectifiez l’assaisonnement."
-    ]
+    ],
+    "tags": [
+      "slovaque",
+      "rapide",
+      "été"
+    ],
+    "notes": ""
   },
   "31": {
     "name": "Poivrons farcis",
@@ -566,7 +769,14 @@
       "Remplissez les poivrons de farce.",
       "Versez la purée de tomates et laissez mijoter 35 minutes.",
       "Servez avec la crème aigre."
-    ]
+    ],
+    "tags": [
+      "slovaque",
+      "rassasiant",
+      "été",
+      "automne"
+    ],
+    "notes": ""
   },
   "32": {
     "name": "Lasagnes à la viande",
@@ -585,7 +795,14 @@
       "Ajoutez la sauce tomate et laissez mijoter 10 minutes.",
       "Alternez les couches de pâtes, de viande, de béchamel et de fromage.",
       "Enfournez à 180 °C pendant 30 minutes."
-    ]
+    ],
+    "tags": [
+      "italien",
+      "au four",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "33": {
     "name": "Gratin de pommes de terre à la viande",
@@ -603,7 +820,13 @@
       "Dans un plat, disposez une couche de pommes de terre, puis la viande, puis le reste des pommes de terre.",
       "Versez la crème et parsemez de fromage.",
       "Enfournez à 180 °C pendant 35 à 40 minutes."
-    ]
+    ],
+    "tags": [
+      "rassasiant",
+      "au four",
+      "hiver"
+    ],
+    "notes": ""
   },
   "34": {
     "name": "Gâteau de riz au four",
@@ -621,7 +844,13 @@
       "Mélangez-le avec les œufs, le sucre et les raisins secs.",
       "Versez dans un moule beurré.",
       "Enfournez à 180 °C pendant 25 minutes."
-    ]
+    ],
+    "tags": [
+      "sucré",
+      "au four",
+      "été"
+    ],
+    "notes": ""
   },
   "35": {
     "name": "Poulet rôti aux légumes",
@@ -638,7 +867,15 @@
       "Coupez les légumes et placez-les dans un plat à four.",
       "Posez le poulet sur les légumes et badigeonnez-le d’huile.",
       "Enfournez à 190 °C pendant 55 à 60 minutes."
-    ]
+    ],
+    "tags": [
+      "slovaque",
+      "au four",
+      "dimanche",
+      "automne",
+      "hiver"
+    ],
+    "notes": ""
   },
   "36": {
     "name": "Soupe de lentilles corail",
@@ -657,7 +894,14 @@
       "Ajoutez les lentilles et versez le bouillon.",
       "Faites cuire 20 minutes, jusqu’à ce que les lentilles soient tendres.",
       "Assaisonnez avec le sel, le poivre et le jus de citron."
-    ]
+    ],
+    "tags": [
+      "équilibré",
+      "rapide",
+      "végétalien",
+      "hiver"
+    ],
+    "notes": ""
   },
   "37": {
     "name": "Velouté de potimarron",
@@ -675,7 +919,14 @@
       "Ajoutez le potimarron, le gingembre et le bouillon.",
       "Faites cuire 20 minutes, jusqu’à ce que le potimarron soit tendre.",
       "Mixez, ajoutez le lait de coco et rectifiez l’assaisonnement."
-    ]
+    ],
+    "tags": [
+      "équilibré",
+      "végétalien",
+      "automne",
+      "hiver"
+    ],
+    "notes": ""
   },
   "38": {
     "name": "Velouté de brocoli",
@@ -692,7 +943,13 @@
       "Faites revenir l’oignon et l’ail.",
       "Ajoutez le brocoli et le bouillon et faites cuire 15 minutes.",
       "Mixez, ajoutez la crème et rectifiez l’assaisonnement."
-    ]
+    ],
+    "tags": [
+      "équilibré",
+      "rapide",
+      "hiver"
+    ],
+    "notes": ""
   },
   "39": {
     "name": "Velouté de courgettes",
@@ -709,7 +966,14 @@
       "Faites revenir l’oignon et l’ail.",
       "Ajoutez les courgettes et le bouillon et faites cuire 15 minutes.",
       "Mixez, ajoutez la crème et rectifiez l’assaisonnement."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "estival",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "40": {
     "name": "Gaspacho",
@@ -726,7 +990,14 @@
       "Coupez tous les légumes.",
       "Mixez-les avec l’huile et le vinaigre jusqu’à obtenir une texture lisse.",
       "Rectifiez l’assaisonnement et laissez refroidir au réfrigérateur pendant 1 heure."
-    ]
+    ],
+    "tags": [
+      "estival",
+      "froid",
+      "végétalien",
+      "été"
+    ],
+    "notes": ""
   },
   "41": {
     "name": "Salade grecque",
@@ -743,7 +1014,14 @@
       "Coupez les légumes en dés.",
       "Ajoutez les olives et la feta coupée en dés.",
       "Arrosez d’huile et parsemez d’origan."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "équilibré",
+      "estival",
+      "été"
+    ],
+    "notes": ""
   },
   "42": {
     "name": "Salade de quinoa à l’avocat",
@@ -760,7 +1038,14 @@
       "Faites cuire le quinoa selon les indications du paquet.",
       "Coupez les légumes en dés.",
       "Mélangez-les avec le quinoa et arrosez de jus de citron et d’huile."
-    ]
+    ],
+    "tags": [
+      "équilibré",
+      "végétalien",
+      "sans gluten",
+      "été"
+    ],
+    "notes": ""
   },
   "43": {
     "name": "Falafels au four",
@@ -779,7 +1064,15 @@
       "Mixez-les avec l’oignon, l’ail, les herbes et les épices.",
       "Ajoutez la farine et formez des boulettes.",
       "Enfournez à 200 °C pendant 20 à 25 minutes."
-    ]
+    ],
+    "tags": [
+      "végétalien",
+      "équilibré",
+      "au four",
+      "printemps",
+      "hiver"
+    ],
+    "notes": ""
   },
   "44": {
     "name": "Houmous",
@@ -795,7 +1088,14 @@
       "Égouttez les pois chiches.",
       "Mixez-les avec le tahini, l’huile, le jus de citron et l’ail.",
       "Assaisonnez de sel et de carvi."
-    ]
+    ],
+    "tags": [
+      "végétalien",
+      "rapide",
+      "à tartiner",
+      "hiver"
+    ],
+    "notes": ""
   },
   "45": {
     "name": "Salade de thon",
@@ -811,7 +1111,14 @@
       "Égouttez le thon et émiettez-le.",
       "Coupez finement les œufs.",
       "Mélangez le tout avec l’oignon, la mayonnaise et le jus de citron."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "facile",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "46": {
     "name": "Légumes rôtis à la feta",
@@ -828,7 +1135,14 @@
       "Mélangez-les avec l’huile et les aromates sur une plaque.",
       "Posez la feta sur les légumes.",
       "Enfournez à 200 °C pendant 25 à 30 minutes."
-    ]
+    ],
+    "tags": [
+      "végétarien",
+      "au four",
+      "facile",
+      "été"
+    ],
+    "notes": ""
   },
   "47": {
     "name": "Soupe de pois chiches",
@@ -845,7 +1159,14 @@
       "Faites revenir l’oignon et l’ail.",
       "Ajoutez les carottes, les pois chiches et le bouillon.",
       "Faites cuire 15 minutes, assaisonnez et ajoutez le jus de citron."
-    ]
+    ],
+    "tags": [
+      "végétalien",
+      "équilibré",
+      "rassasiant",
+      "hiver"
+    ],
+    "notes": ""
   },
   "48": {
     "name": "Burgers maison",
@@ -862,7 +1183,13 @@
       "Salez la viande et formez des steaks hachés.",
       "Faites-les cuire à la poêle 4 à 5 minutes de chaque côté.",
       "Faites griller les pains et garnissez-les en superposant les ingrédients."
-    ]
+    ],
+    "tags": [
+      "viande",
+      "rapide",
+      "été"
+    ],
+    "notes": ""
   },
   "49": {
     "name": "Crêpes salées aux épinards",
@@ -880,7 +1207,13 @@
       "Faites tomber les épinards à la poêle.",
       "Mélangez-les avec la ricotta et le parmesan.",
       "Garnissez les crêpes et roulez-les."
-    ]
+    ],
+    "tags": [
+      "végétarien",
+      "printemps",
+      "été"
+    ],
+    "notes": ""
   },
   "50": {
     "name": "Risotto aux champignons",
@@ -898,7 +1231,14 @@
       "Faites revenir l’oignon et l’ail, puis ajoutez le riz.",
       "Incorporez progressivement le bouillon.",
       "Ajoutez les champignons et le parmesan."
-    ]
+    ],
+    "tags": [
+      "végétarien",
+      "italien",
+      "automne",
+      "hiver"
+    ],
+    "notes": ""
   },
   "51": {
     "name": "Velouté de maïs",
@@ -915,7 +1255,13 @@
       "Ajoutez les pommes de terre coupées en dés et le bouillon.",
       "Faites cuire 15 minutes, puis ajoutez le maïs.",
       "Mixez, ajoutez la crème et rectifiez l’assaisonnement."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "facile",
+      "hiver"
+    ],
+    "notes": ""
   },
   "52": {
     "name": "Hermelín grillé au lard",
@@ -929,7 +1275,13 @@
       "Enveloppez les fromages de tranches de lard.",
       "Faites-les griller 4 à 5 minutes de chaque côté.",
       "Servez avec la sauce aux airelles."
-    ]
+    ],
+    "tags": [
+      "slovaque",
+      "rapide",
+      "été"
+    ],
+    "notes": ""
   },
   "53": {
     "name": "Steaks de porc",
@@ -944,7 +1296,13 @@
       "Aplatissez la viande au maillet et salez-la.",
       "Faites-la dorer dans l’huile des deux côtés.",
       "Ajoutez l’oignon et l’ail et laissez mijoter 10 minutes."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "viande",
+      "hiver"
+    ],
+    "notes": ""
   },
   "54": {
     "name": "Patates douces rôties",
@@ -957,7 +1315,14 @@
       "Coupez les patates douces en quartiers.",
       "Mélangez-les avec l’huile et les aromates.",
       "Enfournez à 200 °C pendant 30 à 35 minutes."
-    ]
+    ],
+    "tags": [
+      "équilibré",
+      "accompagnement",
+      "automne",
+      "hiver"
+    ],
+    "notes": ""
   },
   "55": {
     "name": "Strudel aux pommes",
@@ -975,7 +1340,14 @@
       "Saupoudrez la pâte de chapelure et répartissez la garniture.",
       "Roulez la pâte et badigeonnez-la de beurre.",
       "Enfournez à 180 °C pendant 30 minutes."
-    ]
+    ],
+    "tags": [
+      "sucré",
+      "au four",
+      "traditionnel",
+      "automne"
+    ],
+    "notes": ""
   },
   "56": {
     "name": "Petits roulés à la cannelle",
@@ -994,7 +1366,14 @@
       "Étalez-la, badigeonnez-la de beurre et saupoudrez-la de sucre à la cannelle.",
       "Roulez la pâte et découpez-la en petits roulés.",
       "Enfournez à 180 °C pendant 20 à 25 minutes."
-    ]
+    ],
+    "tags": [
+      "boulangerie",
+      "sucré",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "57": {
     "name": "Granola maison",
@@ -1010,7 +1389,13 @@
       "Mélangez les flocons, les fruits à coque et la cannelle.",
       "Faites fondre le miel avec le beurre et versez sur les ingrédients secs.",
       "Étalez sur une plaque et enfournez à 160 °C pendant 20 à 25 minutes."
-    ]
+    ],
+    "tags": [
+      "petit-déjeuner",
+      "équilibré",
+      "automne"
+    ],
+    "notes": ""
   },
   "58": {
     "name": "Tomates farcies à la ricotta",
@@ -1026,7 +1411,14 @@
       "Mélangez la ricotta avec le basilic, l’ail et l’assaisonnement.",
       "Remplissez les tomates de farce.",
       "Enfournez à 180 °C pendant 15 minutes."
-    ]
+    ],
+    "tags": [
+      "végétarien",
+      "entrée",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "59": {
     "name": "Halloumi grillé",
@@ -1040,7 +1432,14 @@
       "Coupez le fromage en tranches.",
       "Faites-les griller 2 à 3 minutes de chaque côté.",
       "Arrosez de jus de citron et parsemez d’origan."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "végétarien",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "60": {
     "name": "Pommes en morceaux au sirop épicé",
@@ -1056,7 +1455,14 @@
       "Portez à ébullition l’eau avec le sucre et les épices.",
       "Ajoutez les pommes et faites cuire 15 minutes.",
       "Laissez refroidir."
-    ]
+    ],
+    "tags": [
+      "sucré",
+      "facile",
+      "traditionnel",
+      "automne"
+    ],
+    "notes": ""
   },
   "61": {
     "name": "Beurre aux herbes",
@@ -1070,7 +1476,14 @@
       "Laissez ramollir le beurre.",
       "Mélangez-le avec l’ail pressé et les herbes hachées.",
       "Rectifiez l’assaisonnement et laissez raffermir au frais."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "à tartiner",
+      "printemps",
+      "hiver"
+    ],
+    "notes": ""
   },
   "62": {
     "name": "Betteraves rôties au fromage de chèvre",
@@ -1085,7 +1498,14 @@
       "Enfournez à 200 °C pendant 40 minutes.",
       "Laissez refroidir et épluchez-les.",
       "Coupez-les en tranches et parsemez de fromage et de noix."
-    ]
+    ],
+    "tags": [
+      "végétarien",
+      "au four",
+      "été",
+      "automne"
+    ],
+    "notes": ""
   },
   "63": {
     "name": "Salade de poulet grillé",
@@ -1102,7 +1522,13 @@
       "Coupez les légumes et l’avocat.",
       "Mélangez-les avec le poulet coupé en morceaux.",
       "Arrosez d’huile et de jus de citron."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "équilibré",
+      "été"
+    ],
+    "notes": ""
   },
   "64": {
     "name": "Frites maison au four",
@@ -1115,7 +1541,14 @@
       "Taillez les pommes de terre en bâtonnets.",
       "Mélangez-les avec l’huile et les épices.",
       "Enfournez à 220 °C pendant 25 à 30 minutes."
-    ]
+    ],
+    "tags": [
+      "rapide",
+      "accompagnement",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "65": {
     "name": "Mousse au chocolat",
@@ -1131,7 +1564,13 @@
       "Montez les blancs en neige ferme avec le sucre.",
       "Incorporez le chocolat et la crème préalablement fouettée.",
       "Laissez prendre au réfrigérateur."
-    ]
+    ],
+    "tags": [
+      "sucré",
+      "froid",
+      "été"
+    ],
+    "notes": ""
   },
   "66": {
     "name": "Compote de pommes",
@@ -1144,7 +1583,14 @@
       "Mettez-les dans une casserole avec un peu d’eau.",
       "Faites cuire à couvert pendant 10 à 15 minutes, jusqu’à ce qu’elles soient tendres.",
       "Mixez jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 6 mois",
+      "bébé",
+      "premier repas",
+      "automne"
+    ],
+    "notes": ""
   },
   "67": {
     "name": "Purée de carottes",
@@ -1157,7 +1603,15 @@
       "Épluchez les carottes et coupez-les en rondelles.",
       "Faites-les cuire dans un peu d’eau pendant 15 minutes.",
       "Mixez avec l’eau de cuisson et l’huile."
-    ]
+    ],
+    "tags": [
+      "dès 6 mois",
+      "bébé",
+      "premier repas",
+      "automne",
+      "hiver"
+    ],
+    "notes": ""
   },
   "68": {
     "name": "Purée de courge",
@@ -1169,7 +1623,14 @@
       "Coupez la courge en dés.",
       "Faites cuire à couvert dans un peu d’eau pendant 15 à 20 minutes.",
       "Mixez jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 6 mois",
+      "bébé",
+      "premier repas",
+      "automne"
+    ],
+    "notes": ""
   },
   "69": {
     "name": "Purée de patates douces",
@@ -1181,7 +1642,15 @@
       "Épluchez les patates douces et coupez-les en dés.",
       "Faites-les cuire dans un peu d’eau pendant 15 minutes.",
       "Mixez jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 6 mois",
+      "bébé",
+      "premier repas",
+      "automne",
+      "hiver"
+    ],
+    "notes": ""
   },
   "70": {
     "name": "Purée de banane",
@@ -1190,7 +1659,16 @@
     ],
     "steps": [
       "Écrasez la banane à la fourchette jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 6 mois",
+      "bébé",
+      "premier repas",
+      "rapide",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "71": {
     "name": "Purée de carottes, pomme de terre et petits pois",
@@ -1205,7 +1683,14 @@
       "Épluchez les carottes et la pomme de terre, puis coupez-les en dés.",
       "Faites cuire les légumes dans un peu d’eau pendant 20 minutes.",
       "Ajoutez l’huile et mixez jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 8 mois",
+      "bébé",
+      "automne",
+      "hiver"
+    ],
+    "notes": ""
   },
   "72": {
     "name": "Purée de poulet aux légumes",
@@ -1219,7 +1704,15 @@
       "Coupez la viande et les légumes en dés.",
       "Faites-les cuire dans l’eau pendant 20 à 25 minutes.",
       "Mixez avec le bouillon de cuisson jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 8 mois",
+      "bébé",
+      "viande",
+      "automne",
+      "hiver"
+    ],
+    "notes": ""
   },
   "73": {
     "name": "Petits pancakes à la banane (dès 1 an)",
@@ -1233,7 +1726,15 @@
       "Écrasez la banane.",
       "Mélangez-la avec l’œuf et les flocons d’avoine moulus.",
       "Faites dorer les petits pancakes des deux côtés."
-    ]
+    ],
+    "tags": [
+      "dès 1 an",
+      "petit-déjeuner",
+      "sucré",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "74": {
     "name": "Purée de pommes de terre et de carotte",
@@ -1248,7 +1749,13 @@
       "Épluchez et coupez les légumes.",
       "Faites-les cuire jusqu’à ce qu’ils soient tendres.",
       "Écrasez-les avec le beurre et le lait."
-    ]
+    ],
+    "tags": [
+      "dès 1 an",
+      "accompagnement",
+      "hiver"
+    ],
+    "notes": ""
   },
   "75": {
     "name": "Carottes aux petits pois à l’étuvée",
@@ -1262,7 +1769,14 @@
       "Coupez les carottes.",
       "Faites-les cuire à couvert avec les petits pois pendant 15 minutes.",
       "Ajoutez le beurre."
-    ]
+    ],
+    "tags": [
+      "dès 1 an",
+      "légumes",
+      "automne",
+      "hiver"
+    ],
+    "notes": ""
   },
   "76": {
     "name": "Boulettes de poulet à la vapeur",
@@ -1276,7 +1790,14 @@
       "Mélangez la viande avec l’œuf, la chapelure et la carotte.",
       "Formez de petites boulettes.",
       "Faites-les cuire à la vapeur pendant 15 minutes."
-    ]
+    ],
+    "tags": [
+      "dès 1 an",
+      "viande",
+      "automne",
+      "hiver"
+    ],
+    "notes": ""
   },
   "77": {
     "name": "Tartinade au fromage blanc",
@@ -1288,7 +1809,15 @@
     "steps": [
       "Mélangez le fromage blanc avec le lait.",
       "Assaisonnez."
-    ]
+    ],
+    "tags": [
+      "dès 1 an",
+      "rapide",
+      "à tartiner",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "78": {
     "name": "Petites pâtes à la sauce douce",
@@ -1304,7 +1833,14 @@
       "Faites revenir l’oignon, puis ajoutez la carotte et les tomates.",
       "Laissez mijoter 10 minutes, puis mixez.",
       "Mélangez avec les pâtes."
-    ]
+    ],
+    "tags": [
+      "dès 1 an",
+      "pâtes",
+      "été",
+      "automne"
+    ],
+    "notes": ""
   },
   "79": {
     "name": "Fromage blanc aux fruits",
@@ -1317,7 +1853,15 @@
     "steps": [
       "Mélangez le fromage blanc avec le yaourt et le miel.",
       "Garnissez de fruits."
-    ]
+    ],
+    "tags": [
+      "dès 1 an",
+      "rapide",
+      "sucré",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "80": {
     "name": "Bâtonnets de poisson maison",
@@ -1331,7 +1875,14 @@
       "Coupez le poisson en bâtonnets.",
       "Passez-les dans l’œuf, puis dans la chapelure.",
       "Enfournez à 200 °C pendant 15 minutes."
-    ]
+    ],
+    "tags": [
+      "dès 2 ans",
+      "poisson",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "81": {
     "name": "Nuggets de poulet au four",
@@ -1345,7 +1896,14 @@
       "Coupez le poulet en dés.",
       "Passez-les dans l’œuf, puis dans la chapelure.",
       "Enfournez à 200 °C pendant 15 minutes."
-    ]
+    ],
+    "tags": [
+      "dès 2 ans",
+      "poulet",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "82": {
     "name": "Brocoli vapeur au fromage",
@@ -1358,7 +1916,14 @@
       "Détaillez le brocoli en fleurettes.",
       "Faites-les cuire à la vapeur pendant 8 à 10 minutes.",
       "Parsemez de fromage."
-    ]
+    ],
+    "tags": [
+      "dès 2 ans",
+      "légumes",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "83": {
     "name": "Gratin de pâtes au fromage",
@@ -1372,7 +1937,14 @@
       "Faites cuire les pâtes.",
       "Mélangez-les avec la crème et le fromage.",
       "Faites gratiner à 180 °C pendant 15 minutes."
-    ]
+    ],
+    "tags": [
+      "dès 2 ans",
+      "au four",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "84": {
     "name": "Mini-pizzas",
@@ -1385,7 +1957,13 @@
       "Étalez la sauce sur les pains pita.",
       "Parsemez de fromage.",
       "Enfournez à 200 °C pendant 10 minutes."
-    ]
+    ],
+    "tags": [
+      "dès 3 ans",
+      "rapide",
+      "été"
+    ],
+    "notes": ""
   },
   "85": {
     "name": "Tartinade aux œufs",
@@ -1397,7 +1975,14 @@
     "steps": [
       "Faites cuire les œufs durs.",
       "Râpez-les et mélangez-les avec le beurre."
-    ]
+    ],
+    "tags": [
+      "dès 3 ans",
+      "rapide",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "86": {
     "name": "Semoule au lait aux fruits",
@@ -1411,7 +1996,15 @@
       "Faites chauffer le lait.",
       "Versez la semoule en pluie en remuant constamment.",
       "Faites cuire 2 minutes, puis ajoutez le sucre et le beurre."
-    ]
+    ],
+    "tags": [
+      "dès 1 an",
+      "petit-déjeuner",
+      "sucré",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "87": {
     "name": "Porridge aux fruits",
@@ -1424,7 +2017,15 @@
     "steps": [
       "Versez le lait sur les flocons et faites cuire pendant 5 minutes.",
       "Servez avec les fruits."
-    ]
+    ],
+    "tags": [
+      "dès 1 an",
+      "petit-déjeuner",
+      "équilibré",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "88": {
     "name": "Yaourt aux fruits",
@@ -1436,7 +2037,15 @@
     "steps": [
       "Versez le yaourt dans un bol.",
       "Ajoutez les fruits et le miel."
-    ]
+    ],
+    "tags": [
+      "dès 1 an",
+      "rapide",
+      "petit-déjeuner",
+      "été",
+      "hiver"
+    ],
+    "notes": ""
   },
   "89": {
     "name": "Smoothie vert",
@@ -1448,7 +2057,15 @@
     ],
     "steps": [
       "Mixez le tout jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 1 an",
+      "boisson",
+      "équilibré",
+      "printemps",
+      "automne"
+    ],
+    "notes": ""
   },
   "90": {
     "name": "Purée de poires",
@@ -1461,7 +2078,14 @@
       "Mettez-les dans une casserole avec un peu d’eau.",
       "Faites cuire à couvert pendant 8 à 10 minutes, jusqu’à ce qu’elles soient tendres.",
       "Mixez jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 6 mois",
+      "bébé",
+      "premier repas",
+      "automne"
+    ],
+    "notes": ""
   },
   "91": {
     "name": "Purée de brocoli",
@@ -1474,7 +2098,13 @@
       "Mettez-les dans une casserole avec un peu d’eau.",
       "Faites-les cuire pendant 10 minutes, jusqu’à ce qu’elles soient tendres.",
       "Mixez jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 6 mois",
+      "bébé",
+      "premier repas"
+    ],
+    "notes": ""
   },
   "92": {
     "name": "Purée de courgette",
@@ -1487,7 +2117,14 @@
       "Mettez-la dans une casserole avec un peu d’eau.",
       "Faites cuire à couvert pendant 10 minutes, jusqu’à ce qu’elle soit tendre.",
       "Mixez jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 6 mois",
+      "bébé",
+      "premier repas",
+      "été"
+    ],
+    "notes": ""
   },
   "93": {
     "name": "Purée de prunes",
@@ -1500,7 +2137,14 @@
       "Mettez-les dans une casserole avec un peu d’eau.",
       "Faites cuire à couvert pendant 10 minutes, jusqu’à ce qu’elles soient tendres.",
       "Mixez jusqu’à obtenir une texture lisse, puis passez au tamis."
-    ]
+    ],
+    "tags": [
+      "dès 6 mois",
+      "bébé",
+      "premier repas",
+      "automne"
+    ],
+    "notes": "Peut aider en cas de constipation"
   },
   "94": {
     "name": "Purée de chou-fleur",
@@ -1514,7 +2158,13 @@
       "Mettez-les dans une casserole avec un peu d’eau.",
       "Faites cuire pendant 12 minutes, jusqu’à ce qu’elles soient tendres.",
       "Mixez avec une goutte d’huile jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 6 mois",
+      "bébé",
+      "premier repas"
+    ],
+    "notes": ""
   },
   "95": {
     "name": "Purée de potimarron",
@@ -1527,7 +2177,14 @@
       "Mettez-le dans une casserole avec un peu d’eau.",
       "Faites cuire à couvert pendant 15 minutes, jusqu’à ce qu’il soit tendre.",
       "Mixez jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 6 mois",
+      "bébé",
+      "premier repas",
+      "automne"
+    ],
+    "notes": "Il n’est pas nécessaire d’éplucher le potimarron"
   },
   "96": {
     "name": "Purée de poulet aux carottes",
@@ -1541,7 +2198,12 @@
       "Épluchez les carottes et coupez-les en rondelles.",
       "Faites cuire les carottes jusqu’à ce qu’elles soient tendres.",
       "Mixez le poulet et les carottes jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 8 mois",
+      "bébé"
+    ],
+    "notes": ""
   },
   "97": {
     "name": "Purée de saumon à la patate douce",
@@ -1555,7 +2217,12 @@
       "Épluchez et coupez la patate douce.",
       "Faites-la cuire jusqu’à ce qu’elle soit tendre.",
       "Mixez le tout jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 8 mois",
+      "bébé"
+    ],
+    "notes": "Source d’oméga-3"
   },
   "98": {
     "name": "Purée de bœuf à la courge",
@@ -1568,7 +2235,12 @@
       "Faites cuire le bœuf jusqu’à ce qu’il soit tendre.",
       "Coupez la courge en dés et faites-la cuire.",
       "Mixez la viande et la courge jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 8 mois",
+      "bébé"
+    ],
+    "notes": ""
   },
   "99": {
     "name": "Bouillie de riz à la carotte et au bœuf",
@@ -1583,7 +2255,12 @@
       "Épluchez et faites cuire la carotte.",
       "Faites cuire le bœuf jusqu’à ce qu’il soit tendre.",
       "Mixez le tout jusqu’à obtenir une texture lisse."
-    ]
+    ],
+    "tags": [
+      "dès 8 mois",
+      "bébé"
+    ],
+    "notes": "Un repas plus rassasiant pour bébé"
   },
   "100": {
     "name": "Purée de petits pois à la dinde",
@@ -1596,7 +2273,12 @@
       "Faites cuire la dinde jusqu’à ce qu’elle soit tendre.",
       "Plongez les petits pois dans l’eau bouillante pendant 5 minutes.",
       "Égouttez-les, puis mixez-les avec la viande."
-    ]
+    ],
+    "tags": [
+      "dès 8 mois",
+      "bébé"
+    ],
+    "notes": ""
   },
   "101": {
     "name": "Soupe de légumes au quinoa",
@@ -1612,7 +2294,12 @@
       "Rincez le quinoa à l’eau.",
       "Faites cuire le tout dans l’eau pendant 20 minutes.",
       "Gardez quelques morceaux ou mixez légèrement."
-    ]
+    ],
+    "tags": [
+      "dès 1 an",
+      "bébé"
+    ],
+    "notes": ""
   },
   "102": {
     "name": "Nuggets de légumes maison",
@@ -1628,6 +2315,11 @@
       "Mélangez-les avec l’œuf et la chapelure.",
       "Formez de petits nuggets.",
       "Enfournez pendant 15 minutes à 180 °C."
-    ]
+    ],
+    "tags": [
+      "dès 1 an",
+      "bébé"
+    ],
+    "notes": "Peut être servi avec une sauce au yaourt"
   }
 }

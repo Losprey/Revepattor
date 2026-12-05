@@ -50,12 +50,12 @@ function frenchRecipeField(recipe, field) {
     return value.map((line, index) => {
       if (line !== original[index]) return line;
       if (english?.[index] && english[index] !== originalEnglish?.[index]) return english[index];
-      return entry.translation[field][index] ?? line;
+      return entry.translation[field]?.[index] ?? line;
     });
   }
   if (value !== original) return value;
   if (english && english !== originalEnglish) return english;
-  return entry.translation[field];
+  return entry.translation[field] ?? value;
 }
 
 async function loadDefaultRecipes() {
@@ -203,7 +203,7 @@ function t(key, enFallback) {
 
 function applyLang() {
   document.documentElement.lang = lang;
-  if (lang === 'fr' && !frenchCatalog) loadFrenchCatalog().then(() => { if (lang === 'fr') refreshActiveTab(); }).catch(() => {});
+  if (lang === 'fr' && !frenchCatalog) loadFrenchCatalog().then(() => { if (lang === 'fr') { refreshActiveTab(); showTipOfDay(); } }).catch(() => {});
   const loginSub = document.getElementById('login-sub');
   if (loginSub) loginSub.textContent = lang === 'fr' ? 'Retrouvez votre planning, vos courses et vos tâches sur tous vos appareils.' : lang === 'en'
     ? 'Save your meal plan, shopping list and tasks across devices.'
@@ -236,7 +236,7 @@ function applyLang() {
     });
   }
   const langToggle = document.getElementById('lang-toggle');
-  if (langToggle) langToggle.textContent = lang === 'en' ? '🇬🇧 EN' : '🇸🇰 SK';
+  if (langToggle) langToggle.textContent = lang === 'fr' ? '🇫🇷 FR' : lang === 'en' ? '🇬🇧 EN' : '🇸🇰 SK';
   // Show/hide English name field in form
   const nameEnGroup = document.getElementById('name-en-group');
   if (nameEnGroup) nameEnGroup.style.display = lang === 'en' ? 'block' : 'none';
@@ -248,7 +248,7 @@ function applyLang() {
     if (formTitle) formTitle.textContent = t('formTitle');
   }
   // Planner labels
-  const paC = document.getElementById('pa-clear-label'); if (paC) paC.textContent = lang==='en'?'Clear current week':'Vymazať aktuálny týždeň';
+  const paC = document.getElementById('pa-clear-label'); if (paC) paC.textContent = lang==='fr'?'Vider le planning de cette semaine':lang==='en'?'Clear current week':'Vymazať aktuálny týždeň';
   // Category dropdowns
   const cats = ['Hlavné jedlá','Polievky','Šaláty','Dezerty','Pečivo','Nápoje','Predjedlá','Raňajky','Prílohy','Detské'];
   ['filter-category','r-category','ingr-category'].forEach(id => {
@@ -259,13 +259,14 @@ function applyLang() {
     sel.value = val;
   });
   // Form placeholders
-  [['shop-item-name','Názov potraviny','Food name'],['shop-item-amount','Množstvo','Quantity'],['shop-item-unit','Jednotka (g, ks, ml...)','Unit (g, pcs, ml...)'],['shop-item-note','Poznámka (voliteľné)','Note (optional)'],['task-title','Názov úlohy','Task title'],['task-note','✏️ Poznámka (voliteľné)','✏️ Note (optional)']].forEach(p => { const el=document.getElementById(p[0]); if(el) el.placeholder = lang==='en'?p[2]:p[1]; });
-  [['r-kcal','🔥 kcal / porcia','🔥 kcal / serving'],['r-protein','💪 bielkoviny g','💪 protein g'],['r-fat','🧈 tuky g','🧈 fat g'],['r-carbs','🍚 sacharidy g','🍚 carbs g']].forEach(p => { const el=document.getElementById(p[0]); if(el) el.placeholder = lang==='en'?p[2]:p[1]; });
+  [['shop-item-name','Názov potraviny','Food name','Nom de l’article'],['shop-item-amount','Množstvo','Quantity','Quantité'],['shop-item-unit','Jednotka (g, ks, ml...)','Unit (g, pcs, ml...)','Unité (g, pièces, ml…)'],['shop-item-note','Poznámka (voliteľné)','Note (optional)','Note (facultative)'],['task-title','Názov úlohy','Task title','Titre de la tâche'],['task-note','✏️ Poznámka (voliteľné)','✏️ Note (optional)','✏️ Note (facultative)']].forEach(p => { const el=document.getElementById(p[0]); if(el) el.placeholder = lang==='fr'?p[3]:lang==='en'?p[2]:p[1]; });
+  [['r-kcal','🔥 kcal / porcia','🔥 kcal / serving','🔥 kcal / portion'],['r-protein','💪 bielkoviny g','💪 protein g','💪 protéines (g)'],['r-fat','🧈 tuky g','🧈 fat g','🧈 lipides (g)'],['r-carbs','🍚 sacharidy g','🍚 carbs g','🍚 glucides (g)']].forEach(p => { const el=document.getElementById(p[0]); if(el) el.placeholder = lang==='fr'?p[3]:lang==='en'?p[2]:p[1]; });
   // FAB
-  const fbt = document.getElementById('fab-btn-task'); if (fbt) fbt.textContent = lang==='en'?'✅ Task':'✅ Úloha';
-  const fbm = document.getElementById('fab-btn-meal'); if (fbm) fbm.textContent = lang==='en'?'🍽️ Meal':'🍽️ Jedlo';
-  const fbf = document.getElementById('fab-btn-food'); if (fbf) fbf.textContent = lang==='en'?'🛒 Grocery':'🛒 Potravina';
+  const fbt = document.getElementById('fab-btn-task'); if (fbt) fbt.textContent = lang==='fr'?'✅ Tâche':lang==='en'?'✅ Task':'✅ Úloha';
+  const fbm = document.getElementById('fab-btn-meal'); if (fbm) fbm.textContent = lang==='fr'?'🍽️ Repas':lang==='en'?'🍽️ Meal':'🍽️ Jedlo';
+  const fbf = document.getElementById('fab-btn-food'); if (fbf) fbf.textContent = lang==='fr'?'🛒 Article':lang==='en'?'🛒 Grocery':'🛒 Potravina';
   updateMainHeader(document.body.dataset.tab || 'dashboard');
+  if (typeof showTipOfDay === 'function') showTipOfDay();
 }
 
 function updateMainHeader(tab, count) {
@@ -273,11 +274,11 @@ function updateMainHeader(tab, count) {
   if (!title) return;
   const titles = {
     dashboard: '',
-    home: lang === 'en' ? '📖 Recipes' : '📖 Recepty',
-    planner: lang === 'en' ? '🍽️ Meal Planner' : '🍽️ Plánovač jedál',
-    shopping: lang === 'en' ? '🛒 Shopping' : '🛒 Nákup',
-    tasks: lang === 'en' ? '✅ Tasks' : '✅ Úlohy',
-    board: lang === 'en' ? '📌 Board' : '📌 Nástenka'
+    home: lang === 'fr' ? '📖 Recettes' : lang === 'en' ? '📖 Recipes' : '📖 Recepty',
+    planner: lang === 'fr' ? '🍽️ Planning des repas' : lang === 'en' ? '🍽️ Meal Planner' : '🍽️ Plánovač jedál',
+    shopping: lang === 'fr' ? '🛒 Courses' : lang === 'en' ? '🛒 Shopping' : '🛒 Nákup',
+    tasks: lang === 'fr' ? '✅ Tâches' : lang === 'en' ? '✅ Tasks' : '✅ Úlohy',
+    board: lang === 'fr' ? '📌 Tableau' : lang === 'en' ? '📌 Board' : '📌 Nástenka'
   };
   const label = titles[tab] || titles.home;
   title.innerHTML = esc(label) + ' <span id="recipe-count" style="font-size:.75rem;opacity:.7;font-weight:400;"></span>';

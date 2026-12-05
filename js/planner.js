@@ -413,7 +413,7 @@ function renderPickerRecipes() {
     const img = getRecipeImageSource(r);
     const kcal = r.nutrition && r.nutrition.kcal ? '🔥' + r.nutrition.kcal : '';
     const time = '⏱' + r.time + ' min';
-    const tags = (lang === 'en' && r.tagsEn ? r.tagsEn : r.tags || []).slice(0, 2);
+    const tags = (lang === 'fr' ? frenchRecipeField(r, 'tags') : lang === 'en' && r.tagsEn ? r.tagsEn : r.tags || []).slice(0, 2);
     return `<div class="picker-card" onclick="selectRecipe('${_pickerDay}','${_pickerSlot}',${r.id},'${_pickerWk}');closePickerModal()">
       <div class="picker-card-img">${img ? `<img src="${escAttr(img)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px" loading="lazy" onerror="this.parentElement.textContent='🍽️'">` : '🍽️'}</div>
       <div class="picker-card-info">
