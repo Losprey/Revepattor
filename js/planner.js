@@ -28,11 +28,11 @@ function catLabel(cat) {
     'Pečivo':'Bakery','Nápoje':'Drinks','Predjedlá':'Appetizers','Raňajky':'Breakfast',
     'Prílohy':'Sides','Detské':'Kids'
   };
-  return lang==='en' ? (map[cat]||cat) : cat;
+  return map[cat] ? t(cat, map[cat]) : cat;
 }
 
 function diffLabel(d) {
-  const map = {1:{sk:'Ľahké',en:'Easy'},2:{sk:'Stredné',en:'Medium'},3:{sk:'Ťažké',en:'Hard'}};
+  const map = {1:{sk:'Ľahké',en:'Easy',fr:'Facile'},2:{sk:'Stredné',en:'Medium',fr:'Moyen'},3:{sk:'Ťažké',en:'Hard',fr:'Difficile'}};
   return map[d] ? map[d][lang]||map[d].sk : '';
 }
 
@@ -134,7 +134,7 @@ function renderPlannerDayView(info, weekKey, totalSlots) {
         <small>${entry ? esc(name) : (lang === 'en' ? 'No meal selected' : 'Jedlo zatiaľ nie je vybrané')}</small>
         <em>${esc(status)}</em>
       </div>
-      <button onclick="${recipe ? `viewRecipe(${recipe.id})` : `pickRecipe('${info.key}','${meal.id}','${weekKey}')`}">${entry ? (lang === 'en' ? 'Edit' : 'Upraviť') : '+'}</button>
+      <button onclick="${recipe ? `viewRecipe(${recipe.id})` : `pickRecipe('${info.key}','${meal.id}','${weekKey}')`}">${entry ? (localizedPhrase('Upraviť', 'Edit')) : '+'}</button>
     </article>`;
   }).join('');
   return `<section class="planner-day-view">
@@ -149,7 +149,7 @@ function renderPlannerDayView(info, weekKey, totalSlots) {
 function clearDay(dayKey, weekKey) {
   const plan = getWeekPlan(weekKey || currentWeekKey());
   if (!plan[dayKey]) return;
-  showConfirmModal(t('Vymazať tento deň?', 'Clear this day?'), '🗑️', lang === 'en' ? 'Clear' : 'Vymazať', function() {
+  showConfirmModal(t('Vymazať tento deň?', 'Clear this day?'), '🗑️', localizedPhrase('Vymazať', 'Clear'), function() {
     plan[dayKey] = {};
     saveWeekPlan();
     try { localStorage.setItem('mealPlan', JSON.stringify(mealPlan)); } catch(e) {}
@@ -322,11 +322,11 @@ function createPickerModal() {
   div.onclick = function(e) { if (e.target === div) closePickerModal(); };
   div.innerHTML = `<div class="picker-sheet entry-sheet" role="dialog" aria-modal="true" aria-labelledby="picker-title">
     <div class="picker-header sheet-header">
-      <h2 class="picker-title" id="picker-title">${lang==='en'?'Pick a recipe':'Vybrať recept'}</h2>
+      <h2 class="picker-title" id="picker-title">${localizedPhrase('Vybrať recept', 'Pick a recipe')}</h2>
       <button class="picker-close sheet-close" onclick="closePickerModal()" aria-label="${escAttr(t('Zavrieť', 'Close'))}">✕</button>
     </div>
     <div class="picker-search-wrap">
-      <input id="picker-search" type="text" placeholder="🔍 ${t('Hľadať recept...', 'Search recipes...')}" aria-label="${lang==='en'?'Search recipes':'Hľadať recepty'}" oninput="filterPickerRecipes()">
+      <input id="picker-search" type="text" placeholder="🔍 ${t('Hľadať recept...', 'Search recipes...')}" aria-label="${localizedPhrase('Hľadať recepty', 'Search recipes')}" oninput="filterPickerRecipes()">
     </div>
     <div class="picker-chips" id="picker-chips">
       <button type="button" class="picker-chip" data-cat="suggested" onclick="setPickerFilter(this,'suggested')">${t('Odporúčané','Suggested')}</button>
@@ -336,7 +336,7 @@ function createPickerModal() {
       <span class="picker-chip" data-cat="Hlavné jedlá" onclick="setPickerFilter(this,'Hlavné jedlá')">🍽️ ${t('Hlavné', 'Mains')}</span>
       <span class="picker-chip" data-cat="Šaláty" onclick="setPickerFilter(this,'Šaláty')">🥗 ${t('Šaláty', 'Salads')}</span>
       <span class="picker-chip" data-cat="Dezerty" onclick="setPickerFilter(this,'Dezerty')">🍰 ${t('Dezerty', 'Desserts')}</span>
-      <span class="picker-chip" data-cat="__favs__" onclick="setPickerFilter(this,'__favs__')">❤️ ${lang==='en'?'Favorites':'Obľúbené'}</span>
+      <span class="picker-chip" data-cat="__favs__" onclick="setPickerFilter(this,'__favs__')">❤️ ${localizedPhrase('Obľúbené', 'Favorites')}</span>
     </div>
     <div class="picker-list" id="picker-recipes"></div>
     <div class="picker-custom-row entry-footer" id="picker-custom-row">
@@ -404,7 +404,7 @@ function renderPickerRecipes() {
   });
 
   if (!filtered.length) {
-    list.innerHTML = `<div class="picker-empty"><div class="picker-empty-icon">📭</div><div>${t('Žiadne recepty', 'No recipes found')}</div><button class="btn btn-primary" onclick="openFormModal();closePickerModal()" style="margin-top:.5rem;">${lang==='en'?'Add new recipe':'Pridať nový recept'}</button></div>`;
+    list.innerHTML = `<div class="picker-empty"><div class="picker-empty-icon">📭</div><div>${t('Žiadne recepty', 'No recipes found')}</div><button class="btn btn-primary" onclick="openFormModal();closePickerModal()" style="margin-top:.5rem;">${localizedPhrase('Pridať nový recept', 'Add new recipe')}</button></div>`;
     return;
   }
 
@@ -469,7 +469,7 @@ function removeSlot(day, slot, wk) {
 }
 
 function clearPlan() {
-  showConfirmModal(t('Vymazať aktuálny týždeň?', 'Clear the current week?'), '🗑️', lang==='en'?'Clear':'Vymazať', function() {
+  showConfirmModal(t('Vymazať aktuálny týždeň?', 'Clear the current week?'), '🗑️', localizedPhrase('Vymazať', 'Clear'), function() {
     const weekKey = currentWeekKey();
     const weekPlan = getWeekPlan(weekKey);
     DAYS.forEach(d => { weekPlan[d] = {}; });

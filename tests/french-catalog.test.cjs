@@ -61,7 +61,7 @@ test('Dynamic application labels keep the original Slovak and English and have F
   const data = source('data.js');
   const box = vm.createContext({lang:'fr'});
   vm.runInContext(source('i18n.js') + '\n' +
-    data.slice(data.indexOf('function t(key, enFallback)'), data.indexOf('function applyLang()')), box);
+    data.slice(data.indexOf('function localizedPhrase(sk, en)'), data.indexOf('function applyLang()')), box);
   assert.equal(box.t('Otvoriť recept', 'Open recipe'), 'Ouvrir la recette');
   assert.equal(box.t('Zelenina', 'Vegetables'), 'Légumes');
   assert.equal(box.t('Vymazať nákupný zoznam?', 'Clear entire shopping list?'), 'Vider toute la liste de courses ?');

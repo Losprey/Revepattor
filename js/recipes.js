@@ -1030,7 +1030,7 @@ function openHistory() {
 }
 
 function clearHistory() {
-  showConfirmModal(t('Vymazať celú históriu?', 'Clear cooking history?'), '🗑️', lang==='en'?'Clear':'Vymazať', function() {
+  showConfirmModal(t('Vymazať celú históriu?', 'Clear cooking history?'), '🗑️', localizedPhrase('Vymazať', 'Clear'), function() {
   
   cookingHistory = [];
   localStorage.setItem('cookingHistory', JSON.stringify(cookingHistory));
@@ -1291,11 +1291,11 @@ async function showImportReview(data) {
       </div>
     </div>
     <div class="import-review-columns">
-      <div><strong>${lang === 'en' ? 'Ingredients' : 'Suroviny'}</strong><pre>${esc((data.ingredients || '').slice(0, 700))}</pre></div>
-      <div><strong>${lang === 'en' ? 'Steps' : 'Postup'}</strong><pre>${esc((data.steps || '').slice(0, 700))}</pre></div>
+      <div><strong>${lang === 'fr' ? 'Ingrédients' : lang === 'en' ? 'Ingredients' : 'Suroviny'}</strong><pre>${esc((data.ingredients || '').slice(0, 700))}</pre></div>
+      <div><strong>${lang === 'fr' ? 'Étapes' : lang === 'en' ? 'Steps' : 'Postup'}</strong><pre>${esc((data.steps || '').slice(0, 700))}</pre></div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="document.getElementById('import-review-modal').remove()">${lang === 'en' ? 'Cancel' : 'Zrušiť'}</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('import-review-modal').remove()">${lang === 'fr' ? 'Annuler' : lang === 'en' ? 'Cancel' : 'Zrušiť'}</button>
       <button class="btn btn-primary" disabled onclick="acceptImportedRecipe()">${t('Použiť recept', 'Use this recipe')}</button>
     </div>
   </div>`;

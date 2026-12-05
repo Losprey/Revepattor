@@ -112,7 +112,7 @@ function signInWithGoogle() {
   });
   if (authIsGuest) {
     // Guest logging in — ask about migration
-    showConfirmModal(lang==='en'?'Transfer your data to this account?':'Chceš preniesť aktuálne dáta do účtu?', '📦', lang==='en'?'Transfer':'Preniesť', function() {
+    showConfirmModal(localizedPhrase('Chceš preniesť aktuálne dáta do účtu?', 'Transfer your data to this account?'), '📦', localizedPhrase('Preniesť', 'Transfer'), function() {
         localStorage.setItem('authMigrateFromGuest', '1');
       });
   }
@@ -120,7 +120,7 @@ function signInWithGoogle() {
 }
 
 function signOutUser() {
-  showConfirmModal(lang==='en'?'Sign out from Mealnest?':'Odhlásiť sa z Mealnestu?', '👋', lang==='en'?'Sign out':'Odhlásiť', function() {
+  showConfirmModal(localizedPhrase('Odhlásiť sa z Mealnestu?', 'Sign out from Mealnest?'), '👋', localizedPhrase('Odhlásiť', 'Sign out'), function() {
     
   if (!firebase.auth) return;
   firebase.auth().signOut().then(() => {
@@ -264,7 +264,7 @@ function createFamily() {
   localStorage.setItem('familyCode', code);
   connectToFamily(code);
   // Only push if user confirms (creator is first, so safe to push)
-  showConfirmModal(t('Vytvorená nová rodina. Synchronizovať aktuálne dáta?','New family created. Sync your current data?'), '👨‍👩‍👧‍👦', lang==='en'?'Sync':'Syncovať', function() {
+  showConfirmModal(t('Vytvorená nová rodina. Synchronizovať aktuálne dáta?','New family created. Sync your current data?'), '👨‍👩‍👧‍👦', localizedPhrase('Syncovať', 'Sync'), function() {
     pushAllLocalData();
   });
   showToast(t('Rodinný kód: ','Family code: ') + code, 'success', 5000);
@@ -325,7 +325,7 @@ function showFamilyMembers() {
 }
 
 function leaveFamily() {
-  showConfirmModal(t('Naozaj opustiť rodinu? Lokálne dáta ostanú.','Really leave family? Local data stays.'), '💪', lang==='en'?'Leave':'Opustiť', function() {
+  showConfirmModal(t('Naozaj opustiť rodinu? Lokálne dáta ostanú.','Really leave family? Local data stays.'), '💪', localizedPhrase('Opustiť', 'Leave'), function() {
     
   // Remove all Firebase listeners
   firebaseListeners.forEach(ref => { try { ref.off(); } catch(e) {} });
@@ -415,7 +415,7 @@ function connectToFamily(code) {
   if (typeof window.bindFamilyBoard === 'function') window.bindFamilyBoard(familyDbRef);
 
   const presenceRef = membersRef.child(getDeviceId());
-  presenceRef.set({ name: localStorage.getItem('deviceName') || (lang==='en'?'Device':'Zariadenie'), lastSeen: firebase.database.ServerValue.TIMESTAMP, online: true });
+  presenceRef.set({ name: localStorage.getItem('deviceName') || (localizedPhrase('Zariadenie', 'Device')), lastSeen: firebase.database.ServerValue.TIMESTAMP, online: true });
   presenceRef.onDisconnect().update({ online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP });
 }
 
@@ -752,7 +752,7 @@ var _confirmCallback = null;
 function showConfirmModal(msg, icon, okLabel, callback) {
   var modal = document.getElementById('confirm-modal');
   if (!modal) { if (callback) callback(); return; }
-  document.getElementById('confirm-text').textContent = msg || (lang==='en'?'Are you sure?':'Naozaj chcete pokračovať?');
+  document.getElementById('confirm-text').textContent = msg || (localizedPhrase('Naozaj chcete pokračovať?', 'Are you sure?'));
   document.getElementById('confirm-icon').textContent = icon || '⚠️';
   document.getElementById('confirm-ok-btn').textContent = okLabel || (lang==='en'?'Yes, delete':'Áno, vymazať');
   document.getElementById('confirm-ok-btn').style.background = okLabel === '💾 Uložiť' || okLabel === '✅ OK' ? 'var(--primary)' : 'var(--danger)';

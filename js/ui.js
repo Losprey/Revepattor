@@ -638,7 +638,7 @@ function renderMoreRecipesShortcutPage() {
   const favorites = Array.isArray(recipes) ? recipes.filter(r => r.favorite).slice(0, 4) : [];
   const body = `
     ${moreCard(t("Receptár", "Recipe book"), `<div class="more-stat-grid"><div><strong>${recipes.length}</strong><small>${esc(t("receptov", "recipes"))}</small></div><div><strong>${favorites.length}</strong><small>${esc(t("obľúbené", "favorites"))}</small></div></div>`)}
-    ${moreCard(t("Nedávne recepty", "Recent recipes"), recent.length ? `<div class="more-feed">${recent.map(r => `<div onclick="viewRecipe(${r.id})" style="cursor:pointer"><span>🍽️</span><strong>${esc(lang === 'en' ? r.nameEn || r.name : r.name)}</strong><small>${r.time || 20} min</small></div>`).join('')}</div>` : moreEmptyState('📖', t("Zatiaľ žiadne recepty", "No recipes yet"), t("Importuj alebo vytvor prvý recept.", "Import or create your first recipe."), t("Otvoriť recepty", "Open recipes"), "switchTab('home')"))}
+    ${moreCard(t("Nedávne recepty", "Recent recipes"), recent.length ? `<div class="more-feed">${recent.map(r => `<div onclick="viewRecipe(${r.id})" style="cursor:pointer"><span>🍽️</span><strong>${esc(lang === 'fr' ? frenchRecipeField(r, 'name') : lang === 'en' ? r.nameEn || r.name : r.name)}</strong><small>${r.time || 20} min</small></div>`).join('')}</div>` : moreEmptyState('📖', t("Zatiaľ žiadne recepty", "No recipes yet"), t("Importuj alebo vytvor prvý recept.", "Import or create your first recipe."), t("Otvoriť recepty", "Open recipes"), "switchTab('home')"))}
     ${moreCard(t("Akcie", "Actions"), `<div class="more-option-grid">${[
       [t("Otvoriť recepty", "Open recipes"),"switchTab('home')"],
       [t("Importovať URL", "Import from a link"),"showImportUrlModal()"],
@@ -653,7 +653,7 @@ function renderMoreBoardPage() {
   const todayTasks = getTodayTasks();
   const openTasks = Array.isArray(tasks) ? tasks.filter(t => !t.completed).length : 0;
   const body = `
-    ${moreCard(t("Dnešné jedlá", "Today's meals"), todaysRecipes.length ? `<div class="more-feed">${todaysRecipes.slice(0, 3).map(r => `<div><span>🍽️</span><strong>${esc(lang === 'en' ? r.nameEn || r.name : r.name)}</strong><small>${r.time || 20} min</small></div>`).join('')}</div>` : `<div class="more-empty-line">${esc(t("Dnes ešte nie sú naplánované jedlá.", "No meals are planned for today yet."))}</div>`)}
+    ${moreCard(t("Dnešné jedlá", "Today's meals"), todaysRecipes.length ? `<div class="more-feed">${todaysRecipes.slice(0, 3).map(r => `<div><span>🍽️</span><strong>${esc(lang === 'fr' ? frenchRecipeField(r, 'name') : lang === 'en' ? r.nameEn || r.name : r.name)}</strong><small>${r.time || 20} min</small></div>`).join('')}</div>` : `<div class="more-empty-line">${esc(t("Dnes ešte nie sú naplánované jedlá.", "No meals are planned for today yet."))}</div>`)}
     ${moreCard(t("Nákup", "Shopping"), `<div class="more-board-row"><span>🛒</span><strong>${shoppingCount} ${esc(t("položiek čaká", "items left"))}</strong><button onclick="switchTab('shopping')">${esc(t("Otvoriť", "Open"))}</button></div>`)}
     ${moreCard(t("Úlohy", "Tasks"), todayTasks.length ? renderMoreTaskRows(todayTasks, '', t("Otvoriť úlohy", "Open tasks")) : `<div class="more-board-row"><span>✅</span><strong>${openTasks} ${esc(t("otvorených úloh spolu", "open tasks in total"))}</strong><button onclick="switchTab('tasks')">${esc(t("Otvoriť", "Open"))}</button></div>`)}
   `;
@@ -755,9 +755,9 @@ function renderMoreBackupSyncPage() {
   try { backupHistory = JSON.parse(localStorage.getItem('_backupHistoryLocal') || '[]'); } catch(e) { backupHistory = []; }
   const body = `
     ${moreCard(t("Posledná synchronizácia", "Last sync"), `<div class="more-board-row"><span>☁️</span><strong>${syncText}</strong><small>${familyCode ? t("Aktívne", "Active") : t("Bez rodiny", "No family connected")}</small></div>`)}
-    ${moreCard(t("Zálohovať teraz", "Backup now"), `<button class="more-primary" onclick="createBackup()">${lang==='en' ? t("Zálohovať teraz", "Backup now") : 'Zálohovať teraz'}</button>`)}
-    ${moreCard(t("Posledná záloha", "Last backup"), `<div class="more-board-row"><span>📦</span><strong>${esc(lastBackupText)}</strong><small>${lang==='en' ? 'This device' : 'Lokálne zariadenie'}</small></div>`)}
-    ${moreCard(t("Obnoviť zálohu", "Restore backup"), `<button class="more-secondary" onclick="restoreBackupFromFile()">${lang==='en' ? t("Obnoviť zálohu", "Restore backup") : 'Obnoviť zálohu'}</button>`)}
+    ${moreCard(t("Zálohovať teraz", "Backup now"), `<button class="more-primary" onclick="createBackup()">${t("Zálohovať teraz", "Backup now")}</button>`)}
+    ${moreCard(t("Posledná záloha", "Last backup"), `<div class="more-board-row"><span>📦</span><strong>${esc(lastBackupText)}</strong><small>${localizedPhrase('Lokálne zariadenie', 'This device')}</small></div>`)}
+    ${moreCard(t("Obnoviť zálohu", "Restore backup"), `<button class="more-secondary" onclick="restoreBackupFromFile()">${t("Obnoviť zálohu", "Restore backup")}</button>`)}
     ${moreCard(t("Stav rodinnej synchronizácie", "Family sync status"), `${moreActionRow('👨‍👩‍👧‍👦',t("Stav rodinnej synchronizácie", "Family sync status"), syncText, "openMorePage('family')")}`)}
     ${moreCard(t("História", "History"), backupHistory.length ? `<div class="more-feed">${backupHistory.slice(-3).reverse().map(item => `<div><span>📦</span><strong>${esc(t("Záloha", "Backup"))}</strong><small>${esc(item)}</small></div>`).join('')}</div>` : moreEmptyState('📦', t("Zatiaľ žiadna história záloh", "No backup history yet"), t("Keď vytvoríš backup, zobrazí sa tu reálny čas.", "Your backups will appear here with their time.")))}
   `;
@@ -777,8 +777,8 @@ function renderMorePrivacySecurityPage() {
 
 function renderMoreAboutPage() {
   const body = `
-    ${moreCard(t("Verzia", "Version"), `<div class="more-board-row"><span>🍽️</span><strong>Mealnest</strong><small>v${APP_VERSION} · ${lang==='en' ? 'GitHub build' : 'GitHub build'}</small></div>`)}
-    ${moreCard(t("Prehľad zmien", "Changelog"), `<div class="more-feed"><div><span>✨</span><strong>${lang==='en' ? 'Dashboard & More section' : 'Nový Dashboard a Viac'}</strong><small>${lang==='en' ? 'Premium mobile design' : 'Prémiový mobilný dizajn'}</small></div><div><span>🛒</span><strong>${lang==='en' ? 'Shopping & Tasks' : 'Nákup a úlohy'}</strong><small>${lang==='en' ? 'Quick overviews' : 'Rýchle prehľady'}</small></div></div>`)}
+    ${moreCard(t("Verzia", "Version"), `<div class="more-board-row"><span>🍽️</span><strong>Mealnest</strong><small>v${APP_VERSION} · ${localizedPhrase('GitHub build', 'GitHub build')}</small></div>`)}
+    ${moreCard(t("Prehľad zmien", "Changelog"), `<div class="more-feed"><div><span>✨</span><strong>${localizedPhrase('Nový Dashboard a Viac', 'Dashboard & More section')}</strong><small>${localizedPhrase('Prémiový mobilný dizajn', 'Premium mobile design')}</small></div><div><span>🛒</span><strong>${localizedPhrase('Nákup a úlohy', 'Shopping & Tasks')}</strong><small>${localizedPhrase('Rýchle prehľady', 'Quick overviews')}</small></div></div>`)}
     ${moreCard(t("Licencie", "Licenses"), `${moreInfoRow('📄',t("Licencie", "Licenses"),t("Open-source knižnice a assety", "Open-source libraries and assets"),t("Informácie", "Info"))}`)}
     ${moreCard(t("Kontakt", "Contact"), `${moreInfoRow('✉️',t("Kontakt", "Contact"),t("Podpora aplikácie", "App support"),'mealnest@app.com')}`)}
     ${moreCard(t("Podmienky", "Terms"), `${moreInfoRow('📜',t("Podmienky", "Terms"),t("Podmienky používania", "Terms of use"),t("Súkromie", "Privacy"))}`)}
@@ -825,11 +825,11 @@ function initPullToRefresh() {
     if (dy > 80 && !_ptrState.ready) {
       _ptrState.ready = true;
       ptrEl.classList.add('ptr-ready');
-      ptrEl.querySelector('.ptr-text').textContent = lang==='en' ? 'Release to refresh' : 'Pustite pre obnovenie';
+      ptrEl.querySelector('.ptr-text').textContent = localizedPhrase('Pustite pre obnovenie', 'Release to refresh');
     } else if (dy <= 80 && _ptrState.ready) {
       _ptrState.ready = false;
       ptrEl.classList.remove('ptr-ready');
-      ptrEl.querySelector('.ptr-text').textContent = lang==='en' ? 'Pull to refresh' : 'Potiahnite pre obnovenie';
+      ptrEl.querySelector('.ptr-text').textContent = localizedPhrase('Potiahnite pre obnovenie', 'Pull to refresh');
     }
   }, { passive: true });
   
@@ -839,7 +839,7 @@ function initPullToRefresh() {
       ptrEl.classList.add('ptr-visible');
       ptrEl.style.transform = '';
       ptrEl.style.opacity = '1';
-      ptrEl.querySelector('.ptr-text').textContent = lang==='en' ? 'Refreshing...' : 'Obnovujem...';
+      ptrEl.querySelector('.ptr-text').textContent = localizedPhrase('Obnovujem...', 'Refreshing...');
       _ptrState.refreshing = true;
       doPullRefresh();
     } else {
@@ -862,7 +862,7 @@ function doPullRefresh() {
   setTimeout(function() {
     if (ptrEl) {
       ptrEl.classList.remove('ptr-visible', 'ptr-ready');
-      ptrEl.querySelector('.ptr-text').textContent = lang==='en' ? 'Pull to refresh' : 'Potiahnite pre obnovenie';
+      ptrEl.querySelector('.ptr-text').textContent = localizedPhrase('Potiahnite pre obnovenie', 'Pull to refresh');
     }
     var el = document.querySelector('.ptr-indicator');
     if (el) { el.style.opacity = '0'; setTimeout(function() { el.style.opacity = ''; }, 300); }
@@ -941,7 +941,7 @@ function showLongPressMenu(card, x, y) {
   var top = Math.min(y, window.innerHeight - 200);
   menu.style.left = left + 'px';
   menu.style.top = top + 'px';
-  menu.innerHTML = '<button onclick="viewRecipe(' + id + ');this.closest(\'.longpress-menu\').remove()">📖 ' + (lang==='en'?'View':'Zobraziť') + '</button><button onclick="var r=recipes.find(x=>x.id==' + id + ');if(r){openFormModal(r)};this.closest(\'.longpress-menu\').remove()">✏️ ' + (lang==='en'?'Edit':'Upraviť') + '</button><button onclick="toggleFav(' + id + ');this.closest(\'.longpress-menu\').remove()">❤️ ' + (lang==='en'?'Favorite':'Obľúbené') + '</button><button class=\"danger\" onclick=\"if(confirm(\'' + (t('Zmazať tento recept?', 'Delete this recipe?')) + '\')){var ri=recipes.findIndex(x=>x.id==' + id + ');if(ri>=0){recipes.splice(ri,1);saveToLS();render()}};this.closest(\'.longpress-menu\').remove()\">🗑 ' + (lang==='en'?'Delete':'Zmazať') + '</button>';
+  menu.innerHTML = '<button onclick="viewRecipe(' + id + ');this.closest(\'.longpress-menu\').remove()">📖 ' + (localizedPhrase('Zobraziť', 'View')) + '</button><button onclick="var r=recipes.find(x=>x.id==' + id + ');if(r){openFormModal(r)};this.closest(\'.longpress-menu\').remove()">✏️ ' + (localizedPhrase('Upraviť', 'Edit')) + '</button><button onclick="toggleFav(' + id + ');this.closest(\'.longpress-menu\').remove()">❤️ ' + (localizedPhrase('Obľúbené', 'Favorite')) + '</button><button class=\"danger\" onclick=\"if(confirm(\'' + (t('Zmazať tento recept?', 'Delete this recipe?')) + '\')){var ri=recipes.findIndex(x=>x.id==' + id + ');if(ri>=0){recipes.splice(ri,1);saveToLS();render()}};this.closest(\'.longpress-menu\').remove()\">🗑 ' + (localizedPhrase('Zmazať', 'Delete')) + '</button>';
   document.body.appendChild(menu);
   haptic(15);
   var closer = function(x) {
@@ -1045,7 +1045,7 @@ function showUndoToast(msg, undoFn, duration) {
   let used = false;
   const toast = document.createElement('div');
   toast.className = 'toast toast-info toast-stacked toast-undo';
-  toast.innerHTML = '<span class="toast-icon">↩️</span><span class="toast-text">' + esc(msg) + '</span><button class="toast-action">' + (lang === 'en' ? 'Undo' : 'Späť') + '</button>';
+  toast.innerHTML = '<span class="toast-icon">↩️</span><span class="toast-text">' + esc(msg) + '</span><button class="toast-action">' + (localizedPhrase('Späť', 'Undo')) + '</button>';
   const action = toast.querySelector('.toast-action');
   if (action) {
     action.onclick = function(e) {
@@ -1125,15 +1125,15 @@ function triggerConfetti() {
 
 function __confirmDemo() {
   showConfirmModal(
-    (lang==='en'?'Reset to demo recipes? All existing recipes will be lost.':'Naozaj obnoviť demo recepty? Všetky existujúce sa stratia.'),
-    '⚠️', lang==='en'?'Reset':'Obnoviť',
+    (localizedPhrase('Naozaj obnoviť demo recepty? Všetky existujúce sa stratia.', 'Reset to demo recipes? All existing recipes will be lost.')),
+    '⚠️', localizedPhrase('Obnoviť', 'Reset'),
     function() { resetRecipes(); }
   );
 }
 function __confirmDeleteAll() {
   showConfirmModal(
-    (lang==='en'?'Delete all data? This cannot be undone.':'Naozaj vymazať všetky dáta? Táto akcia je nenávratná.'),
-    '☢️', lang==='en'?'Delete all':'Vymazať všetko',
+    (localizedPhrase('Naozaj vymazať všetky dáta? Táto akcia je nenávratná.', 'Delete all data? This cannot be undone.')),
+    '☢️', localizedPhrase('Vymazať všetko', 'Delete all'),
     function() { deleteAllData(); }
   );
 }

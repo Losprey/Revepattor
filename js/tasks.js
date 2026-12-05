@@ -77,7 +77,7 @@ function getRecentCompleted() {
   return tasks.filter(t => t.completed && t.completedDate && (now - new Date(t.completedDate).getTime()) < day);
 }
 function clearCompletedTasks() {
-  showConfirmModal(t('Vymazať všetky dokončené úlohy?', 'Delete all completed tasks?'), '🗑️', lang==='en'?'Delete':'Vymazať', function() {
+  showConfirmModal(t('Vymazať všetky dokončené úlohy?', 'Delete all completed tasks?'), '🗑️', localizedPhrase('Vymazať', 'Delete'), function() {
   
   tasks = tasks.filter(t => !t.completed);
   saveTasks();
@@ -99,8 +99,8 @@ function formatTaskDate(dateStr) {
   const today = new Date(); today.setHours(0,0,0,0);
   const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
   const diff = Math.floor((d - today) / (1000*60*60*24));
-  if (diff === 0) return lang === 'en' ? 'Today' : 'Dnes';
-  if (diff === 1) return lang === 'en' ? 'Tomorrow' : 'Zajtra';
+  if (diff === 0) return localizedPhrase('Dnes', 'Today');
+  if (diff === 1) return localizedPhrase('Zajtra', 'Tomorrow');
   if (diff > 0 && diff < 7) return d.toLocaleDateString(lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK', { weekday: 'long' });
   return d.toLocaleDateString(lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK', { day: 'numeric', month: 'short' });
 }
@@ -146,7 +146,7 @@ function renderTaskWidget() {
 
   // Quick add
   html += `<div class="tw-add-quick">
-    <input id="tw-quick-input" placeholder="${lang==='en'?'Quick add...':'Rýchlo pridať...'}" aria-label="${t('Rýchlo pridať úlohu', 'Quick add task')}" onkeydown="if(event.key==='Enter')quickAddTask()">
+    <input id="tw-quick-input" placeholder="${localizedPhrase('Rýchlo pridať...', 'Quick add...')}" aria-label="${t('Rýchlo pridať úlohu', 'Quick add task')}" onkeydown="if(event.key==='Enter')quickAddTask()">
     <button onclick="quickAddTask()" aria-label="${escAttr(t('Pridať úlohu', 'Add task'))}" title="${escAttr(t('Pridať úlohu', 'Add task'))}">+</button>
   </div></div>`;
 
@@ -186,9 +186,9 @@ function renderTasks() {
   const completedList = getCompletedTasks();
 
   const sections = [
-    { title: lang==='en'?'Today':'Dnes', icon: '📅', tasks: todayTasks },
-    { title: lang==='en'?'Tomorrow':'Zajtra', icon: '🌟', tasks: tomTasks },
-    { title: lang==='en'?'This Week':'Tento týždeň', icon: '📆', tasks: weekTasks.filter(t => t.date !== today && t.date !== tomStr) },
+    { title: localizedPhrase('Dnes', 'Today'), icon: '📅', tasks: todayTasks },
+    { title: localizedPhrase('Zajtra', 'Tomorrow'), icon: '🌟', tasks: tomTasks },
+    { title: localizedPhrase('Tento týždeň', 'This Week'), icon: '📆', tasks: weekTasks.filter(t => t.date !== today && t.date !== tomStr) },
   ];
 
   let html = '';
@@ -200,10 +200,10 @@ function renderTasks() {
 
   html += `<div class="task-filters">
     <button class="task-filter-chip${activeTaskFilterClass('all')}" onclick="filterTasksTab(this,'all')">${t('Všetky','All')}</button>
-    <button class="task-filter-chip${activeTaskFilterClass('today')}" onclick="filterTasksTab(this,'today')">📅 ${lang==='en'?'Today':'Dnes'}</button>
-    <button class="task-filter-chip${activeTaskFilterClass('tomorrow')}" onclick="filterTasksTab(this,'tomorrow')">🌟 ${lang==='en'?'Tomorrow':'Zajtra'}</button>
+    <button class="task-filter-chip${activeTaskFilterClass('today')}" onclick="filterTasksTab(this,'today')">📅 ${localizedPhrase('Dnes', 'Today')}</button>
+    <button class="task-filter-chip${activeTaskFilterClass('tomorrow')}" onclick="filterTasksTab(this,'tomorrow')">🌟 ${localizedPhrase('Zajtra', 'Tomorrow')}</button>
     <button class="task-filter-chip${activeTaskFilterClass('week')}" onclick="filterTasksTab(this,'week')">📆 ${t('Týždeň', 'Week')}</button>
-    <button class="task-filter-chip${activeTaskFilterClass('done')}" onclick="filterTasksTab(this,'done')">✅ ${lang==='en'?'Done':'Hotové'}</button>
+    <button class="task-filter-chip${activeTaskFilterClass('done')}" onclick="filterTasksTab(this,'done')">✅ ${localizedPhrase('Hotové', 'Done')}</button>
   </div>`;
 
   const headerLen = html.length; // track header length for empty state check
@@ -275,13 +275,13 @@ function renderTasks() {
       title: copy[0],
       desc: copy[1],
       actions: [
-        { label: '✏️ ' + (lang === 'en' ? 'Add task' : 'Pridať úlohu'), cls: 'btn-primary', onClick: 'openTaskSheet()' }
+        { label: '✏️ ' + (localizedPhrase('Pridať úlohu', 'Add task')), cls: 'btn-primary', onClick: 'openTaskSheet()' }
       ]
     });
   }
 
   if (hasRenderedTasks) {
-    html += `<button class="task-primary-add" onclick="openTaskSheet()">＋ ${lang==='en'?'Add task':'Pridať úlohu'}</button>`;
+    html += `<button class="task-primary-add" onclick="openTaskSheet()">＋ ${localizedPhrase('Pridať úlohu', 'Add task')}</button>`;
     html += renderTaskProductivityCard();
   }
 
@@ -289,7 +289,7 @@ function renderTasks() {
 }
 
 function renderTaskProductivityCard() {
-  const labels = ['Po','Ut','St','Št','Pi','So','Ne'];
+  const labels = lang === 'fr' ? ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'] : ['Po','Ut','St','Št','Pi','So','Ne'];
   const start = new Date();
   start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
   const counts = labels.map((_, index) => {
@@ -301,9 +301,9 @@ function renderTaskProductivityCard() {
   const max = Math.max(1, ...counts);
   const total = counts.reduce((sum, count) => sum + count, 0);
   return `<section class="task-productivity">
-    <h2>Tvoja produktivita</h2>
+    <h2>${t('Tvoja produktivita', 'Your productivity')}</h2>
     <div class="task-productivity-grid">
-      <div><strong>${total}</strong><small>dokončené úlohy tento týždeň</small></div>
+      <div><strong>${total}</strong><small>${t('dokončené úlohy tento týždeň', 'tasks completed this week')}</small></div>
       <div class="task-bars">${counts.map((count, index) => `<span><b style="height:${Math.max(12, Math.round((count / max) * 64))}px"></b><em>${labels[index]}</em></span>`).join('')}</div>
     </div>
   </section>`;
@@ -320,58 +320,60 @@ function getTaskHeroCopy(data) {
   const totalOpenEn = data.openTasks + ' open total';
   const doneSk = data.doneTasks + ' hotové';
   const doneEn = data.doneTasks + ' done';
+  const totalOpenFr = data.openTasks + ' à faire au total';
+  const doneFr = data.doneTasks + ' terminé(s)';
   if (data.filter === 'tomorrow') {
     return {
-      title: data.tomorrowCount ? (t('Zajtra treba vybaviť', 'Tomorrow needs attention')) : (lang === 'en' ? 'Tomorrow is clear' : 'Zajtra je čisto'),
-      sub: lang === 'en' ? `${data.tomorrowCount} tomorrow · ${totalOpenEn}` : `${data.tomorrowCount} na zajtra · ${totalOpenSk}`
+      title: data.tomorrowCount ? (t('Zajtra treba vybaviť', 'Tomorrow needs attention')) : (localizedPhrase('Zajtra je čisto', 'Tomorrow is clear')),
+      sub: lang === 'fr' ? `${data.tomorrowCount} demain · ${totalOpenFr}` : lang === 'en' ? `${data.tomorrowCount} tomorrow · ${totalOpenEn}` : `${data.tomorrowCount} na zajtra · ${totalOpenSk}`
     };
   }
   if (data.filter === 'week') {
     return {
-      title: data.weekCount ? (t('Zvyšok týždňa', 'Rest of the week')) : (lang === 'en' ? 'Week looks calm' : 'Týždeň je pokojný'),
-      sub: lang === 'en' ? `${data.weekCount} later this week · ${totalOpenEn}` : `${data.weekCount} vo zvyšku týždňa · ${totalOpenSk}`
+      title: data.weekCount ? (t('Zvyšok týždňa', 'Rest of the week')) : (localizedPhrase('Týždeň je pokojný', 'Week looks calm')),
+      sub: lang === 'fr' ? `${data.weekCount} plus tard cette semaine · ${totalOpenFr}` : lang === 'en' ? `${data.weekCount} later this week · ${totalOpenEn}` : `${data.weekCount} vo zvyšku týždňa · ${totalOpenSk}`
     };
   }
   if (data.filter === 'all') {
     return {
-      title: data.openTasks ? (t('Všetky otvorené úlohy', 'All open tasks')) : (lang === 'en' ? 'Everything is clear' : 'Všetko je čisté'),
-      sub: lang === 'en' ? `${totalOpenEn} · ${doneEn}` : `${totalOpenSk} · ${doneSk}`
+      title: data.openTasks ? (t('Všetky otvorené úlohy', 'All open tasks')) : (localizedPhrase('Všetko je čisté', 'Everything is clear')),
+      sub: lang === 'fr' ? `${totalOpenFr} · ${doneFr}` : lang === 'en' ? `${totalOpenEn} · ${doneEn}` : `${totalOpenSk} · ${doneSk}`
     };
   }
   if (data.filter === 'done') {
     return {
-      title: data.completedCount ? (t('Hotové úlohy', 'Completed tasks')) : (lang === 'en' ? 'Nothing completed yet' : 'Zatiaľ nič hotové'),
-      sub: lang === 'en' ? `${data.completedCount} completed · ${totalOpenEn}` : `${data.completedCount} dokončené · ${totalOpenSk}`
+      title: data.completedCount ? (t('Hotové úlohy', 'Completed tasks')) : (localizedPhrase('Zatiaľ nič hotové', 'Nothing completed yet')),
+      sub: lang === 'fr' ? `${data.completedCount} terminé(s) · ${totalOpenFr}` : lang === 'en' ? `${data.completedCount} completed · ${totalOpenEn}` : `${data.completedCount} dokončené · ${totalOpenSk}`
     };
   }
   return {
-    title: data.todayCount ? (t('Dnes treba vybaviť', 'Today needs attention')) : (lang === 'en' ? 'Free day' : 'Dnes voľno'),
-    sub: lang === 'en' ? `${data.todayCount} today · ${totalOpenEn}` : `${data.todayCount} na dnes · ${totalOpenSk}`
+    title: data.todayCount ? (t('Dnes treba vybaviť', 'Today needs attention')) : (localizedPhrase('Dnes voľno', 'Free day')),
+    sub: lang === 'fr' ? `${data.todayCount} aujourd’hui · ${totalOpenFr}` : lang === 'en' ? `${data.todayCount} today · ${totalOpenEn}` : `${data.todayCount} na dnes · ${totalOpenSk}`
   };
 }
 
-function renderTaskCard(t) {
-  const ci = taskCatInfo(t.category);
-  const done = t.completed;
-  const prioLabel = t.priority === 'high' ? '🔴' : t.priority === 'medium' ? '🟡' : '🟢';
-  const dateLabel = formatTaskDate(t.date);
-  const deadline = [dateLabel, t.time].filter(Boolean).join(' · ');
-  return `<div class="task-card${done?' done':''} prio-${t.priority}">
+function renderTaskCard(task) {
+  const ci = taskCatInfo(task.category);
+  const done = task.completed;
+  const prioLabel = task.priority === 'high' ? '🔴' : task.priority === 'medium' ? '🟡' : '🟢';
+  const dateLabel = formatTaskDate(task.date);
+  const deadline = [dateLabel, task.time].filter(Boolean).join(' · ');
+  return `<div class="task-card${done?' done':''} prio-${task.priority}">
     <div class="task-card-body">
       <button type="button" class="tc-check${done ? ' done' : ''}" aria-pressed="${!!done}"
-        aria-label="${escAttr((t('Hotovo: ', 'Completed: ')) + t.title)}" onclick="toggleTask('${t.id}')">
+        aria-label="${escAttr((t('Hotovo: ', 'Completed: ')) + task.title)}" onclick="toggleTask('${task.id}')">
         <span class="list-check-mark" aria-hidden="true">${done ? '✓' : ''}</span>
       </button>
-      <div class="tc-info" onclick="openTaskSheet('${t.id}')">
-        <div class="tc-title">${esc(t.title)}</div>
+      <div class="tc-info" onclick="openTaskSheet('${task.id}')">
+        <div class="tc-title">${esc(task.title)}</div>
         <div class="tc-meta">
           <span class="tc-time">${esc(deadline)}</span>
-          ${t.note ? `<span>📝 ${esc(t.note)}</span>` : ''}
-          ${t.repeat !== 'none' ? `<span>🔄 ${t.repeat === 'daily' ? (t('denne', 'daily')) : (lang==='en'?'weekly':'týždenne')}</span>` : ''}
+          ${task.note ? `<span>📝 ${esc(task.note)}</span>` : ''}
+          ${task.repeat !== 'none' ? `<span>🔄 ${task.repeat === 'daily' ? (t('denne', 'daily')) : (localizedPhrase('týždenne', 'weekly'))}</span>` : ''}
         </div>
       </div>
       <div class="tc-actions">
-        ${t.priority === 'high' ? '<span class="tc-flag">⚑</span>' : ''}
+        ${task.priority === 'high' ? '<span class="tc-flag">⚑</span>' : ''}
       </div>
     </div>
   </div>`;
@@ -379,11 +381,11 @@ function renderTaskCard(t) {
 
 function taskCatLabel(catId) {
   const map = {
-    cooking: lang==='en'?'Cooking':'Varenie',
-    shopping: lang==='en'?'Shopping':'Nákup',
-    household: lang==='en'?'Household':'Domácnosť',
-    kid: lang==='en'?'Kids':'Dieťa',
-    custom: lang==='en'?'Custom':'Vlastné'
+    cooking: localizedPhrase('Varenie', 'Cooking'),
+    shopping: localizedPhrase('Nákup', 'Shopping'),
+    household: localizedPhrase('Domácnosť', 'Household'),
+    kid: localizedPhrase('Dieťa', 'Kids'),
+    custom: localizedPhrase('Vlastné', 'Custom')
   };
   return map[catId] || '—';
 }
@@ -402,7 +404,7 @@ function toggleTask(id) {
 }
 
 function deleteTask(id) {
-  showConfirmModal(t('Vymazať túto úlohu?', 'Delete this task?'), '🗑️', lang==='en'?'Delete':'Vymazať', function() {
+  showConfirmModal(t('Vymazať túto úlohu?', 'Delete this task?'), '🗑️', localizedPhrase('Vymazať', 'Delete'), function() {
     const deletedTask = tasks.find(t => t.id === id);
     const deletedIndex = tasks.findIndex(t => t.id === id);
     tasks = tasks.filter(t => t.id !== id);
@@ -424,8 +426,8 @@ function deleteTask(id) {
 function openTaskSheet(editId) {
   const sheet = document.getElementById('task-sheet');
   document.getElementById('task-sheet-title').textContent = editId
-    ? (lang==='en'?'Edit task':'Upraviť úlohu')
-    : (lang==='en'?'Add task':'Pridať úlohu');
+    ? (localizedPhrase('Upraviť úlohu', 'Edit task'))
+    : (localizedPhrase('Pridať úlohu', 'Add task'));
   document.getElementById('task-save-btn').textContent = t('Uložiť', 'Save');
 
   document.getElementById('task-entry-status').textContent = '';

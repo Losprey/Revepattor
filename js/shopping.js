@@ -192,7 +192,7 @@ function renderShoppingList() {
       title: t('Nákupný zoznam je prázdny', 'Shopping list is empty'),
       desc: t('Pridaj položku ručne alebo vyber recept a pridaj jeho suroviny.', 'Add an item manually or choose a recipe to add its ingredients.'),
       actions: [
-        { label: '➕ ' + (lang === 'en' ? 'Add item' : 'Pridať položku'), cls: 'btn-primary', onClick: 'openAddItemSheet()' },
+        { label: '➕ ' + (localizedPhrase('Pridať položku', 'Add item')), cls: 'btn-primary', onClick: 'openAddItemSheet()' },
         { label: '📖 ' + t('Vybrať recept', 'Choose a recipe'), cls: 'btn-secondary', onClick: 'switchTab(&quot;home&quot;)' }
       ]
     });
@@ -296,10 +296,10 @@ function renderShopItem(it) {
       </div>
     </div>
     <div class="si-actions">
-      <button class="si-btn" onclick="event.stopPropagation();openAddItemSheet('${it.id}')" title="${lang==='en'?'Edit':'Upraviť'}" aria-label="${t('Upraviť položku', 'Edit item')}">✏️</button>
-      <button class="si-btn danger" onclick="event.stopPropagation();deleteShopItem('${it.id}')" title="${lang==='en'?'Delete':'Vymazať'}" aria-label="${t('Vymazať položku', 'Delete item')}">🗑</button>
+      <button class="si-btn" onclick="event.stopPropagation();openAddItemSheet('${it.id}')" title="${localizedPhrase('Upraviť', 'Edit')}" aria-label="${t('Upraviť položku', 'Edit item')}">✏️</button>
+      <button class="si-btn danger" onclick="event.stopPropagation();deleteShopItem('${it.id}')" title="${localizedPhrase('Vymazať', 'Delete')}" aria-label="${t('Vymazať položku', 'Delete item')}">🗑</button>
     </div>
-    <div class="si-swipe-delete" onclick="event.stopPropagation();deleteShopItem('${it.id}')">🗑 ${lang==='en'?'Delete':'Vymazať'}</div>
+    <div class="si-swipe-delete" onclick="event.stopPropagation();deleteShopItem('${it.id}')">🗑 ${localizedPhrase('Vymazať', 'Delete')}</div>
   </div>`;
 }
 
@@ -436,7 +436,7 @@ function clearCheckedShopItems() {
 }
 
 function clearAllShopItems() {
-  showConfirmModal(t('Vymazať celý nákupný zoznam?', 'Clear entire shopping list?'), '🗑️', lang==='en'?'Clear all':'Všetko vymazať', function() {
+  showConfirmModal(t('Vymazať celý nákupný zoznam?', 'Clear entire shopping list?'), '🗑️', localizedPhrase('Všetko vymazať', 'Clear all'), function() {
     shopItems = [];
     saveShopItems();
     renderShoppingList();
@@ -488,7 +488,7 @@ function openAddItemSheet(editId) {
     editIdEl.value = editId;
     renderCategoryChips(it.category);
   } else {
-    title.textContent = lang === 'en' ? 'Add item' : 'Pridať položku';
+    title.textContent = localizedPhrase('Pridať položku', 'Add item');
     nameEl.value = '';
     amountEl.value = '';
     unitEl.value = '';
@@ -507,7 +507,7 @@ function openAddItemSheet(editId) {
 function renderCategoryChips(selected) {
   const chips = document.getElementById('shop-cat-chips');
   chips.innerHTML = SHOP_CATEGORIES.map(c =>
-    `<button class="cat-chip${c.id === selected ? ' active' : ''}" data-cat="${c.id}" onclick="selectCatChip(this)">${c.icon} ${lang==='en'?c.nameEn:c.nameSk}</button>`
+    `<button class="cat-chip${c.id === selected ? ' active' : ''}" data-cat="${c.id}" onclick="selectCatChip(this)">${c.icon} ${shopCatLabel(c.id)}</button>`
   ).join('');
 }
 
@@ -580,7 +580,7 @@ function saveShopItem(addAnother = false) {
 }
 
 function deleteShopItem(id) {
-  showConfirmModal(t('Vymazať túto položku?', 'Delete this item?'), '🗑️', lang==='en'?'Delete':'Vymazať', function() {
+  showConfirmModal(t('Vymazať túto položku?', 'Delete this item?'), '🗑️', localizedPhrase('Vymazať', 'Delete'), function() {
     const deletedItem = shopItems.find(i => i.id === id);
     const deletedIndex = shopItems.findIndex(i => i.id === id);
     shopItems = shopItems.filter(i => i.id !== id);

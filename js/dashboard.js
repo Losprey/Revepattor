@@ -259,7 +259,7 @@ function renderMobileMealRow(meal, ctx) {
   const resolved = resolveMealEntry(ctx.dayPlan[meal.id]);
   const recipe = resolved?.recipe;
   const title = recipe ? (lang === 'fr' ? frenchRecipeField(recipe, 'name') : lang === 'en' ? recipe.nameEn || recipe.name : recipe.name) : resolved?.title;
-  const label = lang === 'en' ? mealLabel(meal.id) : dashboardMealLabel(meal.id);
+  const label = lang === 'sk' ? dashboardMealLabel(meal.id) : mealLabel(meal.id);
   const image = recipe && getRecipeImageSource(recipe);
   const edit = `pickRecipe('${ctx.todayName}','${meal.id}','${ctx.weekKey}')`;
   return `<button type="button" class="today-meal" onclick="${edit}">
@@ -376,7 +376,7 @@ function renderDashboardCockpit(data) {
         <h1 class="dash-message" id="dash-message">${t('Dnes v kuchyni', 'Today in the kitchen')}</h1>
         <div class="dash-message-sub" id="dash-message-sub">${esc(data.message)}</div>
       </div>
-      <button class="dash-plan-btn" onclick="switchTab('planner')">${lang === 'en' ? 'Plan' : 'Plánovať'} ›</button>
+      <button class="dash-plan-btn" onclick="switchTab('planner')">${localizedPhrase('Plánovať', 'Plan')} ›</button>
     </div>
     <div class="dash-progress-strip">
       <div class="dash-ring" style="--pct:${data.mealPct}">
@@ -432,7 +432,7 @@ function renderTodayFocusPanel(stats) {
   return `<div class="today-focus-card dash-card">
     <div class="today-focus-head">
       <div>
-        <div class="today-focus-kicker">${lang === 'en' ? 'Today' : 'Dnes'}</div>
+        <div class="today-focus-kicker">${localizedPhrase('Dnes', 'Today')}</div>
         <div class="today-focus-title">${t('Prehľad dňa', 'Your day at a glance')}</div>
       </div>
     </div>
@@ -523,7 +523,7 @@ function renderDailySummary() {
     <div class="summary-widget">
       <span class="widget-icon">${avgDifficulty <= 1.5 ? '🟢' : avgDifficulty <= 2.5 ? '🟡' : '🔴'}</span>
       <span class="widget-value">${avgDifficulty || '—'}</span>
-      <span class="widget-label">${lang === 'en' ? 'Difficulty' : 'Náročnosť'}</span>
+      <span class="widget-label">${localizedPhrase('Náročnosť', 'Difficulty')}</span>
     </div>
   `;
 }
@@ -632,7 +632,7 @@ function renderTaskWidget() {
 
   // Quick add
   html += `<div class="tw-add-quick">
-    <input id="tw-quick-input" placeholder="${lang==='en'?'Quick add...':'Rýchlo pridať...'}" aria-label="${t('Rýchlo pridať úlohu', 'Quick add task')}" onkeydown="if(event.key==='Enter')quickAddTask()">
+    <input id="tw-quick-input" placeholder="${localizedPhrase('Rýchlo pridať...', 'Quick add...')}" aria-label="${t('Rýchlo pridať úlohu', 'Quick add task')}" onkeydown="if(event.key==='Enter')quickAddTask()">
     <button onclick="quickAddTask()" aria-label="${escAttr(t('Pridať úlohu', 'Add task'))}" title="${escAttr(t('Pridať úlohu', 'Add task'))}">+</button>
   </div></div>`;
 

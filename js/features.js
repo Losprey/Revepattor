@@ -16,11 +16,11 @@ let notifFiredToday = {};
 try { notifFiredToday = JSON.parse(localStorage.getItem('notifFired') || '{}'); } catch(e) { notifFiredToday = {}; }
 
 function showSyncToast(key) {
-  var labels = { mealPlan: (lang==='en'?'Meal plan':'Jed\u00e1lni\u010dek'), mealPlanKids: (lang==='en'?'Kids plan':'Detsk\u00fd pl\u00e1n'), shoppingItems: (lang==='en'?'Shopping list':'N\u00e1kupn\u00fd zoznam'), tasks: (lang==='en'?'Tasks':'\u00dalohy'), planType: (lang==='en'?'Plan type':'Typ pl\u00e1nu'), recipes: (lang==='en'?'Recipes':'Recepty') };
+  var labels = { mealPlan: (localizedPhrase('Jed\u00e1lni\u010dek', 'Meal plan')), mealPlanKids: (localizedPhrase('Detsk\u00fd pl\u00e1n', 'Kids plan')), shoppingItems: (localizedPhrase('N\u00e1kupn\u00fd zoznam', 'Shopping list')), tasks: (lang==='en'?'Tasks':'\u00dalohy'), planType: (localizedPhrase('Typ pl\u00e1nu', 'Plan type')), recipes: (lang==='en'?'Recipes':'Recepty') };
   var name = labels[key] || key;
   var d = document.createElement('div');
   d.style.cssText = 'position:fixed;bottom:80px;left:10px;background:var(--primary);color:#fff;padding:6px 14px;border-radius:10px;font-size:.7rem;font-weight:600;z-index:9999;animation:fadeInUp .3s ease;';
-  d.textContent = '\u2b07\ufe0f ' + name + ' ' + (lang==='en'?'synced':'synchronizovan\u00e9');
+  d.textContent = '\u2b07\ufe0f ' + name + ' ' + (localizedPhrase('synchronizovan\u00e9', 'synced'));
   document.body.appendChild(d);
   setTimeout(function() { d.style.opacity = '0'; d.style.transition = 'opacity .5s'; setTimeout(function() { d.remove(); }, 500); }, 2000);
 }

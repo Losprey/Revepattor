@@ -193,8 +193,11 @@ mealPlan = migrateFlatMealPlan(mealPlan);
 mealPlanKids = migrateFlatMealPlan(mealPlanKids);
 
 // ======================== LANGUAGE ========================
+function localizedPhrase(sk, en) {
+  return lang === 'fr' ? frenchPhrases.get(en) || en : lang === 'en' ? en : sk;
+}
 function t(key, enFallback) {
-  if (enFallback !== undefined) return lang === 'fr' ? frenchPhrases.get(enFallback) || enFallback : lang === 'en' ? enFallback : key;
+  if (enFallback !== undefined) return localizedPhrase(key, enFallback);
   return (LANG[lang] && LANG[lang][key]) || LANG.sk[key] || key;
 }
 
