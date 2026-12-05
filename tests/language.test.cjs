@@ -44,7 +44,7 @@ test('startup registers the service worker without relying on removed features',
   assert.ok(version);
   assert.doesNotThrow(() => vm.runInContext(version+'\n'+boot,ctx));
   await Promise.resolve();
-  assert.deepEqual(calls, ['sw.js?v=1.0.55']);
+  assert.deepEqual(calls, ['sw.js?v=' + vm.runInContext('APP_VERSION', ctx)]);
 });
 
 test('push configuration lives with push code, not in removed AI code', () => {

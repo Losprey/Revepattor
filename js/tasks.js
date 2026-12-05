@@ -101,8 +101,8 @@ function formatTaskDate(dateStr) {
   const diff = Math.floor((d - today) / (1000*60*60*24));
   if (diff === 0) return localizedPhrase('Dnes', 'Today');
   if (diff === 1) return localizedPhrase('Zajtra', 'Tomorrow');
-  if (diff > 0 && diff < 7) return d.toLocaleDateString(lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK', { weekday: 'long' });
-  return d.toLocaleDateString(lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK', { day: 'numeric', month: 'short' });
+  if (diff > 0 && diff < 7) return d.toLocaleDateString(lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK', { weekday: 'long' });
+  return d.toLocaleDateString(lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK', { day: 'numeric', month: 'short' });
 }
 
 // ===== DASHBOARD WIDGET =====
@@ -140,7 +140,7 @@ function renderTaskWidget() {
       </div>`;
     }).join('')}</div>`;
     if (todayTasks.length > maxShow) {
-      html += `<div class="tw-more" onclick="switchTab('tasks')"><span data-lang="tasksShowAll">Zobraziť všetky</span> →</div>`;
+      html += `<div class="tw-more" onclick="switchTab('tasks')"><span data-lang="tasksShowAll">${t('tasksShowAll')}</span> →</div>`;
     }
   }
 
@@ -289,7 +289,7 @@ function renderTasks() {
 }
 
 function renderTaskProductivityCard() {
-  const labels = lang === 'fr' ? ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'] : ['Po','Ut','St','Št','Pi','So','Ne'];
+  const labels = lang === 'cs' ? ['Po','Út','St','Čt','Pá','So','Ne'] : lang === 'fr' ? ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'] : ['Po','Ut','St','Št','Pi','So','Ne'];
   const start = new Date();
   start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
   const counts = labels.map((_, index) => {
@@ -321,34 +321,36 @@ function getTaskHeroCopy(data) {
   const doneSk = data.doneTasks + ' hotové';
   const doneEn = data.doneTasks + ' done';
   const totalOpenFr = data.openTasks + ' à faire au total';
+  const totalOpenCs = 'Otevřené celkem: ' + data.openTasks;
+  const doneCs = 'Hotovo: ' + data.doneTasks;
   const doneFr = data.doneTasks + ' terminé(s)';
   if (data.filter === 'tomorrow') {
     return {
       title: data.tomorrowCount ? (t('Zajtra treba vybaviť', 'Tomorrow needs attention')) : (localizedPhrase('Zajtra je čisto', 'Tomorrow is clear')),
-      sub: lang === 'fr' ? `${data.tomorrowCount} demain · ${totalOpenFr}` : lang === 'en' ? `${data.tomorrowCount} tomorrow · ${totalOpenEn}` : `${data.tomorrowCount} na zajtra · ${totalOpenSk}`
+      sub: lang === 'cs' ? `Na zítra: ${data.tomorrowCount} · ${totalOpenCs}` : lang === 'fr' ? `${data.tomorrowCount} demain · ${totalOpenFr}` : lang === 'en' ? `${data.tomorrowCount} tomorrow · ${totalOpenEn}` : `${data.tomorrowCount} na zajtra · ${totalOpenSk}`
     };
   }
   if (data.filter === 'week') {
     return {
       title: data.weekCount ? (t('Zvyšok týždňa', 'Rest of the week')) : (localizedPhrase('Týždeň je pokojný', 'Week looks calm')),
-      sub: lang === 'fr' ? `${data.weekCount} plus tard cette semaine · ${totalOpenFr}` : lang === 'en' ? `${data.weekCount} later this week · ${totalOpenEn}` : `${data.weekCount} vo zvyšku týždňa · ${totalOpenSk}`
+      sub: lang === 'cs' ? `Do konce týdne: ${data.weekCount} · ${totalOpenCs}` : lang === 'fr' ? `${data.weekCount} plus tard cette semaine · ${totalOpenFr}` : lang === 'en' ? `${data.weekCount} later this week · ${totalOpenEn}` : `${data.weekCount} vo zvyšku týždňa · ${totalOpenSk}`
     };
   }
   if (data.filter === 'all') {
     return {
       title: data.openTasks ? (t('Všetky otvorené úlohy', 'All open tasks')) : (localizedPhrase('Všetko je čisté', 'Everything is clear')),
-      sub: lang === 'fr' ? `${totalOpenFr} · ${doneFr}` : lang === 'en' ? `${totalOpenEn} · ${doneEn}` : `${totalOpenSk} · ${doneSk}`
+      sub: lang === 'cs' ? `${totalOpenCs} · ${doneCs}` : lang === 'fr' ? `${totalOpenFr} · ${doneFr}` : lang === 'en' ? `${totalOpenEn} · ${doneEn}` : `${totalOpenSk} · ${doneSk}`
     };
   }
   if (data.filter === 'done') {
     return {
       title: data.completedCount ? (t('Hotové úlohy', 'Completed tasks')) : (localizedPhrase('Zatiaľ nič hotové', 'Nothing completed yet')),
-      sub: lang === 'fr' ? `${data.completedCount} terminé(s) · ${totalOpenFr}` : lang === 'en' ? `${data.completedCount} completed · ${totalOpenEn}` : `${data.completedCount} dokončené · ${totalOpenSk}`
+      sub: lang === 'cs' ? `Dokončeno: ${data.completedCount} · ${totalOpenCs}` : lang === 'fr' ? `${data.completedCount} terminé(s) · ${totalOpenFr}` : lang === 'en' ? `${data.completedCount} completed · ${totalOpenEn}` : `${data.completedCount} dokončené · ${totalOpenSk}`
     };
   }
   return {
     title: data.todayCount ? (t('Dnes treba vybaviť', 'Today needs attention')) : (localizedPhrase('Dnes voľno', 'Free day')),
-    sub: lang === 'fr' ? `${data.todayCount} aujourd’hui · ${totalOpenFr}` : lang === 'en' ? `${data.todayCount} today · ${totalOpenEn}` : `${data.todayCount} na dnes · ${totalOpenSk}`
+    sub: lang === 'cs' ? `Na dnes: ${data.todayCount} · ${totalOpenCs}` : lang === 'fr' ? `${data.todayCount} aujourd’hui · ${totalOpenFr}` : lang === 'en' ? `${data.todayCount} today · ${totalOpenEn}` : `${data.todayCount} na dnes · ${totalOpenSk}`
   };
 }
 

@@ -282,6 +282,12 @@
     var diff = Date.now() - ts;
     var mins = Math.floor(diff / 60000);
     if (mins < 1) return t('práve teraz','just now');
+    if (lang === 'cs') {
+      const format = new Intl.RelativeTimeFormat('cs');
+      if (mins < 60) return format.format(-mins, 'minute');
+      if (mins < 1440) return format.format(-Math.floor(mins / 60), 'hour');
+      return format.format(-Math.floor(mins / 1440), 'day');
+    }
     if (mins < 60) return mins + ' ' + (mins === 1 ? t('minútou','min ago') : t('minútami','mins ago'));
     var hours = Math.floor(mins / 60);
     if (hours < 24) return hours + ' ' + (hours === 1 ? t('hodinou','hour ago') : t('hodinami','hours ago'));

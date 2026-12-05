@@ -2,7 +2,7 @@
 // ==========================================
 
 // Web build version, independent of optional features.
-const APP_VERSION = '1.0.55';
+const APP_VERSION = '1.0.56';
 
 // ======================== AUTH + DATA NAMESPACE ========================
 let authUser = null;      // Firebase user object
@@ -96,17 +96,17 @@ function initFirebaseAuth() {
 }
 
 function signInWithGoogle() {
-  if (!firebaseReady || !firebase.auth) { showToast('Firebase Auth nie je dostupná.','error'); return; }
+  if (!firebaseReady || !firebase.auth) { showToast(lang === 'cs' ? 'Přihlášení teď není dostupné.' : 'Firebase Auth nie je dostupná.','error'); return; }
   const provider = new firebase.auth.GoogleAuthProvider();
   const doSignIn = () => firebase.auth().signInWithPopup(provider).catch(err => {
     if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
       firebase.auth().signInWithRedirect(provider);
     } else if (err.code === 'auth/network-request-failed') {
-      showToast('❌ Sieťová chyba — skontroluj pripojenie a skús znova.','error',4000);
+      showToast(lang === 'cs' ? '❌ Chyba sítě. Zkontroluj připojení a zkus to znovu.' : '❌ Sieťová chyba — skontroluj pripojenie a skús znova.','error',4000);
     } else if (err.code === 'auth/user-disabled') {
-      showToast('❌ Účet bol zablokovaný. Kontaktuj podporu.','error',5000);
+      showToast(lang === 'cs' ? '❌ Účet je zablokovaný. Kontaktuj podporu.' : '❌ Účet bol zablokovaný. Kontaktuj podporu.','error',5000);
     } else {
-      showToast('❌ Prihlásenie zlyhalo: ' + (err.message || err.code),'error',4000);
+      showToast(lang === 'cs' ? '❌ Přihlášení se nezdařilo. Zkus to znovu.' : '❌ Prihlásenie zlyhalo: ' + (err.message || err.code),'error',4000);
       console.error('Google Sign-In error:', err);
     }
   });
@@ -317,7 +317,7 @@ function showFamilyMembers() {
       var m = members[id];
       var name = m.name || id.slice(0,8);
       var online = m.online ? '🟢' : '⚪';
-      var seen = m.lastSeen ? new Date(m.lastSeen).toLocaleString() : '?';
+      var seen = m.lastSeen ? new Date(m.lastSeen).toLocaleString(lang === 'cs' ? 'cs-CZ' : undefined) : '?';
       return online + ' ' + name + '\n  ' + (m.online ? t('Online','Online') : t('Naposledy: ','Last seen: ') + seen);
     }).join('\n\n');
     showToast(t('Členovia rodiny','Family members'),'info');console.log(t('Členovia:','Members:'),list);
@@ -453,10 +453,10 @@ function firebaseHardTest() {
     var info = { appName: app.name, databaseURL: app.options.databaseURL, projectId: app.options.projectId, familyCode: familyCode||null, deviceId: getDeviceId(), timestamp: Date.now() };
     var testRef = db.ref('hardTest/' + Date.now());
     testRef.set(info, function(error) {
-      if (error) { showToast('WRITE ERROR: ' + error.message,'error',6000); }
+      if (error) { showToast(lang === 'cs' ? 'Data se nepodařilo uložit.' : 'WRITE ERROR: ' + error.message,'error',6000); }
       else { showToast('WRITE OK - check Firebase console','success',4000); }
     });
-  } catch(e) { showToast('EXCEPTION: ' + e.message,'error'); }
+  } catch(e) { showToast(lang === 'cs' ? 'Synchronizace se nezdařila.' : 'EXCEPTION: ' + e.message,'error'); }
 }
 
 function debugFirebase() {
@@ -526,7 +526,7 @@ function testFirebaseSync() {
         showToast('✅ Úspešný test!','success',3000);
       });
     });
-  } catch(e) { showToast('Chyba: '+e.message,'error'); }
+  } catch(e) { showToast(lang === 'cs' ? 'Data se nepodařilo načíst.' : 'Chyba: '+e.message,'error'); }
 }
 
 function familyWriteStatus() {
@@ -754,9 +754,9 @@ function showConfirmModal(msg, icon, okLabel, callback) {
   if (!modal) { if (callback) callback(); return; }
   document.getElementById('confirm-text').textContent = msg || (localizedPhrase('Naozaj chcete pokračovať?', 'Are you sure?'));
   document.getElementById('confirm-icon').textContent = icon || '⚠️';
-  document.getElementById('confirm-ok-btn').textContent = okLabel || (lang==='en'?'Yes, delete':'Áno, vymazať');
+  document.getElementById('confirm-ok-btn').textContent = okLabel || t('uiYesDelete');
   document.getElementById('confirm-ok-btn').style.background = okLabel === '💾 Uložiť' || okLabel === '✅ OK' ? 'var(--primary)' : 'var(--danger)';
-  document.getElementById('confirm-cancel-btn').textContent = lang==='en'?'Cancel':'Zrušiť';
+  document.getElementById('confirm-cancel-btn').textContent = t('uiCancel');
   _confirmCallback = callback;
   modal.style.display = 'flex';
   setTimeout(function() { modal.classList.add('active'); }, 10);

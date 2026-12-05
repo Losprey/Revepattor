@@ -89,7 +89,7 @@ function recipeCountBadge() {
 }
 function formatDashboardDate(date) {
   try {
-    return date.toLocaleDateString(lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-US' : 'sk-SK', {
+    return date.toLocaleDateString(lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-US' : 'sk-SK', {
       weekday: 'long',
       day: 'numeric',
       month: 'long'
@@ -102,7 +102,7 @@ function formatDashboardDate(date) {
 function renderDashboardFamilyAvatars() {
   const members = getRealFamilyMembers();
   const visibleMembers = members.length ? members.slice(0, 3) : [{ name: 'Profil', initial: '👤', photo: '' }];
-  return `<div class="mn-family-avatars">${visibleMembers.map(member => `<span title="${escAttr(member.name)}">${member.photo ? `<img src="${escAttr(member.photo)}" alt="">` : esc(member.initial)}</span>`).join('')}<button onclick="toggleQuickAddSheet()" aria-label="Pridať">+</button></div>`;
+  return `<div class="mn-family-avatars">${visibleMembers.map(member => `<span title="${escAttr(member.name)}">${member.photo ? `<img src="${escAttr(member.photo)}" alt="">` : esc(member.initial)}</span>`).join('')}<button onclick="toggleQuickAddSheet()" aria-label="${escAttr(t('Pridať', 'Add'))}">+</button></div>`;
 }
 
 function getRealFamilyMembers() {
@@ -162,11 +162,11 @@ function getDashboardDinnerEntry() {
 function renderFamilyOverviewCards(stats) {
   const streak = calcPlanningStreak();
   return `<section class="mn-hub-section">
-    <div class="mn-mini-label">DNES RÝCHLO</div>
+    <div class="mn-mini-label">${lang === 'cs' ? 'Dnes v kostce' : 'DNES RÝCHLO'}</div>
     <div class="mn-overview-grid">
-    <button class="shop" onclick="switchTab('shopping')"><span>🛒</span><strong>Nákup</strong><em>${stats.uncheckedShop}</em><small>položky</small></button>
-    <button class="tasks" onclick="switchTab('tasks')"><span>✓</span><strong>Úlohy</strong><em>${stats.todayTasks}</em><small>čakajú</small></button>
-    <button class="meals" onclick="switchTab('planner')"><span>📊</span><strong>Šnúra</strong><em>${streak > 0 ? streak : '—'}</em><small>${streak > 0 ? 'dní' : 'začni dnes'}</small></button>
+    <button class="shop" onclick="switchTab('shopping')"><span>🛒</span><strong>${lang === 'cs' ? 'Nákup' : 'Nákup'}</strong><em>${stats.uncheckedShop}</em><small>${lang === 'cs' ? 'položek' : 'položky'}</small></button>
+    <button class="tasks" onclick="switchTab('tasks')"><span>✓</span><strong>${lang === 'cs' ? 'Úkoly' : 'Úlohy'}</strong><em>${stats.todayTasks}</em><small>${lang === 'cs' ? 'čeká' : 'čakajú'}</small></button>
+    <button class="meals" onclick="switchTab('planner')"><span>📊</span><strong>${lang === 'cs' ? 'Série' : 'Šnúra'}</strong><em>${streak > 0 ? streak : '—'}</em><small>${streak > 0 ? 'dní' : lang === 'cs' ? 'začni dnes' : 'začni dnes'}</small></button>
     </div>
   </section>`;
 }
@@ -174,7 +174,7 @@ function renderFamilyOverviewCards(stats) {
 function renderFamilyActivityCard() {
   const activity = getRealFamilyActivity();
   return `<section class="mn-activity-card mn-card">
-    <div class="mn-section-head compact"><h2>AKTIVITA RODINY</h2><button onclick="openMorePageFromAnywhere('family')">Rodina</button></div>
+    <div class="mn-section-head compact"><h2>${lang === 'cs' ? 'AKTIVITA RODINY' : 'AKTIVITA RODINY'}</h2><button onclick="openMorePageFromAnywhere('family')">${lang === 'cs' ? 'Rodina' : 'Rodina'}</button></div>
     ${activity.length ? `<div class="mn-activity-feed">${activity.slice(0, 4).map(item => `<div><span>${esc(item.icon || '•')}</span><strong>${esc(item.title || '')}</strong>${item.time ? `<small>${esc(item.time)}</small>` : ''}</div>`).join('')}</div>` : `<div class="mn-empty-inline"><span>👨‍👩‍👧‍👦</span><strong>Zatiaľ žiadna aktivita rodiny.</strong><small>Pozvi členov rodiny a začnite plánovať spoločne.</small><button class="btn btn-primary" onclick="openMorePageFromAnywhere('family')" style="margin-top:.5rem;font-size:.75rem;padding:.3rem .7rem;">➕ Pozvať rodinu</button></div>`}
   </section>`;
 }
@@ -202,17 +202,17 @@ function renderMobileHeroCard(stats) {
         <strong>${stats.todayMeals}</strong>
       </div>
       <div class="mn-hero-copy">
-        <span>Dnešný plán</span>
+        <span>${lang === 'cs' ? 'Dnešní plán' : 'Dnešný plán'}</span>
         <h2>${stats.todayMeals} / ${stats.totalMeals} jedál naplánovaných</h2>
         <p>${openMeals ? openMeals + ' jedál ešte chýba' : 'Jedlá sú pripravené'}</p>
       </div>
     </div>
     <div class="mn-hero-stats">
-      <button onclick="switchTab('shopping')"><span>🛒</span><strong class="mn-count-up" data-target="${stats.uncheckedShop}">0</strong><small>Nákup</small></button>
-      <button onclick="switchTab('tasks')"><span>✅</span><strong class="mn-count-up" data-target="${stats.todayTasks}">0</strong><small>Úlohy</small></button>
-      <button onclick="switchTab('planner')"><span>🔥</span><strong class="mn-count-up" data-target="${stats.streak}">0</strong><small>Streak</small></button>
+      <button onclick="switchTab('shopping')"><span>🛒</span><strong class="mn-count-up" data-target="${stats.uncheckedShop}">0</strong><small>${lang === 'cs' ? 'Nákup' : 'Nákup'}</small></button>
+      <button onclick="switchTab('tasks')"><span>✅</span><strong class="mn-count-up" data-target="${stats.todayTasks}">0</strong><small>${lang === 'cs' ? 'Úkoly' : 'Úlohy'}</small></button>
+      <button onclick="switchTab('planner')"><span>🔥</span><strong class="mn-count-up" data-target="${stats.streak}">0</strong><small>${lang === 'cs' ? 'Série' : 'Streak'}</small></button>
     </div>
-    <button class="mn-primary-cta" onclick="switchTab('planner')">Naplánovať deň</button>
+    <button class="mn-primary-cta" onclick="switchTab('planner')">${lang === 'cs' ? 'Naplánovat den' : 'Naplánovať deň'}</button>
   </section>`;
 }
 
@@ -258,7 +258,7 @@ function renderMobileMealsCard() {
 function renderMobileMealRow(meal, ctx) {
   const resolved = resolveMealEntry(ctx.dayPlan[meal.id]);
   const recipe = resolved?.recipe;
-  const title = recipe ? (lang === 'fr' ? frenchRecipeField(recipe, 'name') : lang === 'en' ? recipe.nameEn || recipe.name : recipe.name) : resolved?.title;
+  const title = recipe ? (['fr', 'cs'].includes(lang) ? localizedRecipeField(recipe, 'name') : lang === 'en' ? recipe.nameEn || recipe.name : recipe.name) : resolved?.title;
   const label = lang === 'sk' ? dashboardMealLabel(meal.id) : mealLabel(meal.id);
   const image = recipe && getRecipeImageSource(recipe);
   const edit = `pickRecipe('${ctx.todayName}','${meal.id}','${ctx.weekKey}')`;
@@ -295,7 +295,7 @@ function pickDashboardDinnerRecipe(pool = dashboardDinnerPool()) {
 function renderMobileDinnerRecommendation() {
   const pool = dashboardDinnerPool();
   const recipe = pickDashboardDinnerRecipe(pool);
-  const title = recipe && (lang === 'fr' ? frenchRecipeField(recipe, 'name') : lang === 'en' ? recipe.nameEn || recipe.name : recipe.name);
+  const title = recipe && (['fr', 'cs'].includes(lang) ? localizedRecipeField(recipe, 'name') : lang === 'en' ? recipe.nameEn || recipe.name : recipe.name);
   const image = recipe && getRecipeImageSource(recipe);
   return `<section class="today-card today-dinner">
     <div class="today-card-heading"><h2>${t('Tip na večeru','Dinner idea')}</h2>
@@ -340,12 +340,12 @@ function renderMobileTaskPreview() {
   const todayTasks = getTodayTasks().slice(0, 3);
   if (!todayTasks.length) {
     return `<section class="mn-preview-card mn-card">
-      <div class="mn-section-head"><h2>Dnešné úlohy</h2><button onclick="switchTab('tasks')">Zobraziť všetky</button></div>
-      <div class="mn-empty-inline"><span>✅</span><strong>Dnes nemáš žiadne úlohy</strong><small>Nové úlohy sa zobrazia hneď po pridaní.</small></div>
+      <div class="mn-section-head"><h2>${lang === 'cs' ? 'Dnešní úkoly' : 'Dnešné úlohy'}</h2><button onclick="switchTab('tasks')">${lang === 'cs' ? 'Zobrazit vše' : 'Zobraziť všetky'}</button></div>
+      <div class="mn-empty-inline"><span>✅</span><strong>${lang === 'cs' ? 'Dnes nemáš žádné úkoly' : 'Dnes nemáš žiadne úlohy'}</strong><small>${lang === 'cs' ? 'Nové úkoly se zobrazí hned po přidání.' : 'Nové úlohy sa zobrazia hneď po pridaní.'}</small></div>
     </section>`;
   }
   return `<section class="mn-preview-card mn-card">
-    <div class="mn-section-head"><h2>Dnešné úlohy</h2><button onclick="switchTab('tasks')">Zobraziť všetky</button></div>
+    <div class="mn-section-head"><h2>${lang === 'cs' ? 'Dnešní úkoly' : 'Dnešné úlohy'}</h2><button onclick="switchTab('tasks')">${lang === 'cs' ? 'Zobrazit vše' : 'Zobraziť všetky'}</button></div>
     <div class="mn-task-preview">
       ${todayTasks.map(task => `<button class="${task.completed ? 'done' : ''}" onclick="toggleTask('${task.id}');renderDashboard();"><span>${task.completed ? '☑' : '☐'}</span><strong>${esc(task.title)}</strong></button>`).join('')}
     </div>
@@ -357,8 +357,8 @@ function renderMobileShoppingPreview(uncheckedShop) {
     ? '1 položka čaká'
     : uncheckedShop + ' položiek čaká';
   return `<section class="mn-shopping-card mn-card">
-    <div><span>🛒</span><strong>${esc(label)}</strong><small>Nákupný zoznam</small></div>
-    <button onclick="switchTab('shopping')">Otvoriť nákup</button>
+    <div><span>🛒</span><strong>${esc(label)}</strong><small>${lang === 'cs' ? 'Nákupní seznam' : 'Nákupný zoznam'}</small></div>
+    <button onclick="switchTab('shopping')">${lang === 'cs' ? 'Otevřít nákupní seznam' : 'Otvoriť nákup'}</button>
   </section>`;
 }
 
@@ -421,14 +421,14 @@ function getTodayKcal() {
 function renderTodayFocusPanel(stats) {
   const remainingMeals = Math.max(0, MEALS.length - stats.todayMeals);
   const taskLabel = stats.todayTasks
-    ? (lang === 'en' ? stats.todayTasks + ' tasks left' : stats.todayTasks + ' úloh zostáva')
-    : (lang === 'en' ? 'No tasks today' : 'Dnes bez úloh');
+    ? (lang === 'cs' ? 'Úkoly k dokončení: ' + stats.todayTasks : lang === 'en' ? stats.todayTasks + ' tasks left' : stats.todayTasks + ' úloh zostáva')
+    : (lang === 'cs' ? 'Dnes bez úkolů' : lang === 'en' ? 'No tasks today' : 'Dnes bez úloh');
   const mealLabel = remainingMeals
-    ? (lang === 'en' ? remainingMeals + ' meals open' : remainingMeals + ' jedál chýba')
-    : (lang === 'en' ? 'Meals planned' : 'Jedlá naplánované');
+    ? (lang === 'cs' ? 'Jídla k naplánování: ' + remainingMeals : lang === 'en' ? remainingMeals + ' meals open' : remainingMeals + ' jedál chýba')
+    : (lang === 'cs' ? 'Jídla jsou naplánovaná' : lang === 'en' ? 'Meals planned' : 'Jedlá naplánované');
   const shopLabel = stats.uncheckedShop
-    ? (lang === 'en' ? stats.uncheckedShop + ' shopping items' : stats.uncheckedShop + ' položiek v nákupe')
-    : (lang === 'en' ? 'Shopping clear' : 'Nákup čistý');
+    ? (lang === 'cs' ? 'Zbývá nakoupit: ' + stats.uncheckedShop : lang === 'en' ? stats.uncheckedShop + ' shopping items' : stats.uncheckedShop + ' položiek v nákupe')
+    : (lang === 'cs' ? 'Nákup je hotový' : lang === 'en' ? 'Shopping clear' : 'Nákup čistý');
   return `<div class="today-focus-card dash-card">
     <div class="today-focus-head">
       <div>
@@ -457,7 +457,7 @@ function renderMealTimeline() {
       if (typeof entry === 'number') r = recipes.find(rec => rec.id === entry);
       else if (entry.type === 'recipe') r = recipes.find(rec => rec.id === entry.id);
       if (r) {
-        const rName = lang === 'fr' ? frenchRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
+        const rName = ['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
         name = esc(rName); img = getRecipeImageSource(r); kcal = r.nutrition ? '🔥' + (r.nutrition.kcal||'') : ''; time = '⏱' + r.time;
       } else if (entry.type === 'custom') {
         name = esc(entry.text || '—');
@@ -569,7 +569,7 @@ function renderSuggestions() {
   const all = [...suggs, ...extra].slice(0, 6);
 
   return all.map(r => {
-    const name = lang === 'fr' ? frenchRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
+    const name = ['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
     const tags = [...(r.tags||[]), ...(r.tagsEn||[])];
     let icon = '🍽️';
     if (isCold && tags.some(t => ['polievka','soup'].includes(t))) icon = '🍲';
@@ -626,7 +626,7 @@ function renderTaskWidget() {
       </div>`;
     }).join('')}</div>`;
     if (todayTasks.length > maxShow) {
-      html += `<div class="tw-more" onclick="switchTab('tasks')"><span data-lang="tasksShowAll">Zobraziť všetky</span> →</div>`;
+      html += `<div class="tw-more" onclick="switchTab('tasks')"><span data-lang="tasksShowAll">${lang === 'cs' ? 'Zobrazit vše' : 'Zobraziť všetky'}</span> →</div>`;
     }
   }
 

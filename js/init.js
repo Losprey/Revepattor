@@ -126,6 +126,7 @@ if ('serviceWorker' in navigator) {
   // First install claims this page too. Reload only when replacing an existing worker.
   let hadServiceWorkerController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    syncPushDisplayLocale();
     if (!hadServiceWorkerController) {
       hadServiceWorkerController = true;
       return;

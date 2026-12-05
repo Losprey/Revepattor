@@ -326,6 +326,6 @@ function autoFillNutrition() {
   // Portion info
   const info = document.getElementById('nutrition-portion-info');
   if (info) {
-    info.textContent = t(`Na 1 porciu z ${result.portions} (celý recept: ${result.total.kcal} kcal)`, `Per serving (out of ${result.portions}; whole recipe: ${result.total.kcal} kcal)`);
+    info.textContent = lang === 'cs' ? `Na jednu porci · počet porcí: ${result.portions} · celý recept: ${result.total.kcal} kcal` : t(`Na 1 porciu z ${result.portions} (celý recept: ${result.total.kcal} kcal)`, `Per serving (out of ${result.portions}; whole recipe: ${result.total.kcal} kcal)`);
   }
 }

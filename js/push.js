@@ -78,3 +78,11 @@ let lang = localStorage.getItem('lang') || 'en';
 let ageFilter = '';
 let voiceSearch = null, voiceSearchListening = false;
 
+
+
+function syncPushDisplayLocale() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.ready.then(reg => {
+    reg.active?.postMessage({type:'SAVE_DISPLAY_LOCALE', code:lang});
+  }).catch(() => {});
+}

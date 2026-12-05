@@ -3,12 +3,12 @@
 
 // ======================== NOTIFICATIONS ========================
 const NOTIF_MESSAGES = {
-  breakfastReminder: { sk: ['Raňajky 🌅', 'Čas na raňajky! Čo si dáš dobré?'], en: ['Breakfast time 🌅', 'Time for breakfast! What\'s cooking?'] },
-  todayCookingReminder: { sk: ['Čo uvariť dnes? 🍳', 'Pozri si návrhy na dnešné jedlá.'], en: ['What to cook today? 🍳', 'Check your meal suggestions.'] },
-  shoppingReminder: { sk: ['Nákup 🛒', 'Nezabudni, že máš nákupný zoznam.'], en: ['Shopping 🛒', 'Don\'t forget your shopping list.'] },
-  hydrationReminder: { sk: ['Pitný režim 💧', 'Nezabudni piť vodu!'], en: ['Stay hydrated 💧', 'Remember to drink water!'] },
-  childMealReminder: { sk: ['Jedlo pre dieťa 👶', 'Je čas pripraviť jedlo pre malého.'], en: ['Kid\'s meal 👶', 'Time to prep a meal for the little one.'] },
-  eveningPlanningReminder: { sk: ['Zajtrajší plán 🌙', 'Naplánuj si jedlá na zajtra.'], en: ['Plan tomorrow 🌙', 'Take a minute to plan tomorrow\'s meals.'] },
+  breakfastReminder: { sk: ['Raňajky 🌅', 'Čas na raňajky! Čo si dáš dobré?'], en: ['Breakfast time 🌅', 'Time for breakfast! What\'s cooking?'], cs: ["Snídaně 🌅", "Je čas na snídani. Na co máš chuť?"] },
+  todayCookingReminder: { sk: ['Čo uvariť dnes? 🍳', 'Pozri si návrhy na dnešné jedlá.'], en: ['What to cook today? 🍳', 'Check your meal suggestions.'], cs: ["Co dnes uvařit? 🍳", "Podívej se na tipy na dnešní jídla."] },
+  shoppingReminder: { sk: ['Nákup 🛒', 'Nezabudni, že máš nákupný zoznam.'], en: ['Shopping 🛒', 'Don\'t forget your shopping list.'], cs: ["Nákup 🛒", "Nezapomeň na nákupní seznam."] },
+  hydrationReminder: { sk: ['Pitný režim 💧', 'Nezabudni piť vodu!'], en: ['Stay hydrated 💧', 'Remember to drink water!'], cs: ["Pitný režim 💧", "Nezapomeň se napít vody."] },
+  childMealReminder: { sk: ['Jedlo pre dieťa 👶', 'Je čas pripraviť jedlo pre malého.'], en: ['Kid\'s meal 👶', 'Time to prep a meal for the little one.'], cs: ["Jídlo pro dítě 👶", "Je čas připravit jídlo pro dítě."] },
+  eveningPlanningReminder: { sk: ['Zajtrajší plán 🌙', 'Naplánuj si jedlá na zajtra.'], en: ['Plan tomorrow 🌙', 'Take a minute to plan tomorrow\'s meals.'], cs: ["Zítřejší plán 🌙", "Naplánuj si jídla na zítra."] },
 };
 
 let notifInterval = null;
@@ -16,7 +16,7 @@ let notifFiredToday = {};
 try { notifFiredToday = JSON.parse(localStorage.getItem('notifFired') || '{}'); } catch(e) { notifFiredToday = {}; }
 
 function showSyncToast(key) {
-  var labels = { mealPlan: (localizedPhrase('Jed\u00e1lni\u010dek', 'Meal plan')), mealPlanKids: (localizedPhrase('Detsk\u00fd pl\u00e1n', 'Kids plan')), shoppingItems: (localizedPhrase('N\u00e1kupn\u00fd zoznam', 'Shopping list')), tasks: (lang==='en'?'Tasks':'\u00dalohy'), planType: (localizedPhrase('Typ pl\u00e1nu', 'Plan type')), recipes: (lang==='en'?'Recipes':'Recepty') };
+  var labels = { mealPlan: (localizedPhrase('Jed\u00e1lni\u010dek', 'Meal plan')), mealPlanKids: (localizedPhrase('Detsk\u00fd pl\u00e1n', 'Kids plan')), shoppingItems: (localizedPhrase('N\u00e1kupn\u00fd zoznam', 'Shopping list')), tasks: (lang==='cs'?t('navTasks'):lang==='en'?'Tasks':'\u00dalohy'), planType: (localizedPhrase('Typ pl\u00e1nu', 'Plan type')), recipes: (lang==='cs'?t('navRecipes'):lang==='en'?'Recipes':'Recepty') };
   var name = labels[key] || key;
   var d = document.createElement('div');
   d.style.cssText = 'position:fixed;bottom:80px;left:10px;background:var(--primary);color:#fff;padding:6px 14px;border-radius:10px;font-size:.7rem;font-weight:600;z-index:9999;animation:fadeInUp .3s ease;';
@@ -66,7 +66,7 @@ function pushNotifSetup() {
       showToast(t('❌ Notifikácie zamietnuté','❌ Notifications denied'),'error');
     }
   }).catch(function(e) {
-    showToast(t('❌ Chyba: ','❌ Error: ')+e.message,'error');
+    showToast(lang === 'cs' ? 'Oznámení se nepodařilo povolit.' : t('❌ Chyba: ','❌ Error: ')+e.message,'error');
   });
 }
 
@@ -107,7 +107,7 @@ function checkAndFireNotifications() {
     if (target !== hhmm) continue;
     // Fire!
     const msg = NOTIF_MESSAGES[m.key];
-    const l = appSettings.lang === 'en' ? 'en' : 'sk';
+    const l = Object.hasOwn(msg, appSettings.lang) ? appSettings.lang : 'sk';
     try {
       new Notification(msg[l][0], { body: msg[l][1], icon: '/icon-192.png', badge: '/icon-192.png' });
     } catch(e) { /* ignore */ }
@@ -178,35 +178,34 @@ const WEATHER_CODES = {
 
 function getWeatherIcon(code) {
   const w = WEATHER_CODES[code] || { icon: '🌡️', labelSk: '?', labelEn: '?' };
-  const l = appSettings.lang === 'en' ? 'en' : 'sk';
-  return { icon: w.icon, label: l === 'en' ? w.labelEn : w.labelSk };
+  return { icon: w.icon, label: lang === 'cs' ? (code === 0 ? 'Jasno' : code === 1 ? 'Polojasno' : t(w.labelSk, w.labelEn)) : lang === 'en' ? w.labelEn : w.labelSk };
 }
 
 async function updateWeatherWidget() {
   const widgetEl = document.getElementById('weather-widget');
   if (!widgetEl) return;
   const w = await fetchWeatherData();
-  const locLabel = appSettings.weather.location || (appSettings.lang === 'en' ? 'Unknown' : 'Neznáme');
+  const locLabel = appSettings.weather.location || (lang === 'cs' ? 'Neznámá poloha' : appSettings.lang === 'en' ? 'Unknown' : 'Neznáme');
   if (w) {
     const wi = getWeatherIcon(w.weathercode);
     widgetEl.innerHTML = `<div class="weather-orb">${wi.icon}</div>
       <div class="weather-copy">
-        <span class="weather-label">${appSettings.lang==='en'?'Weather':'Počasie'}</span>
+        <span class="weather-label">${lang==='cs'?'Počasí':appSettings.lang==='en'?'Weather':'Počasie'}</span>
         <strong>${esc(locLabel)}</strong>
         <span class="weather-temp-main">${w.temperature}°C</span>
         <span class="weather-temp">${wi.label}</span>
       </div>
-      <span class="weather-cta" onclick="event.stopPropagation();openMorePageFromAnywhere('home-settings')">${appSettings.lang==='en'?'Edit':'Upraviť'} ›</span>`;
+      <span class="weather-cta" onclick="event.stopPropagation();openMorePageFromAnywhere('home-settings')">${lang==='cs'?'Upravit':appSettings.lang==='en'?'Edit':'Upraviť'} ›</span>`;
     widgetEl.classList.remove('weather-fallback');
   } else {
     widgetEl.innerHTML = `<div class="weather-orb">🌡️</div>
       <div class="weather-copy">
-        <span class="weather-label">${appSettings.lang==='en'?'Weather':'Počasie'}</span>
+        <span class="weather-label">${lang==='cs'?'Počasí':appSettings.lang==='en'?'Weather':'Počasie'}</span>
         <strong>${esc(locLabel)}</strong>
         <span class="weather-temp-main">—°C</span>
-        <span class="weather-temp">${appSettings.lang==='en'?'Set city for forecast':'Nastav mesto pre predpoveď'}</span>
+        <span class="weather-temp">${lang==='cs'?'Nastav město pro předpověď':appSettings.lang==='en'?'Set city for forecast':'Nastav mesto pre predpoveď'}</span>
       </div>
-      <span class="weather-cta" onclick="event.stopPropagation();openMorePageFromAnywhere('home-settings')">${appSettings.lang==='en'?'Set':'Nastaviť'} ›</span>`;
+      <span class="weather-cta" onclick="event.stopPropagation();openMorePageFromAnywhere('home-settings')">${lang==='cs'?'Nastavit':appSettings.lang==='en'?'Set':'Nastaviť'} ›</span>`;
     widgetEl.classList.add('weather-fallback');
   }
 }

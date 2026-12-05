@@ -44,16 +44,16 @@ test('French registers every keyed English interface label', () => {
 test('French catalog fields preserve personal edits and imported recipe content', () => {
   const data = source('data.js');
   const recipe = recipes.find(entry => entry.id === 77);
-  const box = vm.createContext({recipe, translation: french[77]});
-  vm.runInContext(data.slice(data.indexOf('let frenchCatalog;'), data.indexOf('async function loadDefaultRecipes')) +
-    '; frenchCatalog = new Map([[77, { original: recipe, translation }]])', box);
-  assert.equal(box.frenchRecipeField(recipe, 'name'), french[77].name);
-  assert.equal(box.frenchRecipeField({...recipe, name:'Moja nátierka'}, 'name'), 'Moja nátierka');
-  assert.equal(box.frenchRecipeField({...recipe, nameEn:'My own spread'}, 'name'), 'My own spread');
-  assert.equal(box.frenchRecipeField({...recipe, source:'https://example.org'}, 'name'), recipe.name);
+  const box = vm.createContext({recipe, translation: french[77], lang: 'fr'});
+  vm.runInContext(data.slice(data.indexOf('const recipeCatalogs'), data.indexOf('async function loadDefaultRecipes')) +
+    '; recipeCatalogs.set("fr", new Map([[77, { original: recipe, translation }]]))', box);
+  assert.equal(box.localizedRecipeField(recipe, 'name'), french[77].name);
+  assert.equal(box.localizedRecipeField({...recipe, name:'Moja nátierka'}, 'name'), 'Moja nátierka');
+  assert.equal(box.localizedRecipeField({...recipe, nameEn:'My own spread'}, 'name'), 'My own spread');
+  assert.equal(box.localizedRecipeField({...recipe, source:'https://example.org'}, 'name'), recipe.name);
   const ingredients = [...recipe.ingredients];
   ingredients[1] = 'my milk';
-  assert.deepEqual(Array.from(box.frenchRecipeField({...recipe, ingredients}, 'ingredients')),
+  assert.deepEqual(Array.from(box.localizedRecipeField({...recipe, ingredients}, 'ingredients')),
     [french[77].ingredients[0], 'my milk', french[77].ingredients[2]]);
 });
 

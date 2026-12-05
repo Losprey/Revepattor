@@ -1,3 +1,23 @@
+// Store recipient language locally; family events can come from older app versions.
+const localePrefsCache = 'mealnest-local-preferences';
+const localePrefsUrl = new URL('.mealnest-locale', self.registration.scope).href;
+const familyPushLocale = {
+  cs: { board: '📌 Nová karta', tasks: '✅ Nový úkol' }
+};
+
+async function localizedPushTitle(data) {
+  const title = data.title || 'Mealnest';
+  if (!['board', 'tasks'].includes(data.tab)) return title;
+  try {
+    const cache = await caches.open(localePrefsCache);
+    const stored = await cache.match(localePrefsUrl);
+    const code = stored && await stored.text();
+    return familyPushLocale[code]?.[data.tab] || title;
+  } catch {
+    return title;
+  }
+}
+
 // ======================== PUSH NOTIFICATIONS ========================
 self.addEventListener('push', function(e) {
   if (!e.data) return;
@@ -14,7 +34,7 @@ self.addEventListener('push', function(e) {
     renotify: true,
     requireInteraction: true
   };
-  e.waitUntil(self.registration.showNotification(opts.title, opts));
+  e.waitUntil(localizedPushTitle(data).then(title => self.registration.showNotification(title, opts)));
 });
 
 self.addEventListener('notificationclick', function(e) {
@@ -37,6 +57,12 @@ self.addEventListener('notificationclick', function(e) {
 
 // Handle message from client to switch tab / activate update
 self.addEventListener('message', function(e) {
+  if (e.data?.type === 'SAVE_DISPLAY_LOCALE' && ['en', 'sk', 'fr', 'cs'].includes(e.data.code)) {
+    e.waitUntil(caches.open(localePrefsCache).then(cache =>
+      cache.put(localePrefsUrl, new Response(e.data.code))));
+    return;
+  }
+
   if (e.data === 'skipWaiting' || (e.data && e.data.type === 'SKIP_WAITING')) {
     self.skipWaiting();
     return;
@@ -51,14 +77,16 @@ self.addEventListener('message', function(e) {
   }
 });
 
-var CACHE = 'mealnest-v101';
+var CACHE = 'mealnest-v102';
 const appShell = new URL('index.html', self.registration.scope).href;
 const PRECACHE = [
   appShell,
-  'dist/app.min.js?v=37',
+  'dist/app.min.js?v=38',
   'dist/styles.min.css?v=25',
   'recipes-default.json',
   'locales/fr/recipes.json',
+  'locales/cs/recipes.json',
+  'privacy-policy-cs.html',
   'images/recipes/93.jpg',
   'images/recipes/95.jpg',
   'images/recipes/13.jpg',
@@ -88,7 +116,7 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).catch(async () => {
       const cache = await caches.open(CACHE);
-      return await cache.match(appShell) || Response.error();
+      return await cache.match(request, {ignoreSearch:true}) || await cache.match(appShell) || Response.error();
     }));
     return;
   }

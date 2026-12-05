@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zásady ochrany osobních údajů | Mealnest</title>
+  <style>
+    body{font-family:system-ui,sans-serif;padding:2rem;max-width:700px;margin:0 auto;color:#1e293b;line-height:1.6;}
+    h1{color:#dc2626;border-bottom:2px solid #fef3c7;padding-bottom:.5rem;}
+    h2{margin-top:2rem;}
+    footer{margin-top:3rem;padding-top:1rem;border-top:1px solid #e2e8f0;font-size:.85rem;color:#64748b;}
+  </style>
+</head>
+<body>
+  <h1>🍽️ Mealnest: Zásady ochrany osobních údajů</h1>
+  <p><em>Poslední aktualizace: 8. června 2026</em></p>
+
+  <h2>1. Úvod</h2>
+  <p>Mealnest (dále jen „aplikace“) respektuje vaše soukromí. Tento dokument vysvětluje, jaké údaje aplikace zpracovává a jak.</p>
+
+  <h2>2. Jaké údaje zpracováváme</h2>
+  <p><strong>Místně uložené údaje:</strong> Aplikace ukládá všechny vaše recepty, jídelníčky, nákupní seznamy a úkoly výhradně ve vašem zařízení (localStorage). Tyto údaje se neodesílají na žádný server.</p>
+  <p><strong>Ověření totožnosti (volitelné):</strong> Pokud se přihlásíte přes Google, k ověření totožnosti používáme Firebase Authentication. Vaše e-mailová adresa a jméno se ukládají ve Firebase.</p>
+  <p><strong>Rodinné sdílení (volitelné):</strong> Pokud vytvoříte rodinu nebo se k nějaké připojíte, vaše jídelníčky a nákupní seznamy se synchronizují prostřednictvím Firebase Realtime Database. Údaje jsou přístupné pouze členům vaší rodiny na základě jedinečného rodinného kódu.</p>
+  <p><strong>Asistent s AI:</strong> Při používání funkcí umělé inteligence (generování jídelníčku, výživové hodnoty) se požadavky odesílají přes Cloudflare Workers do DeepSeek API. Neodesíláme žádné osobní údaje ani identifikátory.</p>
+
+  <h2>3. Služby třetích stran</h2>
+  <ul>
+    <li><strong>Firebase (Google)</strong>: ověřování totožnosti a synchronizace rodinných dat</li>
+    <li><strong>Cloudflare Workers</strong>: prostředník pro AI a nástroj pro načítání receptů</li>
+    <li><strong>DeepSeek API</strong>: zpracování požadavků pro AI</li>
+  </ul>
+
+  <h2>4. Soubory cookie</h2>
+  <p>Aplikace nepoužívá soubory cookie ke sledování. Firebase Authentication používá místní úložiště k zachování přihlášení.</p>
+
+  <h2>5. Třetí strany</h2>
+  <p>Aplikace vaše údaje neprodává, neposkytuje ani nesdílí s třetími stranami za účelem marketingu.</p>
+
+  <h2>6. Smazání údajů</h2>
+  <p>Všechny místní údaje můžete kdykoli smazat v nabídce Nastavení → Smazat všechna data. Rodinná data ve Firebase lze odstranit kontaktováním správce rodiny nebo smazáním účtu.</p>
+
+  <h2>7. Kontakt</h2>
+  <p>V případě dotazů se obraťte na správce aplikace.</p>
+
+  <footer>
+    <p>© 2026 Mealnest. Všechna práva vyhrazena.</p>
+    <p><a href="index.html">← Zpět do aplikace</a></p>
+  </footer>
+</body>
+</html>

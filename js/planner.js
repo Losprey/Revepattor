@@ -13,12 +13,12 @@ const MEALS = [
 ];
 
 function mealLabel(id) {
-  const map = { 'raňajky':{sk:'raňajky',en:'Breakfast',fr:'Petit déjeuner'}, 'desiata':{sk:'desiata',en:'Snack',fr:'Collation'}, 'obed':{sk:'obed',en:'Lunch',fr:'Déjeuner'}, 'olovrant':{sk:'olovrant',en:'Afternoon',fr:'Goûter'}, 'večera':{sk:'večera',en:'Dinner',fr:'Dîner'} };
+  const map = { 'raňajky':{sk:'raňajky',en:'Breakfast',fr:'Petit déjeuner',cs:'snídaně'}, 'desiata':{sk:'desiata',en:'Snack',fr:'Collation',cs:'dopolední svačina'}, 'obed':{sk:'obed',en:'Lunch',fr:'Déjeuner',cs:'oběd'}, 'olovrant':{sk:'olovrant',en:'Afternoon',fr:'Goûter',cs:'odpolední svačina'}, 'večera':{sk:'večera',en:'Dinner',fr:'Dîner',cs:'večeře'} };
   return map[id] ? map[id][lang] || map[id].sk : id;
 }
 
 function mealShortLabel(id) {
-  const map = { 'raňajky':{sk:'Raň',en:'Brk',fr:'Matin'}, 'desiata':{sk:'Des',en:'Snk',fr:'Coll.'}, 'obed':{sk:'Obed',en:'Lunch',fr:'Déjeuner'}, 'olovrant':{sk:'Olov',en:'Aft',fr:'Goûter'}, 'večera':{sk:'Več',en:'Din',fr:'Dîner'} };
+  const map = { 'raňajky':{sk:'Raň',en:'Brk',fr:'Matin',cs:'Sníd.'}, 'desiata':{sk:'Des',en:'Snk',fr:'Coll.',cs:'Sv.'}, 'obed':{sk:'Obed',en:'Lunch',fr:'Déjeuner',cs:'oběd'}, 'olovrant':{sk:'Olov',en:'Aft',fr:'Goûter',cs:'odpolední svačina'}, 'večera':{sk:'Več',en:'Din',fr:'Dîner',cs:'večeře'} };
   return map[id] ? map[id][lang] || map[id].sk : id;
 }
 
@@ -32,7 +32,7 @@ function catLabel(cat) {
 }
 
 function diffLabel(d) {
-  const map = {1:{sk:'Ľahké',en:'Easy',fr:'Facile'},2:{sk:'Stredné',en:'Medium',fr:'Moyen'},3:{sk:'Ťažké',en:'Hard',fr:'Difficile'}};
+  const map = {1:{sk:'Ľahké',en:'Easy',fr:'Facile',cs:'Snadné'},2:{sk:'Stredné',en:'Medium',fr:'Moyen',cs:'Střední'},3:{sk:'Ťažké',en:'Hard',fr:'Difficile',cs:'Náročné'}};
   return map[d] ? map[d][lang]||map[d].sk : '';
 }
 
@@ -49,10 +49,10 @@ function renderPlanner() {
   const start = plannerWeekStart(plannerWeekOffset);
   const end = new Date(start);
   end.setDate(start.getDate() + DAYS.length - 1);
-  const locale = lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK';
+  const locale = lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK';
   const dateFormat = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', ...(start.getFullYear() !== end.getFullYear() ? { year: 'numeric' } : {}) });
   const startLabel = start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()
-    ? String(start.getDate()) + (lang === 'sk' ? '.' : '')
+    ? String(start.getDate()) + (['sk', 'cs'].includes(lang) ? '.' : '')
     : dateFormat.format(start);
   const range = startLabel + ' – ' + dateFormat.format(end);
 
@@ -71,7 +71,7 @@ function renderPlanner() {
   });
 
   const today = localDateKey(new Date());
-  const dayNames = lang === 'fr' ? DAYS_FR : lang === 'en' ? DAYS_EN : DAYS_SK;
+  const dayNames = lang === 'cs' ? DAYS_CS : lang === 'fr' ? DAYS_FR : lang === 'en' ? DAYS_EN : DAYS_SK;
   let totalMeals = 0, totalKcal = 0, totalTime = 0;
   const rows = DAYS.map((day, index) => {
     const date = new Date(start);
@@ -121,7 +121,7 @@ function renderPlanner() {
 
 function renderPlannerDayView(info, weekKey, totalSlots) {
   if (!info) return '';
-  const dayTitle = (lang === 'fr' ? DAYS_FR : lang === 'en' ? DAYS_EN : DAYS_SK)[info.index] || '';
+  const dayTitle = (lang === 'cs' ? DAYS_CS : lang === 'fr' ? DAYS_FR : lang === 'en' ? DAYS_EN : DAYS_SK)[info.index] || '';
   const rows = MEALS.map(function(meal) {
     const entry = info.day[meal.id];
     const recipe = getSlotRecipe(entry);
@@ -131,7 +131,7 @@ function renderPlannerDayView(info, weekKey, totalSlots) {
       <span>${meal.icon}</span>
       <div>
         <strong>${esc(mealLabel(meal.id))}</strong>
-        <small>${entry ? esc(name) : (lang === 'en' ? 'No meal selected' : 'Jedlo zatiaľ nie je vybrané')}</small>
+        <small>${entry ? esc(name) : (lang === 'cs' ? 'Zatím není vybrané žádné jídlo' : lang === 'en' ? 'No meal selected' : 'Jedlo zatiaľ nie je vybrané')}</small>
         <em>${esc(status)}</em>
       </div>
       <button onclick="${recipe ? `viewRecipe(${recipe.id})` : `pickRecipe('${info.key}','${meal.id}','${weekKey}')`}">${entry ? (localizedPhrase('Upraviť', 'Edit')) : '+'}</button>
@@ -140,7 +140,7 @@ function renderPlannerDayView(info, weekKey, totalSlots) {
   return `<section class="planner-day-view">
     <div class="planner-day-view-head">
       <div><h2>${esc(dayTitle)}</h2><p>${info.date.getDate()}. ${info.date.getMonth()+1}. · ${info.filled}/${totalSlots} ${t('jedál', 'meals')}</p></div>
-      <button onclick="clearDay('${info.key}','${weekKey}')">Vymazať</button>
+      <button onclick="clearDay('${info.key}','${weekKey}')">${t('Vymazať', 'Delete')}</button>
     </div>
     <div class="planner-day-cards">${rows}</div>
   </section>`;
@@ -168,7 +168,7 @@ function goToWeek(offset) {
 function showDayDetail(dayKey) {
   var weekPlan = getWeekPlan(currentWeekKey());
   var d = weekPlan[dayKey] || {};
-  var dayNames = lang==='fr'?DAYS_FR:lang==='en'?DAYS_EN:DAYS_SK;
+  var dayNames = lang==='cs'?DAYS_CS:lang==='fr'?DAYS_FR:lang==='en'?DAYS_EN:DAYS_SK;
   var idx = DAYS.indexOf(dayKey);
   var date = plannerWeekStart(plannerWeekOffset); date.setDate(date.getDate()+idx);
   var name = dayNames[idx]+' '+date.getDate()+'.'+(date.getMonth()+1)+'.';
@@ -240,7 +240,7 @@ function getSlotName(entry) {
   if (entry.type === 'custom') return entry.text;
   const r = typeof entry === 'number' ? recipes.find(rr => rr.id === entry) : recipes.find(rr => rr.id === entry.id);
   if (!r) return '';
-  return lang === 'fr' ? frenchRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
+  return ['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
 }
 function selectCustomMeal(day, slot, text, weekKey) {
   const wk = weekKey || currentWeekKey();
@@ -398,7 +398,7 @@ function renderPickerRecipes() {
   else if (_pickerCat === '__favs__') filtered = filtered.filter(r => r.favorite);
   else if (_pickerCat) filtered = filtered.filter(r => r.category === _pickerCat);
   if (search) filtered = filtered.filter(r => {
-    const name = norm(r.name + ' ' + (r.nameEn||'') + (lang === 'fr' ? ' ' + frenchRecipeField(r, 'name') : ''));
+    const name = norm(r.name + ' ' + (r.nameEn||'') + (['fr', 'cs'].includes(lang) ? ' ' + localizedRecipeField(r, 'name') : ''));
     const tags = norm([...(r.tags||[]), ...(r.tagsEn||[])].join(' '));
     return name.includes(search) || tags.includes(search);
   });
@@ -409,11 +409,11 @@ function renderPickerRecipes() {
   }
 
   list.innerHTML = filtered.map(r => {
-    const name = lang === 'fr' ? frenchRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
+    const name = ['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
     const img = getRecipeImageSource(r);
     const kcal = r.nutrition && r.nutrition.kcal ? '🔥' + r.nutrition.kcal : '';
     const time = '⏱' + r.time + ' min';
-    const tags = (lang === 'fr' ? frenchRecipeField(r, 'tags') : lang === 'en' && r.tagsEn ? r.tagsEn : r.tags || []).slice(0, 2);
+    const tags = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'tags') : lang === 'en' && r.tagsEn ? r.tagsEn : r.tags || []).slice(0, 2);
     return `<div class="picker-card" onclick="selectRecipe('${_pickerDay}','${_pickerSlot}',${r.id},'${_pickerWk}');closePickerModal()">
       <div class="picker-card-img">${img ? `<img src="${escAttr(img)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px" loading="lazy" onerror="this.parentElement.textContent='🍽️'">` : '🍽️'}</div>
       <div class="picker-card-info">
@@ -485,7 +485,7 @@ function copyWeekPlan() {
   const lines = [];
   DAYS.forEach((d, i) => {
     const day = weekPlan[d] || {};
-    const dayName = lang === 'fr' ? DAYS_FR[i] : lang === 'en' ? DAYS_EN[i] : DAYS_SK[i];
+    const dayName = lang === 'cs' ? DAYS_CS : lang === 'fr' ? DAYS_FR[i] : lang === 'en' ? DAYS_EN[i] : DAYS_SK[i];
     const meals = MEALS.map(m => {
       const entry = day[m.id];
       return entry ? getSlotName(entry) : '';

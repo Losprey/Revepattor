@@ -128,7 +128,7 @@ function addRecipeIngredientsToShop(selected) {
   const ingredients = lang === 'en' && recipe.ingredientsEn ? recipe.ingredientsEn : recipe.ingredients;
   loadShopItems();
   let added = 0;
-  scaleIngredients(ingredients, basePortion, currentPortion, lang === 'fr' ? 'sk' : lang).forEach((line, index) => {
+  scaleIngredients(ingredients, basePortion, currentPortion, ['fr', 'cs'].includes(lang) ? 'sk' : lang).forEach((line, index) => {
     if (!selected.has(index)) return;
     // Keep the displayed quantity and unit together, including fractions, ranges and free text.
     const key = JSON.stringify([recipe.id, currentPortion, index, recipe.ingredients?.[index] || line]);
@@ -154,12 +154,12 @@ function toggleStoreMode() {
 
 let shoppingCatalog;
 function shoppingItemName(item) {
-  if (item.source !== 'recipe-detail' || !shoppingCatalog || !item.ingredientKey || item.customName) return item.name;
+  if (item.source !== 'recipe-detail' || !item.ingredientKey || item.customName) return item.name;
   let key;
   try { key = JSON.parse(item.ingredientKey); } catch { return item.name; }
   if (!Array.isArray(key)) return item.name;
   const [id, servings, index, original] = key;
-  const catalog = shoppingCatalog.get(id);
+  const catalog = (typeof recipeCatalogs !== 'undefined' && recipeCatalogs.get(lang)?.get(id)?.original) || shoppingCatalog?.get(id);
   const recipe = recipes.find(row => row.id === id);
   if (!catalog || !recipe || recipe.source || id !== item.recipeId || !Number.isInteger(index) ||
       !Number.isInteger(servings) || servings < 1) return item.name;
@@ -168,7 +168,7 @@ function shoppingItemName(item) {
   const factor = servings / recipeServingCount(recipe);
   const skLine = scaleAmount(sk, factor, 'sk'), enLine = scaleAmount(en, factor, 'en');
   if (item.name !== skLine && item.name !== enLine) return item.name;
-  if (lang === 'fr') return scaleAmount(frenchRecipeField(recipe, 'ingredients')[index], factor, 'fr');
+  if (['fr', 'cs'].includes(lang)) return scaleAmount(localizedRecipeField(recipe, 'ingredients')[index], factor, lang);
   return lang === 'en' ? enLine : skLine;
 }
 
@@ -427,7 +427,7 @@ function clearCheckedShopItems() {
     showToast(t('Žiadne zaškrtnuté položky.', 'No checked items.'),'info');
     return;
   }
-  showConfirmModal(lang === 'en' ? `Remove ${checked.length} checked items?` : `Odstrániť ${checked.length} zaškrtnutých položiek?`, '🗑️', t('Odstrániť', 'Remove'), function() {
+  showConfirmModal(lang === 'cs' ? `Odebrat zaškrtnuté položky (${checked.length})?` : lang === 'en' ? `Remove ${checked.length} checked items?` : `Odstrániť ${checked.length} zaškrtnutých položiek?`, '🗑️', t('Odstrániť', 'Remove'), function() {
     shopItems = shopItems.filter(i => !i.checked);
     saveShopItems();
     renderShoppingList();
@@ -451,7 +451,7 @@ function mergeDuplicateShopItems() {
   const changed = before - shopItems.length;
   saveShopItems();
   renderShoppingList();
-  if (changed) showToast(lang==='en'?'Merged '+changed+' items.':'Zlúčených '+changed+' položiek.','success');
+  if (changed) showToast(lang==='cs'?'Sloučeno: '+changed:lang==='en'?'Merged '+changed+' items.':'Zlúčených '+changed+' položiek.','success');
   else showToast(t('Žiadne duplicity.', 'No duplicates.'),'info');
 }
 
@@ -463,7 +463,7 @@ function copyShopList() {
     return `${shoppingItemName(i)}${amount ? ' ' + amount : ''}${i.note ? ' — ' + i.note : ''}`;
   }).join('\n');
   navigator.clipboard.writeText(text).catch(() => {});
-  showToast(lang==='en'?'Copied ' + unchecked.length + ' items.':'Skopírovaných ' + unchecked.length + ' položiek.','success');
+  showToast(lang==='cs'?'Zkopírováno: '+unchecked.length:lang==='en'?'Copied ' + unchecked.length + ' items.':'Skopírovaných ' + unchecked.length + ' položiek.','success');
 }
 
 function openAddItemSheet(editId) {
