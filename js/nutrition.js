@@ -326,6 +326,6 @@ function autoFillNutrition() {
   // Portion info
   const info = document.getElementById('nutrition-portion-info');
   if (info) {
-    info.textContent = lang === 'pl' ? `Na porcję · liczba porcji: ${result.portions} · cały przepis: ${result.total.kcal} kcal` : lang === 'cs' ? `Na jednu porci · počet porcí: ${result.portions} · celý recept: ${result.total.kcal} kcal` : t(`Na 1 porciu z ${result.portions} (celý recept: ${result.total.kcal} kcal)`, `Per serving (out of ${result.portions}; whole recipe: ${result.total.kcal} kcal)`);
+    info.textContent = lang === 'de' ? `Pro Portion · Portionen: ${result.portions} · ganzes Rezept: ${result.total.kcal} kcal` : lang === 'pl' ? `Na porcję · liczba porcji: ${result.portions} · cały przepis: ${result.total.kcal} kcal` : lang === 'cs' ? `Na jednu porci · počet porcí: ${result.portions} · celý recept: ${result.total.kcal} kcal` : t(`Na 1 porciu z ${result.portions} (celý recept: ${result.total.kcal} kcal)`, `Per serving (out of ${result.portions}; whole recipe: ${result.total.kcal} kcal)`);
   }
 }

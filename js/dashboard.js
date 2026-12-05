@@ -89,7 +89,7 @@ function recipeCountBadge() {
 }
 function formatDashboardDate(date) {
   try {
-    return date.toLocaleDateString(lang === 'pl' ? 'pl-PL' : lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-US' : 'sk-SK', {
+    return date.toLocaleDateString(lang === 'de' ? 'de-DE' : lang === 'pl' ? 'pl-PL' : lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-US' : 'sk-SK', {
       weekday: 'long',
       day: 'numeric',
       month: 'long'
@@ -162,11 +162,11 @@ function getDashboardDinnerEntry() {
 function renderFamilyOverviewCards(stats) {
   const streak = calcPlanningStreak();
   return `<section class="mn-hub-section">
-    <div class="mn-mini-label">${lang === 'pl' ? 'Dzień w skrócie' : lang === 'cs' ? 'Dnes v kostce' : 'DNES RÝCHLO'}</div>
+    <div class="mn-mini-label">${lang === 'de' ? 'Tag im Überblick' : lang === 'pl' ? 'Dzień w skrócie' : lang === 'cs' ? 'Dnes v kostce' : 'DNES RÝCHLO'}</div>
     <div class="mn-overview-grid">
-    <button class="shop" onclick="switchTab('shopping')"><span>🛒</span><strong>${lang === 'pl' ? 'Zakupy' : lang === 'cs' ? 'Nákup' : 'Nákup'}</strong><em>${stats.uncheckedShop}</em><small>${lang === 'pl' ? 'pozycji' : lang === 'cs' ? 'položek' : 'položky'}</small></button>
-    <button class="tasks" onclick="switchTab('tasks')"><span>✓</span><strong>${lang === 'pl' ? 'Zadania' : lang === 'cs' ? 'Úkoly' : 'Úlohy'}</strong><em>${stats.todayTasks}</em><small>${lang === 'pl' ? 'pozostało' : lang === 'cs' ? 'čeká' : 'čakajú'}</small></button>
-    <button class="meals" onclick="switchTab('planner')"><span>📊</span><strong>${lang === 'pl' ? 'Seria' : lang === 'cs' ? 'Série' : 'Šnúra'}</strong><em>${streak > 0 ? streak : '—'}</em><small>${streak > 0 ? (lang === 'pl' ? 'dni' : 'dní') : (lang === 'pl' ? 'zacznij dziś' : 'začni dnes')}</small></button>
+    <button class="shop" onclick="switchTab('shopping')"><span>🛒</span><strong>${lang === 'de' ? 'Einkauf' : lang === 'pl' ? 'Zakupy' : lang === 'cs' ? 'Nákup' : 'Nákup'}</strong><em>${stats.uncheckedShop}</em><small>${lang === 'de' ? 'Artikel' : lang === 'pl' ? 'pozycji' : lang === 'cs' ? 'položek' : 'položky'}</small></button>
+    <button class="tasks" onclick="switchTab('tasks')"><span>✓</span><strong>${lang === 'de' ? 'Aufgaben' : lang === 'pl' ? 'Zadania' : lang === 'cs' ? 'Úkoly' : 'Úlohy'}</strong><em>${stats.todayTasks}</em><small>${lang === 'de' ? 'übrig' : lang === 'pl' ? 'pozostało' : lang === 'cs' ? 'čeká' : 'čakajú'}</small></button>
+    <button class="meals" onclick="switchTab('planner')"><span>📊</span><strong>${lang === 'de' ? 'Serie' : lang === 'pl' ? 'Seria' : lang === 'cs' ? 'Série' : 'Šnúra'}</strong><em>${streak > 0 ? streak : '—'}</em><small>${streak > 0 ? (lang === 'de' ? 'Tage' : lang === 'pl' ? 'dni' : 'dní') : (lang === 'de' ? 'heute starten' : lang === 'pl' ? 'zacznij dziś' : 'začni dnes')}</small></button>
     </div>
   </section>`;
 }
@@ -174,7 +174,7 @@ function renderFamilyOverviewCards(stats) {
 function renderFamilyActivityCard() {
   const activity = getRealFamilyActivity();
   return `<section class="mn-activity-card mn-card">
-    <div class="mn-section-head compact"><h2>${lang === 'pl' ? 'AKTYWNOŚĆ RODZINY' : lang === 'cs' ? 'AKTIVITA RODINY' : 'AKTIVITA RODINY'}</h2><button onclick="openMorePageFromAnywhere('family')">${lang === 'pl' ? 'Rodzina' : lang === 'cs' ? 'Rodina' : 'Rodina'}</button></div>
+    <div class="mn-section-head compact"><h2>${lang === 'de' ? 'FAMILIENAKTIVITÄT' : lang === 'pl' ? 'AKTYWNOŚĆ RODZINY' : lang === 'cs' ? 'AKTIVITA RODINY' : 'AKTIVITA RODINY'}</h2><button onclick="openMorePageFromAnywhere('family')">${lang === 'de' ? 'Familie' : lang === 'pl' ? 'Rodzina' : lang === 'cs' ? 'Rodina' : 'Rodina'}</button></div>
     ${activity.length ? `<div class="mn-activity-feed">${activity.slice(0, 4).map(item => `<div><span>${esc(item.icon || '•')}</span><strong>${esc(item.title || '')}</strong>${item.time ? `<small>${esc(item.time)}</small>` : ''}</div>`).join('')}</div>` : `<div class="mn-empty-inline"><span>👨‍👩‍👧‍👦</span><strong>Zatiaľ žiadna aktivita rodiny.</strong><small>Pozvi členov rodiny a začnite plánovať spoločne.</small><button class="btn btn-primary" onclick="openMorePageFromAnywhere('family')" style="margin-top:.5rem;font-size:.75rem;padding:.3rem .7rem;">➕ Pozvať rodinu</button></div>`}
   </section>`;
 }
@@ -202,17 +202,17 @@ function renderMobileHeroCard(stats) {
         <strong>${stats.todayMeals}</strong>
       </div>
       <div class="mn-hero-copy">
-        <span>${lang === 'pl' ? 'Plan na dziś' : lang === 'cs' ? 'Dnešní plán' : 'Dnešný plán'}</span>
+        <span>${lang === 'de' ? 'Plan für heute' : lang === 'pl' ? 'Plan na dziś' : lang === 'cs' ? 'Dnešní plán' : 'Dnešný plán'}</span>
         <h2>${stats.todayMeals} / ${stats.totalMeals} jedál naplánovaných</h2>
         <p>${openMeals ? openMeals + ' jedál ešte chýba' : 'Jedlá sú pripravené'}</p>
       </div>
     </div>
     <div class="mn-hero-stats">
-      <button onclick="switchTab('shopping')"><span>🛒</span><strong class="mn-count-up" data-target="${stats.uncheckedShop}">0</strong><small>${lang === 'pl' ? 'Zakupy' : lang === 'cs' ? 'Nákup' : 'Nákup'}</small></button>
-      <button onclick="switchTab('tasks')"><span>✅</span><strong class="mn-count-up" data-target="${stats.todayTasks}">0</strong><small>${lang === 'pl' ? 'Zadania' : lang === 'cs' ? 'Úkoly' : 'Úlohy'}</small></button>
-      <button onclick="switchTab('planner')"><span>🔥</span><strong class="mn-count-up" data-target="${stats.streak}">0</strong><small>${lang === 'pl' ? 'Seria' : lang === 'cs' ? 'Série' : 'Streak'}</small></button>
+      <button onclick="switchTab('shopping')"><span>🛒</span><strong class="mn-count-up" data-target="${stats.uncheckedShop}">0</strong><small>${lang === 'de' ? 'Einkauf' : lang === 'pl' ? 'Zakupy' : lang === 'cs' ? 'Nákup' : 'Nákup'}</small></button>
+      <button onclick="switchTab('tasks')"><span>✅</span><strong class="mn-count-up" data-target="${stats.todayTasks}">0</strong><small>${lang === 'de' ? 'Aufgaben' : lang === 'pl' ? 'Zadania' : lang === 'cs' ? 'Úkoly' : 'Úlohy'}</small></button>
+      <button onclick="switchTab('planner')"><span>🔥</span><strong class="mn-count-up" data-target="${stats.streak}">0</strong><small>${lang === 'de' ? 'Serie' : lang === 'pl' ? 'Seria' : lang === 'cs' ? 'Série' : 'Streak'}</small></button>
     </div>
-    <button class="mn-primary-cta" onclick="switchTab('planner')">${lang === 'pl' ? 'Zaplanuj dzień' : lang === 'cs' ? 'Naplánovat den' : 'Naplánovať deň'}</button>
+    <button class="mn-primary-cta" onclick="switchTab('planner')">${lang === 'de' ? 'Tag planen' : lang === 'pl' ? 'Zaplanuj dzień' : lang === 'cs' ? 'Naplánovat den' : 'Naplánovať deň'}</button>
   </section>`;
 }
 
@@ -340,12 +340,12 @@ function renderMobileTaskPreview() {
   const todayTasks = getTodayTasks().slice(0, 3);
   if (!todayTasks.length) {
     return `<section class="mn-preview-card mn-card">
-      <div class="mn-section-head"><h2>${lang === 'pl' ? 'Dzisiejsze zadania' : lang === 'cs' ? 'Dnešní úkoly' : 'Dnešné úlohy'}</h2><button onclick="switchTab('tasks')">${lang === 'pl' ? 'Pokaż wszystkie' : lang === 'cs' ? 'Zobrazit vše' : 'Zobraziť všetky'}</button></div>
-      <div class="mn-empty-inline"><span>✅</span><strong>${lang === 'pl' ? 'Nie masz dziś zadań' : lang === 'cs' ? 'Dnes nemáš žádné úkoly' : 'Dnes nemáš žiadne úlohy'}</strong><small>${lang === 'pl' ? 'Nowe zadania pojawią się po dodaniu.' : lang === 'cs' ? 'Nové úkoly se zobrazí hned po přidání.' : 'Nové úlohy sa zobrazia hneď po pridaní.'}</small></div>
+      <div class="mn-section-head"><h2>${lang === 'de' ? 'Heutige Aufgaben' : lang === 'pl' ? 'Dzisiejsze zadania' : lang === 'cs' ? 'Dnešní úkoly' : 'Dnešné úlohy'}</h2><button onclick="switchTab('tasks')">${lang === 'de' ? 'Alle anzeigen' : lang === 'pl' ? 'Pokaż wszystkie' : lang === 'cs' ? 'Zobrazit vše' : 'Zobraziť všetky'}</button></div>
+      <div class="mn-empty-inline"><span>✅</span><strong>${lang === 'de' ? 'Keine Aufgaben für heute' : lang === 'pl' ? 'Nie masz dziś zadań' : lang === 'cs' ? 'Dnes nemáš žádné úkoly' : 'Dnes nemáš žiadne úlohy'}</strong><small>${lang === 'de' ? 'Neue Aufgaben erscheinen hier, sobald du sie hinzufügst.' : lang === 'pl' ? 'Nowe zadania pojawią się po dodaniu.' : lang === 'cs' ? 'Nové úkoly se zobrazí hned po přidání.' : 'Nové úlohy sa zobrazia hneď po pridaní.'}</small></div>
     </section>`;
   }
   return `<section class="mn-preview-card mn-card">
-    <div class="mn-section-head"><h2>${lang === 'pl' ? 'Dzisiejsze zadania' : lang === 'cs' ? 'Dnešní úkoly' : 'Dnešné úlohy'}</h2><button onclick="switchTab('tasks')">${lang === 'pl' ? 'Pokaż wszystkie' : lang === 'cs' ? 'Zobrazit vše' : 'Zobraziť všetky'}</button></div>
+    <div class="mn-section-head"><h2>${lang === 'de' ? 'Heutige Aufgaben' : lang === 'pl' ? 'Dzisiejsze zadania' : lang === 'cs' ? 'Dnešní úkoly' : 'Dnešné úlohy'}</h2><button onclick="switchTab('tasks')">${lang === 'de' ? 'Alle anzeigen' : lang === 'pl' ? 'Pokaż wszystkie' : lang === 'cs' ? 'Zobrazit vše' : 'Zobraziť všetky'}</button></div>
     <div class="mn-task-preview">
       ${todayTasks.map(task => `<button class="${task.completed ? 'done' : ''}" onclick="toggleTask('${task.id}');renderDashboard();"><span>${task.completed ? '☑' : '☐'}</span><strong>${esc(task.title)}</strong></button>`).join('')}
     </div>
@@ -357,8 +357,8 @@ function renderMobileShoppingPreview(uncheckedShop) {
     ? '1 položka čaká'
     : uncheckedShop + ' položiek čaká';
   return `<section class="mn-shopping-card mn-card">
-    <div><span>🛒</span><strong>${esc(label)}</strong><small>${lang === 'pl' ? 'Lista zakupów' : lang === 'cs' ? 'Nákupní seznam' : 'Nákupný zoznam'}</small></div>
-    <button onclick="switchTab('shopping')">${lang === 'pl' ? 'Otwórz listę zakupów' : lang === 'cs' ? 'Otevřít nákupní seznam' : 'Otvoriť nákup'}</button>
+    <div><span>🛒</span><strong>${esc(label)}</strong><small>${lang === 'de' ? 'Einkaufsliste' : lang === 'pl' ? 'Lista zakupów' : lang === 'cs' ? 'Nákupní seznam' : 'Nákupný zoznam'}</small></div>
+    <button onclick="switchTab('shopping')">${lang === 'de' ? 'Einkaufsliste öffnen' : lang === 'pl' ? 'Otwórz listę zakupów' : lang === 'cs' ? 'Otevřít nákupní seznam' : 'Otvoriť nákup'}</button>
   </section>`;
 }
 
@@ -421,14 +421,14 @@ function getTodayKcal() {
 function renderTodayFocusPanel(stats) {
   const remainingMeals = Math.max(0, MEALS.length - stats.todayMeals);
   const taskLabel = stats.todayTasks
-    ? (lang === 'pl' ? 'Zadania do wykonania: ' + stats.todayTasks : lang === 'cs' ? 'Úkoly k dokončení: ' + stats.todayTasks : lang === 'en' ? stats.todayTasks + ' tasks left' : stats.todayTasks + ' úloh zostáva')
-    : (lang === 'pl' ? 'Brak zadań na dziś' : lang === 'cs' ? 'Dnes bez úkolů' : lang === 'en' ? 'No tasks today' : 'Dnes bez úloh');
+    ? (lang === 'de' ? 'Offene Aufgaben: ' + stats.todayTasks : lang === 'pl' ? 'Zadania do wykonania: ' + stats.todayTasks : lang === 'cs' ? 'Úkoly k dokončení: ' + stats.todayTasks : lang === 'en' ? stats.todayTasks + ' tasks left' : stats.todayTasks + ' úloh zostáva')
+    : (lang === 'de' ? 'Keine Aufgaben für heute' : lang === 'pl' ? 'Brak zadań na dziś' : lang === 'cs' ? 'Dnes bez úkolů' : lang === 'en' ? 'No tasks today' : 'Dnes bez úloh');
   const mealLabel = remainingMeals
-    ? (lang === 'pl' ? 'Posiłki do zaplanowania: ' + remainingMeals : lang === 'cs' ? 'Jídla k naplánování: ' + remainingMeals : lang === 'en' ? remainingMeals + ' meals open' : remainingMeals + ' jedál chýba')
-    : (lang === 'pl' ? 'Posiłki zaplanowane' : lang === 'cs' ? 'Jídla jsou naplánovaná' : lang === 'en' ? 'Meals planned' : 'Jedlá naplánované');
+    ? (lang === 'de' ? 'Noch zu planende Mahlzeiten: ' + remainingMeals : lang === 'pl' ? 'Posiłki do zaplanowania: ' + remainingMeals : lang === 'cs' ? 'Jídla k naplánování: ' + remainingMeals : lang === 'en' ? remainingMeals + ' meals open' : remainingMeals + ' jedál chýba')
+    : (lang === 'de' ? 'Mahlzeiten geplant' : lang === 'pl' ? 'Posiłki zaplanowane' : lang === 'cs' ? 'Jídla jsou naplánovaná' : lang === 'en' ? 'Meals planned' : 'Jedlá naplánované');
   const shopLabel = stats.uncheckedShop
-    ? (lang === 'pl' ? 'Pozostało do kupienia: ' + stats.uncheckedShop : lang === 'cs' ? 'Zbývá nakoupit: ' + stats.uncheckedShop : lang === 'en' ? stats.uncheckedShop + ' shopping items' : stats.uncheckedShop + ' položiek v nákupe')
-    : (lang === 'pl' ? 'Zakupy zrobione' : lang === 'cs' ? 'Nákup je hotový' : lang === 'en' ? 'Shopping clear' : 'Nákup čistý');
+    ? (lang === 'de' ? 'Noch zu kaufen: ' + stats.uncheckedShop : lang === 'pl' ? 'Pozostało do kupienia: ' + stats.uncheckedShop : lang === 'cs' ? 'Zbývá nakoupit: ' + stats.uncheckedShop : lang === 'en' ? stats.uncheckedShop + ' shopping items' : stats.uncheckedShop + ' položiek v nákupe')
+    : (lang === 'de' ? 'Einkauf erledigt' : lang === 'pl' ? 'Zakupy zrobione' : lang === 'cs' ? 'Nákup je hotový' : lang === 'en' ? 'Shopping clear' : 'Nákup čistý');
   return `<div class="today-focus-card dash-card">
     <div class="today-focus-head">
       <div>
@@ -626,7 +626,7 @@ function renderTaskWidget() {
       </div>`;
     }).join('')}</div>`;
     if (todayTasks.length > maxShow) {
-      html += `<div class="tw-more" onclick="switchTab('tasks')"><span data-lang="tasksShowAll">${lang === 'pl' ? 'Pokaż wszystkie' : lang === 'cs' ? 'Zobrazit vše' : 'Zobraziť všetky'}</span> →</div>`;
+      html += `<div class="tw-more" onclick="switchTab('tasks')"><span data-lang="tasksShowAll">${lang === 'de' ? 'Alle anzeigen' : lang === 'pl' ? 'Pokaż wszystkie' : lang === 'cs' ? 'Zobrazit vše' : 'Zobraziť všetky'}</span> →</div>`;
     }
   }
 

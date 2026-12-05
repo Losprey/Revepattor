@@ -669,14 +669,15 @@ function renderMoreLanguagePage() {
       <button class="${current === 'fr' ? 'active' : ''}" onclick="setMoreLanguage('fr')"><span>🇫🇷</span><strong>Français</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
       <button class="${current === 'cs' ? 'active' : ''}" onclick="setMoreLanguage('cs')"><span>🇨🇿</span><strong>Čeština</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
       <button class="${current === 'pl' ? 'active' : ''}" onclick="setMoreLanguage('pl')"><span>🇵🇱</span><strong>Polski</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
+      <button class="${current === 'de' ? 'active' : ''}" onclick="setMoreLanguage('de')"><span>🇩🇪</span><strong>Deutsch</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
     </div>`)}
-    ${moreCard(t("Živý náhľad", "Instant preview"), `<div class="more-live-preview"><span>🌐</span><div><strong>${t("Dnešné jedlá", "Today's meals")}</strong><small>${current === 'pl' ? 'Przepisy, zakupy, zadania i plan posiłków po polsku' : current === 'cs' ? 'Recepty, nákup, úkoly a plánovač v češtině' : current === 'fr' ? 'Recettes, courses, tâches et planning en français' : current === 'sk' ? 'Recepty, nákup, úlohy a plánovač v slovenčine' : 'Recipes, shopping, tasks and planner in English'}</small></div><button onclick="setMoreLanguage('${current === 'sk' ? 'en' : 'sk'}')">↻</button></div>`)}
+    ${moreCard(t("Živý náhľad", "Instant preview"), `<div class="more-live-preview"><span>🌐</span><div><strong>${t("Dnešné jedlá", "Today's meals")}</strong><small>${current === 'de' ? 'Rezepte, Einkauf, Aufgaben und Essensplaner auf Deutsch' : current === 'pl' ? 'Przepisy, zakupy, zadania i plan posiłków po polsku' : current === 'cs' ? 'Recepty, nákup, úkoly a plánovač v češtině' : current === 'fr' ? 'Recettes, courses, tâches et planning en français' : current === 'sk' ? 'Recepty, nákup, úlohy a plánovač v slovenčine' : 'Recipes, shopping, tasks and planner in English'}</small></div><button onclick="setMoreLanguage('${current === 'sk' ? 'en' : 'sk'}')">↻</button></div>`)}
   `;
   return renderMoreShell(t("Jazyk", "Language"), t("Vyber jazyk aplikácie", "Choose the app language"), body);
 }
 
 function setMoreLanguage(value) {
-  if (!['en', 'sk', 'fr', 'cs', 'pl'].includes(value)) return;
+  if (!['en', 'sk', 'fr', 'cs', 'pl', 'de'].includes(value)) return;
   appSettings.lang = value;
   saveSettings();
   openMorePage('language');
@@ -752,7 +753,7 @@ function renderMoreNotificationsAccountPage() {
 function renderMoreBackupSyncPage() {
   const syncText = familyCode ? t("Rodinný sync aktívny", "Family sync active") : t("Lokálny režim", "Local mode");
   const lastBackup = parseInt(localStorage.getItem('_lastBackup') || '0', 10);
-  const lastBackupText = lastBackup ? new Date(lastBackup).toLocaleString(lang === 'pl' ? 'pl-PL' : lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK') : t("Zatiaľ nebola vytvorená záloha", "No backup has been created yet");
+  const lastBackupText = lastBackup ? new Date(lastBackup).toLocaleString(lang === 'de' ? 'de-DE' : lang === 'pl' ? 'pl-PL' : lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK') : t("Zatiaľ nebola vytvorená záloha", "No backup has been created yet");
   let backupHistory = [];
   try { backupHistory = JSON.parse(localStorage.getItem('_backupHistoryLocal') || '[]'); } catch(e) { backupHistory = []; }
   const body = `
@@ -784,7 +785,7 @@ function renderMoreAboutPage() {
     ${moreCard(t("Licencie", "Licenses"), `${moreInfoRow('📄',t("Licencie", "Licenses"),t("Open-source knižnice a assety", "Open-source libraries and assets"),t("Informácie", "Info"))}`)}
     ${moreCard(t("Kontakt", "Contact"), `${moreInfoRow('✉️',t("Kontakt", "Contact"),t("Podpora aplikácie", "App support"),'mealnest@app.com')}`)}
     ${moreCard(t("Podmienky", "Terms"), `${moreInfoRow('📜',t("Podmienky", "Terms"),t("Podmienky používania", "Terms of use"),t("Súkromie", "Privacy"))}`)}
-    ${moreCard(t("Zásady ochrany súkromia", "Privacy policy"), `${moreActionRow('🔒',t("Zásady ochrany súkromia", "Privacy policy"),t("Ochrana súkromia", "Privacy protection"),"window.open('" + (lang === 'pl' ? 'privacy-policy-pl.html' : lang === 'cs' ? 'privacy-policy-cs.html' : 'privacy-policy.html') + "', '_blank')")}`)}
+    ${moreCard(t("Zásady ochrany súkromia", "Privacy policy"), `${moreActionRow('🔒',t("Zásady ochrany súkromia", "Privacy policy"),t("Ochrana súkromia", "Privacy protection"),"window.open('" + (lang === 'de' ? 'privacy-policy-de.html' : lang === 'pl' ? 'privacy-policy-pl.html' : lang === 'cs' ? 'privacy-policy-cs.html' : 'privacy-policy.html') + "', '_blank')")}`)}
   `;
   return renderMoreShell(t("O aplikácii", "About"), t("Verzia, licencie a dokumenty", "Version, licenses and documents"), body);
 }

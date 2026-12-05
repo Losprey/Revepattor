@@ -227,7 +227,7 @@ function editText(path, label) {
   openSettings();
 }
 function cycleLang() {
-  appSettings.lang = ({ en: 'sk', sk: 'fr', fr: 'cs', cs: 'pl', pl: 'en' })[appSettings.lang] || 'en';
+  appSettings.lang = ({ en: 'sk', sk: 'fr', fr: 'cs', cs: 'pl', pl: 'de', de: 'en' })[appSettings.lang] || 'en';
   saveSettings();
   openSettings();
 }
@@ -444,14 +444,14 @@ function saveRecipe() {
     nameEl.classList.add('input-error');
     nameEl.placeholder = t('Názov receptu je povinný', 'Recipe name is required');
     nameEl.focus();
-    return showToast(lang === 'pl' ? 'Wpisz nazwę przepisu.' : lang === 'cs' ? 'Zadej název receptu.' : t('formName')+(t(' je povinný.', ' is required.')),'error');
+    return showToast(lang === 'de' ? 'Gib einen Rezeptnamen ein.' : lang === 'pl' ? 'Wpisz nazwę przepisu.' : lang === 'cs' ? 'Zadej název receptu.' : t('formName')+(t(' je povinný.', ' is required.')),'error');
   }
   if (!ingredients.length) {
     var ingEl = document.getElementById('r-ingredients');
     ingEl.classList.add('input-error');
     ingEl.placeholder = t('Suroviny sú povinné', 'Ingredients are required');
     ingEl.focus();
-    return showToast(lang === 'pl' ? 'Dodaj co najmniej jeden składnik.' : lang === 'cs' ? 'Zadej alespoň jednu surovinu.' : t('formIngredients')+(t(' sú povinné.', ' are required.')),'error');
+    return showToast(lang === 'de' ? 'Füge mindestens eine Zutat hinzu.' : lang === 'pl' ? 'Dodaj co najmniej jeden składnik.' : lang === 'cs' ? 'Zadej alespoň jednu surovinu.' : t('formIngredients')+(t(' sú povinné.', ' are required.')),'error');
   }
   const nutrition = {kcal,protein,fat,carbs};
   const persist = () => {
@@ -562,7 +562,7 @@ function openRecipePlanPicker(recipeId) {
   dialog.className = 'entry-sheet meal-slot-dialog';
   dialog.setAttribute('aria-labelledby', 'recipe-plan-title');
   const today = (new Date().getDay() + 6) % DAYS.length;
-  const dayNames = lang === 'pl' ? DAYS_PL : lang === 'cs' ? DAYS_CS : lang === 'fr' ? DAYS_FR : lang === 'en' ? DAYS_EN : DAYS_SK;
+  const dayNames = lang === 'de' ? DAYS_DE : lang === 'pl' ? DAYS_PL : lang === 'cs' ? DAYS_CS : lang === 'fr' ? DAYS_FR : lang === 'en' ? DAYS_EN : DAYS_SK;
   dialog.innerHTML = `<form>
     <div class="sheet-header"><h2 id="recipe-plan-title">${t('Pridať do plánu', 'Add to plan')}</h2>
       <button type="button" class="sheet-close" aria-label="${t('Zavrieť','Close')}">✕</button></div>
@@ -671,7 +671,7 @@ function viewRecipe(id, restoringHistory = false) {
     </div>
     <div class="detail-section">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <h3>⭐ ${lang === 'pl' ? 'Ocena' : lang === 'cs' ? 'Hodnocení' : lang === 'en' ? 'Rating' : 'Hodnotenie'}</h3>
+        <h3>⭐ ${lang === 'de' ? 'Bewertung' : lang === 'pl' ? 'Ocena' : lang === 'cs' ? 'Hodnocení' : lang === 'en' ? 'Rating' : 'Hodnotenie'}</h3>
         <div class="star-rating">${[1,2,3,4,5].map(i => `<span class="star ${i<=Math.round(r.rating)?'active':''}" tabindex="0" role="button" onclick="setRating(${id},${i})" onkeydown="if(event.key==='Enter'||event.key===' ')event.preventDefault(),setRating(${id},${i})">★</span>`).join('')}</div>
       </div>
     </div>
@@ -816,7 +816,7 @@ function shareRecipe() {
 }
 
 function copyText(text) {
-  navigator.clipboard.writeText(text).then(() => showToast(t('Skopírované!', 'Copied!'),'success')).catch(() => prompt(lang === 'pl' ? 'Skopiuj tekst:' : lang === 'cs' ? 'Zkopíruj text:' : 'Copy:', text));
+  navigator.clipboard.writeText(text).then(() => showToast(t('Skopírované!', 'Copied!'),'success')).catch(() => prompt(lang === 'de' ? 'Text kopieren:' : lang === 'pl' ? 'Skopiuj tekst:' : lang === 'cs' ? 'Zkopíruj text:' : 'Copy:', text));
 }
 
 // ======================== COPY RECIPE ========================
@@ -831,7 +831,7 @@ function copyRecipe(e) {
   navigator.clipboard.writeText(text).then(() => {
     const btn = (e && e.target) ? e.target.closest('.btn') : document.querySelector('.modal-footer .btn:last-child');
     if (btn) { const orig = btn.textContent; btn.textContent = '✓ OK!'; setTimeout(() => btn.textContent = orig, 1500); }
-  }).catch(() => prompt(lang === 'pl' ? 'Skopiuj tekst:' : lang === 'cs' ? 'Zkopíruj text:' : 'Copy:', text));
+  }).catch(() => prompt(lang === 'de' ? 'Text kopieren:' : lang === 'pl' ? 'Skopiuj tekst:' : lang === 'cs' ? 'Zkopíruj text:' : 'Copy:', text));
 }
 
 // ======================== INGREDIENT SEARCH ========================
@@ -965,8 +965,8 @@ function getSeasonalRecipes() {
 function renderSeasonalWidget(compact) {
   var sm = getSeasonalMonth();
   var sr = getSeasonalRecipes();
-  var label = lang === 'pl' ? ({Winter:'Zima',Spring:'Wiosna',Summer:'Lato',Autumn:'Jesień'}[sm.labelEn] || 'Sezon') : lang === 'cs' ? ({Winter:'Zima',Spring:'Jaro',Summer:'Léto',Autumn:'Podzim'}[sm.labelEn] || 'Sezóna') : lang === 'fr' ? ({Winter:'Hiver',Spring:'Printemps',Summer:'Été',Autumn:'Automne'}[sm.labelEn] || sm.labelEn) : lang === 'en' ? sm.labelEn : sm.label;
-  var desc = lang === 'pl' ? ["Warzywa korzeniowe, kapusta i cytrusy", "Por, seler, pietruszka i pomarańcze", "Rabarbar, szparagi, szpinak i sałata", "Szparagi, rzodkiewka, dymka i rzeżucha", "Truskawki, rzodkiewka, szpinak i młode ziemniaki", "Czereśnie, truskawki, groszek, cukinia i ogórki", "Maliny, porzeczki, brzoskwinie, pomidory i papryka", "Śliwki, morele, kukurydza, bakłażany i fasola", "Winogrona, jabłka, gruszki, dynie i czosnek", "Winogrona, jabłka, orzechy, kapusta i marchew", "Dynie, kasztany, gruszki, buraki i ziemniaki", "Kapusta, cytrusy, daktyle i orzechy"][sm.m] : lang === 'cs' ? ["Kořenová zelenina, zelí a citrusy", "Pórek, celer, petržel a pomeranče", "Rebarbora, chřest, špenát a salát", "Chřest, ředkvičky, jarní cibulka a řeřicha", "Jahody, ředkvičky, špenát a nové brambory", "Třešně, jahody, hrášek, cuketa a okurky", "Maliny, rybíz, broskve, rajčata a papriky", "Švestky, meruňky, kukuřice, lilky a fazole", "Hrozny, jablka, hrušky, dýně a česnek", "Hrozny, jablka, ořechy, zelí a mrkev", "Dýně, kaštany, hrušky, řepa a brambory", "Zelí, citrusy, datle a ořechy"][sm.m] : lang === 'fr' ? ["Légumes-racines, chou et agrumes", "Poireau, céleri, persil et oranges", "Rhubarbe, asperges, épinards et laitue", "Asperges, radis, oignons nouveaux et cresson", "Fraises, radis, épinards et pommes de terre nouvelles", "Cerises, fraises, petits pois, courgettes et concombres", "Framboises, groseilles, pêches, tomates et poivrons", "Prunes, abricots, maïs, aubergines et haricots", "Raisins, pommes, poires, courges et ail", "Raisins, pommes, noix, chou et carottes", "Courges, châtaignes, poires, betteraves et pommes de terre", "Choux, agrumes, dattes et noix"][sm.m] : lang === 'en' ? sm.descEn : sm.desc;
+  var label = lang === 'de' ? ({Winter:'Winter',Spring:'Frühling',Summer:'Sommer',Autumn:'Herbst'}[sm.labelEn] || 'Saison') : lang === 'pl' ? ({Winter:'Zima',Spring:'Wiosna',Summer:'Lato',Autumn:'Jesień'}[sm.labelEn] || 'Sezon') : lang === 'cs' ? ({Winter:'Zima',Spring:'Jaro',Summer:'Léto',Autumn:'Podzim'}[sm.labelEn] || 'Sezóna') : lang === 'fr' ? ({Winter:'Hiver',Spring:'Printemps',Summer:'Été',Autumn:'Automne'}[sm.labelEn] || sm.labelEn) : lang === 'en' ? sm.labelEn : sm.label;
+  var desc = lang === 'de' ? ["Wurzelgemüse, Kohl und Zitrusfrüchte", "Lauch, Sellerie, Petersilie und Orangen", "Rhabarber, Spargel, Spinat und Salat", "Spargel, Radieschen, Frühlingszwiebeln und Kresse", "Erdbeeren, Radieschen, Spinat und Frühkartoffeln", "Kirschen, Erdbeeren, Erbsen, Zucchini und Gurken", "Himbeeren, Johannisbeeren, Pfirsiche, Tomaten und Paprika", "Pflaumen, Aprikosen, Mais, Auberginen und Bohnen", "Trauben, Äpfel, Birnen, Kürbisse und Knoblauch", "Trauben, Äpfel, Nüsse, Kohl und Möhren", "Kürbisse, Maronen, Birnen, Rote Bete und Kartoffeln", "Kohl, Zitrusfrüchte, Datteln und Nüsse"][sm.m] : lang === 'pl' ? ["Warzywa korzeniowe, kapusta i cytrusy", "Por, seler, pietruszka i pomarańcze", "Rabarbar, szparagi, szpinak i sałata", "Szparagi, rzodkiewka, dymka i rzeżucha", "Truskawki, rzodkiewka, szpinak i młode ziemniaki", "Czereśnie, truskawki, groszek, cukinia i ogórki", "Maliny, porzeczki, brzoskwinie, pomidory i papryka", "Śliwki, morele, kukurydza, bakłażany i fasola", "Winogrona, jabłka, gruszki, dynie i czosnek", "Winogrona, jabłka, orzechy, kapusta i marchew", "Dynie, kasztany, gruszki, buraki i ziemniaki", "Kapusta, cytrusy, daktyle i orzechy"][sm.m] : lang === 'cs' ? ["Kořenová zelenina, zelí a citrusy", "Pórek, celer, petržel a pomeranče", "Rebarbora, chřest, špenát a salát", "Chřest, ředkvičky, jarní cibulka a řeřicha", "Jahody, ředkvičky, špenát a nové brambory", "Třešně, jahody, hrášek, cuketa a okurky", "Maliny, rybíz, broskve, rajčata a papriky", "Švestky, meruňky, kukuřice, lilky a fazole", "Hrozny, jablka, hrušky, dýně a česnek", "Hrozny, jablka, ořechy, zelí a mrkev", "Dýně, kaštany, hrušky, řepa a brambory", "Zelí, citrusy, datle a ořechy"][sm.m] : lang === 'fr' ? ["Légumes-racines, chou et agrumes", "Poireau, céleri, persil et oranges", "Rhubarbe, asperges, épinards et laitue", "Asperges, radis, oignons nouveaux et cresson", "Fraises, radis, épinards et pommes de terre nouvelles", "Cerises, fraises, petits pois, courgettes et concombres", "Framboises, groseilles, pêches, tomates et poivrons", "Prunes, abricots, maïs, aubergines et haricots", "Raisins, pommes, poires, courges et ail", "Raisins, pommes, noix, chou et carottes", "Courges, châtaignes, poires, betteraves et pommes de terre", "Choux, agrumes, dattes et noix"][sm.m] : lang === 'en' ? sm.descEn : sm.desc;
   var html = '<div class="dash-card seasonal-card' + (compact ? ' seasonal-card-compact' : '') + '"><div class="seasonal-header"><span class="seasonal-icon">' + sm.emoji + '</span><div><div class="seasonal-title">' + (t('Sezóna: ', 'In season: ')) + label + '</div><div class="seasonal-desc">' + desc + '</div></div></div>';
   if (sr.length) {
     html += '<div class="seasonal-recipes">' + sr.map(function(r) {
@@ -1018,7 +1018,7 @@ function previewSeasonTags() {
   var el = document.getElementById('season-status');
   if (el) {
     if (result.tags.length) {
-      el.textContent = (t('Sezóna: ', 'Season: ')) + result.tags.map(function(t) { return (lang === 'pl' ? {jar:'🌸 wiosna',leto:'🌞 lato',jesen:'🍂 jesień',zima:'❄️ zima'} : lang === 'cs' ? {jar:'🌸 jaro',leto:'🌞 léto',jesen:'🍂 podzim',zima:'❄️ zima'} : {jar:'🌸 jar',leto:'🌞 leto',jesen:'🍂 jeseň',zima:'❄️ zima'})[t]||t; }).join(', ');
+      el.textContent = (t('Sezóna: ', 'Season: ')) + result.tags.map(function(t) { return (lang === 'de' ? {jar:'🌸 Frühling',leto:'🌞 Sommer',jesen:'🍂 Herbst',zima:'❄️ Winter'} : lang === 'pl' ? {jar:'🌸 wiosna',leto:'🌞 lato',jesen:'🍂 jesień',zima:'❄️ zima'} : lang === 'cs' ? {jar:'🌸 jaro',leto:'🌞 léto',jesen:'🍂 podzim',zima:'❄️ zima'} : {jar:'🌸 jar',leto:'🌞 leto',jesen:'🍂 jeseň',zima:'❄️ zima'})[t]||t; }).join(', ');
     } else {
       el.textContent = '';
     }
@@ -1040,7 +1040,7 @@ function openHistory() {
   const el = document.getElementById('history-list');
   const sorted = [...cookingHistory].sort((a,b) => b.date.localeCompare(a.date));
   if (!sorted.length) {
-    el.innerHTML = `<p style="color:var(--text2);padding:.5rem 0;" data-lang="historyEmpty">Zatiaľ žiadna história.</p>`;
+    el.innerHTML = `<p style="color:var(--text2);padding:.5rem 0;" data-lang="historyEmpty">${esc(t('historyEmpty'))}</p>`;
   } else {
     el.innerHTML = sorted.slice(0, 50).map(h => {
       const r = recipes.find(rec => rec.id === h.recipeId);
@@ -1377,7 +1377,8 @@ function importFromUrl() {
         fetchUrl = parsedUrl.href;
       }
     } catch(e) {}
-    setImportStatus(retriesLeft < maxRetries ? '⏳ Opakujem...' : '⏳ Načítavam...');
+    setImportStatus('⏳ ' + (retriesLeft < maxRetries
+      ? t('Skúšam znova…', 'Trying again…') : t('Načítavam recept…', 'Loading the recipe…')));
     fetch(fetchUrl, { cache: 'no-store' })
       .then(r => {
         if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -1407,7 +1408,7 @@ function importFromUrl() {
         const recipe = recipeNodes.find(item => [item?.['@type']].flat().some(type => typeof type === 'string' && /(?:^|[/:#])Recipe$/.test(type)));
         if (!recipe) {
           setImportStatus(html.length < 200
-            ? t('importUrlFail') + ' (prázdna odpoveď)'
+            ? t('importUrlFail') + ' ' + t('(prázdna odpoveď)', '(empty response)')
             : t('importUrlBad'));
           setImportBusy(false);
           return;

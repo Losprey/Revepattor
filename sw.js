@@ -3,7 +3,8 @@ const localePrefsCache = 'mealnest-local-preferences';
 const localePrefsUrl = new URL('.mealnest-locale', self.registration.scope).href;
 const familyPushLocale = {
   cs: { board: '📌 Nová karta', tasks: '✅ Nový úkol' },
-  pl: { board: '📌 Nowa karta', tasks: '✅ Nowe zadanie' }
+  pl: { board: '📌 Nowa karta', tasks: '✅ Nowe zadanie' },
+  de: { board: '📌 Neuer Eintrag', tasks: '✅ Neue Aufgabe' }
 };
 
 async function localizedPushTitle(data) {
@@ -58,7 +59,7 @@ self.addEventListener('notificationclick', function(e) {
 
 // Handle message from client to switch tab / activate update
 self.addEventListener('message', function(e) {
-  if (e.data?.type === 'SAVE_DISPLAY_LOCALE' && ['en', 'sk', 'fr', 'cs', 'pl'].includes(e.data.code)) {
+  if (e.data?.type === 'SAVE_DISPLAY_LOCALE' && ['en', 'sk', 'fr', 'cs', 'pl', 'de'].includes(e.data.code)) {
     e.waitUntil(caches.open(localePrefsCache).then(cache =>
       cache.put(localePrefsUrl, new Response(e.data.code))));
     return;
@@ -78,18 +79,20 @@ self.addEventListener('message', function(e) {
   }
 });
 
-var CACHE = 'mealnest-v105';
+var CACHE = 'mealnest-v106';
 const appShell = new URL('index.html', self.registration.scope).href;
 const PRECACHE = [
   appShell,
-  'dist/app.min.js?v=41',
+  'dist/app.min.js?v=42',
   'dist/styles.min.css?v=25',
   'recipes-default.json',
   'locales/fr/recipes.json',
   'locales/cs/recipes.json',
   'locales/pl/recipes.json',
+  'locales/de/recipes.json',
   'privacy-policy-cs.html',
   'privacy-policy-pl.html',
+  'privacy-policy-de.html',
   'images/recipes/93.jpg',
   'images/recipes/95.jpg',
   'images/recipes/13.jpg',

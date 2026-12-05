@@ -3,12 +3,12 @@
 
 // ======================== NOTIFICATIONS ========================
 const NOTIF_MESSAGES = {
-  breakfastReminder: { sk: ['Raňajky 🌅', 'Čas na raňajky! Čo si dáš dobré?'], en: ['Breakfast time 🌅', 'Time for breakfast! What\'s cooking?'], cs: ["Snídaně 🌅", "Je čas na snídani. Na co máš chuť?"], pl: ["Śniadanie 🌅", "Czas na śniadanie. Na co masz ochotę?"] },
-  todayCookingReminder: { sk: ['Čo uvariť dnes? 🍳', 'Pozri si návrhy na dnešné jedlá.'], en: ['What to cook today? 🍳', 'Check your meal suggestions.'], cs: ["Co dnes uvařit? 🍳", "Podívej se na tipy na dnešní jídla."], pl: ["Co dziś ugotować? 🍳", "Sprawdź propozycje posiłków na dziś."] },
-  shoppingReminder: { sk: ['Nákup 🛒', 'Nezabudni, že máš nákupný zoznam.'], en: ['Shopping 🛒', 'Don\'t forget your shopping list.'], cs: ["Nákup 🛒", "Nezapomeň na nákupní seznam."], pl: ["Zakupy 🛒", "Nie zapomnij o liście zakupów."] },
-  hydrationReminder: { sk: ['Pitný režim 💧', 'Nezabudni piť vodu!'], en: ['Stay hydrated 💧', 'Remember to drink water!'], cs: ["Pitný režim 💧", "Nezapomeň se napít vody."], pl: ["Nawodnienie 💧", "Pamiętaj o piciu wody!"] },
-  childMealReminder: { sk: ['Jedlo pre dieťa 👶', 'Je čas pripraviť jedlo pre malého.'], en: ['Kid\'s meal 👶', 'Time to prep a meal for the little one.'], cs: ["Jídlo pro dítě 👶", "Je čas připravit jídlo pro dítě."], pl: ["Posiłek dla dziecka 👶", "Czas przygotować posiłek dla dziecka."] },
-  eveningPlanningReminder: { sk: ['Zajtrajší plán 🌙', 'Naplánuj si jedlá na zajtra.'], en: ['Plan tomorrow 🌙', 'Take a minute to plan tomorrow\'s meals.'], cs: ["Zítřejší plán 🌙", "Naplánuj si jídla na zítra."], pl: ["Plan na jutro 🌙", "Zaplanuj posiłki na jutro."] },
+  breakfastReminder: { sk: ['Raňajky 🌅', 'Čas na raňajky! Čo si dáš dobré?'], en: ['Breakfast time 🌅', 'Time for breakfast! What\'s cooking?'], cs: ["Snídaně 🌅", "Je čas na snídani. Na co máš chuť?"], pl: ["Śniadanie 🌅", "Czas na śniadanie. Na co masz ochotę?"], de: ["Frühstück 🌅", "Zeit fürs Frühstück. Worauf hast du Lust?"] },
+  todayCookingReminder: { sk: ['Čo uvariť dnes? 🍳', 'Pozri si návrhy na dnešné jedlá.'], en: ['What to cook today? 🍳', 'Check your meal suggestions.'], cs: ["Co dnes uvařit? 🍳", "Podívej se na tipy na dnešní jídla."], pl: ["Co dziś ugotować? 🍳", "Sprawdź propozycje posiłków na dziś."], de: ["Was koche ich heute? 🍳", "Schau dir deine Essensvorschläge für heute an."] },
+  shoppingReminder: { sk: ['Nákup 🛒', 'Nezabudni, že máš nákupný zoznam.'], en: ['Shopping 🛒', 'Don\'t forget your shopping list.'], cs: ["Nákup 🛒", "Nezapomeň na nákupní seznam."], pl: ["Zakupy 🛒", "Nie zapomnij o liście zakupów."], de: ["Einkauf 🛒", "Vergiss deine Einkaufsliste nicht."] },
+  hydrationReminder: { sk: ['Pitný režim 💧', 'Nezabudni piť vodu!'], en: ['Stay hydrated 💧', 'Remember to drink water!'], cs: ["Pitný režim 💧", "Nezapomeň se napít vody."], pl: ["Nawodnienie 💧", "Pamiętaj o piciu wody!"], de: ["Wasser trinken 💧", "Denk daran, Wasser zu trinken."] },
+  childMealReminder: { sk: ['Jedlo pre dieťa 👶', 'Je čas pripraviť jedlo pre malého.'], en: ['Kid\'s meal 👶', 'Time to prep a meal for the little one.'], cs: ["Jídlo pro dítě 👶", "Je čas připravit jídlo pro dítě."], pl: ["Posiłek dla dziecka 👶", "Czas przygotować posiłek dla dziecka."], de: ["Mahlzeit fürs Kind 👶", "Zeit, das Essen fürs Kind vorzubereiten."] },
+  eveningPlanningReminder: { sk: ['Zajtrajší plán 🌙', 'Naplánuj si jedlá na zajtra.'], en: ['Plan tomorrow 🌙', 'Take a minute to plan tomorrow\'s meals.'], cs: ["Zítřejší plán 🌙", "Naplánuj si jídla na zítra."], pl: ["Plan na jutro 🌙", "Zaplanuj posiłki na jutro."], de: ["Plan für morgen 🌙", "Plane deine Mahlzeiten für morgen."] },
 };
 
 let notifInterval = null;
@@ -66,7 +66,7 @@ function pushNotifSetup() {
       showToast(t('❌ Notifikácie zamietnuté','❌ Notifications denied'),'error');
     }
   }).catch(function(e) {
-    showToast(lang === 'pl' ? 'Nie udało się włączyć powiadomień.' : lang === 'cs' ? 'Oznámení se nepodařilo povolit.' : t('❌ Chyba: ','❌ Error: ')+e.message,'error');
+    showToast(lang === 'de' ? 'Benachrichtigungen konnten nicht aktiviert werden.' : lang === 'pl' ? 'Nie udało się włączyć powiadomień.' : lang === 'cs' ? 'Oznámení se nepodařilo povolit.' : t('❌ Chyba: ','❌ Error: ')+e.message,'error');
   });
 }
 
@@ -178,34 +178,34 @@ const WEATHER_CODES = {
 
 function getWeatherIcon(code) {
   const w = WEATHER_CODES[code] || { icon: '🌡️', labelSk: '?', labelEn: '?' };
-  return { icon: w.icon, label: lang === 'pl' ? (code === 0 ? 'Bezchmurnie' : t(w.labelSk, w.labelEn)) : lang === 'cs' ? (code === 0 ? 'Jasno' : code === 1 ? 'Polojasno' : t(w.labelSk, w.labelEn)) : lang === 'en' ? w.labelEn : w.labelSk };
+  return { icon: w.icon, label: lang === 'de' ? (code === 0 ? 'Klar' : t(w.labelSk, w.labelEn)) : lang === 'pl' ? (code === 0 ? 'Bezchmurnie' : t(w.labelSk, w.labelEn)) : lang === 'cs' ? (code === 0 ? 'Jasno' : code === 1 ? 'Polojasno' : t(w.labelSk, w.labelEn)) : lang === 'en' ? w.labelEn : w.labelSk };
 }
 
 async function updateWeatherWidget() {
   const widgetEl = document.getElementById('weather-widget');
   if (!widgetEl) return;
   const w = await fetchWeatherData();
-  const locLabel = appSettings.weather.location || (lang === 'pl' ? 'Nieznana lokalizacja' : lang === 'cs' ? 'Neznámá poloha' : appSettings.lang === 'en' ? 'Unknown' : 'Neznáme');
+  const locLabel = appSettings.weather.location || (lang === 'de' ? 'Unbekannter Standort' : lang === 'pl' ? 'Nieznana lokalizacja' : lang === 'cs' ? 'Neznámá poloha' : appSettings.lang === 'en' ? 'Unknown' : 'Neznáme');
   if (w) {
     const wi = getWeatherIcon(w.weathercode);
     widgetEl.innerHTML = `<div class="weather-orb">${wi.icon}</div>
       <div class="weather-copy">
-        <span class="weather-label">${lang==='pl'?'Pogoda' : lang==='cs'?'Počasí':appSettings.lang==='en'?'Weather':'Počasie'}</span>
+        <span class="weather-label">${lang==='de'?'Wetter' : lang==='pl'?'Pogoda' : lang==='cs'?'Počasí':appSettings.lang==='en'?'Weather':'Počasie'}</span>
         <strong>${esc(locLabel)}</strong>
         <span class="weather-temp-main">${w.temperature}°C</span>
         <span class="weather-temp">${wi.label}</span>
       </div>
-      <span class="weather-cta" onclick="event.stopPropagation();openMorePageFromAnywhere('home-settings')">${lang==='pl'?'Edytuj' : lang==='cs'?'Upravit':appSettings.lang==='en'?'Edit':'Upraviť'} ›</span>`;
+      <span class="weather-cta" onclick="event.stopPropagation();openMorePageFromAnywhere('home-settings')">${lang==='de'?'Bearbeiten' : lang==='pl'?'Edytuj' : lang==='cs'?'Upravit':appSettings.lang==='en'?'Edit':'Upraviť'} ›</span>`;
     widgetEl.classList.remove('weather-fallback');
   } else {
     widgetEl.innerHTML = `<div class="weather-orb">🌡️</div>
       <div class="weather-copy">
-        <span class="weather-label">${lang==='pl'?'Pogoda' : lang==='cs'?'Počasí':appSettings.lang==='en'?'Weather':'Počasie'}</span>
+        <span class="weather-label">${lang==='de'?'Wetter' : lang==='pl'?'Pogoda' : lang==='cs'?'Počasí':appSettings.lang==='en'?'Weather':'Počasie'}</span>
         <strong>${esc(locLabel)}</strong>
         <span class="weather-temp-main">—°C</span>
-        <span class="weather-temp">${lang==='pl'?'Ustaw miasto, aby zobaczyć prognozę' : lang==='cs'?'Nastav město pro předpověď':appSettings.lang==='en'?'Set city for forecast':'Nastav mesto pre predpoveď'}</span>
+        <span class="weather-temp">${lang==='de'?'Wähle eine Stadt für die Wettervorhersage' : lang==='pl'?'Ustaw miasto, aby zobaczyć prognozę' : lang==='cs'?'Nastav město pro předpověď':appSettings.lang==='en'?'Set city for forecast':'Nastav mesto pre predpoveď'}</span>
       </div>
-      <span class="weather-cta" onclick="event.stopPropagation();openMorePageFromAnywhere('home-settings')">${lang==='pl'?'Ustaw' : lang==='cs'?'Nastavit':appSettings.lang==='en'?'Set':'Nastaviť'} ›</span>`;
+      <span class="weather-cta" onclick="event.stopPropagation();openMorePageFromAnywhere('home-settings')">${lang==='de'?'Einstellen' : lang==='pl'?'Ustaw' : lang==='cs'?'Nastavit':appSettings.lang==='en'?'Set':'Nastaviť'} ›</span>`;
     widgetEl.classList.add('weather-fallback');
   }
 }

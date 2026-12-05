@@ -2,7 +2,7 @@
 // ==========================================
 
 // Web build version, independent of optional features.
-const APP_VERSION = '1.0.59';
+const APP_VERSION = '1.0.60';
 
 // ======================== AUTH + DATA NAMESPACE ========================
 let authUser = null;      // Firebase user object
@@ -96,17 +96,17 @@ function initFirebaseAuth() {
 }
 
 function signInWithGoogle() {
-  if (!firebaseReady || !firebase.auth) { showToast(lang === 'pl' ? 'Logowanie jest teraz niedostępne.' : lang === 'cs' ? 'Přihlášení teď není dostupné.' : 'Firebase Auth nie je dostupná.','error'); return; }
+  if (!firebaseReady || !firebase.auth) { showToast(lang === 'de' ? 'Die Anmeldung ist gerade nicht verfügbar.' : lang === 'pl' ? 'Logowanie jest teraz niedostępne.' : lang === 'cs' ? 'Přihlášení teď není dostupné.' : 'Firebase Auth nie je dostupná.','error'); return; }
   const provider = new firebase.auth.GoogleAuthProvider();
   const doSignIn = () => firebase.auth().signInWithPopup(provider).catch(err => {
     if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
       firebase.auth().signInWithRedirect(provider);
     } else if (err.code === 'auth/network-request-failed') {
-      showToast(lang === 'pl' ? '❌ Błąd sieci. Sprawdź połączenie i spróbuj ponownie.' : lang === 'cs' ? '❌ Chyba sítě. Zkontroluj připojení a zkus to znovu.' : '❌ Sieťová chyba — skontroluj pripojenie a skús znova.','error',4000);
+      showToast(lang === 'de' ? '❌ Netzwerkfehler. Prüfe deine Verbindung und versuche es erneut.' : lang === 'pl' ? '❌ Błąd sieci. Sprawdź połączenie i spróbuj ponownie.' : lang === 'cs' ? '❌ Chyba sítě. Zkontroluj připojení a zkus to znovu.' : '❌ Sieťová chyba — skontroluj pripojenie a skús znova.','error',4000);
     } else if (err.code === 'auth/user-disabled') {
-      showToast(lang === 'pl' ? '❌ Konto jest zablokowane. Skontaktuj się z pomocą techniczną.' : lang === 'cs' ? '❌ Účet je zablokovaný. Kontaktuj podporu.' : '❌ Účet bol zablokovaný. Kontaktuj podporu.','error',5000);
+      showToast(lang === 'de' ? '❌ Das Konto ist gesperrt. Wende dich an den Support.' : lang === 'pl' ? '❌ Konto jest zablokowane. Skontaktuj się z pomocą techniczną.' : lang === 'cs' ? '❌ Účet je zablokovaný. Kontaktuj podporu.' : '❌ Účet bol zablokovaný. Kontaktuj podporu.','error',5000);
     } else {
-      showToast(lang === 'pl' ? '❌ Nie udało się zalogować. Spróbuj ponownie.' : lang === 'cs' ? '❌ Přihlášení se nezdařilo. Zkus to znovu.' : '❌ Prihlásenie zlyhalo: ' + (err.message || err.code),'error',4000);
+      showToast(lang === 'de' ? '❌ Anmeldung fehlgeschlagen. Versuche es erneut.' : lang === 'pl' ? '❌ Nie udało się zalogować. Spróbuj ponownie.' : lang === 'cs' ? '❌ Přihlášení se nezdařilo. Zkus to znovu.' : '❌ Prihlásenie zlyhalo: ' + (err.message || err.code),'error',4000);
       console.error('Google Sign-In error:', err);
     }
   });
@@ -317,7 +317,7 @@ function showFamilyMembers() {
       var m = members[id];
       var name = m.name || id.slice(0,8);
       var online = m.online ? '🟢' : '⚪';
-      var seen = m.lastSeen ? new Date(m.lastSeen).toLocaleString(lang === 'pl' ? 'pl-PL' : lang === 'cs' ? 'cs-CZ' : undefined) : '?';
+      var seen = m.lastSeen ? new Date(m.lastSeen).toLocaleString(lang === 'de' ? 'de-DE' : lang === 'pl' ? 'pl-PL' : lang === 'cs' ? 'cs-CZ' : undefined) : '?';
       return online + ' ' + name + '\n  ' + (m.online ? t('Online','Online') : t('Naposledy: ','Last seen: ') + seen);
     }).join('\n\n');
     showToast(t('Členovia rodiny','Family members'),'info');console.log(t('Členovia:','Members:'),list);
@@ -453,10 +453,10 @@ function firebaseHardTest() {
     var info = { appName: app.name, databaseURL: app.options.databaseURL, projectId: app.options.projectId, familyCode: familyCode||null, deviceId: getDeviceId(), timestamp: Date.now() };
     var testRef = db.ref('hardTest/' + Date.now());
     testRef.set(info, function(error) {
-      if (error) { showToast(lang === 'pl' ? 'Nie udało się zapisać danych.' : lang === 'cs' ? 'Data se nepodařilo uložit.' : 'WRITE ERROR: ' + error.message,'error',6000); }
+      if (error) { showToast(lang === 'de' ? 'Daten konnten nicht gespeichert werden.' : lang === 'pl' ? 'Nie udało się zapisać danych.' : lang === 'cs' ? 'Data se nepodařilo uložit.' : 'WRITE ERROR: ' + error.message,'error',6000); }
       else { showToast('WRITE OK - check Firebase console','success',4000); }
     });
-  } catch(e) { showToast(lang === 'pl' ? 'Synchronizacja się nie powiodła.' : lang === 'cs' ? 'Synchronizace se nezdařila.' : 'EXCEPTION: ' + e.message,'error'); }
+  } catch(e) { showToast(lang === 'de' ? 'Synchronisierung fehlgeschlagen.' : lang === 'pl' ? 'Synchronizacja się nie powiodła.' : lang === 'cs' ? 'Synchronizace se nezdařila.' : 'EXCEPTION: ' + e.message,'error'); }
 }
 
 function debugFirebase() {
@@ -526,7 +526,7 @@ function testFirebaseSync() {
         showToast('✅ Úspešný test!','success',3000);
       });
     });
-  } catch(e) { showToast(lang === 'pl' ? 'Nie udało się wczytać danych.' : lang === 'cs' ? 'Data se nepodařilo načíst.' : 'Chyba: '+e.message,'error'); }
+  } catch(e) { showToast(lang === 'de' ? 'Daten konnten nicht geladen werden.' : lang === 'pl' ? 'Nie udało się wczytać danych.' : lang === 'cs' ? 'Data se nepodařilo načíst.' : 'Chyba: '+e.message,'error'); }
 }
 
 function familyWriteStatus() {
@@ -592,21 +592,24 @@ function updateSyncIndicator() {
   
   if (_isSyncing) {
     el.textContent = '🔄';
-    el.title = 'Synchronizujem...';
+    el.title = t('Synchronizujem…', 'Synchronizing…');
+    el.setAttribute('aria-label', el.title);
     el.classList.add('syncing');
     return;
   }
   
   if (!_isOnline) {
     el.textContent = '📵';
-    el.title = 'Offline — zmeny sa uložia lokálne';
+    el.title = t('Offline. Zmeny sa uložia lokálne.', 'Offline. Changes are saved on this device.');
+    el.setAttribute('aria-label', el.title);
     el.classList.add('offline');
     return;
   }
   
   if (!familyCode) {
     el.textContent = '⚪';
-    el.title = 'Nie si pripojený k rodine';
+    el.title = t('uiFamilyNotConnected');
+    el.setAttribute('aria-label', el.title);
     return;
   }
   
