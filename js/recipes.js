@@ -1221,7 +1221,51 @@ function fillImportedRecipe(data) {
   if (imageInput) imageInput.dispatchEvent(new Event('input'));
 }
 
-function showImportReview(data) {
+function importPhotoCandidates(recipe, page, source) {
+  const urls = new Set();
+  function add(value, social = false) {
+    if (typeof value !== 'string' || !value.trim() || /^[?#]/.test(value.trim())) return;
+    let url;
+    try { url = new URL(value.trim(), source); } catch { return; }
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return;
+    if (url.hostname === 'placehold.co' || /(?:^|[_.\/-])(?:placeholder|favicon|logo)(?:[_.\/-]|$)/i.test(url.pathname)) return;
+    if (social && /(?:^|[_.\/-])(?:default|avatar|icon|sitewide)(?:[_.\/-]|$)/i.test(url.pathname)) return;
+    urls.add(url.href);
+  }
+  for (const entry of [recipe.image].flat()) {
+    if (typeof entry === 'string') add(entry);
+    else if (entry) { add(entry.contentUrl); add(entry.url); }
+  }
+  for (const key of ['og:image:secure_url', 'og:image', 'og:image:url', 'twitter:image', 'twitter:image:src']) {
+    for (const meta of page.querySelectorAll(`meta[property="${key}" i],meta[name="${key}" i]`)) {
+      add(meta.content, true);
+    }
+  }
+  return [...urls];
+}
+
+async function selectImportPhoto(urls, review, img) {
+  const deadline = Date.now() + 9000;
+  for (const url of urls) {
+    const remaining = deadline - Date.now();
+    if (!review.isConnected || remaining <= 0) break;
+    const loaded = await new Promise(resolve => {
+      const finish = success => {
+        clearTimeout(timer);
+        img.onload = img.onerror = null;
+        resolve(success);
+      };
+      const timer = setTimeout(() => finish(false), Math.min(3000, remaining));
+      img.onload = () => finish(img.naturalWidth > 1 && img.naturalHeight > 1);
+      img.onerror = () => finish(false);
+      img.src = url;
+    });
+    if (loaded) return url;
+  }
+  return '';
+}
+
+async function showImportReview(data) {
   const old = document.getElementById('import-review-modal');
   if (old) old.remove();
   const ingredientsCount = data.ingredients ? data.ingredients.split('\n').filter(Boolean).length : 0;
@@ -1233,7 +1277,7 @@ function showImportReview(data) {
     <button class="modal-close" onclick="document.getElementById('import-review-modal').remove()" aria-label="${escAttr(t('Zavrieť', 'Close'))}">✕</button>
     <h2>🌐 ${lang === 'en' ? 'Review import' : 'Skontrolovať import'}</h2>
     <div class="import-review-card">
-      ${data.image ? `<img class="import-review-img" src="${escAttr(data.image)}" alt="">` : '<div class="import-review-img placeholder">🍽️</div>'}
+      <img class="import-review-img" style="display:none" alt="">
       <div class="import-review-info">
         <div class="import-review-title">${esc(data.name || (lang === 'en' ? 'Untitled recipe' : 'Recept bez názvu'))}</div>
         <div class="import-review-meta">
@@ -1242,6 +1286,7 @@ function showImportReview(data) {
           <span>🥣 ${ingredientsCount}</span>
           <span>📝 ${stepsCount}</span>
         </div>
+        <div class="import-photo-status" role="status"></div>
         <div class="import-review-source">${esc(data.source || '')}</div>
       </div>
     </div>
@@ -1251,11 +1296,24 @@ function showImportReview(data) {
     </div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="document.getElementById('import-review-modal').remove()">${lang === 'en' ? 'Cancel' : 'Zrušiť'}</button>
-      <button class="btn btn-primary" onclick="acceptImportedRecipe()">${lang === 'en' ? 'Use this recipe' : 'Použiť recept'}</button>
+      <button class="btn btn-primary" disabled onclick="acceptImportedRecipe()">${lang === 'en' ? 'Use this recipe' : 'Použiť recept'}</button>
     </div>
   </div>`;
   window._pendingImportRecipe = data;
   document.body.appendChild(div);
+  const img = div.querySelector('.import-review-img');
+  const status = div.querySelector('.import-photo-status');
+  status.textContent = lang === 'en' ? 'Loading source photo…' : 'Načítavam fotku zo zdroja…';
+  data.image = await selectImportPhoto(data.photoCandidates, div, img);
+  if (!div.isConnected) return;
+  if (data.image) {
+    img.style.display = '';
+    status.textContent = '';
+  } else {
+    img.remove();
+    status.textContent = lang === 'en' ? 'No usable source photo. You can save without one.' : 'Zdroj nemá dostupnú fotku. Recept môžeš uložiť aj bez nej.';
+  }
+  div.querySelector('.btn-primary').disabled = false;
 }
 
 function acceptImportedRecipe() {
@@ -1311,11 +1369,14 @@ function importFromUrl() {
           const parsed = JSON.parse(raw);
           if (parsed.contents) html = parsed.contents;
         } catch(e) {}
+        // Template contents stay inert: source scripts and images never enter the app DOM.
+        const template = document.createElement('template');
+        template.innerHTML = html;
+        const page = template.content;
         const jsonlds = [];
-        const re = /<script\s+type=["']application\/ld\+json(?:;[\s\S]*?)?["'][^>]*>([\s\S]*?)<\/script>/gi;
-        let m;
-        while ((m = re.exec(html)) !== null) {
-          try { jsonlds.push(JSON.parse(m[1])); } catch(e) {}
+        for (const script of page.querySelectorAll('script[type]')) {
+          if (script.type.split(';')[0].trim().toLowerCase() !== 'application/ld+json') continue;
+          try { jsonlds.push(JSON.parse(script.textContent)); } catch {}
         }
         const recipeNodes = jsonlds.flat().flatMap(item => [item, ...(Array.isArray(item?.['@graph']) ? item['@graph'] : [])]);
         const recipe = recipeNodes.find(item => [item?.['@type']].flat().some(type => typeof type === 'string' && /(?:^|[/:#])Recipe$/.test(type)));
@@ -1330,7 +1391,6 @@ function importFromUrl() {
         const ingr = recipe.recipeIngredient || [];
         const steps = recipe.recipeInstructions || [];
         const time = recipe.totalTime || recipe.cookTime || '';
-        const image = recipe.image ? (typeof recipe.image === 'string' ? recipe.image : recipe.image.url || (Array.isArray(recipe.image) ? recipe.image[0] : '') || '') : '';
         const yield_ = recipe.recipeYield || '';
         const cuisine = recipe.recipeCuisine || '';
         const category = recipe.recipeCategory || '';
@@ -1360,7 +1420,7 @@ function importFromUrl() {
         if (recipe.keywords) { const t = (typeof recipe.keywords === 'string' ? recipe.keywords : (Array.isArray(recipe.keywords) ? recipe.keywords.join(',') : '')).split(',').map(s => s.trim().toLowerCase()); tags.push(...t); }
         const importData = {
           name: name,
-          image: image,
+          photoCandidates: importPhotoCandidates(recipe, page, url),
           ingredients: ingrText,
           steps: stepText,
           time: timeNum,
