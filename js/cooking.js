@@ -30,12 +30,12 @@ function renderCookingStep() {
     creditEl.innerHTML = credit || '';
     if (image) node.innerHTML = `<img src="${escAttr(image)}" alt="" decoding="async" onload="this.classList.add('loaded')" onerror="document.getElementById('cooking-image-credit').replaceChildren();this.remove()">`;
   }
-  document.getElementById('cooking-step-indicator').textContent = `${lang==='de'?'Schritt':lang==='pl'?'Krok':lang==='fr'?'Étape':lang==='en'?'Step':'Krok'} ${cookingStep+1}/${total}`;
+  document.getElementById('cooking-step-indicator').textContent = `${lang==='es'?'Paso':lang==='de'?'Schritt':lang==='pl'?'Krok':lang==='fr'?'Étape':lang==='en'?'Step':'Krok'} ${cookingStep+1}/${total}`;
   document.getElementById('cooking-step-text').textContent = stps[cookingStep];
   document.getElementById('cooking-step-count').textContent = `${cookingStep+1}/${total}`;
   document.getElementById('cooking-progress-bar').style.width = `${((cookingStep+1)/total)*100}%`;
   document.getElementById('cooking-prev').disabled = cookingStep === 0;
-  document.getElementById('cooking-next').innerHTML = cookingStep === total-1 ? `✓ ${lang==='de'?'Fertig' : lang==='pl'?'Gotowe' : lang==='cs'?'Hotovo':lang==='fr'?'Terminé':lang==='en'?'Done':'Hotovo'}` : `${lang==='de'?'Weiter' : lang==='pl'?'Dalej' : lang==='cs'?'Další':lang==='fr'?'Suivant':lang==='en'?'Next':'Ďalší'} →`;
+  document.getElementById('cooking-next').innerHTML = cookingStep === total-1 ? `✓ ${lang==='es'?'Listo' : lang==='de'?'Fertig' : lang==='pl'?'Gotowe' : lang==='cs'?'Hotovo':lang==='fr'?'Terminé':lang==='en'?'Done':'Hotovo'}` : `${lang==='es'?'Siguiente' : lang==='de'?'Weiter' : lang==='pl'?'Dalej' : lang==='cs'?'Další':lang==='fr'?'Suivant':lang==='en'?'Next':'Ďalší'} →`;
   const timeMatch = stps[cookingStep].match(/(\d+)\s*(minút|min|minutes|hodín|hour|hours)/i);
   const timerBtn = document.getElementById('cooking-timer-btn');
   if (timeMatch) {
@@ -125,7 +125,7 @@ function toggleVoice() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) { showToast(t('Hlasové ovládanie nie je podporené.', 'Voice not supported.'),'warning'); return; }
   voiceRecognition = new SpeechRecognition();
-  voiceRecognition.lang = lang === 'de' ? 'de-DE' : lang === 'pl' ? 'pl-PL' : lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-US' : 'sk-SK';
+  voiceRecognition.lang = lang === 'es' ? 'es-ES' : lang === 'de' ? 'de-DE' : lang === 'pl' ? 'pl-PL' : lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-US' : 'sk-SK';
   voiceRecognition.continuous = true;
   voiceRecognition.interimResults = false;
   voiceRecognition.onresult = function(e) {
@@ -159,7 +159,7 @@ function toggleVoiceSearch() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { showToast(t('Hlasové vyhľadávanie nie je podporené.', 'Voice search not supported.'),'warning'); return; }
   voiceSearch = new SR();
-  voiceSearch.lang = lang === 'de' ? 'de-DE' : lang === 'pl' ? 'pl-PL' : lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-US' : 'sk-SK';
+  voiceSearch.lang = lang === 'es' ? 'es-ES' : lang === 'de' ? 'de-DE' : lang === 'pl' ? 'pl-PL' : lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-US' : 'sk-SK';
   voiceSearch.interimResults = false;
   voiceSearch.onresult = function(e) {
     const txt = e.results[0][0].transcript;

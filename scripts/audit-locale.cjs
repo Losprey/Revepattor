@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const parts = [...read('build.sh').matchAll(/^\s*(js\/[^\s]+\.js|board\.js)\s*$/gm)].map(x => x[1]);
 const {LANG, maps} = vm.runInNewContext(read('js/i18n.js') +
-  '; ({LANG, maps:{cs:czechPhrases,fr:frenchPhrases,pl:polishPhrases,de:germanPhrases}})');
+  '; ({LANG, maps:{cs:czechPhrases,fr:frenchPhrases,pl:polishPhrases,de:germanPhrases,es:spanishPhrases}})');
 const target = process.argv[2] || 'cs';
 if (!Object.hasOwn(LANG, target)) throw new Error('Unknown locale: ' + target);
 const uncovered = new Map(), nonliteral = [], missingKeys = [];

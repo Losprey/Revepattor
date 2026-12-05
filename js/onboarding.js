@@ -8,6 +8,7 @@ const ONBOARDING_SLIDES = [
     titleCs: "Vyber si jazyk", subCs: "Vyber jazyk, ve kterém chceš Mealnest používat.",
     titlePl: "Wybierz język", subPl: "Wybierz język, w którym chcesz korzystać z Mealnest.",
     titleDe: "Sprache auswählen", subDe: "Wähle die Sprache, in der du Mealnest nutzen möchtest.",
+    titleEs: "Elige un idioma", subEs: "Selecciona el idioma en el que quieres usar Mealnest.",
     sub: 'Vyber si preferovaný jazyk aplikácie.',
     subFr: "Sélectionnez la langue de l’application.", subEn: 'Select your preferred language for the app.',
     langPicker: true
@@ -17,6 +18,7 @@ const ONBOARDING_SLIDES = [
     titleCs: "Vítej v Mealnestu", subCs: "Plánuj jídla, nákupy a úkoly pro celou rodinu.",
     titlePl: "Witamy w Mealnest", subPl: "Planuj posiłki, zakupy i zadania dla całej rodziny.",
     titleDe: "Willkommen bei Mealnest", subDe: "Plane Mahlzeiten, Einkäufe und Aufgaben für die ganze Familie.",
+    titleEs: "Te damos la bienvenida a Mealnest", subEs: "Planifica comidas, compras y tareas para toda la familia.",
     sub: 'Tvoj moderný plánovač jedál, nákupov a úloh pre celú rodinu.',
     subFr: "Planifiez les repas, les courses et les tâches de toute la famille.", subEn: 'Your modern meal planner, shopping list & task manager for the whole family.',
     mockup: `<div class="onboard-mockup">
@@ -33,6 +35,7 @@ const ONBOARDING_SLIDES = [
     titleCs: "Plánovač jídel", subCs: "Naplánuj si celý týden několika klepnutími. Zvlášť pro dospělé i děti.",
     titlePl: "Plan posiłków", subPl: "Zaplanuj cały tydzień w kilku krokach. Osobno dla dorosłych i dzieci.",
     titleDe: "Essensplaner", subDe: "Plane die ganze Woche mit wenigen Schritten, getrennt für Erwachsene und Kinder.",
+    titleEs: "Planificador de comidas", subEs: "Planifica toda la semana en unos pocos pasos. Hay un plan para adultos y otro para niños.",
     sub: 'Naplánuj si celý týždeň na pár kliknutí. Režim pre dospelých aj pre deti.',
     subFr: "Organisez la semaine en quelques gestes, pour les adultes comme pour les enfants.", subEn: 'Plan your whole week in a few taps. Adult & kids mode.',
     mockup: `<div class="onboard-mockup">
@@ -51,6 +54,7 @@ const ONBOARDING_SLIDES = [
     titleCs: "Recepty", subCs: "Ukládej oblíbené recepty, prohlížej výživové hodnoty a importuj recepty z webu.",
     titlePl: "Przepisy", subPl: "Zapisuj ulubione przepisy, sprawdzaj wartości odżywcze i importuj przepisy z internetu.",
     titleDe: "Rezepte", subDe: "Speichere deine Lieblingsrezepte, sieh dir Nährwerte an und importiere Rezepte aus dem Internet.",
+    titleEs: "Recetas", subEs: "Guarda tus recetas favoritas, consulta la información nutricional e importa recetas de internet.",
     sub: 'Ukladaj si obľúbené recepty, prezeraj nutričné hodnoty a importuj z webu.',
     subFr: "Enregistrez vos recettes préférées, consultez leurs valeurs nutritionnelles et importez des recettes du Web.", subEn: 'Save your favorite recipes, check nutrition & import from the web.',
     mockup: `<div class="onboard-mockup">
@@ -67,6 +71,7 @@ const ONBOARDING_SLIDES = [
     titleCs: "Import z odkazu", subCs: "Zkopíruj odkaz z webu a Mealnest recept načte.",
     titlePl: "Import z linku", subPl: "Skopiuj link do przepisu, a Mealnest automatycznie go wczyta.",
     titleDe: "Aus einem Link importieren", subDe: "Kopiere den Rezeptlink und Mealnest lädt das Rezept automatisch.",
+    titleEs: "Importar desde un enlace", subEs: "Copia el enlace de una receta y Mealnest la cargará automáticamente.",
     sub: 'Stačí skopírovať odkaz na recept z webu a aplikácia ho spracuje za teba.',
     subFr: "Copiez le lien d’une recette pour l’importer automatiquement.", subEn: 'Just copy a recipe link from the web and the app imports it automatically.',
     mockup: `<div class="onboard-steps">
@@ -85,6 +90,7 @@ const ONBOARDING_SLIDES = [
     titleCs: "Nákupní seznam", subCs: "Rozděl potraviny do kategorií a odškrtávej je přímo v obchodě.",
     titlePl: "Lista zakupów", subPl: "Posortuj produkty według kategorii i odznaczaj je podczas zakupów.",
     titleDe: "Einkaufsliste", subDe: "Sortiere deine Artikel nach Kategorien und hake sie direkt beim Einkaufen ab.",
+    titleEs: "Lista de compras", subEs: "Ordena los productos por categorías y márcalos conforme los compres.",
     sub: 'Vytvor si zoznam potravín, rozdeľ ho do kategórií a odškrtávaj priamo v obchode.',
     subFr: "Créez vos listes par catégorie et cochez vos achats en magasin.", subEn: 'Create grocery lists, organize by categories, and check off items in the store.',
     mockup: `<div class="onboard-mockup">
@@ -103,6 +109,7 @@ const ONBOARDING_SLIDES = [
     titleCs: "Úkoly", subCs: "Měj každý den přehled o tom, co uvařit, nakoupit a zařídit.",
     titlePl: "Zadania", subPl: "Sprawdzaj na bieżąco, co ugotować, kupić i załatwić.",
     titleDe: "Aufgaben", subDe: "Behalte im Blick, was du heute kochen, einkaufen und erledigen möchtest.",
+    titleEs: "Tareas", subEs: "Lleva un registro de lo que toca cocinar, comprar y hacer cada día.",
     sub: 'Maj prehľad o tom, čo treba uvariť, nakúpiť a vybaviť — každý deň.',
     subFr: "Gardez une vue sur les repas à préparer, les courses et les tâches du jour.", subEn: 'Keep track of what to cook, buy, and organize. Every day.',
     mockup: `<div class="onboard-mockup" style="text-align:left;">
@@ -123,6 +130,7 @@ const ONBOARDING_SLIDES = [
     titleCs: "Všechno je připravené!", subCs: "Můžeš začít plánovat a vařit. Dobrou chuť!",
     titlePl: "Wszystko gotowe!", subPl: "Możesz już planować i gotować. Smacznego!",
     titleDe: "Alles bereit!", subDe: "Jetzt kannst du planen und kochen. Guten Appetit!",
+    titleEs: "¡Todo listo!", subEs: "Ya puedes planificar y cocinar. ¡Buen provecho!",
     sub: 'Môžeš začať plánovať, variť a organizovať. Dobrú chuť!',
     subFr: "Vous pouvez commencer à planifier et à cuisiner. Bon appétit !", subEn: 'You\'re ready to plan, cook, and organize. Enjoy your meal!',
     mockup: `<div style="font-size:4rem;margin-top:.5rem;">🍽️</div>`
@@ -170,18 +178,19 @@ function renderOnboardSlide() {
     let cls = 'onboard-slide';
     if (i < _onboardIndex) cls += ' prev';
     else if (i > _onboardIndex) cls += ' next';
-    const title = l === 'de' ? s2.titleDe : l === 'pl' ? s2.titlePl : l === 'cs' ? s2.titleCs : l === 'fr' ? s2.titleFr : l === 'en' ? s2.titleEn : s2.title;
-    const sub = l === 'de' ? s2.subDe : l === 'pl' ? s2.subPl : l === 'cs' ? s2.subCs : l === 'fr' ? s2.subFr : l === 'en' ? s2.subEn : s2.sub;
+    const title = l === 'es' ? s2.titleEs : l === 'de' ? s2.titleDe : l === 'pl' ? s2.titlePl : l === 'cs' ? s2.titleCs : l === 'fr' ? s2.titleFr : l === 'en' ? s2.titleEn : s2.title;
+    const sub = l === 'es' ? s2.subEs : l === 'de' ? s2.subDe : l === 'pl' ? s2.subPl : l === 'cs' ? s2.subCs : l === 'fr' ? s2.subFr : l === 'en' ? s2.subEn : s2.sub;
     const mockup = s2.langPicker
-      ? `<div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;justify-content:center;">
-          <button id="onboard-lang-en" aria-pressed="${l === 'en'}" onclick="event.stopPropagation();pickOnboardLang('en')" style="padding:1rem 1.5rem;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;min-width:140px;">🇬🇧 English</button>
-          <button id="onboard-lang-sk" aria-pressed="${l === 'sk'}" onclick="event.stopPropagation();pickOnboardLang('sk')" style="padding:1rem 1.5rem;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;min-width:140px;">🇸🇰 Slovenčina</button>
-          <button id="onboard-lang-fr" aria-pressed="${l === 'fr'}" onclick="event.stopPropagation();pickOnboardLang('fr')" style="padding:1rem 1.5rem;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;min-width:140px;">🇫🇷 Français</button>
-          <button id="onboard-lang-cs" aria-pressed="${l === 'cs'}" onclick="event.stopPropagation();pickOnboardLang('cs')" style="padding:1rem 1.5rem;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;min-width:140px;">🇨🇿 Čeština</button>
-          <button id="onboard-lang-pl" aria-pressed="${l === 'pl'}" onclick="event.stopPropagation();pickOnboardLang('pl')" style="padding:1rem 1.5rem;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;min-width:140px;">🇵🇱 Polski</button>
-          <button id="onboard-lang-de" aria-pressed="${l === 'de'}" onclick="event.stopPropagation();pickOnboardLang('de')" style="padding:1rem 1.5rem;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer;min-width:140px;">🇩🇪 Deutsch</button>
+      ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:1rem;width:min(100%,22rem);">
+          <button id="onboard-lang-en" aria-pressed="${l === 'en'}" onclick="event.stopPropagation();pickOnboardLang('en')" style="padding:.55rem .35rem;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.92rem;font-weight:700;cursor:pointer;overflow-wrap:anywhere;">🇬🇧 English</button>
+          <button id="onboard-lang-sk" aria-pressed="${l === 'sk'}" onclick="event.stopPropagation();pickOnboardLang('sk')" style="padding:.55rem .35rem;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.92rem;font-weight:700;cursor:pointer;overflow-wrap:anywhere;">🇸🇰 Slovenčina</button>
+          <button id="onboard-lang-fr" aria-pressed="${l === 'fr'}" onclick="event.stopPropagation();pickOnboardLang('fr')" style="padding:.55rem .35rem;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.92rem;font-weight:700;cursor:pointer;overflow-wrap:anywhere;">🇫🇷 Français</button>
+          <button id="onboard-lang-cs" aria-pressed="${l === 'cs'}" onclick="event.stopPropagation();pickOnboardLang('cs')" style="padding:.55rem .35rem;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.92rem;font-weight:700;cursor:pointer;overflow-wrap:anywhere;">🇨🇿 Čeština</button>
+          <button id="onboard-lang-pl" aria-pressed="${l === 'pl'}" onclick="event.stopPropagation();pickOnboardLang('pl')" style="padding:.55rem .35rem;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.92rem;font-weight:700;cursor:pointer;overflow-wrap:anywhere;">🇵🇱 Polski</button>
+          <button id="onboard-lang-de" aria-pressed="${l === 'de'}" onclick="event.stopPropagation();pickOnboardLang('de')" style="padding:.55rem .35rem;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.92rem;font-weight:700;cursor:pointer;overflow-wrap:anywhere;">🇩🇪 Deutsch</button>
+          <button id="onboard-lang-es" aria-pressed="${l === 'es'}" onclick="event.stopPropagation();pickOnboardLang('es')" style="padding:.55rem .35rem;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.92rem;font-weight:700;cursor:pointer;overflow-wrap:anywhere;">🇪🇸 Español</button>
         </div>`
-      : ['de', 'pl', 'cs', 'fr'].includes(l) ? '' : l === 'en' && s2.mockupEn ? s2.mockupEn : s2.mockup || '';
+      : ['es', 'de', 'pl', 'cs', 'fr'].includes(l) ? '' : l === 'en' && s2.mockupEn ? s2.mockupEn : s2.mockup || '';
     return `<div class="${cls}"><div class="onboard-illustration">${s2.icon}</div><div class="onboard-title">${title}</div><div class="onboard-sub">${sub}</div>${mockup}</div>`;
   }).join('');
   // Dots
@@ -192,8 +201,8 @@ function renderOnboardSlide() {
   const isLast = _onboardIndex === ONBOARDING_SLIDES.length - 1;
   const skip = document.getElementById('onboard-skip');
   skip.hidden = isLast;
-  skip.textContent = l === 'de' ? 'Überspringen' : l === 'pl' ? 'Pomiń' : l === 'cs' ? 'Přeskočit' : l === 'fr' ? 'Passer' : t('Preskočiť', 'Skip');
-  btn.textContent = isLast ? (l==='de'?'Mealnest starten':l==='pl'?'Zacznij korzystać z Mealnest':l==='cs'?'Začít používat Mealnest':l==='fr'?'Commencer':l==='en'?'Start using Mealnest':'Začať používať') : (l==='de'?'Weiter →':l==='pl'?'Dalej →':l==='cs'?'Další →':l==='fr'?'Suivant →':l==='en'?'Next →':'Ďalej →');
+  skip.textContent = l === 'es' ? 'Omitir' : l === 'de' ? 'Überspringen' : l === 'pl' ? 'Pomiń' : l === 'cs' ? 'Přeskočit' : l === 'fr' ? 'Passer' : t('Preskočiť', 'Skip');
+  btn.textContent = isLast ? (l==='es'?'Empezar a usar Mealnest':l==='de'?'Mealnest starten':l==='pl'?'Zacznij korzystać z Mealnest':l==='cs'?'Začít používat Mealnest':l==='fr'?'Commencer':l==='en'?'Start using Mealnest':'Začať používať') : (l==='es'?'Siguiente →':l==='de'?'Weiter →':l==='pl'?'Dalej →':l==='cs'?'Další →':l==='fr'?'Suivant →':l==='en'?'Next →':'Ďalej →');
 }
 
 function nextOnboardSlide() {

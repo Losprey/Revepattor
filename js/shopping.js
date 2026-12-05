@@ -427,7 +427,7 @@ function clearCheckedShopItems() {
     showToast(t('Žiadne zaškrtnuté položky.', 'No checked items.'),'info');
     return;
   }
-  showConfirmModal(lang === 'de' ? `Abgehakte Artikel (${checked.length}) entfernen?` : lang === 'pl' ? `Usunąć zaznaczone pozycje (${checked.length})?` : lang === 'cs' ? `Odebrat zaškrtnuté položky (${checked.length})?` : lang === 'en' ? `Remove ${checked.length} checked items?` : `Odstrániť ${checked.length} zaškrtnutých položiek?`, '🗑️', t('Odstrániť', 'Remove'), function() {
+  showConfirmModal(lang === 'es' ? `¿Quitar los productos marcados (${checked.length})?` : lang === 'de' ? `Abgehakte Artikel (${checked.length}) entfernen?` : lang === 'pl' ? `Usunąć zaznaczone pozycje (${checked.length})?` : lang === 'cs' ? `Odebrat zaškrtnuté položky (${checked.length})?` : lang === 'en' ? `Remove ${checked.length} checked items?` : `Odstrániť ${checked.length} zaškrtnutých položiek?`, '🗑️', t('Odstrániť', 'Remove'), function() {
     shopItems = shopItems.filter(i => !i.checked);
     saveShopItems();
     renderShoppingList();
@@ -451,7 +451,7 @@ function mergeDuplicateShopItems() {
   const changed = before - shopItems.length;
   saveShopItems();
   renderShoppingList();
-  if (changed) showToast(lang==='de'?'Zusammengeführt: ' : lang==='pl'?'Scalono: ' : lang==='cs'?'Sloučeno: '+changed:lang==='en'?'Merged '+changed+' items.':'Zlúčených '+changed+' položiek.','success');
+  if (changed) showToast(lang==='es'?'Combinados: ' : lang==='de'?'Zusammengeführt: ' : lang==='pl'?'Scalono: ' : lang==='cs'?'Sloučeno: '+changed:lang==='en'?'Merged '+changed+' items.':'Zlúčených '+changed+' položiek.','success');
   else showToast(t('Žiadne duplicity.', 'No duplicates.'),'info');
 }
 
@@ -463,7 +463,7 @@ function copyShopList() {
     return `${shoppingItemName(i)}${amount ? ' ' + amount : ''}${i.note ? ' — ' + i.note : ''}`;
   }).join('\n');
   navigator.clipboard.writeText(text).catch(() => {});
-  showToast(lang==='de'?'Kopiert: ' : lang==='pl'?'Skopiowano: ' : lang==='cs'?'Zkopírováno: '+unchecked.length:lang==='en'?'Copied ' + unchecked.length + ' items.':'Skopírovaných ' + unchecked.length + ' položiek.','success');
+  showToast(lang==='es'?'Copiado: ' : lang==='de'?'Kopiert: ' : lang==='pl'?'Skopiowano: ' : lang==='cs'?'Zkopírováno: '+unchecked.length:lang==='en'?'Copied ' + unchecked.length + ' items.':'Skopírovaných ' + unchecked.length + ' položiek.','success');
 }
 
 function openAddItemSheet(editId) {

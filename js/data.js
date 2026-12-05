@@ -33,6 +33,11 @@ function usesRecipeCatalog(code) {
   return code === 'fr' || Object.hasOwn(strictRecipeLocaleCopy, code);
 }
 const strictRecipeLocaleCopy = {
+  es: {
+    loading: 'Cargando las recetas en español…',
+    failed: 'No se pudieron cargar las recetas en español. Revisa la conexión y vuelve a intentarlo.',
+    retry: 'Volver a intentar'
+  },
   de: {
     loading: 'Deutsche Rezepte werden geladen …',
     failed: 'Die deutschen Rezepte konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.',
@@ -232,7 +237,7 @@ mealPlanKids = migrateFlatMealPlan(mealPlanKids);
 
 // ======================== LANGUAGE ========================
 function localizedPhrase(sk, en) {
-  return lang === 'de' ? germanPhrases.get(en) || en : lang === 'pl' ? polishPhrases.get(en) || en : lang === 'cs' ? czechPhrases.get(en) || en : lang === 'fr' ? frenchPhrases.get(en) || en : lang === 'en' ? en : sk;
+  return lang === 'es' ? spanishPhrases.get(en) || en : lang === 'de' ? germanPhrases.get(en) || en : lang === 'pl' ? polishPhrases.get(en) || en : lang === 'cs' ? czechPhrases.get(en) || en : lang === 'fr' ? frenchPhrases.get(en) || en : lang === 'en' ? en : sk;
 }
 function t(key, enFallback) {
   if (enFallback !== undefined) return localizedPhrase(key, enFallback);
@@ -285,13 +290,13 @@ function applyLang() {
     }).catch(() => {});
   }
   const loginSub = document.getElementById('login-sub');
-  if (loginSub) loginSub.textContent = lang === 'de' ? 'Nutze Essensplan, Einkaufsliste und Aufgaben auf mehreren Geräten.' : lang === 'pl' ? 'Korzystaj z planu posiłków, listy zakupów i zadań na różnych urządzeniach.' : lang === 'cs' ? 'Měj jídelníček, nákupní seznam a úkoly na všech zařízeních.' : lang === 'fr' ? 'Retrouvez votre planning, vos courses et vos tâches sur tous vos appareils.' : lang === 'en'
+  if (loginSub) loginSub.textContent = lang === 'es' ? 'Consulta el plan de comidas, la lista de compras y las tareas en todos tus dispositivos.' : lang === 'de' ? 'Nutze Essensplan, Einkaufsliste und Aufgaben auf mehreren Geräten.' : lang === 'pl' ? 'Korzystaj z planu posiłków, listy zakupów i zadań na różnych urządzeniach.' : lang === 'cs' ? 'Měj jídelníček, nákupní seznam a úkoly na všech zařízeních.' : lang === 'fr' ? 'Retrouvez votre planning, vos courses et vos tâches sur tous vos appareils.' : lang === 'en'
     ? 'Save your meal plan, shopping list and tasks across devices.'
     : 'Ulož si jedálniček, nákupný zoznam a úlohy naprieč zariadeniami.';
   const loginGoogleLabel = document.getElementById('login-google-label');
-  if (loginGoogleLabel) loginGoogleLabel.textContent = lang === 'de' ? 'Mit Google fortfahren' : lang === 'pl' ? 'Kontynuuj przez Google' : lang === 'cs' ? 'Pokračovat přes Google' : lang === 'fr' ? 'Continuer avec Google' : lang === 'en' ? 'Continue with Google' : 'Pokračovať cez Google';
+  if (loginGoogleLabel) loginGoogleLabel.textContent = lang === 'es' ? 'Continuar con Google' : lang === 'de' ? 'Mit Google fortfahren' : lang === 'pl' ? 'Kontynuuj przez Google' : lang === 'cs' ? 'Pokračovat přes Google' : lang === 'fr' ? 'Continuer avec Google' : lang === 'en' ? 'Continue with Google' : 'Pokračovať cez Google';
   const loginGuestBtn = document.getElementById('login-guest-btn');
-  if (loginGuestBtn) loginGuestBtn.textContent = lang === 'de' ? 'Ohne Anmeldung fortfahren' : lang === 'pl' ? 'Kontynuuj bez logowania' : lang === 'cs' ? 'Pokračovat bez přihlášení' : lang === 'fr' ? 'Continuer sans se connecter' : lang === 'en' ? 'Continue without signing in' : 'Pokračovať bez prihlásenia';
+  if (loginGuestBtn) loginGuestBtn.textContent = lang === 'es' ? 'Continuar sin iniciar sesión' : lang === 'de' ? 'Ohne Anmeldung fortfahren' : lang === 'pl' ? 'Kontynuuj bez logowania' : lang === 'cs' ? 'Pokračovat bez přihlášení' : lang === 'fr' ? 'Continuer sans se connecter' : lang === 'en' ? 'Continue without signing in' : 'Pokračovať bez prihlásenia';
   document.querySelectorAll('[data-lang]').forEach(el => {
     const key = el.dataset.lang;
     if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
@@ -316,7 +321,7 @@ function applyLang() {
     });
   }
   const langToggle = document.getElementById('lang-toggle');
-  if (langToggle) langToggle.textContent = lang === 'de' ? '🇩🇪 DE' : lang === 'pl' ? '🇵🇱 PL' : lang === 'cs' ? '🇨🇿 CS' : lang === 'fr' ? '🇫🇷 FR' : lang === 'en' ? '🇬🇧 EN' : '🇸🇰 SK';
+  if (langToggle) langToggle.textContent = lang === 'es' ? '🇪🇸 ES' : lang === 'de' ? '🇩🇪 DE' : lang === 'pl' ? '🇵🇱 PL' : lang === 'cs' ? '🇨🇿 CS' : lang === 'fr' ? '🇫🇷 FR' : lang === 'en' ? '🇬🇧 EN' : '🇸🇰 SK';
   // Show/hide English name field in form
   const nameEnGroup = document.getElementById('name-en-group');
   if (nameEnGroup) nameEnGroup.style.display = lang === 'en' ? 'block' : 'none';
@@ -328,7 +333,7 @@ function applyLang() {
     if (formTitle) formTitle.textContent = t('formTitle');
   }
   // Planner labels
-  const paC = document.getElementById('pa-clear-label'); if (paC) paC.textContent = lang==='de'?'Plan dieser Woche leeren' : lang==='pl'?'Wyczyść plan tego tygodnia' : lang==='cs'?'Smazat plán na tento týden':lang==='fr'?'Vider le planning de cette semaine':lang==='en'?'Clear current week':'Vymazať aktuálny týždeň';
+  const paC = document.getElementById('pa-clear-label'); if (paC) paC.textContent = lang==='es'?'Borrar el plan de esta semana' : lang==='de'?'Plan dieser Woche leeren' : lang==='pl'?'Wyczyść plan tego tygodnia' : lang==='cs'?'Smazat plán na tento týden':lang==='fr'?'Vider le planning de cette semaine':lang==='en'?'Clear current week':'Vymazať aktuálny týždeň';
   // Category dropdowns
   const cats = ['Hlavné jedlá','Polievky','Šaláty','Dezerty','Pečivo','Nápoje','Predjedlá','Raňajky','Prílohy','Detské'];
   ['filter-category','r-category','ingr-category'].forEach(id => {
@@ -413,7 +418,7 @@ function importRecipes(e) {
     try {
       const data = JSON.parse(ev.target.result);
       if (!Array.isArray(data) || !data.length || !data[0].name) throw new Error('bad');
-      showConfirmModal(`${lang === 'de' ? 'Rezepte importieren (' + data.length + ')?' : lang === 'pl' ? 'Zaimportować przepisy (' + data.length + ')?' : lang === 'cs' ? 'Importovat recepty (' + data.length + ')?' : t('importConfirm') + ' ' + data.length + ' receptov?'}`, '📥', lang==='de'?'Importieren' : lang==='pl'?'Importuj' : lang==='cs'?'Importovat':lang==='en'?'Import':'Importovať', function() {
+      showConfirmModal(`${lang === 'es' ? '¿Importar recetas (' + data.length + ')?' : lang === 'de' ? 'Rezepte importieren (' + data.length + ')?' : lang === 'pl' ? 'Zaimportować przepisy (' + data.length + ')?' : lang === 'cs' ? 'Importovat recepty (' + data.length + ')?' : t('importConfirm') + ' ' + data.length + ' receptov?'}`, '📥', lang==='es'?'Importar' : lang==='de'?'Importieren' : lang==='pl'?'Importuj' : lang==='cs'?'Importovat':lang==='en'?'Import':'Importovať', function() {
         data.forEach(imp => {
           const idx = recipes.findIndex(r => r.id === imp.id);
           if (idx !== -1) recipes[idx] = imp;
@@ -467,7 +472,7 @@ function createBackup() {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   }, 100);
-  showToast(lang==='de' ? 'Sicherung heruntergeladen ✓' : lang==='pl' ? 'Pobrano kopię zapasową ✓' : lang==='cs' ? 'Záloha byla stažena ✓' : lang==='en' ? 'Backup downloaded ✓' : 'Záloha stiahnutá ✓', 'success');
+  showToast(lang==='es' ? 'Copia de seguridad descargada ✓' : lang==='de' ? 'Sicherung heruntergeladen ✓' : lang==='pl' ? 'Pobrano kopię zapasową ✓' : lang==='cs' ? 'Záloha byla stažena ✓' : lang==='en' ? 'Backup downloaded ✓' : 'Záloha stiahnutá ✓', 'success');
   // Store last backup timestamp
   localStorage.setItem('_lastBackup', Date.now().toString());
   try {
@@ -520,9 +525,9 @@ function restoreBackupFromFile() {
         renderTasks();
         renderShoppingList();
         openMorePage('backup-sync');
-        showToast(lang === 'de' ? 'Sicherung wiederhergestellt ✓' : lang === 'pl' ? 'Przywrócono kopię zapasową ✓' : lang === 'cs' ? 'Záloha byla obnovena ✓' : lang === 'en' ? 'Backup restored ✓' : 'Záloha obnovená ✓', 'success');
+        showToast(lang === 'es' ? 'Copia de seguridad restaurada ✓' : lang === 'de' ? 'Sicherung wiederhergestellt ✓' : lang === 'pl' ? 'Przywrócono kopię zapasową ✓' : lang === 'cs' ? 'Záloha byla obnovena ✓' : lang === 'en' ? 'Backup restored ✓' : 'Záloha obnovená ✓', 'success');
       } catch(err) {
-        showToast(lang === 'de' ? 'Ungültige Sicherungsdatei' : lang === 'pl' ? 'Nieprawidłowy plik kopii zapasowej' : lang === 'cs' ? 'Neplatný soubor zálohy' : lang === 'en' ? 'Invalid backup file' : 'Neplatný súbor zálohy', 'error');
+        showToast(lang === 'es' ? 'Archivo de copia de seguridad no válido' : lang === 'de' ? 'Ungültige Sicherungsdatei' : lang === 'pl' ? 'Nieprawidłowy plik kopii zapasowej' : lang === 'cs' ? 'Neplatný soubor zálohy' : lang === 'en' ? 'Invalid backup file' : 'Neplatný súbor zálohy', 'error');
       }
     };
     reader.readAsText(file);
@@ -627,7 +632,7 @@ function checkStorageLimit() {
       if (!existing) {
         var warn = document.createElement('div');
         warn.className = 'storage-warning';
-        warn.innerHTML = '💾 ' + (lang==='de'?'Der Speicher ist fast voll. Lösche alte Daten, um Platz zu schaffen.' : lang==='pl'?'Pamięć jest prawie pełna. Usuń stare dane, aby zwolnić miejsce.' : lang==='cs'?'Úložiště je téměř plné. Uvolni místo smazáním starých dat.':lang==='en'?'Local storage nearly full! Clean up old data.':'Úložisko je takmer plné! Vymaž staré dáta.');
+        warn.innerHTML = '💾 ' + (lang==='es'?'El almacenamiento está casi lleno. Elimina datos antiguos para liberar espacio.' : lang==='de'?'Der Speicher ist fast voll. Lösche alte Daten, um Platz zu schaffen.' : lang==='pl'?'Pamięć jest prawie pełna. Usuń stare dane, aby zwolnić miejsce.' : lang==='cs'?'Úložiště je téměř plné. Uvolni místo smazáním starých dat.':lang==='en'?'Local storage nearly full! Clean up old data.':'Úložisko je takmer plné! Vymaž staré dáta.');
         document.body.appendChild(warn);
         setTimeout(function() { warn.remove(); }, 8000);
       }
