@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Polityka prywatności | Mealnest</title>
+  <style>
+    body{font-family:system-ui,sans-serif;padding:2rem;max-width:700px;margin:0 auto;color:#1e293b;line-height:1.6;}
+    h1{color:#dc2626;border-bottom:2px solid #fef3c7;padding-bottom:.5rem;}
+    h2{margin-top:2rem;}
+    footer{margin-top:3rem;padding-top:1rem;border-top:1px solid #e2e8f0;font-size:.85rem;color:#64748b;}
+  </style>
+</head>
+<body>
+  <h1>🍽️ Mealnest: Polityka prywatności</h1>
+  <p><em>Ostatnia aktualizacja: 8 czerwca 2026 r.</em></p>
+
+  <h2>1. Wprowadzenie</h2>
+  <p>Mealnest (dalej „aplikacja”) szanuje Twoją prywatność. W tym dokumencie wyjaśniamy, jakie dane aplikacja przetwarza i w jaki sposób.</p>
+
+  <h2>2. Jakie dane przetwarzamy</h2>
+  <p><strong>Dane przechowywane lokalnie:</strong> Aplikacja przechowuje wszystkie Twoje przepisy, plany posiłków, listy zakupów i zadania wyłącznie na Twoim urządzeniu (localStorage). Dane te nie są przesyłane na żaden serwer.</p>
+  <p><strong>Uwierzytelnianie (opcjonalne):</strong> Jeśli zalogujesz się przez Google, do uwierzytelnienia używamy Firebase Authentication. Twój adres e-mail i nazwa są zapisywane w Firebase.</p>
+  <p><strong>Udostępnianie rodzinne (opcjonalne):</strong> Jeśli utworzysz rodzinę lub do niej dołączysz, Twoje plany posiłków i listy zakupów będą synchronizowane przez Firebase Realtime Database. Dostęp do tych danych mają tylko członkowie Twojej rodziny na podstawie unikalnego kodu rodziny.</p>
+  <p><strong>Asystent AI:</strong> Gdy korzystasz z funkcji sztucznej inteligencji (generowanie planu posiłków, wartości odżywcze), żądania są przesyłane przez Cloudflare Workers do DeepSeek API. Nie przesyłamy żadnych danych osobowych ani identyfikatorów.</p>
+
+  <h2>3. Usługi podmiotów zewnętrznych</h2>
+  <ul>
+    <li><strong>Firebase (Google)</strong>: uwierzytelnianie i synchronizacja danych rodzinnych</li>
+    <li><strong>Cloudflare Workers</strong>: pośrednik dla AI i narzędzie do importowania przepisów</li>
+    <li><strong>DeepSeek API</strong>: przetwarzanie żądań związanych z AI</li>
+  </ul>
+
+  <h2>4. Pliki cookie</h2>
+  <p>Aplikacja nie używa plików cookie do śledzenia. Firebase Authentication używa pamięci lokalnej do utrzymania sesji.</p>
+
+  <h2>5. Podmioty zewnętrzne</h2>
+  <p>Aplikacja nie sprzedaje, nie przekazuje ani nie udostępnia Twoich danych podmiotom zewnętrznym w celach marketingowych.</p>
+
+  <h2>6. Usuwanie danych</h2>
+  <p>Możesz usunąć wszystkie dane lokalne w dowolnym momencie: Ustawienia → Usuń wszystkie dane. Dane rodzinne w Firebase można usunąć, kontaktując się z osobą zarządzającą rodziną lub usuwając konto.</p>
+
+  <h2>7. Kontakt</h2>
+  <p>W razie pytań skontaktuj się z administratorem aplikacji.</p>
+
+  <footer>
+    <p>© 2026 Mealnest. Wszelkie prawa zastrzeżone.</p>
+    <p><a href="index.html">← Wróć do aplikacji</a></p>
+  </footer>
+</body>
+</html>

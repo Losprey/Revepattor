@@ -77,7 +77,7 @@
       return;
     }
 
-    var html = '<div class="board-header-actions"><button class="btn btn-primary board-add-card-btn" onclick="openAddBoardCard()">📌 ' + t('Pridať kartu','Add card') + '</button><span class="board-count-pill">' + boardCards.length + ' ' + t('kariet','cards') + '</span></div>';
+    var html = '<div class="board-header-actions"><button class="btn btn-primary board-add-card-btn" onclick="openAddBoardCard()">📌 ' + t('Pridať kartu','Add card') + '</button><span class="board-count-pill">' + boardCards.length + ' ' + countLabel(boardCards.length, 'cards', t('kariet','cards')) + '</span></div>';
     html += '<div class="board-grid">';
 
     boardCards.forEach(function(card) {
@@ -282,8 +282,8 @@
     var diff = Date.now() - ts;
     var mins = Math.floor(diff / 60000);
     if (mins < 1) return t('práve teraz','just now');
-    if (lang === 'cs') {
-      const format = new Intl.RelativeTimeFormat('cs');
+    if (Object.hasOwn(strictRecipeLocaleCopy, lang)) {
+      const format = new Intl.RelativeTimeFormat(lang);
       if (mins < 60) return format.format(-mins, 'minute');
       if (mins < 1440) return format.format(-Math.floor(mins / 60), 'hour');
       return format.format(-Math.floor(mins / 1440), 'day');

@@ -29,7 +29,15 @@ const recipeCatalogs = new Map();
 const recipeCatalogRequests = new Map();
 
 // A strict locale may not open against an incomplete catalog or a failed fetch.
+function usesRecipeCatalog(code) {
+  return code === 'fr' || Object.hasOwn(strictRecipeLocaleCopy, code);
+}
 const strictRecipeLocaleCopy = {
+  pl: {
+    loading: 'Wczytuję przepisy po polsku…',
+    failed: 'Nie udało się wczytać przepisów po polsku. Sprawdź połączenie i spróbuj ponownie.',
+    retry: 'Spróbuj ponownie'
+  },
   cs: {
     loading: 'Načítám české recepty…',
     failed: 'České recepty se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.',
@@ -48,7 +56,7 @@ function hasCompleteRecipeCatalog(originals, translations) {
 }
 
 function loadRecipeCatalog(code) {
-  if (code !== 'fr' && code !== 'cs') return Promise.resolve();
+  if (!usesRecipeCatalog(code)) return Promise.resolve();
   if (!recipeCatalogRequests.has(code)) {
     const request = Promise.all([bundledRecipes(), fetch(`locales/${code}/recipes.json`).then(response => {
       if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -219,7 +227,7 @@ mealPlanKids = migrateFlatMealPlan(mealPlanKids);
 
 // ======================== LANGUAGE ========================
 function localizedPhrase(sk, en) {
-  return lang === 'cs' ? czechPhrases.get(en) || en : lang === 'fr' ? frenchPhrases.get(en) || en : lang === 'en' ? en : sk;
+  return lang === 'pl' ? polishPhrases.get(en) || en : lang === 'cs' ? czechPhrases.get(en) || en : lang === 'fr' ? frenchPhrases.get(en) || en : lang === 'en' ? en : sk;
 }
 function t(key, enFallback) {
   if (enFallback !== undefined) return localizedPhrase(key, enFallback);
@@ -272,13 +280,13 @@ function applyLang() {
     }).catch(() => {});
   }
   const loginSub = document.getElementById('login-sub');
-  if (loginSub) loginSub.textContent = lang === 'cs' ? 'Měj jídelníček, nákupní seznam a úkoly na všech zařízeních.' : lang === 'fr' ? 'Retrouvez votre planning, vos courses et vos tâches sur tous vos appareils.' : lang === 'en'
+  if (loginSub) loginSub.textContent = lang === 'pl' ? 'Korzystaj z planu posiłków, listy zakupów i zadań na różnych urządzeniach.' : lang === 'cs' ? 'Měj jídelníček, nákupní seznam a úkoly na všech zařízeních.' : lang === 'fr' ? 'Retrouvez votre planning, vos courses et vos tâches sur tous vos appareils.' : lang === 'en'
     ? 'Save your meal plan, shopping list and tasks across devices.'
     : 'Ulož si jedálniček, nákupný zoznam a úlohy naprieč zariadeniami.';
   const loginGoogleLabel = document.getElementById('login-google-label');
-  if (loginGoogleLabel) loginGoogleLabel.textContent = lang === 'cs' ? 'Pokračovat přes Google' : lang === 'fr' ? 'Continuer avec Google' : lang === 'en' ? 'Continue with Google' : 'Pokračovať cez Google';
+  if (loginGoogleLabel) loginGoogleLabel.textContent = lang === 'pl' ? 'Kontynuuj przez Google' : lang === 'cs' ? 'Pokračovat přes Google' : lang === 'fr' ? 'Continuer avec Google' : lang === 'en' ? 'Continue with Google' : 'Pokračovať cez Google';
   const loginGuestBtn = document.getElementById('login-guest-btn');
-  if (loginGuestBtn) loginGuestBtn.textContent = lang === 'cs' ? 'Pokračovat bez přihlášení' : lang === 'fr' ? 'Continuer sans se connecter' : lang === 'en' ? 'Continue without signing in' : 'Pokračovať bez prihlásenia';
+  if (loginGuestBtn) loginGuestBtn.textContent = lang === 'pl' ? 'Kontynuuj bez logowania' : lang === 'cs' ? 'Pokračovat bez přihlášení' : lang === 'fr' ? 'Continuer sans se connecter' : lang === 'en' ? 'Continue without signing in' : 'Pokračovať bez prihlásenia';
   document.querySelectorAll('[data-lang]').forEach(el => {
     const key = el.dataset.lang;
     if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
@@ -303,7 +311,7 @@ function applyLang() {
     });
   }
   const langToggle = document.getElementById('lang-toggle');
-  if (langToggle) langToggle.textContent = lang === 'cs' ? '🇨🇿 CS' : lang === 'fr' ? '🇫🇷 FR' : lang === 'en' ? '🇬🇧 EN' : '🇸🇰 SK';
+  if (langToggle) langToggle.textContent = lang === 'pl' ? '🇵🇱 PL' : lang === 'cs' ? '🇨🇿 CS' : lang === 'fr' ? '🇫🇷 FR' : lang === 'en' ? '🇬🇧 EN' : '🇸🇰 SK';
   // Show/hide English name field in form
   const nameEnGroup = document.getElementById('name-en-group');
   if (nameEnGroup) nameEnGroup.style.display = lang === 'en' ? 'block' : 'none';
@@ -315,7 +323,7 @@ function applyLang() {
     if (formTitle) formTitle.textContent = t('formTitle');
   }
   // Planner labels
-  const paC = document.getElementById('pa-clear-label'); if (paC) paC.textContent = lang==='cs'?'Smazat plán na tento týden':lang==='fr'?'Vider le planning de cette semaine':lang==='en'?'Clear current week':'Vymazať aktuálny týždeň';
+  const paC = document.getElementById('pa-clear-label'); if (paC) paC.textContent = lang==='pl'?'Wyczyść plan tego tygodnia' : lang==='cs'?'Smazat plán na tento týden':lang==='fr'?'Vider le planning de cette semaine':lang==='en'?'Clear current week':'Vymazať aktuálny týždeň';
   // Category dropdowns
   const cats = ['Hlavné jedlá','Polievky','Šaláty','Dezerty','Pečivo','Nápoje','Predjedlá','Raňajky','Prílohy','Detské'];
   ['filter-category','r-category','ingr-category'].forEach(id => {
@@ -329,9 +337,9 @@ function applyLang() {
   [['shop-item-name','Názov potraviny','Food name','Nom de l’article'],['shop-item-amount','Množstvo','Quantity','Quantité'],['shop-item-unit','Jednotka (g, ks, ml...)','Unit (g, pcs, ml...)','Unité (g, pièces, ml…)'],['shop-item-note','Poznámka (voliteľné)','Note (optional)','Note (facultative)'],['task-title','Názov úlohy','Task title','Titre de la tâche'],['task-note','✏️ Poznámka (voliteľné)','✏️ Note (optional)','✏️ Note (facultative)']].forEach(p => { const el=document.getElementById(p[0]); if(el) el.placeholder = lang==='fr'?p[3]:t(p[1],p[2]); });
   [['r-kcal','🔥 kcal / porcia','🔥 kcal / serving','🔥 kcal / portion'],['r-protein','💪 bielkoviny g','💪 protein g','💪 protéines (g)'],['r-fat','🧈 tuky g','🧈 fat g','🧈 lipides (g)'],['r-carbs','🍚 sacharidy g','🍚 carbs g','🍚 glucides (g)']].forEach(p => { const el=document.getElementById(p[0]); if(el) el.placeholder = lang==='fr'?p[3]:t(p[1],p[2]); });
   // FAB
-  const fbt = document.getElementById('fab-btn-task'); if (fbt) fbt.textContent = lang==='cs'?t('fabTask'):lang==='fr'?'✅ Tâche':lang==='en'?'✅ Task':'✅ Úloha';
-  const fbm = document.getElementById('fab-btn-meal'); if (fbm) fbm.textContent = lang==='cs'?t('fabMeal'):lang==='fr'?'🍽️ Repas':lang==='en'?'🍽️ Meal':'🍽️ Jedlo';
-  const fbf = document.getElementById('fab-btn-food'); if (fbf) fbf.textContent = lang==='cs'?t('fabFood'):lang==='fr'?'🛒 Article':lang==='en'?'🛒 Grocery':'🛒 Potravina';
+  const fbt = document.getElementById('fab-btn-task'); if (fbt) fbt.textContent = Object.hasOwn(strictRecipeLocaleCopy, lang)?t('fabTask'):lang==='fr'?'✅ Tâche':lang==='en'?'✅ Task':'✅ Úloha';
+  const fbm = document.getElementById('fab-btn-meal'); if (fbm) fbm.textContent = Object.hasOwn(strictRecipeLocaleCopy, lang)?t('fabMeal'):lang==='fr'?'🍽️ Repas':lang==='en'?'🍽️ Meal':'🍽️ Jedlo';
+  const fbf = document.getElementById('fab-btn-food'); if (fbf) fbf.textContent = Object.hasOwn(strictRecipeLocaleCopy, lang)?t('fabFood'):lang==='fr'?'🛒 Article':lang==='en'?'🛒 Grocery':'🛒 Potravina';
   updateMainHeader(document.body.dataset.tab || 'dashboard');
   if (typeof showTipOfDay === 'function') showTipOfDay();
 }
@@ -341,11 +349,11 @@ function updateMainHeader(tab, count) {
   if (!title) return;
   const titles = {
     dashboard: '',
-    home: lang === 'cs' ? '📖 ' + t('navRecipes') : lang === 'fr' ? '📖 Recettes' : lang === 'en' ? '📖 Recipes' : '📖 Recepty',
-    planner: lang === 'cs' ? '🍽️ ' + t('appTitle') : lang === 'fr' ? '🍽️ Planning des repas' : lang === 'en' ? '🍽️ Meal Planner' : '🍽️ Plánovač jedál',
-    shopping: lang === 'cs' ? '🛒 ' + t('navShopping') : lang === 'fr' ? '🛒 Courses' : lang === 'en' ? '🛒 Shopping' : '🛒 Nákup',
-    tasks: lang === 'cs' ? '✅ ' + t('navTasks') : lang === 'fr' ? '✅ Tâches' : lang === 'en' ? '✅ Tasks' : '✅ Úlohy',
-    board: lang === 'cs' ? '📌 ' + t('navBoard') : lang === 'fr' ? '📌 Tableau' : lang === 'en' ? '📌 Board' : '📌 Nástenka'
+    home: Object.hasOwn(strictRecipeLocaleCopy, lang) ? '📖 ' + t('navRecipes') : lang === 'fr' ? '📖 Recettes' : lang === 'en' ? '📖 Recipes' : '📖 Recepty',
+    planner: Object.hasOwn(strictRecipeLocaleCopy, lang) ? '🍽️ ' + t('appTitle') : lang === 'fr' ? '🍽️ Planning des repas' : lang === 'en' ? '🍽️ Meal Planner' : '🍽️ Plánovač jedál',
+    shopping: Object.hasOwn(strictRecipeLocaleCopy, lang) ? '🛒 ' + t('navShopping') : lang === 'fr' ? '🛒 Courses' : lang === 'en' ? '🛒 Shopping' : '🛒 Nákup',
+    tasks: Object.hasOwn(strictRecipeLocaleCopy, lang) ? '✅ ' + t('navTasks') : lang === 'fr' ? '✅ Tâches' : lang === 'en' ? '✅ Tasks' : '✅ Úlohy',
+    board: Object.hasOwn(strictRecipeLocaleCopy, lang) ? '📌 ' + t('navBoard') : lang === 'fr' ? '📌 Tableau' : lang === 'en' ? '📌 Board' : '📌 Nástenka'
   };
   const label = titles[tab] || titles.home;
   title.innerHTML = esc(label) + ' <span id="recipe-count" style="font-size:.75rem;opacity:.7;font-weight:400;"></span>';
@@ -400,7 +408,7 @@ function importRecipes(e) {
     try {
       const data = JSON.parse(ev.target.result);
       if (!Array.isArray(data) || !data.length || !data[0].name) throw new Error('bad');
-      showConfirmModal(`${lang === 'cs' ? 'Importovat recepty (' + data.length + ')?' : t('importConfirm') + ' ' + data.length + ' receptov?'}`, '📥', lang==='cs'?'Importovat':lang==='en'?'Import':'Importovať', function() {
+      showConfirmModal(`${lang === 'pl' ? 'Zaimportować przepisy (' + data.length + ')?' : lang === 'cs' ? 'Importovat recepty (' + data.length + ')?' : t('importConfirm') + ' ' + data.length + ' receptov?'}`, '📥', lang==='pl'?'Importuj' : lang==='cs'?'Importovat':lang==='en'?'Import':'Importovať', function() {
         data.forEach(imp => {
           const idx = recipes.findIndex(r => r.id === imp.id);
           if (idx !== -1) recipes[idx] = imp;
@@ -454,7 +462,7 @@ function createBackup() {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   }, 100);
-  showToast(lang==='cs' ? 'Záloha byla stažena ✓' : lang==='en' ? 'Backup downloaded ✓' : 'Záloha stiahnutá ✓', 'success');
+  showToast(lang==='pl' ? 'Pobrano kopię zapasową ✓' : lang==='cs' ? 'Záloha byla stažena ✓' : lang==='en' ? 'Backup downloaded ✓' : 'Záloha stiahnutá ✓', 'success');
   // Store last backup timestamp
   localStorage.setItem('_lastBackup', Date.now().toString());
   try {
@@ -507,9 +515,9 @@ function restoreBackupFromFile() {
         renderTasks();
         renderShoppingList();
         openMorePage('backup-sync');
-        showToast(lang === 'cs' ? 'Záloha byla obnovena ✓' : lang === 'en' ? 'Backup restored ✓' : 'Záloha obnovená ✓', 'success');
+        showToast(lang === 'pl' ? 'Przywrócono kopię zapasową ✓' : lang === 'cs' ? 'Záloha byla obnovena ✓' : lang === 'en' ? 'Backup restored ✓' : 'Záloha obnovená ✓', 'success');
       } catch(err) {
-        showToast(lang === 'cs' ? 'Neplatný soubor zálohy' : lang === 'en' ? 'Invalid backup file' : 'Neplatný súbor zálohy', 'error');
+        showToast(lang === 'pl' ? 'Nieprawidłowy plik kopii zapasowej' : lang === 'cs' ? 'Neplatný soubor zálohy' : lang === 'en' ? 'Invalid backup file' : 'Neplatný súbor zálohy', 'error');
       }
     };
     reader.readAsText(file);
@@ -614,7 +622,7 @@ function checkStorageLimit() {
       if (!existing) {
         var warn = document.createElement('div');
         warn.className = 'storage-warning';
-        warn.innerHTML = '💾 ' + (lang==='cs'?'Úložiště je téměř plné. Uvolni místo smazáním starých dat.':lang==='en'?'Local storage nearly full! Clean up old data.':'Úložisko je takmer plné! Vymaž staré dáta.');
+        warn.innerHTML = '💾 ' + (lang==='pl'?'Pamięć jest prawie pełna. Usuń stare dane, aby zwolnić miejsce.' : lang==='cs'?'Úložiště je téměř plné. Uvolni místo smazáním starých dat.':lang==='en'?'Local storage nearly full! Clean up old data.':'Úložisko je takmer plné! Vymaž staré dáta.');
         document.body.appendChild(warn);
         setTimeout(function() { warn.remove(); }, 8000);
       }

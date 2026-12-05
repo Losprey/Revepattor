@@ -13,8 +13,8 @@ function render() {
   const cat = document.getElementById('filter-category').value;
   const showFav = document.getElementById('filter-fav')?.checked;
   let filtered = recipes.filter(r => {
-    const name = ['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
-    const tags = ((['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'tags') : lang === 'en' && r.tagsEn ? r.tagsEn : r.tags) || []).slice(0, 2);
+    const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
+    const tags = ((usesRecipeCatalog(lang) ? localizedRecipeField(r, 'tags') : lang === 'en' && r.tagsEn ? r.tagsEn : r.tags) || []).slice(0, 2);
     const tagMatch = tags.some(t => norm(t).includes(normalizedSearch));
     const matchSearch = norm(name).includes(normalizedSearch) || tagMatch;
     const matchCat = !cat || r.category === cat;
@@ -38,8 +38,8 @@ function render() {
   const sortBy = document.getElementById('sort-by')?.value || 'name';
   filtered.sort((a, b) => {
     if (sortBy === 'name') {
-      const na = ['fr', 'cs'].includes(lang) ? localizedRecipeField(a, 'name') : lang === 'en' && a.nameEn ? a.nameEn : a.name;
-      const nb = ['fr', 'cs'].includes(lang) ? localizedRecipeField(b, 'name') : lang === 'en' && b.nameEn ? b.nameEn : b.name;
+      const na = usesRecipeCatalog(lang) ? localizedRecipeField(a, 'name') : lang === 'en' && a.nameEn ? a.nameEn : a.name;
+      const nb = usesRecipeCatalog(lang) ? localizedRecipeField(b, 'name') : lang === 'en' && b.nameEn ? b.nameEn : b.name;
       return na.localeCompare(nb);
     }
     if (sortBy === 'time') return (a.time||999) - (b.time||999);
@@ -53,7 +53,7 @@ function render() {
 }
 
 function renderRecipeCard(recipe, index) {
-  const name = ['fr', 'cs'].includes(lang) ? localizedRecipeField(recipe, 'name') : lang === 'en' && recipe.nameEn ? recipe.nameEn : recipe.name;
+  const name = usesRecipeCatalog(lang) ? localizedRecipeField(recipe, 'name') : lang === 'en' && recipe.nameEn ? recipe.nameEn : recipe.name;
   const image = getRecipeImageSource(recipe);
   const favoriteLabel = t('Obľúbené', 'Favorites') + ': ' + name;
   return `<div class="recipe-card" style="animation-delay:${Math.min(index, 8) * .035}s" data-id="${recipe.id}">
@@ -227,7 +227,7 @@ function editText(path, label) {
   openSettings();
 }
 function cycleLang() {
-  appSettings.lang = ({ en: 'sk', sk: 'fr', fr: 'cs', cs: 'en' })[appSettings.lang] || 'en';
+  appSettings.lang = ({ en: 'sk', sk: 'fr', fr: 'cs', cs: 'pl', pl: 'en' })[appSettings.lang] || 'en';
   saveSettings();
   openSettings();
 }
@@ -338,7 +338,7 @@ const formRecipeFields = {name:['r-name',''], ingredients:['r-ingredients','\n']
 
 function formRecipeValue(recipe, field) {
   if (!recipe) return '';
-  const localeValue = lang === 'cs' ? localizedRecipeField(recipe, field) : recipe[field];
+  const localeValue = Object.hasOwn(strictRecipeLocaleCopy, lang) ? localizedRecipeField(recipe, field) : recipe[field];
   return Array.isArray(localeValue) ? localeValue.join(formRecipeFields[field][1]) : localeValue || '';
 }
 function preserveUnchangedRecipeFields(recipe, fields, snapshot) {
@@ -371,7 +371,7 @@ function openFormModal(recipe) {
   setValueSafe('r-ingredients', formRecipeValue(recipe, 'ingredients'));
   setValueSafe('r-steps', formRecipeValue(recipe, 'steps'));
   setValueSafe('r-tags', formRecipeValue(recipe, 'tags'));
-  localizedFormSnapshot = recipe && lang === 'cs' ? {
+  localizedFormSnapshot = recipe && Object.hasOwn(strictRecipeLocaleCopy, lang) ? {
     id: recipe.id,
     inputs:Object.fromEntries(Object.entries(formRecipeFields).map(([field,[input]]) =>
       [field, document.getElementById(input).value]))
@@ -444,14 +444,14 @@ function saveRecipe() {
     nameEl.classList.add('input-error');
     nameEl.placeholder = t('Názov receptu je povinný', 'Recipe name is required');
     nameEl.focus();
-    return showToast(lang === 'cs' ? 'Zadej název receptu.' : t('formName')+(t(' je povinný.', ' is required.')),'error');
+    return showToast(lang === 'pl' ? 'Wpisz nazwę przepisu.' : lang === 'cs' ? 'Zadej název receptu.' : t('formName')+(t(' je povinný.', ' is required.')),'error');
   }
   if (!ingredients.length) {
     var ingEl = document.getElementById('r-ingredients');
     ingEl.classList.add('input-error');
     ingEl.placeholder = t('Suroviny sú povinné', 'Ingredients are required');
     ingEl.focus();
-    return showToast(lang === 'cs' ? 'Zadej alespoň jednu surovinu.' : t('formIngredients')+(t(' sú povinné.', ' are required.')),'error');
+    return showToast(lang === 'pl' ? 'Dodaj co najmniej jeden składnik.' : lang === 'cs' ? 'Zadej alespoň jednu surovinu.' : t('formIngredients')+(t(' sú povinné.', ' are required.')),'error');
   }
   const nutrition = {kcal,protein,fat,carbs};
   const persist = () => {
@@ -519,7 +519,7 @@ function changePortions(delta) {
   if (!recipe) return;
   currentPortion = Math.max(1, Math.min(50, currentPortion + delta));
   document.getElementById('portion-display').textContent = currentPortion;
-  const ingredients = ['fr', 'cs'].includes(lang) ? localizedRecipeField(recipe, 'ingredients') : lang === 'en' && recipe.ingredientsEn ? recipe.ingredientsEn : recipe.ingredients;
+  const ingredients = usesRecipeCatalog(lang) ? localizedRecipeField(recipe, 'ingredients') : lang === 'en' && recipe.ingredientsEn ? recipe.ingredientsEn : recipe.ingredients;
   const labels = document.querySelectorAll('#ingredient-list label span');
   scaleIngredients(ingredients, basePortion, currentPortion).forEach((line, index) => {
     labels[index].textContent = line;
@@ -562,7 +562,7 @@ function openRecipePlanPicker(recipeId) {
   dialog.className = 'entry-sheet meal-slot-dialog';
   dialog.setAttribute('aria-labelledby', 'recipe-plan-title');
   const today = (new Date().getDay() + 6) % DAYS.length;
-  const dayNames = lang === 'cs' ? DAYS_CS : lang === 'fr' ? DAYS_FR : lang === 'en' ? DAYS_EN : DAYS_SK;
+  const dayNames = lang === 'pl' ? DAYS_PL : lang === 'cs' ? DAYS_CS : lang === 'fr' ? DAYS_FR : lang === 'en' ? DAYS_EN : DAYS_SK;
   dialog.innerHTML = `<form>
     <div class="sheet-header"><h2 id="recipe-plan-title">${t('Pridať do plánu', 'Add to plan')}</h2>
       <button type="button" class="sheet-close" aria-label="${t('Zavrieť','Close')}">✕</button></div>
@@ -623,10 +623,10 @@ function viewRecipe(id, restoringHistory = false) {
   if (!r) return;
   basePortion = recipeServingCount(r);
   if (!sameRecipeOpen) { currentPortion = basePortion; window._showTotalNutri = false; }
-  const name = ['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
-  const ingr = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'ingredients') : lang === 'en' && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
-  const stps = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'steps') : lang === 'en' && r.stepsEn ? r.stepsEn : r.steps) || [];
-  const tgs = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'tags') : lang === 'en' && r.tagsEn ? r.tagsEn : r.tags) || [];
+  const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
+  const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === 'en' && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
+  const stps = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'steps') : lang === 'en' && r.stepsEn ? r.stepsEn : r.steps) || [];
+  const tgs = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'tags') : lang === 'en' && r.tagsEn ? r.tagsEn : r.tags) || [];
   const n = r.nutrition;
   const el = document.getElementById('recipe-detail'); el.dataset.rid = id;
   const san = esc(name), sanCat = esc(catLabel(r.category)), sanTime = esc(r.time);
@@ -671,7 +671,7 @@ function viewRecipe(id, restoringHistory = false) {
     </div>
     <div class="detail-section">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <h3>⭐ ${lang === 'cs' ? 'Hodnocení' : lang === 'en' ? 'Rating' : 'Hodnotenie'}</h3>
+        <h3>⭐ ${lang === 'pl' ? 'Ocena' : lang === 'cs' ? 'Hodnocení' : lang === 'en' ? 'Rating' : 'Hodnotenie'}</h3>
         <div class="star-rating">${[1,2,3,4,5].map(i => `<span class="star ${i<=Math.round(r.rating)?'active':''}" tabindex="0" role="button" onclick="setRating(${id},${i})" onkeydown="if(event.key==='Enter'||event.key===' ')event.preventDefault(),setRating(${id},${i})">★</span>`).join('')}</div>
       </div>
     </div>
@@ -685,7 +685,7 @@ function viewRecipe(id, restoringHistory = false) {
       <div class="nutrition-grid" id="detail-nutrition-grid"></div>` : `<p>${t('Nutričné hodnoty nie sú k dispozícii.', 'Nutrition values are unavailable.')}</p>`}
     </div>` : ''}
     <div class="detail-section"><h3>📓 ${t('Poznámky', 'Notes')}</h3>
-      <textarea id="recipe-notes" style="width:100%;padding:.45rem;border:1px solid var(--border);border-radius:6px;min-height:45px;font-family:inherit;font-size:.82rem;background:var(--input-bg);color:var(--text);" onchange="saveNotes(${id},this.value)">${esc((['fr', 'cs'].includes(lang)?localizedRecipeField(r, 'notes'):lang==='en'&&r.notesEn?r.notesEn:r.notes)||'')}</textarea></div>
+      <textarea id="recipe-notes" style="width:100%;padding:.45rem;border:1px solid var(--border);border-radius:6px;min-height:45px;font-family:inherit;font-size:.82rem;background:var(--input-bg);color:var(--text);" onchange="saveNotes(${id},this.value)">${esc((usesRecipeCatalog(lang)?localizedRecipeField(r, 'notes'):lang==='en'&&r.notesEn?r.notesEn:r.notes)||'')}</textarea></div>
     </div>
   `;
   updateRecipeNutrition(r);
@@ -750,9 +750,9 @@ function deleteCurrent() {
 function printRecipe() {
   const r = recipes.find(rec => rec.id === viewingId);
   if (!r) return;
-  const name = ['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
-  const ingr = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
-  const stps = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'steps') : lang === "en" && r.stepsEn ? r.stepsEn : r.steps) || [];
+  const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
+  const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
+  const stps = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'steps') : lang === "en" && r.stepsEn ? r.stepsEn : r.steps) || [];
   const san = esc(name), sanCat = esc(catLabel(r.category)), sanTime = esc(r.time);
   const kcalHtml = r.nutrition && r.nutrition.kcal ? ` | 🔥 ${esc(r.nutrition.kcal)} kcal` : '';
   const win = window.open('', '_blank');
@@ -775,8 +775,8 @@ function printRecipe() {
 </style></head><body>
     <h1>🍽️ ${san}</h1>
     <p class="meta">⏱ ${sanTime} min | 📂 ${sanCat}${kcalHtml}</p>
-    <h2>${lang === 'cs' ? '🥕 ' + t('uiIngredients') : '🥕 Ingredients / Suroviny'}</h2><ul>${ingr.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
-    <h2>${lang === 'cs' ? '📝 ' + t('uiSteps') : '📝 Steps / Postup'}</h2><ol>${stps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+    <h2>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? '🥕 ' + t('uiIngredients') : '🥕 Ingredients / Suroviny'}</h2><ul>${ingr.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+    <h2>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? '📝 ' + t('uiSteps') : '📝 Steps / Postup'}</h2><ol>${stps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
     <script>window.print();window.close();<\/script>
   </body></html>`);
   win.document.close();
@@ -786,10 +786,10 @@ function printRecipe() {
 function shareRecipe() {
   const r = recipes.find(rec => rec.id === viewingId);
   if (!r) return;
-  const name = ['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
-  const ingr = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
-  const stps = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'steps') : lang === "en" && r.stepsEn ? r.stepsEn : r.steps) || [];
-  const tgs = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'tags') : lang === "en" && r.tagsEn ? r.tagsEn : r.tags) || [];
+  const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
+  const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
+  const stps = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'steps') : lang === "en" && r.stepsEn ? r.stepsEn : r.steps) || [];
+  const tgs = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'tags') : lang === "en" && r.tagsEn ? r.tagsEn : r.tags) || [];
   const text = `🍽️ ${name}\n⏱ ${r.time} min | 📂 ${catLabel(r.category)}\n\n🥕 ${t('formIngredients')}:\n${ingr.map(i=>`• ${i}`).join('\n')}\n\n📝 ${t('formSteps')}:\n${stps.map((s,j)=>`${j+1}. ${s}`).join('\n')}\n\n🏷 ${tgs.join(', ')}`;
   if (navigator.share) {
     navigator.share({title: name, text: text}).catch(() => {});
@@ -798,7 +798,7 @@ function shareRecipe() {
     a.style.cssText = 'position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:var(--surface);padding:1rem;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.2);z-index:3000;display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;border:1px solid var(--border);';
     a.className = 'share-popup';
     const btns = [
-      {label:lang === 'cs' ? t('btnCopy') : '📋 Copy', fn:()=>{copyText(text)}},
+      {label:Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('btnCopy') : '📋 Copy', fn:()=>{copyText(text)}},
       {label:`📱 ${t('shareWhatsApp')}`, fn:()=>{window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(text),'_blank')}},
       {label:`💬 ${t('shareMessenger')}`, fn:()=>{window.open('https://www.facebook.com/sharer/sharer.php?quote='+encodeURIComponent(text),'_blank')}},
       {label:`✉️ ${t('shareEmail')}`, fn:()=>{window.location.href='mailto:?subject='+encodeURIComponent(name)+'&body='+encodeURIComponent(text)}},
@@ -816,28 +816,28 @@ function shareRecipe() {
 }
 
 function copyText(text) {
-  navigator.clipboard.writeText(text).then(() => showToast(t('Skopírované!', 'Copied!'),'success')).catch(() => prompt(lang === 'cs' ? 'Zkopíruj text:' : 'Copy:', text));
+  navigator.clipboard.writeText(text).then(() => showToast(t('Skopírované!', 'Copied!'),'success')).catch(() => prompt(lang === 'pl' ? 'Skopiuj tekst:' : lang === 'cs' ? 'Zkopíruj text:' : 'Copy:', text));
 }
 
 // ======================== COPY RECIPE ========================
 function copyRecipe(e) {
   const r = recipes.find(rec => rec.id === viewingId);
   if (!r) return;
-  const name = ['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'name') : lang==='en'&&r.nameEn?r.nameEn:r.name;
-  const ingr = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'ingredients') : lang==="en"&&r.ingredientsEn?r.ingredientsEn:r.ingredients)||[];
-  const stps = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'steps') : lang==="en"&&r.stepsEn?r.stepsEn:r.steps)||[];
-  const tgs = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'tags') : lang==="en"&&r.tagsEn?r.tagsEn:r.tags)||[];
-  const text = `🍽️ ${name}\n⏱ ${r.time} min\n\n${lang === 'cs' ? t('uiIngredients') : 'Suroviny'}:\n${ingr.map(i=>`• ${i}`).join('\n')}\n\n${lang === 'cs' ? t('uiSteps') : 'Postup'}:\n${stps.map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\n🏷 ${tgs.join(', ')}`;
+  const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang==='en'&&r.nameEn?r.nameEn:r.name;
+  const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang==="en"&&r.ingredientsEn?r.ingredientsEn:r.ingredients)||[];
+  const stps = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'steps') : lang==="en"&&r.stepsEn?r.stepsEn:r.steps)||[];
+  const tgs = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'tags') : lang==="en"&&r.tagsEn?r.tagsEn:r.tags)||[];
+  const text = `🍽️ ${name}\n⏱ ${r.time} min\n\n${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiIngredients') : 'Suroviny'}:\n${ingr.map(i=>`• ${i}`).join('\n')}\n\n${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiSteps') : 'Postup'}:\n${stps.map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\n🏷 ${tgs.join(', ')}`;
   navigator.clipboard.writeText(text).then(() => {
     const btn = (e && e.target) ? e.target.closest('.btn') : document.querySelector('.modal-footer .btn:last-child');
     if (btn) { const orig = btn.textContent; btn.textContent = '✓ OK!'; setTimeout(() => btn.textContent = orig, 1500); }
-  }).catch(() => prompt(lang === 'cs' ? 'Zkopíruj text:' : 'Copy:', text));
+  }).catch(() => prompt(lang === 'pl' ? 'Skopiuj tekst:' : lang === 'cs' ? 'Zkopíruj text:' : 'Copy:', text));
 }
 
 // ======================== INGREDIENT SEARCH ========================
 function openIngredientSearch() {
   const allIngrs = [...new Set(recipes.flatMap(r => {
-    const ingr = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
+    const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
     return ingr;
   }))].sort();
   document.getElementById('ingredient-modal').dataset.all = JSON.stringify(allIngrs);
@@ -858,11 +858,11 @@ function renderIngredientSearch() {
   const sel = [...ingredientSearchSelected];
   const cat = document.getElementById('ingr-category').value;
   const fullMatch = recipes.filter(r => {
-    const ingr = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
+    const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
     return (!cat || r.category === cat) && sel.every(s => ingr.some(i => norm(i).includes(norm(s))));
   });
   const partialMatch = recipes.filter(r => {
-    const ingr = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
+    const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
     return (!cat || r.category === cat) && !fullMatch.includes(r) && sel.some(s => ingr.some(i => norm(i).includes(norm(s))));
   });
   let html = '';
@@ -899,7 +899,7 @@ function showTipOfDay() {
   if (!recipes.length) return;
   const daySeed = new Date().toISOString().slice(0,10).split('-').reduce((a,b) => a + parseInt(b), 0);
   const r = recipes[daySeed % recipes.length];
-  const name = ['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
+  const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
   const card = document.getElementById('hero-card');
   const bg = document.getElementById('hero-bg');
   document.getElementById('hero-title').textContent = name;
@@ -965,12 +965,12 @@ function getSeasonalRecipes() {
 function renderSeasonalWidget(compact) {
   var sm = getSeasonalMonth();
   var sr = getSeasonalRecipes();
-  var label = lang === 'cs' ? ({Winter:'Zima',Spring:'Jaro',Summer:'Léto',Autumn:'Podzim'}[sm.labelEn] || 'Sezóna') : lang === 'fr' ? ({Winter:'Hiver',Spring:'Printemps',Summer:'Été',Autumn:'Automne'}[sm.labelEn] || sm.labelEn) : lang === 'en' ? sm.labelEn : sm.label;
-  var desc = lang === 'cs' ? ["Kořenová zelenina, zelí a citrusy", "Pórek, celer, petržel a pomeranče", "Rebarbora, chřest, špenát a salát", "Chřest, ředkvičky, jarní cibulka a řeřicha", "Jahody, ředkvičky, špenát a nové brambory", "Třešně, jahody, hrášek, cuketa a okurky", "Maliny, rybíz, broskve, rajčata a papriky", "Švestky, meruňky, kukuřice, lilky a fazole", "Hrozny, jablka, hrušky, dýně a česnek", "Hrozny, jablka, ořechy, zelí a mrkev", "Dýně, kaštany, hrušky, řepa a brambory", "Zelí, citrusy, datle a ořechy"][sm.m] : lang === 'fr' ? ["Légumes-racines, chou et agrumes", "Poireau, céleri, persil et oranges", "Rhubarbe, asperges, épinards et laitue", "Asperges, radis, oignons nouveaux et cresson", "Fraises, radis, épinards et pommes de terre nouvelles", "Cerises, fraises, petits pois, courgettes et concombres", "Framboises, groseilles, pêches, tomates et poivrons", "Prunes, abricots, maïs, aubergines et haricots", "Raisins, pommes, poires, courges et ail", "Raisins, pommes, noix, chou et carottes", "Courges, châtaignes, poires, betteraves et pommes de terre", "Choux, agrumes, dattes et noix"][sm.m] : lang === 'en' ? sm.descEn : sm.desc;
+  var label = lang === 'pl' ? ({Winter:'Zima',Spring:'Wiosna',Summer:'Lato',Autumn:'Jesień'}[sm.labelEn] || 'Sezon') : lang === 'cs' ? ({Winter:'Zima',Spring:'Jaro',Summer:'Léto',Autumn:'Podzim'}[sm.labelEn] || 'Sezóna') : lang === 'fr' ? ({Winter:'Hiver',Spring:'Printemps',Summer:'Été',Autumn:'Automne'}[sm.labelEn] || sm.labelEn) : lang === 'en' ? sm.labelEn : sm.label;
+  var desc = lang === 'pl' ? ["Warzywa korzeniowe, kapusta i cytrusy", "Por, seler, pietruszka i pomarańcze", "Rabarbar, szparagi, szpinak i sałata", "Szparagi, rzodkiewka, dymka i rzeżucha", "Truskawki, rzodkiewka, szpinak i młode ziemniaki", "Czereśnie, truskawki, groszek, cukinia i ogórki", "Maliny, porzeczki, brzoskwinie, pomidory i papryka", "Śliwki, morele, kukurydza, bakłażany i fasola", "Winogrona, jabłka, gruszki, dynie i czosnek", "Winogrona, jabłka, orzechy, kapusta i marchew", "Dynie, kasztany, gruszki, buraki i ziemniaki", "Kapusta, cytrusy, daktyle i orzechy"][sm.m] : lang === 'cs' ? ["Kořenová zelenina, zelí a citrusy", "Pórek, celer, petržel a pomeranče", "Rebarbora, chřest, špenát a salát", "Chřest, ředkvičky, jarní cibulka a řeřicha", "Jahody, ředkvičky, špenát a nové brambory", "Třešně, jahody, hrášek, cuketa a okurky", "Maliny, rybíz, broskve, rajčata a papriky", "Švestky, meruňky, kukuřice, lilky a fazole", "Hrozny, jablka, hrušky, dýně a česnek", "Hrozny, jablka, ořechy, zelí a mrkev", "Dýně, kaštany, hrušky, řepa a brambory", "Zelí, citrusy, datle a ořechy"][sm.m] : lang === 'fr' ? ["Légumes-racines, chou et agrumes", "Poireau, céleri, persil et oranges", "Rhubarbe, asperges, épinards et laitue", "Asperges, radis, oignons nouveaux et cresson", "Fraises, radis, épinards et pommes de terre nouvelles", "Cerises, fraises, petits pois, courgettes et concombres", "Framboises, groseilles, pêches, tomates et poivrons", "Prunes, abricots, maïs, aubergines et haricots", "Raisins, pommes, poires, courges et ail", "Raisins, pommes, noix, chou et carottes", "Courges, châtaignes, poires, betteraves et pommes de terre", "Choux, agrumes, dattes et noix"][sm.m] : lang === 'en' ? sm.descEn : sm.desc;
   var html = '<div class="dash-card seasonal-card' + (compact ? ' seasonal-card-compact' : '') + '"><div class="seasonal-header"><span class="seasonal-icon">' + sm.emoji + '</span><div><div class="seasonal-title">' + (t('Sezóna: ', 'In season: ')) + label + '</div><div class="seasonal-desc">' + desc + '</div></div></div>';
   if (sr.length) {
     html += '<div class="seasonal-recipes">' + sr.map(function(r) {
-      var name = ['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
+      var name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
       return '<div class="seasonal-recipe" onclick="viewRecipe(' + r.id + ')">🍽️ ' + esc(name) + '</div>';
     }).join('') + '</div>';
   }
@@ -1018,7 +1018,7 @@ function previewSeasonTags() {
   var el = document.getElementById('season-status');
   if (el) {
     if (result.tags.length) {
-      el.textContent = (t('Sezóna: ', 'Season: ')) + result.tags.map(function(t) { return (lang === 'cs' ? {jar:'🌸 jaro',leto:'🌞 léto',jesen:'🍂 podzim',zima:'❄️ zima'} : {jar:'🌸 jar',leto:'🌞 leto',jesen:'🍂 jeseň',zima:'❄️ zima'})[t]||t; }).join(', ');
+      el.textContent = (t('Sezóna: ', 'Season: ')) + result.tags.map(function(t) { return (lang === 'pl' ? {jar:'🌸 wiosna',leto:'🌞 lato',jesen:'🍂 jesień',zima:'❄️ zima'} : lang === 'cs' ? {jar:'🌸 jaro',leto:'🌞 léto',jesen:'🍂 podzim',zima:'❄️ zima'} : {jar:'🌸 jar',leto:'🌞 leto',jesen:'🍂 jeseň',zima:'❄️ zima'})[t]||t; }).join(', ');
     } else {
       el.textContent = '';
     }
@@ -1044,7 +1044,7 @@ function openHistory() {
   } else {
     el.innerHTML = sorted.slice(0, 50).map(h => {
       const r = recipes.find(rec => rec.id === h.recipeId);
-      const name = r ? (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'name') : lang==='en'&&r.nameEn?r.nameEn:r.name) : '?';
+      const name = r ? (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang==='en'&&r.nameEn?r.nameEn:r.name) : '?';
       return `<div style="display:flex;align-items:center;gap:.4rem;padding:.3rem .4rem;border-bottom:1px solid var(--border);font-size:.85rem;">
         <span style="flex:1;">${esc(name)}${h.count > 1 ? ` <span style="color:var(--text2);font-size:.75rem;">×${h.count}</span>` : ''}</span>
         <span style="color:var(--text2);font-size:.75rem;">${esc(h.date)}</span>
@@ -1069,7 +1069,7 @@ function applyIngredientSearch() {
     const sel = [...ingredientSearchSelected];
     const cat = document.getElementById('ingr-category').value;
     const matching = recipes.filter(r => {
-      const ingr = (['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
+      const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
       return sel.some(s => ingr.some(i => norm(i).includes(norm(s)))) && (!cat || r.category === cat);
     });
     const grid = document.getElementById('recipe-grid');
@@ -1316,11 +1316,11 @@ async function showImportReview(data) {
       </div>
     </div>
     <div class="import-review-columns">
-      <div><strong>${lang === 'cs' ? t('uiIngredients') : lang === 'fr' ? 'Ingrédients' : lang === 'en' ? 'Ingredients' : 'Suroviny'}</strong><pre>${esc((data.ingredients || '').slice(0, 700))}</pre></div>
-      <div><strong>${lang === 'cs' ? t('uiSteps') : lang === 'fr' ? 'Étapes' : lang === 'en' ? 'Steps' : 'Postup'}</strong><pre>${esc((data.steps || '').slice(0, 700))}</pre></div>
+      <div><strong>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiIngredients') : lang === 'fr' ? 'Ingrédients' : lang === 'en' ? 'Ingredients' : 'Suroviny'}</strong><pre>${esc((data.ingredients || '').slice(0, 700))}</pre></div>
+      <div><strong>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiSteps') : lang === 'fr' ? 'Étapes' : lang === 'en' ? 'Steps' : 'Postup'}</strong><pre>${esc((data.steps || '').slice(0, 700))}</pre></div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="document.getElementById('import-review-modal').remove()">${lang === 'cs' ? t('uiCancel') : lang === 'fr' ? 'Annuler' : lang === 'en' ? 'Cancel' : 'Zrušiť'}</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('import-review-modal').remove()">${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiCancel') : lang === 'fr' ? 'Annuler' : lang === 'en' ? 'Cancel' : 'Zrušiť'}</button>
       <button class="btn btn-primary" disabled onclick="acceptImportedRecipe()">${t('Použiť recept', 'Use this recipe')}</button>
     </div>
   </div>`;

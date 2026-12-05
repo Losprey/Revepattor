@@ -11,7 +11,7 @@ const section = (file, from, until) => {
 const pork = JSON.parse(read('recipes-default.json')).find(recipe => recipe.id === 53);
 
 test('recipe-linked shopping rows switch SK/EN without rewriting names, units or notes', () => {
-  const box = vm.createContext({ recipes: [structuredClone(pork)], pork });
+  const box = vm.createContext({ recipes: [structuredClone(pork)], pork, usesRecipeCatalog: () => false });
   vm.runInContext(section('js/recipes.js', 'function scaleAmount', 'function renderShoppingIngredientChoices') +
     section('js/shopping.js', 'let shoppingCatalog', 'function renderShoppingList') +
     'shoppingCatalog = new Map([[53,pork]])', box);

@@ -1,0 +1,2325 @@
+{
+  "1": {
+    "name": "Spaghetti aglio e olio",
+    "ingredients": [
+      "200 g makaronu spaghetti",
+      "4 ząbki czosnku",
+      "5 łyżek oliwy",
+      "1 papryczka chili",
+      "sól",
+      "natka pietruszki"
+    ],
+    "steps": [
+      "Zagotuj osoloną wodę i ugotuj w niej makaron al dente.",
+      "Na patelni rozgrzej oliwę, dodaj czosnek i chili.",
+      "Gdy czosnek zacznie się rumienić, dodaj ugotowany makaron.",
+      "Posyp natką pietruszki i podawaj."
+    ],
+    "tags": [
+      "szybkie",
+      "kuchnia włoska",
+      "wiosna",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "2": {
+    "name": "Zupa marchewkowa",
+    "ingredients": [
+      "500 g marchewki",
+      "1 cebula",
+      "1 ziemniak",
+      "2 ząbki czosnku",
+      "1 l bulionu warzywnego",
+      "śmietana do dekoracji",
+      "sól, pieprz, kminek"
+    ],
+    "steps": [
+      "Obierz marchew, ziemniak i cebulę, a następnie pokrój je w kostkę.",
+      "Podsmaż cebulę i czosnek, dodaj marchew i ziemniak.",
+      "Zalej bulionem i gotuj 20 minut, aż warzywa zmiękną.",
+      "Zmiksuj na gładko i dopraw solą, pieprzem oraz kminkiem.",
+      "Podawaj z odrobiną śmietany."
+    ],
+    "tags": [
+      "zdrowe",
+      "proste",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "3": {
+    "name": "Fondant czekoladowy",
+    "ingredients": [
+      "200 g gorzkiej czekolady",
+      "100 g masła",
+      "2 jajka",
+      "2 żółtka",
+      "80 g cukru",
+      "40 g mąki pszennej"
+    ],
+    "steps": [
+      "Rozgrzej piekarnik do 200°C i natłuść 4 foremki.",
+      "Rozpuść czekoladę z masłem w kąpieli wodnej.",
+      "Ubij jajka, żółtka i cukier na puszystą masę.",
+      "Delikatnie wmieszaj masę czekoladową i mąkę.",
+      "Rozłóż ciasto do foremek i piecz 10–12 minut."
+    ],
+    "tags": [
+      "deser",
+      "czekolada",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "4": {
+    "name": "Sałatka Cezar",
+    "ingredients": [
+      "1 główka sałaty rzymskiej",
+      "2 piersi z kurczaka",
+      "50 g parmezanu",
+      "grzanki",
+      "3 łyżki oliwy",
+      "1 łyżka soku z cytryny",
+      "1 ząbek czosnku",
+      "1 łyżeczka musztardy",
+      "sól, pieprz"
+    ],
+    "steps": [
+      "Oprósz piersi z kurczaka solą i pieprzem, a następnie usmaż na złoty kolor.",
+      "Porwij liście sałaty na kawałki.",
+      "Wymieszaj oliwę, sok z cytryny, czosnek i musztardę na sos.",
+      "Wymieszaj sałatę z sosem, dodaj kurczaka, grzanki i parmezan."
+    ],
+    "tags": [
+      "szybkie",
+      "zdrowe",
+      "sałatka",
+      "wiosna",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "5": {
+    "name": "Placuszki z truskawkami",
+    "ingredients": [
+      "250 g mąki pszennej",
+      "2 jajka",
+      "300 ml mleka",
+      "1 opakowanie proszku do pieczenia",
+      "2 łyżki cukru",
+      "szczypta soli",
+      "masło",
+      "truskawki"
+    ],
+    "steps": [
+      "Wymieszaj mąkę, proszek do pieczenia, cukier i sól.",
+      "Roztrzep jajka z mlekiem i połącz z suchymi składnikami.",
+      "Na patelni rozpuść masło i nakładaj porcje ciasta.",
+      "Smaż z obu stron na złoty kolor.",
+      "Podawaj z truskawkami i syropem klonowym."
+    ],
+    "tags": [
+      "śniadanie",
+      "słodkie",
+      "wiosna"
+    ],
+    "notes": ""
+  },
+  "6": {
+    "name": "Hałuski z bryndzą",
+    "ingredients": [
+      "500 g ziemniaków",
+      "250 g mąki pszennej",
+      "1 jajko",
+      "sól",
+      "250 g bryndzy",
+      "100 g boczku",
+      "kwaśna śmietana"
+    ],
+    "steps": [
+      "Obierz ziemniaki i zetrzyj na drobnych oczkach.",
+      "Dodaj mąkę, jajko i sól, po czym wyrób ciasto.",
+      "Przecieraj ciasto przez sito o dużych otworach wprost do osolonego wrzątku.",
+      "Wyjmij kluski, gdy wypłyną na powierzchnię.",
+      "Podsmaż boczek, aż będzie chrupiący.",
+      "Wymieszaj kluski z bryndzą, posyp boczkiem i udekoruj śmietaną."
+    ],
+    "tags": [
+      "słowackie",
+      "tradycyjne",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "7": {
+    "name": "Pierś z kurczaka w sosie śmietanowym",
+    "ingredients": [
+      "2 piersi z kurczaka",
+      "1 cebula",
+      "200 ml śmietanki do gotowania",
+      "1 łyżeczka musztardy",
+      "sól, pieprz",
+      "olej",
+      "koperek"
+    ],
+    "steps": [
+      "Pokrój piersi z kurczaka w plastry, oprósz solą i pieprzem.",
+      "Obsmaż z obu stron i zdejmij z patelni.",
+      "Na pozostałym tłuszczu podsmaż cebulę i dodaj musztardę.",
+      "Wlej śmietankę, włóż kurczaka z powrotem i duś 10 minut.",
+      "Posyp koperkiem i podawaj z ryżem."
+    ],
+    "tags": [
+      "szybkie",
+      "śmietanowe",
+      "wiosna",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "8": {
+    "name": "Risotto z warzywami",
+    "ingredients": [
+      "300 g ryżu arborio",
+      "1 cebula",
+      "2 marchewki",
+      "1 cukinia",
+      "1 czerwona papryka",
+      "1 l bulionu warzywnego",
+      "50 g parmezanu",
+      "sól, pieprz, zioła"
+    ],
+    "steps": [
+      "Podsmaż cebulę na oliwie.",
+      "Dodaj warzywa pokrojone w kostkę i smaż 5 minut.",
+      "Wsyp ryż, wlej chochlę bulionu i mieszaj.",
+      "Stopniowo dolewaj bulion, aż ryż zmięknie.",
+      "Dodaj parmezan, wymieszaj i dopraw."
+    ],
+    "tags": [
+      "wegetariańskie",
+      "kuchnia włoska",
+      "wiosna",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "9": {
+    "name": "Słowacka kapustnica",
+    "ingredients": [
+      "500 g kiszonej kapusty",
+      "200 g wędzonego mięsa",
+      "100 g kiełbasy",
+      "1 cebula",
+      "2 ząbki czosnku",
+      "sól, pieprz, liść laurowy",
+      "200 ml śmietany",
+      "garść suszonych grzybów"
+    ],
+    "steps": [
+      "Namocz grzyby na 30 minut.",
+      "Włóż kapustę, mięso, cebulę i grzyby do garnka i zacznij gotować.",
+      "Dodaj liść laurowy i gotuj 45 minut.",
+      "Dodaj pokrojoną kiełbasę i gotuj jeszcze 15 minut.",
+      "Zabiel śmietaną i dopraw czosnkiem."
+    ],
+    "tags": [
+      "słowackie",
+      "Boże Narodzenie",
+      "sycące",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "10": {
+    "name": "Rosół drobiowy",
+    "ingredients": [
+      "1 kurczak",
+      "3 marchewki",
+      "2 korzenie pietruszki",
+      "1 seler korzeniowy",
+      "1 cebula",
+      "sól, pieprz w ziarnach, liść laurowy",
+      "domowy makaron"
+    ],
+    "steps": [
+      "Włóż kurczaka do garnka i zalej zimną wodą.",
+      "Doprowadź do wrzenia i zbierz szumowiny.",
+      "Dodaj warzywa, sól, pieprz i liść laurowy.",
+      "Gotuj na małym ogniu przez 1,5 godziny.",
+      "Przecedź rosół i podawaj z makaronem."
+    ],
+    "tags": [
+      "tradycyjne",
+      "zupa",
+      "zdrowe",
+      "jesień",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "11": {
+    "name": "Łosoś na maśle ziołowym",
+    "ingredients": [
+      "4 filety z łososia",
+      "80 g masła",
+      "3 ząbki czosnku",
+      "zioła (koperek, natka pietruszki)",
+      "cytryna",
+      "sól, pieprz"
+    ],
+    "steps": [
+      "Wymieszaj masło z posiekanymi ziołami i czosnkiem.",
+      "Oprósz łososia solą i pieprzem, skrop sokiem z cytryny.",
+      "Smaż na maśle ziołowym przez 3–4 minuty z każdej strony.",
+      "Podawaj z sałatą."
+    ],
+    "tags": [
+      "ryba",
+      "szybkie",
+      "wiosna",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "12": {
+    "name": "Gulasz wołowy",
+    "ingredients": [
+      "500 g wołowiny",
+      "2 cebule",
+      "3 ząbki czosnku",
+      "2 łyżki mielonej czerwonej papryki",
+      "1 pomidor",
+      "1 ziemniak",
+      "sól, pieprz, majeranek",
+      "500 ml bulionu"
+    ],
+    "steps": [
+      "Pokrój cebulę i podsmaż na smalcu na złoty kolor.",
+      "Dodaj mięso pokrojone w kostkę i obsmaż.",
+      "Oprósz papryką i zalej bulionem.",
+      "Dodaj pomidor, czosnek, sól i pieprz.",
+      "Duś do miękkości około 1,5 godziny.",
+      "Zagęść startym ziemniakiem i dopraw majerankiem."
+    ],
+    "tags": [
+      "słowackie",
+      "sycące",
+      "długie gotowanie",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "13": {
+    "name": "Ser smażony w panierce",
+    "ingredients": [
+      "4 plastry sera edamskiego",
+      "2 jajka",
+      "100 g bułki tartej",
+      "100 g mąki pszennej",
+      "sól",
+      "olej do smażenia"
+    ],
+    "steps": [
+      "Pokrój ser w grube plastry.",
+      "Obtocz kolejno w mące, jajku i bułce tartej.",
+      "Smaż na oleju przez 2–3 minuty z każdej strony.",
+      "Podawaj z frytkami i sosem tatarskim."
+    ],
+    "tags": [
+      "szybkie",
+      "słowackie",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "14": {
+    "name": "Sałatka caprese",
+    "ingredients": [
+      "2 duże pomidory",
+      "200 g mozzarelli",
+      "świeża bazylia",
+      "oliwa",
+      "ocet balsamiczny",
+      "sól, pieprz"
+    ],
+    "steps": [
+      "Pokrój pomidory i mozzarellę w plastry.",
+      "Układaj je na przemian na talerzu, przekładając bazylią.",
+      "Skrop oliwą i octem balsamicznym.",
+      "Dopraw solą i pieprzem."
+    ],
+    "tags": [
+      "szybkie",
+      "kuchnia włoska",
+      "przystawka",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "15": {
+    "name": "Ciastka z twarogiem",
+    "ingredients": [
+      "500 g twarogu",
+      "2 jajka",
+      "100 g cukru",
+      "200 g mąki pszennej",
+      "1 opakowanie proszku do pieczenia",
+      "100 g masła",
+      "szczypta soli"
+    ],
+    "steps": [
+      "Z mąki, masła, proszku do pieczenia i soli zagnieć ciasto.",
+      "Wymieszaj twaróg z jajkami i cukrem.",
+      "Rozwałkuj ciasto i wytnij krążki.",
+      "Nałóż nadzienie twarogowe i złóż krążki na pół.",
+      "Piecz w 180°C przez 20–25 minut."
+    ],
+    "tags": [
+      "słodkie",
+      "proste",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "16": {
+    "name": "Miodownik",
+    "ingredients": [
+      "400 g mąki pszennej",
+      "150 g cukru",
+      "100 g masła",
+      "3 łyżki miodu",
+      "3 jajka",
+      "1 opakowanie proszku do pieczenia",
+      "500 ml śmietanki kremówki",
+      "1 opakowanie kwaśnej śmietany"
+    ],
+    "steps": [
+      "Z mąki, cukru, masła, miodu, jajek i proszku do pieczenia zagnieć ciasto.",
+      "Podziel na 8 części i każdą cienko rozwałkuj.",
+      "Piecz każdy blat w 180°C przez 5–7 minut.",
+      "Ubij kremówkę z kwaśną śmietaną.",
+      "Przekładaj blaty kremem.",
+      "Odstaw w chłodne miejsce na co najmniej 4 godziny."
+    ],
+    "tags": [
+      "słodkie",
+      "tradycyjne",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "17": {
+    "name": "Brownie",
+    "ingredients": [
+      "200 g gorzkiej czekolady",
+      "150 g masła",
+      "200 g cukru",
+      "3 jajka",
+      "100 g mąki pszennej",
+      "1 łyżeczka ekstraktu waniliowego",
+      "szczypta soli"
+    ],
+    "steps": [
+      "Rozgrzej piekarnik do 180°C.",
+      "Rozpuść czekoladę z masłem w kąpieli wodnej.",
+      "Ubij jajka z cukrem na puszystą masę.",
+      "Dodaj masę czekoladową, mąkę, wanilię i sól, a następnie wymieszaj.",
+      "Piecz 25–30 minut, tak aby ciasto pozostało wilgotne w środku."
+    ],
+    "tags": [
+      "słodkie",
+      "czekolada",
+      "szybkie",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "18": {
+    "name": "Domowy chleb",
+    "ingredients": [
+      "500 g mąki pszennej",
+      "300 ml letniej wody",
+      "1 kostka świeżych drożdży (42 g)",
+      "1 łyżeczka cukru",
+      "1 łyżeczka soli",
+      "2 łyżki oleju"
+    ],
+    "steps": [
+      "Przygotuj rozczyn z drożdży, cukru i odrobiny wody. Odstaw na 10 minut.",
+      "Połącz mąkę, sól, rozczyn, olej i wodę.",
+      "Wyrób ciasto i odstaw na 1 godzinę do wyrośnięcia.",
+      "Przełóż do formy i zostaw na kolejne 30 minut do wyrośnięcia.",
+      "Piecz w 200°C przez 40–45 minut."
+    ],
+    "tags": [
+      "pieczywo",
+      "tradycyjne",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "19": {
+    "name": "Pizza Margherita",
+    "ingredients": [
+      "500 g mąki pszennej",
+      "300 ml letniej wody",
+      "1 kostka świeżych drożdży",
+      "1 łyżeczka soli",
+      "2 łyżki oliwy",
+      "200 ml sosu pomidorowego",
+      "200 g mozzarelli",
+      "świeża bazylia"
+    ],
+    "steps": [
+      "Z mąki, wody, drożdży, soli i oliwy wyrób ciasto.",
+      "Odstaw na 1 godzinę do wyrośnięcia.",
+      "Rozwałkuj na cienki, okrągły placek.",
+      "Posmaruj sosem i rozłóż mozzarellę.",
+      "Piecz w 250°C przez 12–15 minut.",
+      "Udekoruj bazylią."
+    ],
+    "tags": [
+      "kuchnia włoska",
+      "szybkie",
+      "wiosna",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "20": {
+    "name": "Zupa fasolowa",
+    "ingredients": [
+      "300 g suchej fasoli",
+      "1 cebula",
+      "2 marchewki",
+      "1 korzeń pietruszki",
+      "2 ząbki czosnku",
+      "sól, pieprz, majeranek",
+      "200 ml śmietany",
+      "1 łyżka mąki pszennej"
+    ],
+    "steps": [
+      "Namocz fasolę dzień wcześniej.",
+      "Gotuj do miękkości około 1 godziny.",
+      "Podsmaż cebulę i dodaj warzywa pokrojone w kostkę.",
+      "Przełóż warzywa do fasoli i dopraw.",
+      "Zagęść zupę śmietaną wymieszaną z mąką."
+    ],
+    "tags": [
+      "sycące",
+      "tradycyjne",
+      "jesień",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "21": {
+    "name": "Tost z awokado",
+    "ingredients": [
+      "2 kromki chleba",
+      "1 dojrzałe awokado",
+      "sok z cytryny",
+      "sól, pieprz",
+      "płatki chili"
+    ],
+    "steps": [
+      "Zrumień chleb.",
+      "Rozgnieć awokado z sokiem z cytryny, solą i pieprzem.",
+      "Posmaruj pastą grzanki.",
+      "Posyp płatkami chili."
+    ],
+    "tags": [
+      "szybkie",
+      "śniadanie",
+      "zdrowe",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "22": {
+    "name": "Owocowe smoothie w misce",
+    "ingredients": [
+      "1 banan",
+      "garść mrożonych owoców",
+      "200 ml napoju migdałowego",
+      "granola",
+      "świeże owoce",
+      "nasiona chia"
+    ],
+    "steps": [
+      "Zmiksuj banana, mrożone owoce i napój migdałowy na gładko.",
+      "Przelej do miski.",
+      "Udekoruj granolą, świeżymi owocami i nasionami chia."
+    ],
+    "tags": [
+      "śniadanie",
+      "zdrowe",
+      "szybkie",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "23": {
+    "name": "Gorąca czekolada",
+    "ingredients": [
+      "500 ml mleka",
+      "100 g gorzkiej czekolady",
+      "1 łyżka kakao",
+      "1 łyżka cukru",
+      "bita śmietana"
+    ],
+    "steps": [
+      "Podgrzej mleko w rondelku.",
+      "Dodaj czekoladę, kakao i cukier.",
+      "Mieszaj, aż czekolada się rozpuści.",
+      "Rozlej do szklanek i udekoruj bitą śmietaną."
+    ],
+    "tags": [
+      "napój",
+      "słodkie",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "24": {
+    "name": "Lemoniada z kwiatów czarnego bzu",
+    "ingredients": [
+      "500 ml syropu z kwiatów czarnego bzu",
+      "1 l wody gazowanej",
+      "1 cytryna",
+      "1 limonka",
+      "listki mięty",
+      "kostki lodu"
+    ],
+    "steps": [
+      "Wymieszaj syrop z wodą gazowaną.",
+      "Dodaj cytrynę i limonkę pokrojone w plasterki.",
+      "Wrzuć miętę i lód."
+    ],
+    "tags": [
+      "napój",
+      "orzeźwiające",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "25": {
+    "name": "Pieczone ziemniaki z rozmarynem",
+    "ingredients": [
+      "800 g ziemniaków",
+      "4 łyżki oliwy",
+      "3 gałązki rozmarynu",
+      "3 ząbki czosnku",
+      "sól, pieprz, kminek"
+    ],
+    "steps": [
+      "Pokrój ziemniaki w łódeczki, nie obierając ich ze skórki.",
+      "Wymieszaj z oliwą, rozmarynem, czosnkiem, solą i pieprzem.",
+      "Rozłóż na blasze i piecz 30–35 minut w 200°C."
+    ],
+    "tags": [
+      "proste",
+      "dodatek",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "26": {
+    "name": "Risotto z kurczakiem i groszkiem",
+    "ingredients": [
+      "300 g ryżu arborio",
+      "2 piersi z kurczaka",
+      "1 cebula",
+      "150 g zielonego groszku",
+      "1 l bulionu",
+      "50 g parmezanu",
+      "sól, pieprz"
+    ],
+    "steps": [
+      "Pokrój kurczaka, obsmaż i odłóż na bok.",
+      "Podsmaż cebulę i wsyp ryż.",
+      "Stopniowo dolewaj bulion, cały czas mieszając.",
+      "Po 15 minutach dodaj groszek i kurczaka, a następnie dopraw.",
+      "Wmieszaj parmezan."
+    ],
+    "tags": [
+      "szybkie",
+      "ryż",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "27": {
+    "name": "Risotto ze szpinakiem i jajkiem",
+    "ingredients": [
+      "300 g ryżu arborio",
+      "200 g świeżego szpinaku",
+      "2 jajka",
+      "1 cebula",
+      "750 ml bulionu",
+      "50 g parmezanu",
+      "sól, pieprz"
+    ],
+    "steps": [
+      "Podsmaż cebulę i wsyp ryż.",
+      "Stopniowo dolewaj bulion.",
+      "Gdy ryż będzie prawie gotowy, dodaj szpinak.",
+      "Usmaż jajka sadzone.",
+      "Podawaj risotto z jajkiem na wierzchu."
+    ],
+    "tags": [
+      "wegetariańskie",
+      "szybkie",
+      "wiosna",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "28": {
+    "name": "Pieczone udka z kurczaka z warzywami",
+    "ingredients": [
+      "4 udka z kurczaka",
+      "3 marchewki",
+      "2 ziemniaki",
+      "1 cukinia",
+      "1 cebula",
+      "4 ząbki czosnku",
+      "olej, sól, pieprz, rozmaryn"
+    ],
+    "steps": [
+      "Pokrój warzywa w kostkę.",
+      "Na blasze wymieszaj je z olejem i przyprawami.",
+      "Posól udka i ułóż na warzywach.",
+      "Piecz w 200°C przez 40–45 minut."
+    ],
+    "tags": [
+      "proste",
+      "pieczone",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "29": {
+    "name": "Spaghetti po bolońsku",
+    "ingredients": [
+      "500 g makaronu spaghetti",
+      "300 g mięsa mielonego",
+      "1 cebula",
+      "2 ząbki czosnku",
+      "400 g przecieru pomidorowego",
+      "1 marchewka",
+      "sól, pieprz, oregano"
+    ],
+    "steps": [
+      "Podsmaż cebulę i czosnek, dodaj mięso.",
+      "Dodaj startą marchewkę i przecier pomidorowy.",
+      "Duś 20 minut i dopraw.",
+      "Ugotuj spaghetti i wymieszaj z sosem."
+    ],
+    "tags": [
+      "kuchnia włoska",
+      "mięso",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "30": {
+    "name": "Paprykarz z kurczaka",
+    "ingredients": [
+      "4 udka z kurczaka",
+      "2 cebule",
+      "2 łyżki mielonej czerwonej papryki",
+      "200 ml śmietany",
+      "sól, pieprz"
+    ],
+    "steps": [
+      "Zeszklij cebulę.",
+      "Dodaj kurczaka i obsmaż.",
+      "Oprósz mieloną papryką, podlej wodą i duś 30 minut.",
+      "Wlej śmietanę i dopraw."
+    ],
+    "tags": [
+      "słowackie",
+      "szybkie",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "31": {
+    "name": "Papryka faszerowana mięsem i ryżem",
+    "ingredients": [
+      "6 dużych papryk",
+      "300 g mięsa mielonego",
+      "100 g ryżu",
+      "1 cebula",
+      "500 ml przecieru pomidorowego",
+      "sól, pieprz, kminek, kwaśna śmietana"
+    ],
+    "steps": [
+      "Podgotuj ryż na półtwardo.",
+      "Wymieszaj z mięsem, cebulą i przyprawami.",
+      "Napełnij papryki farszem.",
+      "Zalej przecierem pomidorowym i duś 35 minut.",
+      "Podawaj z kwaśną śmietaną."
+    ],
+    "tags": [
+      "słowackie",
+      "sycące",
+      "lato",
+      "jesień"
+    ],
+    "notes": ""
+  },
+  "32": {
+    "name": "Lasagne z mięsem",
+    "ingredients": [
+      "12 płatów makaronu lasagne",
+      "400 g mięsa mielonego",
+      "1 cebula",
+      "3 ząbki czosnku",
+      "500 ml sosu pomidorowego",
+      "500 ml beszamelu",
+      "200 g mozzarelli",
+      "sól, pieprz, oregano"
+    ],
+    "steps": [
+      "Podsmaż cebulę, czosnek i mięso.",
+      "Dodaj sos pomidorowy i duś 10 minut.",
+      "Układaj warstwami płaty makaronu, mięso, beszamel i ser.",
+      "Piecz w 180°C przez 30 minut."
+    ],
+    "tags": [
+      "kuchnia włoska",
+      "z piekarnika",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "33": {
+    "name": "Zapiekanka ziemniaczana z mięsem",
+    "ingredients": [
+      "600 g ziemniaków",
+      "300 g mięsa mielonego",
+      "1 cebula",
+      "200 ml śmietany",
+      "100 g sera",
+      "sól, pieprz, majeranek"
+    ],
+    "steps": [
+      "Pokrój ziemniaki w plastry.",
+      "Podsmaż mięso z cebulą.",
+      "W formie ułóż warstwę ziemniaków, mięso i resztę ziemniaków.",
+      "Zalej śmietaną i posyp serem.",
+      "Piecz w 180°C przez 35–40 minut."
+    ],
+    "tags": [
+      "sycące",
+      "z piekarnika",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "34": {
+    "name": "Zapiekanka ryżowa na słodko",
+    "ingredients": [
+      "200 g ryżu",
+      "500 ml mleka",
+      "2 jajka",
+      "3 łyżki cukru",
+      "1 opakowanie cukru waniliowego",
+      "garść rodzynek",
+      "masło"
+    ],
+    "steps": [
+      "Ugotuj ryż na mleku do miękkości.",
+      "Wymieszaj z jajkami, cukrem i rodzynkami.",
+      "Przełóż do natłuszczonej formy.",
+      "Piecz w 180°C przez 25 minut."
+    ],
+    "tags": [
+      "słodkie",
+      "z piekarnika",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "35": {
+    "name": "Pieczony kurczak z warzywami",
+    "ingredients": [
+      "1 cały kurczak",
+      "4 marchewki",
+      "3 ziemniaki",
+      "2 cebule",
+      "4 ząbki czosnku",
+      "olej, sól, pieprz, rozmaryn"
+    ],
+    "steps": [
+      "Posól kurczaka.",
+      "Pokrój warzywa i rozłóż na blasze.",
+      "Połóż kurczaka na warzywach i posmaruj olejem.",
+      "Piecz w 190°C przez 55–60 minut."
+    ],
+    "tags": [
+      "słowackie",
+      "z piekarnika",
+      "niedziela",
+      "jesień",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "36": {
+    "name": "Zupa z czerwonej soczewicy",
+    "ingredients": [
+      "300 g czerwonej soczewicy",
+      "1 cebula",
+      "2 marchewki",
+      "2 ząbki czosnku",
+      "1 l bulionu warzywnego",
+      "sól, pieprz, majeranek",
+      "sok z cytryny"
+    ],
+    "steps": [
+      "Podsmaż cebulę i czosnek.",
+      "Dodaj marchewkę pokrojoną w kostkę.",
+      "Wsyp soczewicę i zalej bulionem.",
+      "Gotuj 20 minut do miękkości.",
+      "Dopraw solą, pieprzem i sokiem z cytryny."
+    ],
+    "tags": [
+      "zdrowe",
+      "szybkie",
+      "wegańskie",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "37": {
+    "name": "Zupa dyniowa",
+    "ingredients": [
+      "500 g dyni hokkaido",
+      "1 cebula",
+      "2 ząbki czosnku",
+      "400 ml mleczka kokosowego",
+      "200 ml bulionu",
+      "sól, pieprz, imbir, pestki dyni"
+    ],
+    "steps": [
+      "Pokrój dynię w kostkę razem ze skórką.",
+      "Podsmaż cebulę i czosnek.",
+      "Dodaj dynię, imbir i bulion.",
+      "Gotuj 20 minut do miękkości.",
+      "Zmiksuj, dodaj mleczko kokosowe i dopraw."
+    ],
+    "tags": [
+      "zdrowe",
+      "wegańskie",
+      "jesień",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "38": {
+    "name": "Zupa brokułowa",
+    "ingredients": [
+      "1 brokuł",
+      "1 cebula",
+      "2 ząbki czosnku",
+      "500 ml bulionu",
+      "200 ml śmietany",
+      "sól, pieprz, gałka muszkatołowa"
+    ],
+    "steps": [
+      "Podziel brokuł na różyczki.",
+      "Podsmaż cebulę i czosnek.",
+      "Dodaj brokuł i bulion, gotuj 15 minut.",
+      "Zmiksuj, dodaj śmietanę i dopraw."
+    ],
+    "tags": [
+      "zdrowe",
+      "szybkie",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "39": {
+    "name": "Zupa z cukinii",
+    "ingredients": [
+      "2 cukinie",
+      "1 cebula",
+      "2 ząbki czosnku",
+      "500 ml bulionu",
+      "200 ml śmietany",
+      "sól, pieprz, bazylia"
+    ],
+    "steps": [
+      "Pokrój cukinie w kostkę.",
+      "Podsmaż cebulę i czosnek.",
+      "Dodaj cukinie i bulion, gotuj 15 minut.",
+      "Zmiksuj, dodaj śmietanę i dopraw."
+    ],
+    "tags": [
+      "szybkie",
+      "na lato",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "40": {
+    "name": "Gazpacho",
+    "ingredients": [
+      "6 pomidorów",
+      "1 ogórek",
+      "1 czerwona papryka",
+      "1 ząbek czosnku",
+      "3 łyżki oliwy",
+      "2 łyżki czerwonego octu winnego",
+      "sól, pieprz"
+    ],
+    "steps": [
+      "Pokrój wszystkie warzywa.",
+      "Zmiksuj z oliwą i octem na gładko.",
+      "Dopraw i wstaw do lodówki na 1 godzinę."
+    ],
+    "tags": [
+      "na lato",
+      "na zimno",
+      "wegańskie",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "41": {
+    "name": "Sałatka grecka",
+    "ingredients": [
+      "3 pomidory",
+      "1 ogórek",
+      "1 czerwona cebula",
+      "200 g fety",
+      "czarne oliwki",
+      "oliwa",
+      "oregano"
+    ],
+    "steps": [
+      "Pokrój warzywa w kostkę.",
+      "Dodaj oliwki i fetę pokrojoną w kostkę.",
+      "Skrop oliwą i posyp oregano."
+    ],
+    "tags": [
+      "szybkie",
+      "zdrowe",
+      "na lato",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "42": {
+    "name": "Sałatka z komosą ryżową i awokado",
+    "ingredients": [
+      "200 g komosy ryżowej",
+      "1 awokado",
+      "1 ogórek",
+      "1 czerwona papryka",
+      "100 g pomidorków koktajlowych",
+      "sok z cytryny",
+      "oliwa, sól, pieprz"
+    ],
+    "steps": [
+      "Ugotuj komosę zgodnie z instrukcją na opakowaniu.",
+      "Pokrój warzywa w kostkę.",
+      "Połącz z komosą, skrop sokiem z cytryny i oliwą."
+    ],
+    "tags": [
+      "zdrowe",
+      "wegańskie",
+      "bezglutenowe",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "43": {
+    "name": "Pieczony falafel",
+    "ingredients": [
+      "400 g ciecierzycy z puszki",
+      "1 cebula",
+      "3 ząbki czosnku",
+      "garść natki pietruszki",
+      "1 łyżeczka kminu rzymskiego",
+      "1 łyżeczka kolendry",
+      "2 łyżki mąki",
+      "sól, pieprz"
+    ],
+    "steps": [
+      "Odsącz ciecierzycę.",
+      "Zmiksuj z cebulą, czosnkiem, ziołami i przyprawami.",
+      "Dodaj mąkę i uformuj kulki.",
+      "Piecz w 200°C przez 20–25 minut."
+    ],
+    "tags": [
+      "wegańskie",
+      "zdrowe",
+      "z piekarnika",
+      "wiosna",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "44": {
+    "name": "Hummus",
+    "ingredients": [
+      "400 g ciecierzycy",
+      "2 łyżki tahini",
+      "2 łyżki oliwy",
+      "1 cytryna",
+      "1 ząbek czosnku",
+      "sól, kminek"
+    ],
+    "steps": [
+      "Odsącz ciecierzycę.",
+      "Zmiksuj z tahini, oliwą, sokiem z cytryny i czosnkiem.",
+      "Dopraw solą i kminkiem."
+    ],
+    "tags": [
+      "wegańskie",
+      "szybkie",
+      "pasta do pieczywa",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "45": {
+    "name": "Sałatka z tuńczykiem",
+    "ingredients": [
+      "1 puszka tuńczyka",
+      "2 jajka ugotowane na twardo",
+      "1 czerwona cebula",
+      "2 łyżki majonezu",
+      "1 łyżka soku z cytryny",
+      "sól, pieprz"
+    ],
+    "steps": [
+      "Odsącz tuńczyka i rozdrobnij widelcem.",
+      "Drobno posiekaj jajka.",
+      "Wymieszaj wszystko z cebulą, majonezem i sokiem z cytryny."
+    ],
+    "tags": [
+      "szybkie",
+      "proste",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "46": {
+    "name": "Pieczone warzywa z fetą",
+    "ingredients": [
+      "1 cukinia",
+      "1 bakłażan",
+      "1 czerwona papryka",
+      "200 g pomidorków koktajlowych",
+      "200 g fety",
+      "oliwa, sól, pieprz, oregano"
+    ],
+    "steps": [
+      "Pokrój warzywa w kostkę.",
+      "Na blasze wymieszaj je z oliwą i przyprawami.",
+      "Połóż fetę na warzywach.",
+      "Piecz w 200°C przez 25–30 minut."
+    ],
+    "tags": [
+      "wegetariańskie",
+      "z piekarnika",
+      "proste",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "47": {
+    "name": "Zupa z ciecierzycy",
+    "ingredients": [
+      "400 g ciecierzycy",
+      "1 cebula",
+      "2 marchewki",
+      "2 ząbki czosnku",
+      "1 l bulionu warzywnego",
+      "kminek, sól, pieprz",
+      "sok z cytryny"
+    ],
+    "steps": [
+      "Podsmaż cebulę i czosnek.",
+      "Dodaj marchewkę, ciecierzycę i bulion.",
+      "Gotuj 15 minut, dopraw i dodaj sok z cytryny."
+    ],
+    "tags": [
+      "wegańskie",
+      "zdrowe",
+      "sycące",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "48": {
+    "name": "Domowe burgery",
+    "ingredients": [
+      "500 g mięsa mielonego",
+      "4 bułki",
+      "1 cebula",
+      "liście sałaty",
+      "2 pomidory",
+      "ser cheddar",
+      "sól, pieprz, musztarda, ketchup"
+    ],
+    "steps": [
+      "Posól mięso i uformuj kotlety.",
+      "Smaż na patelni przez 4–5 minut z każdej strony.",
+      "Podpiecz bułki i przełóż je kotletami oraz dodatkami."
+    ],
+    "tags": [
+      "mięso",
+      "szybkie",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "49": {
+    "name": "Wytrawne naleśniki ze szpinakiem",
+    "ingredients": [
+      "250 g mąki pszennej",
+      "2 jajka",
+      "300 ml mleka",
+      "200 g szpinaku",
+      "200 g ricotty",
+      "50 g parmezanu",
+      "sól, pieprz"
+    ],
+    "steps": [
+      "Z mąki, jajek i mleka przygotuj ciasto naleśnikowe.",
+      "Podduś szpinak na patelni.",
+      "Wymieszaj go z ricottą i parmezanem.",
+      "Nałóż farsz na naleśniki i zwiń je w rulony."
+    ],
+    "tags": [
+      "wegetariańskie",
+      "wiosna",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "50": {
+    "name": "Risotto z grzybami",
+    "ingredients": [
+      "300 g ryżu arborio",
+      "300 g grzybów",
+      "1 cebula",
+      "2 ząbki czosnku",
+      "750 ml bulionu",
+      "50 g parmezanu",
+      "sól, pieprz, tymianek"
+    ],
+    "steps": [
+      "Podsmaż grzyby i odłóż na bok.",
+      "Podsmaż cebulę i czosnek, po czym wsyp ryż.",
+      "Stopniowo dolewaj bulion.",
+      "Dodaj grzyby i parmezan."
+    ],
+    "tags": [
+      "wegetariańskie",
+      "kuchnia włoska",
+      "jesień",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "51": {
+    "name": "Zupa krem z kukurydzy",
+    "ingredients": [
+      "400 g kukurydzy",
+      "1 cebula",
+      "2 ziemniaki",
+      "500 ml bulionu",
+      "200 ml śmietany",
+      "sól, pieprz"
+    ],
+    "steps": [
+      "Podsmaż cebulę.",
+      "Dodaj pokrojone w kostkę ziemniaki i wlej bulion.",
+      "Gotuj 15 minut, następnie dodaj kukurydzę.",
+      "Zmiksuj, dodaj śmietanę i dopraw."
+    ],
+    "tags": [
+      "szybkie",
+      "proste",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "52": {
+    "name": "Grillowany hermelín",
+    "ingredients": [
+      "2 sery hermelín",
+      "4 plastry boczku",
+      "sos żurawinowy",
+      "papryka"
+    ],
+    "steps": [
+      "Owiń sery plastrami boczku.",
+      "Grilluj przez 4–5 minut z każdej strony.",
+      "Podawaj z sosem żurawinowym."
+    ],
+    "tags": [
+      "słowackie",
+      "szybkie",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "53": {
+    "name": "Steki wieprzowe",
+    "ingredients": [
+      "4 steki wieprzowe",
+      "2 ząbki czosnku",
+      "sól, pieprz, kminek",
+      "olej",
+      "1 cebula"
+    ],
+    "steps": [
+      "Rozbij mięso i posól.",
+      "Obsmaż z obu stron na oleju.",
+      "Dodaj cebulę i czosnek i duś 10 minut."
+    ],
+    "tags": [
+      "szybkie",
+      "mięso",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "54": {
+    "name": "Pieczone bataty",
+    "ingredients": [
+      "4 bataty",
+      "oliwa",
+      "sól, pieprz, rozmaryn"
+    ],
+    "steps": [
+      "Pokrój bataty w łódeczki.",
+      "Wymieszaj z oliwą i przyprawami.",
+      "Piecz w 200°C przez 30–35 minut."
+    ],
+    "tags": [
+      "zdrowe",
+      "dodatek",
+      "jesień",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "55": {
+    "name": "Strudel jabłkowy",
+    "ingredients": [
+      "1 opakowanie ciasta francuskiego",
+      "4 jabłka",
+      "2 łyżki cukru",
+      "1 łyżeczka cynamonu",
+      "garść rodzynek",
+      "bułka tarta",
+      "masło"
+    ],
+    "steps": [
+      "Zetrzyj jabłka i wymieszaj z cukrem i cynamonem.",
+      "Posyp ciasto bułką tartą i rozłóż nadzienie.",
+      "Zwiń w rulon i posmaruj masłem.",
+      "Piecz w 180°C przez 30 minut."
+    ],
+    "tags": [
+      "słodkie",
+      "z piekarnika",
+      "tradycyjne",
+      "jesień"
+    ],
+    "notes": ""
+  },
+  "56": {
+    "name": "Rogaliki cynamonowe",
+    "ingredients": [
+      "500 g mąki pszennej",
+      "250 ml mleka",
+      "1 kostka świeżych drożdży",
+      "80 g cukru",
+      "80 g masła",
+      "1 jajko",
+      "2 łyżeczki cynamonu",
+      "szczypta soli"
+    ],
+    "steps": [
+      "Wyrób ciasto i odstaw na 1 godzinę do wyrośnięcia.",
+      "Rozwałkuj, posmaruj masłem i posyp cukrem z cynamonem.",
+      "Zwiń ciasto w rulon i pokrój na rogaliki.",
+      "Piecz w 180°C przez 20–25 minut."
+    ],
+    "tags": [
+      "pieczywo",
+      "słodkie",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "57": {
+    "name": "Domowa granola",
+    "ingredients": [
+      "300 g płatków owsianych",
+      "100 g orzechów",
+      "50 g miodu",
+      "50 g masła",
+      "100 g suszonych owoców",
+      "1 łyżeczka cynamonu"
+    ],
+    "steps": [
+      "Wymieszaj płatki z orzechami i cynamonem.",
+      "Rozpuść miód z masłem i wlej do suchych składników.",
+      "Rozłóż na blasze i piecz w 160°C przez 20–25 minut."
+    ],
+    "tags": [
+      "śniadanie",
+      "zdrowe",
+      "jesień"
+    ],
+    "notes": ""
+  },
+  "58": {
+    "name": "Pomidory faszerowane ricottą",
+    "ingredients": [
+      "8 pomidorów",
+      "200 g ricotty",
+      "2 łyżki bazylii",
+      "1 ząbek czosnku",
+      "sól, pieprz, oliwa"
+    ],
+    "steps": [
+      "Odetnij wierzchy pomidorów i wydrąż środki.",
+      "Wymieszaj ricottę z bazylią, czosnkiem i przyprawami.",
+      "Napełnij pomidory farszem.",
+      "Piecz w 180°C przez 15 minut."
+    ],
+    "tags": [
+      "wegetariańskie",
+      "przystawka",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "59": {
+    "name": "Grillowany ser halloumi",
+    "ingredients": [
+      "200 g sera halloumi",
+      "oliwa",
+      "cytryna",
+      "oregano"
+    ],
+    "steps": [
+      "Pokrój ser w plastry.",
+      "Grilluj przez 2–3 minuty z każdej strony.",
+      "Skrop sokiem z cytryny i posyp oregano."
+    ],
+    "tags": [
+      "szybkie",
+      "wegetariańskie",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "60": {
+    "name": "Kompot z jabłek",
+    "ingredients": [
+      "6 jabłek",
+      "3 łyżki cukru",
+      "1 l wody",
+      "1 laska cynamonu",
+      "3 goździki"
+    ],
+    "steps": [
+      "Obierz i pokrój jabłka.",
+      "Zagotuj wodę z cukrem i przyprawami.",
+      "Dodaj jabłka i gotuj 15 minut.",
+      "Odstaw do wystudzenia."
+    ],
+    "tags": [
+      "słodkie",
+      "proste",
+      "tradycyjne",
+      "jesień"
+    ],
+    "notes": ""
+  },
+  "61": {
+    "name": "Masło ziołowe",
+    "ingredients": [
+      "100 g masła",
+      "2 ząbki czosnku",
+      "zioła (szczypiorek, natka pietruszki)",
+      "sól, pieprz"
+    ],
+    "steps": [
+      "Pozostaw masło w temperaturze pokojowej, aż zmięknie.",
+      "Wymieszaj z przeciśniętym przez praskę czosnkiem i posiekanymi ziołami.",
+      "Dopraw i odstaw do stężenia."
+    ],
+    "tags": [
+      "szybkie",
+      "pasta do pieczywa",
+      "wiosna",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "62": {
+    "name": "Pieczone buraki z kozim serem",
+    "ingredients": [
+      "4 buraki",
+      "100 g sera koziego",
+      "orzechy włoskie",
+      "oliwa, sól, pieprz, ocet balsamiczny"
+    ],
+    "steps": [
+      "Zawiń buraki w folię aluminiową.",
+      "Piecz w 200°C przez 40 minut.",
+      "Ostudź i obierz.",
+      "Pokrój w plastry, posyp serem i orzechami."
+    ],
+    "tags": [
+      "wegetariańskie",
+      "z piekarnika",
+      "lato",
+      "jesień"
+    ],
+    "notes": ""
+  },
+  "63": {
+    "name": "Sałatka z grillowanym kurczakiem",
+    "ingredients": [
+      "2 piersi z kurczaka",
+      "mieszanka sałat",
+      "100 g pomidorków koktajlowych",
+      "1 ogórek",
+      "awokado",
+      "oliwa, cytryna, sól"
+    ],
+    "steps": [
+      "Posól kurczaka i grilluj przez 5–6 minut z każdej strony.",
+      "Pokrój warzywa i awokado.",
+      "Wymieszaj z kawałkami kurczaka.",
+      "Skrop oliwą i sokiem z cytryny."
+    ],
+    "tags": [
+      "szybkie",
+      "zdrowe",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "64": {
+    "name": "Domowe frytki z piekarnika",
+    "ingredients": [
+      "600 g ziemniaków",
+      "olej",
+      "sól, pieprz, papryka"
+    ],
+    "steps": [
+      "Pokrój ziemniaki w słupki.",
+      "Wymieszaj z olejem i przyprawami.",
+      "Piecz w 220°C przez 25–30 minut."
+    ],
+    "tags": [
+      "szybkie",
+      "dodatek",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "65": {
+    "name": "Mus czekoladowy",
+    "ingredients": [
+      "200 g gorzkiej czekolady",
+      "3 jajka",
+      "2 łyżki cukru",
+      "200 ml śmietanki kremówki"
+    ],
+    "steps": [
+      "Rozpuść czekoladę w kąpieli wodnej.",
+      "Oddziel białka od żółtek.",
+      "Ubij białka z cukrem na sztywną pianę.",
+      "Delikatnie wmieszaj czekoladę i ubitą śmietankę.",
+      "Wstaw do lodówki, aż mus stężeje."
+    ],
+    "tags": [
+      "słodkie",
+      "na zimno",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "66": {
+    "name": "Mus jabłkowy",
+    "ingredients": [
+      "4 jabłka",
+      "odrobina wody"
+    ],
+    "steps": [
+      "Obierz jabłka i pokrój w kostkę.",
+      "Przełóż do garnka z odrobiną wody.",
+      "Duś 10–15 minut do miękkości.",
+      "Zmiksuj na gładko."
+    ],
+    "tags": [
+      "od 6. miesiąca życia",
+      "dla niemowląt",
+      "pierwszy posiłek",
+      "jesień"
+    ],
+    "notes": ""
+  },
+  "67": {
+    "name": "Purée z marchewki",
+    "ingredients": [
+      "4 marchewki",
+      "odrobina wody",
+      "kropla oliwy"
+    ],
+    "steps": [
+      "Obierz marchewki i pokrój w plasterki.",
+      "Gotuj w niewielkiej ilości wody przez 15 minut.",
+      "Zmiksuj z wodą z gotowania i oliwą."
+    ],
+    "tags": [
+      "od 6. miesiąca życia",
+      "dla niemowląt",
+      "pierwszy posiłek",
+      "jesień",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "68": {
+    "name": "Purée z dyni",
+    "ingredients": [
+      "300 g dyni",
+      "odrobina wody"
+    ],
+    "steps": [
+      "Pokrój dynię w kostkę.",
+      "Duś w niewielkiej ilości wody przez 15–20 minut.",
+      "Zmiksuj na gładko."
+    ],
+    "tags": [
+      "od 6. miesiąca życia",
+      "dla niemowląt",
+      "pierwszy posiłek",
+      "jesień"
+    ],
+    "notes": ""
+  },
+  "69": {
+    "name": "Purée z batatów",
+    "ingredients": [
+      "2 bataty",
+      "odrobina wody"
+    ],
+    "steps": [
+      "Obierz bataty i pokrój w kostkę.",
+      "Gotuj w niewielkiej ilości wody przez 15 minut.",
+      "Zmiksuj na gładko."
+    ],
+    "tags": [
+      "od 6. miesiąca życia",
+      "dla niemowląt",
+      "pierwszy posiłek",
+      "jesień",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "70": {
+    "name": "Purée z banana",
+    "ingredients": [
+      "1 dojrzały banan"
+    ],
+    "steps": [
+      "Rozgnieć banana widelcem na gładką masę."
+    ],
+    "tags": [
+      "od 6. miesiąca życia",
+      "dla niemowląt",
+      "pierwszy posiłek",
+      "szybkie",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "71": {
+    "name": "Purée z marchewki, ziemniaka i groszku",
+    "ingredients": [
+      "2 marchewki",
+      "1 ziemniak",
+      "garść zielonego groszku",
+      "odrobina wody",
+      "kropla oleju"
+    ],
+    "steps": [
+      "Obierz marchewki i ziemniak, a następnie pokrój je w kostkę.",
+      "Gotuj warzywa w niewielkiej ilości wody przez 20 minut.",
+      "Dodaj olej i zmiksuj na gładko."
+    ],
+    "tags": [
+      "od 8. miesiąca życia",
+      "dla niemowląt",
+      "jesień",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "72": {
+    "name": "Purée z kurczaka z warzywami",
+    "ingredients": [
+      "100 g mięsa z kurczaka",
+      "1 marchewka",
+      "1 ziemniak",
+      "odrobina wody"
+    ],
+    "steps": [
+      "Pokrój mięso i warzywa w kostkę.",
+      "Gotuj w wodzie przez 20–25 minut.",
+      "Zmiksuj na gładko razem z wywarem."
+    ],
+    "tags": [
+      "od 8. miesiąca życia",
+      "dla niemowląt",
+      "mięso",
+      "jesień",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "73": {
+    "name": "Placuszki bananowe dla dzieci od 1. roku życia",
+    "ingredients": [
+      "1 dojrzały banan",
+      "1 jajko",
+      "2 łyżki płatków owsianych",
+      "odrobina masła"
+    ],
+    "steps": [
+      "Rozgnieć banana.",
+      "Wymieszaj z jajkiem i zmielonymi płatkami owsianymi.",
+      "Smaż małe placuszki z obu stron."
+    ],
+    "tags": [
+      "od 1. roku życia",
+      "śniadanie",
+      "słodkie",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "74": {
+    "name": "Purée ziemniaczane z marchewką",
+    "ingredients": [
+      "2 ziemniaki",
+      "1 marchewka",
+      "odrobina masła",
+      "odrobina mleka",
+      "sól"
+    ],
+    "steps": [
+      "Obierz i pokrój warzywa.",
+      "Ugotuj do miękkości.",
+      "Utłucz z masłem i mlekiem."
+    ],
+    "tags": [
+      "od 1. roku życia",
+      "dodatek",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "75": {
+    "name": "Duszona marchewka z groszkiem",
+    "ingredients": [
+      "2 marchewki",
+      "garść zielonego groszku",
+      "odrobina masła",
+      "sól"
+    ],
+    "steps": [
+      "Pokrój marchewki.",
+      "Duś z groszkiem przez 15 minut.",
+      "Dodaj masło."
+    ],
+    "tags": [
+      "od 1. roku życia",
+      "warzywa",
+      "jesień",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "76": {
+    "name": "Kotleciki z kurczaka na parze",
+    "ingredients": [
+      "200 g mielonego mięsa z kurczaka",
+      "1 jajko",
+      "2 łyżki bułki tartej",
+      "1 marchewka"
+    ],
+    "steps": [
+      "Wymieszaj mięso z jajkiem, bułką tartą i marchewką.",
+      "Uformuj małe kotleciki.",
+      "Gotuj na parze przez 15 minut."
+    ],
+    "tags": [
+      "od 1. roku życia",
+      "mięso",
+      "jesień",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "77": {
+    "name": "Pasta twarogowa",
+    "ingredients": [
+      "200 g gładkiego twarogu",
+      "2 łyżki mleka",
+      "sól"
+    ],
+    "steps": [
+      "Wymieszaj twaróg z mlekiem.",
+      "Dopraw do smaku."
+    ],
+    "tags": [
+      "od 1. roku życia",
+      "szybkie",
+      "pasta do pieczywa",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "78": {
+    "name": "Makaron z łagodnym sosem warzywnym",
+    "ingredients": [
+      "200 g drobnego makaronu",
+      "4 pomidory",
+      "1 marchewka",
+      "1 cebula",
+      "oliwa"
+    ],
+    "steps": [
+      "Ugotuj makaron.",
+      "Podsmaż cebulę, dodaj marchewkę i pomidory.",
+      "Duś 10 minut i zmiksuj.",
+      "Wymieszaj sos z makaronem."
+    ],
+    "tags": [
+      "od 1. roku życia",
+      "makaron",
+      "lato",
+      "jesień"
+    ],
+    "notes": ""
+  },
+  "79": {
+    "name": "Deser twarogowy z owocami",
+    "ingredients": [
+      "200 g twarogu",
+      "2 łyżki jogurtu",
+      "1 łyżka miodu",
+      "owoce"
+    ],
+    "steps": [
+      "Wymieszaj twaróg z jogurtem i miodem.",
+      "Udekoruj owocami."
+    ],
+    "tags": [
+      "od 1. roku życia",
+      "szybkie",
+      "słodkie",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "80": {
+    "name": "Domowe paluszki rybne",
+    "ingredients": [
+      "400 g dorsza",
+      "1 jajko",
+      "100 g bułki tartej",
+      "sól"
+    ],
+    "steps": [
+      "Pokrój rybę w paski.",
+      "Obtocz w jajku i bułce tartej.",
+      "Piecz w 200°C przez 15 minut."
+    ],
+    "tags": [
+      "od 2 lat",
+      "ryba",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "81": {
+    "name": "Pieczone nuggetsy z kurczaka",
+    "ingredients": [
+      "300 g piersi z kurczaka",
+      "1 jajko",
+      "100 g bułki tartej",
+      "sól"
+    ],
+    "steps": [
+      "Pokrój kurczaka w kostkę.",
+      "Obtocz kawałki w jajku i bułce tartej.",
+      "Piecz w 200°C przez 15 minut."
+    ],
+    "tags": [
+      "od 2 lat",
+      "kurczak",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "82": {
+    "name": "Brokuł na parze z serem",
+    "ingredients": [
+      "1 brokuł",
+      "50 g sera",
+      "masło"
+    ],
+    "steps": [
+      "Podziel brokuł na różyczki.",
+      "Gotuj na parze przez 8–10 minut.",
+      "Posyp serem."
+    ],
+    "tags": [
+      "od 2 lat",
+      "warzywa",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "83": {
+    "name": "Makaron zapiekany z serem",
+    "ingredients": [
+      "300 g makaronu",
+      "300 ml śmietany",
+      "200 g sera",
+      "2 łyżki masła"
+    ],
+    "steps": [
+      "Ugotuj makaron.",
+      "Wymieszaj ze śmietaną i serem.",
+      "Zapiekaj w 180°C przez 15 minut."
+    ],
+    "tags": [
+      "od 2 lat",
+      "z piekarnika",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "84": {
+    "name": "Minipizze",
+    "ingredients": [
+      "4 chlebki pita",
+      "4 łyżki sosu pomidorowego",
+      "100 g mozzarelli"
+    ],
+    "steps": [
+      "Posmaruj chlebki pita sosem.",
+      "Posyp serem.",
+      "Piecz w 200°C przez 10 minut."
+    ],
+    "tags": [
+      "od 3 lat",
+      "szybkie",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "85": {
+    "name": "Pasta jajeczna",
+    "ingredients": [
+      "4 jajka",
+      "2 łyżki masła",
+      "sól"
+    ],
+    "steps": [
+      "Ugotuj jajka na twardo.",
+      "Zetrzyj na tarce i wymieszaj z masłem."
+    ],
+    "tags": [
+      "od 3 lat",
+      "szybkie",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "86": {
+    "name": "Kasza manna z owocami",
+    "ingredients": [
+      "500 ml mleka",
+      "4 łyżki kaszy manny",
+      "2 łyżki cukru",
+      "masło"
+    ],
+    "steps": [
+      "Podgrzej mleko.",
+      "Wsyp kaszę mannę, cały czas mieszając.",
+      "Gotuj 2 minuty, dodaj cukier i masło."
+    ],
+    "tags": [
+      "od 1. roku życia",
+      "śniadanie",
+      "słodkie",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "87": {
+    "name": "Owsianka z owocami",
+    "ingredients": [
+      "50 g płatków owsianych",
+      "200 ml mleka",
+      "banan",
+      "owoce"
+    ],
+    "steps": [
+      "Zalej płatki mlekiem i gotuj 5 minut.",
+      "Podawaj z owocami."
+    ],
+    "tags": [
+      "od 1. roku życia",
+      "śniadanie",
+      "zdrowe",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "88": {
+    "name": "Jogurt z owocami",
+    "ingredients": [
+      "200 g jogurtu naturalnego",
+      "owoce",
+      "miód"
+    ],
+    "steps": [
+      "Przełóż jogurt do miseczki.",
+      "Dodaj owoce i miód."
+    ],
+    "tags": [
+      "od 1. roku życia",
+      "szybkie",
+      "śniadanie",
+      "lato",
+      "zima"
+    ],
+    "notes": ""
+  },
+  "89": {
+    "name": "Zielony koktajl",
+    "ingredients": [
+      "1 banan",
+      "garść szpinaku",
+      "1 jabłko",
+      "200 ml mleka"
+    ],
+    "steps": [
+      "Zmiksuj wszystkie składniki na gładko."
+    ],
+    "tags": [
+      "od 1. roku życia",
+      "napój",
+      "zdrowe",
+      "wiosna",
+      "jesień"
+    ],
+    "notes": ""
+  },
+  "90": {
+    "name": "Purée z gruszek",
+    "ingredients": [
+      "2 dojrzałe gruszki",
+      "odrobina wody"
+    ],
+    "steps": [
+      "Obierz gruszki i pokrój w kostkę.",
+      "Przełóż do garnka z odrobiną wody.",
+      "Duś 8–10 minut do miękkości.",
+      "Zmiksuj na gładko."
+    ],
+    "tags": [
+      "od 6. miesiąca życia",
+      "dla niemowląt",
+      "pierwszy posiłek",
+      "jesień"
+    ],
+    "notes": ""
+  },
+  "91": {
+    "name": "Purée z brokułu",
+    "ingredients": [
+      "1 mały brokuł",
+      "odrobina wody"
+    ],
+    "steps": [
+      "Podziel brokuł na różyczki i dokładnie umyj.",
+      "Przełóż do garnka z odrobiną wody.",
+      "Gotuj 10 minut do miękkości.",
+      "Zmiksuj na gładko."
+    ],
+    "tags": [
+      "od 6. miesiąca życia",
+      "dla niemowląt",
+      "pierwszy posiłek"
+    ],
+    "notes": ""
+  },
+  "92": {
+    "name": "Purée z cukinii",
+    "ingredients": [
+      "1 mała cukinia",
+      "odrobina wody"
+    ],
+    "steps": [
+      "Obierz cukinię i pokrój w plasterki.",
+      "Przełóż do garnka z odrobiną wody.",
+      "Duś 10 minut do miękkości.",
+      "Zmiksuj na gładko."
+    ],
+    "tags": [
+      "od 6. miesiąca życia",
+      "dla niemowląt",
+      "pierwszy posiłek",
+      "lato"
+    ],
+    "notes": ""
+  },
+  "93": {
+    "name": "Purée ze śliwek",
+    "ingredients": [
+      "5 dojrzałych śliwek",
+      "odrobina wody"
+    ],
+    "steps": [
+      "Umyj śliwki, przekrój na pół i usuń pestki.",
+      "Przełóż do garnka z odrobiną wody.",
+      "Duś 10 minut do miękkości.",
+      "Zmiksuj na gładko i przetrzyj przez sito."
+    ],
+    "tags": [
+      "od 6. miesiąca życia",
+      "dla niemowląt",
+      "pierwszy posiłek",
+      "jesień"
+    ],
+    "notes": "Dobre przy zaparciach."
+  },
+  "94": {
+    "name": "Purée z kalafiora",
+    "ingredients": [
+      "1/4 kalafiora",
+      "odrobina wody",
+      "kropla oliwy"
+    ],
+    "steps": [
+      "Podziel kalafior na różyczki i umyj.",
+      "Przełóż do garnka z odrobiną wody.",
+      "Gotuj 12 minut do miękkości.",
+      "Zmiksuj na gładko z kroplą oliwy."
+    ],
+    "tags": [
+      "od 6. miesiąca życia",
+      "dla niemowląt",
+      "pierwszy posiłek"
+    ],
+    "notes": ""
+  },
+  "95": {
+    "name": "Purée z dyni hokkaido",
+    "ingredients": [
+      "200 g dyni hokkaido",
+      "odrobina wody"
+    ],
+    "steps": [
+      "Umyj dynię i pokrój na kawałki. Dyni hokkaido nie trzeba obierać.",
+      "Przełóż do garnka z odrobiną wody.",
+      "Duś 15 minut do miękkości.",
+      "Zmiksuj na gładko."
+    ],
+    "tags": [
+      "od 6. miesiąca życia",
+      "dla niemowląt",
+      "pierwszy posiłek",
+      "jesień"
+    ],
+    "notes": "Dyni hokkaido nie trzeba obierać."
+  },
+  "96": {
+    "name": "Purée z kurczaka z marchewką",
+    "ingredients": [
+      "50 g mięsa z kurczaka",
+      "2 marchewki",
+      "odrobina wody"
+    ],
+    "steps": [
+      "Ugotuj mięso z kurczaka do miękkości.",
+      "Obierz marchewki i pokrój w plasterki.",
+      "Ugotuj marchewki do miękkości.",
+      "Zmiksuj mięso z marchewką na gładko."
+    ],
+    "tags": [
+      "od 8. miesiąca życia",
+      "dla niemowląt"
+    ],
+    "notes": ""
+  },
+  "97": {
+    "name": "Purée z łososia z batatem",
+    "ingredients": [
+      "50 g łososia",
+      "1 mały batat",
+      "odrobina wody"
+    ],
+    "steps": [
+      "Ugotuj łososia na parze.",
+      "Obierz i pokrój batata.",
+      "Ugotuj batata do miękkości.",
+      "Zmiksuj wszystko na gładko."
+    ],
+    "tags": [
+      "od 8. miesiąca życia",
+      "dla niemowląt"
+    ],
+    "notes": "Zawiera kwasy omega-3."
+  },
+  "98": {
+    "name": "Purée z wołowiny z dynią",
+    "ingredients": [
+      "50 g wołowiny",
+      "150 g dyni",
+      "odrobina wody"
+    ],
+    "steps": [
+      "Ugotuj wołowinę do miękkości.",
+      "Pokrój dynię w kostkę i ugotuj.",
+      "Zmiksuj mięso z dynią na gładko."
+    ],
+    "tags": [
+      "od 8. miesiąca życia",
+      "dla niemowląt"
+    ],
+    "notes": ""
+  },
+  "99": {
+    "name": "Kleik ryżowy z marchewką i wołowiną",
+    "ingredients": [
+      "30 g ryżu",
+      "1 marchewka",
+      "40 g wołowiny",
+      "woda"
+    ],
+    "steps": [
+      "Ugotuj ryż do miękkości.",
+      "Obierz i ugotuj marchewkę.",
+      "Ugotuj wołowinę do miękkości.",
+      "Zmiksuj wszystko razem na gładko."
+    ],
+    "tags": [
+      "od 8. miesiąca życia",
+      "dla niemowląt"
+    ],
+    "notes": "Bardziej sycący posiłek dla niemowląt."
+  },
+  "100": {
+    "name": "Purée z groszku z indykiem",
+    "ingredients": [
+      "50 g zielonego groszku",
+      "40 g mięsa z indyka",
+      "odrobina wody"
+    ],
+    "steps": [
+      "Ugotuj mięso z indyka do miękkości.",
+      "Wrzuć groszek do wrzątku i gotuj przez 5 minut.",
+      "Odcedź groszek i zmiksuj z mięsem."
+    ],
+    "tags": [
+      "od 8. miesiąca życia",
+      "dla niemowląt"
+    ],
+    "notes": ""
+  },
+  "101": {
+    "name": "Zupa warzywna z komosą ryżową",
+    "ingredients": [
+      "1 marchewka",
+      "1 ziemniak",
+      "2 łyżki komosy ryżowej",
+      "woda",
+      "kropla oleju"
+    ],
+    "steps": [
+      "Obierz warzywa i pokrój w kostkę.",
+      "Przepłucz komosę wodą.",
+      "Gotuj wszystko razem w wodzie przez 20 minut.",
+      "Zostaw warzywa w kawałkach lub lekko zmiksuj zupę."
+    ],
+    "tags": [
+      "od 1. roku życia",
+      "dla niemowląt"
+    ],
+    "notes": ""
+  },
+  "102": {
+    "name": "Domowe nuggetsy warzywne",
+    "ingredients": [
+      "1 marchewka",
+      "1 cukinia",
+      "1 jajko",
+      "2 łyżki bułki tartej",
+      "sól"
+    ],
+    "steps": [
+      "Zetrzyj warzywa na tarce o grubych oczkach.",
+      "Wymieszaj z jajkiem i bułką tartą.",
+      "Uformuj małe nuggetsy.",
+      "Piecz w piekarniku przez 15 minut w 180°C."
+    ],
+    "tags": [
+      "od 1. roku życia",
+      "dla niemowląt"
+    ],
+    "notes": "Można podawać z dipem jogurtowym."
+  }
+}

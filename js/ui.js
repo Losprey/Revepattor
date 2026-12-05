@@ -267,8 +267,8 @@ function renderMoreHome() {
       <button class="more-avatar" onclick="openMorePage('account')">${getDashboardAvatar()}</button>
     </div>
     <div class="more-grid">
-      ${renderMoreTile('recipes-shortcut', '📖', t("Recepty", "Recipes"), `${recipes.length} ${esc(t("receptov", "recipes"))}`, t("Receptár a import", "Recipe book and import"))}
-      ${renderMoreTile('shopping', '🛒', t("Nákup", "Shopping"), `${shoppingCount} ${esc(t("položiek", "items"))}`, t("Aktuálny zoznam", "Current list"), "switchTab('shopping')")}
+      ${renderMoreTile('recipes-shortcut', '📖', t("Recepty", "Recipes"), `${recipes.length} ${esc(countLabel(recipes.length, "recipes", t("receptov", "recipes")))}`, t("Receptár a import", "Recipe book and import"))}
+      ${renderMoreTile('shopping', '🛒', t("Nákup", "Shopping"), `${shoppingCount} ${esc(countLabel(shoppingCount, "items", t("položiek", "items")))}`, t("Aktuálny zoznam", "Current list"), "switchTab('shopping')")}
       ${renderMoreTile('tasks', '✅', t("Úlohy", "Tasks"), `${openTasks} ${esc(t("otvorených", "open"))}`, t("Pôvodná sekcia úloh", "Task list"), "switchTab('tasks')")}
       ${renderMoreTile('family-board', '📌', t("Nástenka", "Board"), t("Dnešný prehľad", "Today's overview"), t("Jedlá, nákup a úlohy", "Meals, shopping and tasks"))}
       ${renderMoreTile('settings', '⚙️', t("Nastavenia", "Settings"), t("Účet, jazyk, dáta", "Account, language and data"), t("Moderné nastavenia", "App preferences"))}
@@ -608,7 +608,7 @@ function renderMoreDataSettingsPage() {
   const taskCount = Array.isArray(tasks) ? tasks.length : 0;
   const shoppingCount = Array.isArray(shopItems) ? shopItems.length : 0;
   const body = `
-    ${moreCard(t("Aktuálne dáta", "Current data"), `<div class="more-stat-grid"><div><strong>${recipeCount}</strong><small>${esc(t("recepty", "recipes"))}</small></div><div><strong>${taskCount}</strong><small>${esc(t("úlohy", "tasks"))}</small></div><div><strong>${shoppingCount}</strong><small>${esc(t("nákup", "shopping"))}</small></div></div>`)}
+    ${moreCard(t("Aktuálne dáta", "Current data"), `<div class="more-stat-grid"><div><strong>${recipeCount}</strong><small>${esc(countLabel(recipeCount, "recipes", t("recepty", "recipes")))}</small></div><div><strong>${taskCount}</strong><small>${esc(countLabel(taskCount, "tasks", t("úlohy", "tasks")))}</small></div><div><strong>${shoppingCount}</strong><small>${esc(t("nákup", "shopping"))}</small></div></div>`)}
     ${moreCard(t("Import a recepty", "Imports and recipes"), `
       ${moreActionRow('🌐',t("Import receptu z URL", "Import recipe from URL"),t("Otvorí import URL obrazovku", "Opens the recipe link importer"),'showImportUrlModal()')}
       ${moreActionRow('🖼️',t("Obnoviť obrázky", "Refresh images"),t("Znovu načíta obrázky receptov", "Reloads recipe images"),"refreshRecipeImages();openMorePage('data-settings')")}
@@ -637,8 +637,8 @@ function renderMoreRecipesShortcutPage() {
   const recent = Array.isArray(recipes) ? recipes.slice(-5).reverse() : [];
   const favorites = Array.isArray(recipes) ? recipes.filter(r => r.favorite).slice(0, 4) : [];
   const body = `
-    ${moreCard(t("Receptár", "Recipe book"), `<div class="more-stat-grid"><div><strong>${recipes.length}</strong><small>${esc(t("receptov", "recipes"))}</small></div><div><strong>${favorites.length}</strong><small>${esc(t("obľúbené", "favorites"))}</small></div></div>`)}
-    ${moreCard(t("Nedávne recepty", "Recent recipes"), recent.length ? `<div class="more-feed">${recent.map(r => `<div onclick="viewRecipe(${r.id})" style="cursor:pointer"><span>🍽️</span><strong>${esc(['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'name') : lang === 'en' ? r.nameEn || r.name : r.name)}</strong><small>${r.time || 20} min</small></div>`).join('')}</div>` : moreEmptyState('📖', t("Zatiaľ žiadne recepty", "No recipes yet"), t("Importuj alebo vytvor prvý recept.", "Import or create your first recipe."), t("Otvoriť recepty", "Open recipes"), "switchTab('home')"))}
+    ${moreCard(t("Receptár", "Recipe book"), `<div class="more-stat-grid"><div><strong>${recipes.length}</strong><small>${esc(countLabel(recipes.length, "recipes", t("receptov", "recipes")))}</small></div><div><strong>${favorites.length}</strong><small>${esc(countLabel(favorites.length, "favorites", t("obľúbené", "favorites")))}</small></div></div>`)}
+    ${moreCard(t("Nedávne recepty", "Recent recipes"), recent.length ? `<div class="more-feed">${recent.map(r => `<div onclick="viewRecipe(${r.id})" style="cursor:pointer"><span>🍽️</span><strong>${esc(usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' ? r.nameEn || r.name : r.name)}</strong><small>${r.time || 20} min</small></div>`).join('')}</div>` : moreEmptyState('📖', t("Zatiaľ žiadne recepty", "No recipes yet"), t("Importuj alebo vytvor prvý recept.", "Import or create your first recipe."), t("Otvoriť recepty", "Open recipes"), "switchTab('home')"))}
     ${moreCard(t("Akcie", "Actions"), `<div class="more-option-grid">${[
       [t("Otvoriť recepty", "Open recipes"),"switchTab('home')"],
       [t("Importovať URL", "Import from a link"),"showImportUrlModal()"],
@@ -653,7 +653,7 @@ function renderMoreBoardPage() {
   const todayTasks = getTodayTasks();
   const openTasks = Array.isArray(tasks) ? tasks.filter(t => !t.completed).length : 0;
   const body = `
-    ${moreCard(t("Dnešné jedlá", "Today's meals"), todaysRecipes.length ? `<div class="more-feed">${todaysRecipes.slice(0, 3).map(r => `<div><span>🍽️</span><strong>${esc(['fr', 'cs'].includes(lang) ? localizedRecipeField(r, 'name') : lang === 'en' ? r.nameEn || r.name : r.name)}</strong><small>${r.time || 20} min</small></div>`).join('')}</div>` : `<div class="more-empty-line">${esc(t("Dnes ešte nie sú naplánované jedlá.", "No meals are planned for today yet."))}</div>`)}
+    ${moreCard(t("Dnešné jedlá", "Today's meals"), todaysRecipes.length ? `<div class="more-feed">${todaysRecipes.slice(0, 3).map(r => `<div><span>🍽️</span><strong>${esc(usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' ? r.nameEn || r.name : r.name)}</strong><small>${r.time || 20} min</small></div>`).join('')}</div>` : `<div class="more-empty-line">${esc(t("Dnes ešte nie sú naplánované jedlá.", "No meals are planned for today yet."))}</div>`)}
     ${moreCard(t("Nákup", "Shopping"), `<div class="more-board-row"><span>🛒</span><strong>${shoppingCount} ${esc(t("položiek čaká", "items left"))}</strong><button onclick="switchTab('shopping')">${esc(t("Otvoriť", "Open"))}</button></div>`)}
     ${moreCard(t("Úlohy", "Tasks"), todayTasks.length ? renderMoreTaskRows(todayTasks, '', t("Otvoriť úlohy", "Open tasks")) : `<div class="more-board-row"><span>✅</span><strong>${openTasks} ${esc(t("otvorených úloh spolu", "open tasks in total"))}</strong><button onclick="switchTab('tasks')">${esc(t("Otvoriť", "Open"))}</button></div>`)}
   `;
@@ -668,14 +668,15 @@ function renderMoreLanguagePage() {
       <button class="${current === 'en' ? 'active' : ''}" onclick="setMoreLanguage('en')"><span>🇬🇧</span><strong>English</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
       <button class="${current === 'fr' ? 'active' : ''}" onclick="setMoreLanguage('fr')"><span>🇫🇷</span><strong>Français</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
       <button class="${current === 'cs' ? 'active' : ''}" onclick="setMoreLanguage('cs')"><span>🇨🇿</span><strong>Čeština</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
+      <button class="${current === 'pl' ? 'active' : ''}" onclick="setMoreLanguage('pl')"><span>🇵🇱</span><strong>Polski</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
     </div>`)}
-    ${moreCard(t("Živý náhľad", "Instant preview"), `<div class="more-live-preview"><span>🌐</span><div><strong>${t("Dnešné jedlá", "Today's meals")}</strong><small>${current === 'cs' ? 'Recepty, nákup, úkoly a plánovač v češtině' : current === 'fr' ? 'Recettes, courses, tâches et planning en français' : current === 'sk' ? 'Recepty, nákup, úlohy a plánovač v slovenčine' : 'Recipes, shopping, tasks and planner in English'}</small></div><button onclick="setMoreLanguage('${current === 'sk' ? 'en' : 'sk'}')">↻</button></div>`)}
+    ${moreCard(t("Živý náhľad", "Instant preview"), `<div class="more-live-preview"><span>🌐</span><div><strong>${t("Dnešné jedlá", "Today's meals")}</strong><small>${current === 'pl' ? 'Przepisy, zakupy, zadania i plan posiłków po polsku' : current === 'cs' ? 'Recepty, nákup, úkoly a plánovač v češtině' : current === 'fr' ? 'Recettes, courses, tâches et planning en français' : current === 'sk' ? 'Recepty, nákup, úlohy a plánovač v slovenčine' : 'Recipes, shopping, tasks and planner in English'}</small></div><button onclick="setMoreLanguage('${current === 'sk' ? 'en' : 'sk'}')">↻</button></div>`)}
   `;
   return renderMoreShell(t("Jazyk", "Language"), t("Vyber jazyk aplikácie", "Choose the app language"), body);
 }
 
 function setMoreLanguage(value) {
-  if (!['en', 'sk', 'fr', 'cs'].includes(value)) return;
+  if (!['en', 'sk', 'fr', 'cs', 'pl'].includes(value)) return;
   appSettings.lang = value;
   saveSettings();
   openMorePage('language');
@@ -751,7 +752,7 @@ function renderMoreNotificationsAccountPage() {
 function renderMoreBackupSyncPage() {
   const syncText = familyCode ? t("Rodinný sync aktívny", "Family sync active") : t("Lokálny režim", "Local mode");
   const lastBackup = parseInt(localStorage.getItem('_lastBackup') || '0', 10);
-  const lastBackupText = lastBackup ? new Date(lastBackup).toLocaleString(lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK') : t("Zatiaľ nebola vytvorená záloha", "No backup has been created yet");
+  const lastBackupText = lastBackup ? new Date(lastBackup).toLocaleString(lang === 'pl' ? 'pl-PL' : lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK') : t("Zatiaľ nebola vytvorená záloha", "No backup has been created yet");
   let backupHistory = [];
   try { backupHistory = JSON.parse(localStorage.getItem('_backupHistoryLocal') || '[]'); } catch(e) { backupHistory = []; }
   const body = `
@@ -783,7 +784,7 @@ function renderMoreAboutPage() {
     ${moreCard(t("Licencie", "Licenses"), `${moreInfoRow('📄',t("Licencie", "Licenses"),t("Open-source knižnice a assety", "Open-source libraries and assets"),t("Informácie", "Info"))}`)}
     ${moreCard(t("Kontakt", "Contact"), `${moreInfoRow('✉️',t("Kontakt", "Contact"),t("Podpora aplikácie", "App support"),'mealnest@app.com')}`)}
     ${moreCard(t("Podmienky", "Terms"), `${moreInfoRow('📜',t("Podmienky", "Terms"),t("Podmienky používania", "Terms of use"),t("Súkromie", "Privacy"))}`)}
-    ${moreCard(t("Zásady ochrany súkromia", "Privacy policy"), `${moreActionRow('🔒',t("Zásady ochrany súkromia", "Privacy policy"),t("Ochrana súkromia", "Privacy protection"),"window.open('" + (lang === 'cs' ? 'privacy-policy-cs.html' : 'privacy-policy.html') + "', '_blank')")}`)}
+    ${moreCard(t("Zásady ochrany súkromia", "Privacy policy"), `${moreActionRow('🔒',t("Zásady ochrany súkromia", "Privacy policy"),t("Ochrana súkromia", "Privacy protection"),"window.open('" + (lang === 'pl' ? 'privacy-policy-pl.html' : lang === 'cs' ? 'privacy-policy-cs.html' : 'privacy-policy.html') + "', '_blank')")}`)}
   `;
   return renderMoreShell(t("O aplikácii", "About"), t("Verzia, licencie a dokumenty", "Version, licenses and documents"), body);
 }

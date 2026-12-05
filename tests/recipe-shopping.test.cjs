@@ -15,7 +15,7 @@ test('recipe transfers preserve displayed units, existing rows and repeat semant
     getCurrentRecipe: () => ({ id: 17, ingredients }),
     getDeviceId: () => 'guest-device',
     scaleIngredients: lines => lines,
-    currentPortion: 4, basePortion: 4, lang: 'en',
+    currentPortion: 4, basePortion: 4, lang: 'en', usesRecipeCatalog: () => false,
     t: (_, en) => en, showToast() {}, norm: value => value
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/shopping.js'), 'utf8'), context);

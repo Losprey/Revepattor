@@ -59,7 +59,8 @@
       en: ['Meal planner · Recipes · Shopping', 'Loading Mealnest', 'Loading'],
       sk: ['Plánovač jedál · Recepty · Nákup', 'Načítavam Mealnest', 'Načítavanie'],
       fr: ['Planning des repas · Recettes · Courses', 'Chargement de Mealnest', 'Chargement'],
-      cs: ['Plánovač jídel · Recepty · Nákup', 'Načítám Mealnest', 'Načítání']
+      cs: ['Plánovač jídel · Recepty · Nákup', 'Načítám Mealnest', 'Načítání'],
+      pl: ['Plan posiłków · Przepisy · Zakupy', 'Wczytywanie Mealnest', 'Wczytywanie']
     };
     var code = Object.hasOwn(splashCopy, saved) ? saved : 'en';
     var copy = splashCopy[code];
@@ -521,7 +522,7 @@
 
 
 <!-- Bundled via esbuild (was 16 JS + 4 CSS files) -->
-<script src="dist/app.min.js?v=40" defer></script>
+<script src="dist/app.min.js?v=41" defer></script>
 
 <!-- Quick add FAB -->
 <div id="fab-quick-add" style="display:none">
@@ -562,7 +563,7 @@
 
   var ptrIcon = indicator.querySelector('.ptr-icon');
   var ptrText = indicator.querySelector('.ptr-text');
-  ptrText.textContent = document.documentElement.lang === 'cs' ? 'Obnovíš potažením' : document.documentElement.lang === 'fr' ? 'Tirez pour actualiser' : document.documentElement.lang === 'en' ? 'Pull to refresh' : 'Potiahnutím obnovíš';
+  ptrText.textContent = document.documentElement.lang === 'pl' ? 'Przeciągnij, aby odświeżyć' : document.documentElement.lang === 'cs' ? 'Obnovíš potažením' : document.documentElement.lang === 'fr' ? 'Tirez pour actualiser' : document.documentElement.lang === 'en' ? 'Pull to refresh' : 'Potiahnutím obnovíš';
   var refreshTimeout = null;
 
   document.addEventListener('touchstart', function(e) {
@@ -584,12 +585,12 @@
       pulled = true;
       ptrIcon.textContent = '↻';
       ptrIcon.style.animation = 'ptrSpin 1s linear infinite';
-      ptrText.textContent = document.documentElement.lang === 'cs' ? 'Pusť pro obnovení' : document.documentElement.lang === 'fr' ? 'Relâchez pour actualiser' : document.documentElement.lang === 'en' ? 'Release to refresh' : 'Pustíš — obnovím';
+      ptrText.textContent = document.documentElement.lang === 'pl' ? 'Puść, aby odświeżyć' : document.documentElement.lang === 'cs' ? 'Pusť pro obnovení' : document.documentElement.lang === 'fr' ? 'Relâchez pour actualiser' : document.documentElement.lang === 'en' ? 'Release to refresh' : 'Pustíš — obnovím';
     } else if (progress < 1) {
       pulled = false;
       ptrIcon.textContent = _seasonIcon;
       ptrIcon.style.animation = '';
-      ptrText.textContent = document.documentElement.lang === 'cs' ? 'Obnovíš potažením' : document.documentElement.lang === 'fr' ? 'Tirez pour actualiser' : document.documentElement.lang === 'en' ? 'Pull to refresh' : 'Potiahnutím obnovíš';
+      ptrText.textContent = document.documentElement.lang === 'pl' ? 'Przeciągnij, aby odświeżyć' : document.documentElement.lang === 'cs' ? 'Obnovíš potažením' : document.documentElement.lang === 'fr' ? 'Tirez pour actualiser' : document.documentElement.lang === 'en' ? 'Pull to refresh' : 'Potiahnutím obnovíš';
     }
   }, { passive: true });
 
@@ -600,7 +601,7 @@
       // Refresh!
       ptrIcon.textContent = '↻';
       ptrIcon.style.animation = 'ptrSpin 1s linear infinite';
-      ptrText.textContent = document.documentElement.lang === 'cs' ? 'Obnovuji…' : document.documentElement.lang === 'fr' ? 'Actualisation…' : document.documentElement.lang === 'en' ? 'Refreshing...' : 'Obnovujem...';
+      ptrText.textContent = document.documentElement.lang === 'pl' ? 'Odświeżanie…' : document.documentElement.lang === 'cs' ? 'Obnovuji…' : document.documentElement.lang === 'fr' ? 'Actualisation…' : document.documentElement.lang === 'en' ? 'Refreshing...' : 'Obnovujem...';
       indicator.style.transform = 'translateY(0)';
       
       // Call existing refresh functions
@@ -619,7 +620,7 @@
         indicator.style.transform = 'translateY(-100%)';
         ptrIcon.textContent = _seasonIcon;
         ptrIcon.style.animation = '';
-        ptrText.textContent = document.documentElement.lang === 'cs' ? 'Obnovíš potažením' : document.documentElement.lang === 'fr' ? 'Tirez pour actualiser' : document.documentElement.lang === 'en' ? 'Pull to refresh' : 'Potiahnutím obnovíš';
+        ptrText.textContent = document.documentElement.lang === 'pl' ? 'Przeciągnij, aby odświeżyć' : document.documentElement.lang === 'cs' ? 'Obnovíš potažením' : document.documentElement.lang === 'fr' ? 'Tirez pour actualiser' : document.documentElement.lang === 'en' ? 'Pull to refresh' : 'Potiahnutím obnovíš';
         pulled = false;
       }, 1500);
     } else {
