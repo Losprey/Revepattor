@@ -110,7 +110,7 @@ function getRealFamilyMembers() {
   if (authUser) {
     const name = authUser.displayName || authUser.email || '';
     members.push({
-      name: name || (lang === 'en' ? 'Account' : 'Účet'),
+      name: name || (t('Účet', 'Account')),
       initial: (name || 'U').slice(0, 1).toUpperCase(),
       photo: authUser.photoURL || ''
     });
@@ -363,17 +363,17 @@ function renderMobileShoppingPreview(uncheckedShop) {
 }
 
 function renderDashboardCockpit(data) {
-  const mealLabel = lang === 'en' ? 'meals' : 'jedál';
-  const shopLabel = lang === 'en' ? 'shopping' : 'nákup';
-  const favLabel = lang === 'en' ? 'favorite' : 'obľúb.';
-  const recipeLabel = lang === 'en' ? 'recipes' : 'receptov';
+  const mealLabel = t('jedál', 'meals');
+  const shopLabel = t('nákup', 'shopping');
+  const favLabel = t('obľúb.', 'favorite');
+  const recipeLabel = t('receptov', 'recipes');
   return `<section class="dash-cockpit">
     <div class="dash-cockpit-bg"></div>
     <div class="dash-cockpit-main">
       <div class="dash-cockpit-copy">
         <div class="dash-greeting" id="dash-greeting">${esc(data.greeting)}</div>
         <div class="dash-date" id="dash-date">${esc(data.dateText)}</div>
-        <h1 class="dash-message" id="dash-message">${lang === 'en' ? 'Today in the kitchen' : 'Dnes v kuchyni'}</h1>
+        <h1 class="dash-message" id="dash-message">${t('Dnes v kuchyni', 'Today in the kitchen')}</h1>
         <div class="dash-message-sub" id="dash-message-sub">${esc(data.message)}</div>
       </div>
       <button class="dash-plan-btn" onclick="switchTab('planner')">${lang === 'en' ? 'Plan' : 'Plánovať'} ›</button>
@@ -383,8 +383,8 @@ function renderDashboardCockpit(data) {
         <span>${data.todayMeals}/${data.totalMeals}</span>
       </div>
       <div class="dash-progress-copy">
-        <strong>${data.mealPct}% ${lang === 'en' ? 'planned' : 'naplánované'}</strong>
-        <span>${data.totalKcal} kcal · ${Math.max(0, data.totalMeals - data.todayMeals)} ${lang === 'en' ? 'slots open' : 'miest voľných'}</span>
+        <strong>${data.mealPct}% ${t('naplánované', 'planned')}</strong>
+        <span>${data.totalKcal} kcal · ${Math.max(0, data.totalMeals - data.todayMeals)} ${t('miest voľných', 'slots open')}</span>
       </div>
     </div>
     <div class="dash-stats-row" id="dash-stats-row">
@@ -433,14 +433,14 @@ function renderTodayFocusPanel(stats) {
     <div class="today-focus-head">
       <div>
         <div class="today-focus-kicker">${lang === 'en' ? 'Today' : 'Dnes'}</div>
-        <div class="today-focus-title">${lang === 'en' ? 'Your day at a glance' : 'Prehľad dňa'}</div>
+        <div class="today-focus-title">${t('Prehľad dňa', 'Your day at a glance')}</div>
       </div>
     </div>
     <div class="today-focus-grid">
       <button class="today-focus-item" onclick="switchTab('planner')"><span>🍽️</span><strong>${stats.todayMeals}/${MEALS.length}</strong><small>${mealLabel}</small></button>
       <button class="today-focus-item" onclick="switchTab('tasks')"><span>✅</span><strong>${stats.todayDone}/${stats.todayDone + stats.todayTasks}</strong><small>${taskLabel}</small></button>
       <button class="today-focus-item" onclick="switchTab('shopping')"><span>🛒</span><strong>${stats.uncheckedShop}</strong><small>${shopLabel}</small></button>
-      <button class="today-focus-item" onclick="switchTab('planner')"><span>✨</span><strong>${stats.streak}</strong><small>${lang === 'en' ? 'day streak' : 'dní v rade'}</small></button>
+      <button class="today-focus-item" onclick="switchTab('planner')"><span>✨</span><strong>${stats.streak}</strong><small>${t('dní v rade', 'day streak')}</small></button>
     </div>
   </div>`;
 }
@@ -471,13 +471,13 @@ function renderMealTimeline() {
       ${filled && img ? `<img class="meal-img" src="${escAttr(img)}" alt="${name}" loading="lazy" onerror="this.style.display='none'">` : ''}
       <div class="meal-info">
         <div class="meal-label">${mealLabel(m.id)}</div>
-        ${filled ? `<div class="meal-name">${name}</div>` : `<div class="meal-empty-text">${lang==='en'?'+ Add meal':'+ Pridať'}</div>`}
+        ${filled ? `<div class="meal-name">${name}</div>` : `<div class="meal-empty-text">${t('+ Pridať', '+ Add meal')}</div>`}
         ${renderRecipeAIBadge(r, img)}
         ${filled && time ? `<div class="meal-meta"><span>${time}</span>${kcal ? `<span>${kcal}</span>` : ''}</div>` : ''}
       </div>
       ${filled ? `<div class="meal-actions">
-        <button class="meal-action-btn" onclick="event.stopPropagation();pickRecipe('${todayName}','${m.id}','${weekKey}')" title="${lang==='en'?'Replace':'Vymeniť'}" aria-label="${lang==='en'?'Replace meal':'Vymeniť jedlo'}">↻</button>
-        <button class="meal-action-btn" onclick="event.stopPropagation();removeSlot('${todayName}','${m.id}','${weekKey}')" title="${lang==='en'?'Remove':'Odstrániť'}" aria-label="${lang==='en'?'Remove meal':'Odstrániť jedlo'}">✕</button>
+        <button class="meal-action-btn" onclick="event.stopPropagation();pickRecipe('${todayName}','${m.id}','${weekKey}')" title="${t('Vymeniť', 'Replace')}" aria-label="${t('Vymeniť jedlo', 'Replace meal')}">↻</button>
+        <button class="meal-action-btn" onclick="event.stopPropagation();removeSlot('${todayName}','${m.id}','${weekKey}')" title="${t('Odstrániť', 'Remove')}" aria-label="${t('Odstrániť jedlo', 'Remove meal')}">✕</button>
       </div>` : ''}
     </div>`;
   }).join('');
@@ -498,7 +498,7 @@ function renderDailySummary() {
         <svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="17"/><circle class="fg" cx="20" cy="20" r="17" stroke-dasharray="106.8" stroke-dashoffset="${106.8 - (106.8 * progress / 100)}"/></svg>
         <span class="center">${progress}%</span>
       </div>
-      <div class="widget-label">${lang === 'en' ? 'Planned' : 'Plán'}</div>
+      <div class="widget-label">${t('Plán', 'Planned')}</div>
     </div>
     <div class="summary-widget">
       <span class="widget-icon">🔥</span>
@@ -508,17 +508,17 @@ function renderDailySummary() {
     <div class="summary-widget">
       <span class="widget-icon">💪</span>
       <span class="widget-value">${totalProtein}g</span>
-      <span class="widget-label">${lang === 'en' ? 'Protein' : 'Bielkov.'}</span>
+      <span class="widget-label">${t('Bielkov.', 'Protein')}</span>
     </div>
     <div class="summary-widget">
       <span class="widget-icon">🍚</span>
       <span class="widget-value">${totalCarbs}g</span>
-      <span class="widget-label">${lang === 'en' ? 'Carbs' : 'Sachar.'}</span>
+      <span class="widget-label">${t('Sachar.', 'Carbs')}</span>
     </div>
     <div class="summary-widget">
       <span class="widget-icon">🧈</span>
       <span class="widget-value">${totalFat}g</span>
-      <span class="widget-label">${lang === 'en' ? 'Fat' : 'Tuky'}</span>
+      <span class="widget-label">${t('Tuky', 'Fat')}</span>
     </div>
     <div class="summary-widget">
       <span class="widget-icon">${avgDifficulty <= 1.5 ? '🟢' : avgDifficulty <= 2.5 ? '🟡' : '🔴'}</span>
@@ -632,7 +632,7 @@ function renderTaskWidget() {
 
   // Quick add
   html += `<div class="tw-add-quick">
-    <input id="tw-quick-input" placeholder="${lang==='en'?'Quick add...':'Rýchlo pridať...'}" aria-label="${lang==='en'?'Quick add task':'Rýchlo pridať úlohu'}" onkeydown="if(event.key==='Enter')quickAddTask()">
+    <input id="tw-quick-input" placeholder="${lang==='en'?'Quick add...':'Rýchlo pridať...'}" aria-label="${t('Rýchlo pridať úlohu', 'Quick add task')}" onkeydown="if(event.key==='Enter')quickAddTask()">
     <button onclick="quickAddTask()" aria-label="${escAttr(t('Pridať úlohu', 'Add task'))}" title="${escAttr(t('Pridať úlohu', 'Add task'))}">+</button>
   </div></div>`;
 

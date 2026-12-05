@@ -77,7 +77,7 @@ function getRecentCompleted() {
   return tasks.filter(t => t.completed && t.completedDate && (now - new Date(t.completedDate).getTime()) < day);
 }
 function clearCompletedTasks() {
-  showConfirmModal(lang==='en'?'Delete all completed tasks?':'Vymazať všetky dokončené úlohy?', '🗑️', lang==='en'?'Delete':'Vymazať', function() {
+  showConfirmModal(t('Vymazať všetky dokončené úlohy?', 'Delete all completed tasks?'), '🗑️', lang==='en'?'Delete':'Vymazať', function() {
   
   tasks = tasks.filter(t => !t.completed);
   saveTasks();
@@ -146,7 +146,7 @@ function renderTaskWidget() {
 
   // Quick add
   html += `<div class="tw-add-quick">
-    <input id="tw-quick-input" placeholder="${lang==='en'?'Quick add...':'Rýchlo pridať...'}" aria-label="${lang==='en'?'Quick add task':'Rýchlo pridať úlohu'}" onkeydown="if(event.key==='Enter')quickAddTask()">
+    <input id="tw-quick-input" placeholder="${lang==='en'?'Quick add...':'Rýchlo pridať...'}" aria-label="${t('Rýchlo pridať úlohu', 'Quick add task')}" onkeydown="if(event.key==='Enter')quickAddTask()">
     <button onclick="quickAddTask()" aria-label="${escAttr(t('Pridať úlohu', 'Add task'))}" title="${escAttr(t('Pridať úlohu', 'Add task'))}">+</button>
   </div></div>`;
 
@@ -202,16 +202,16 @@ function renderTasks() {
     <button class="task-filter-chip${activeTaskFilterClass('all')}" onclick="filterTasksTab(this,'all')">${t('Všetky','All')}</button>
     <button class="task-filter-chip${activeTaskFilterClass('today')}" onclick="filterTasksTab(this,'today')">📅 ${lang==='en'?'Today':'Dnes'}</button>
     <button class="task-filter-chip${activeTaskFilterClass('tomorrow')}" onclick="filterTasksTab(this,'tomorrow')">🌟 ${lang==='en'?'Tomorrow':'Zajtra'}</button>
-    <button class="task-filter-chip${activeTaskFilterClass('week')}" onclick="filterTasksTab(this,'week')">📆 ${lang==='en'?'Week':'Týždeň'}</button>
+    <button class="task-filter-chip${activeTaskFilterClass('week')}" onclick="filterTasksTab(this,'week')">📆 ${t('Týždeň', 'Week')}</button>
     <button class="task-filter-chip${activeTaskFilterClass('done')}" onclick="filterTasksTab(this,'done')">✅ ${lang==='en'?'Done':'Hotové'}</button>
   </div>`;
 
   const headerLen = html.length; // track header length for empty state check
   const renderPriorityGroups = function(list) {
     const groups = [
-      { key: 'high', title: lang === 'en' ? 'High priority' : 'Vysoká priorita' },
-      { key: 'medium', title: lang === 'en' ? 'Medium priority' : 'Stredná priorita' },
-      { key: 'low', title: lang === 'en' ? 'Low priority' : 'Nízka priorita' }
+      { key: 'high', title: t('Vysoká priorita', 'High priority') },
+      { key: 'medium', title: t('Stredná priorita', 'Medium priority') },
+      { key: 'low', title: t('Nízka priorita', 'Low priority') }
     ];
     let out = '';
     groups.forEach(group => {
@@ -233,26 +233,26 @@ function renderTasks() {
     const recentDone = getRecentCompleted();
     const olderDone = completedList.filter(t => !recentDone.find(r => r.id === t.id));
     if (recentDone.length) {
-      html += `<div class="task-section-title">🕐 ${lang==='en'?'Last 24 hours':'Posledných 24 hodín'} <span class="task-section-count">${recentDone.length}</span></div>`;
+      html += `<div class="task-section-title">🕐 ${t('Posledných 24 hodín', 'Last 24 hours')} <span class="task-section-count">${recentDone.length}</span></div>`;
       html += recentDone.map(t => renderTaskCard(t)).join('');
     }
     if (olderDone.length) {
-      html += `<div class="task-section-title">📦 ${lang==='en'?'Older':'Staršie'} <span class="task-section-count">${olderDone.length}</span></div>`;
+      html += `<div class="task-section-title">📦 ${t('Staršie', 'Older')} <span class="task-section-count">${olderDone.length}</span></div>`;
       html += olderDone.slice(0, 20).map(t => renderTaskCard(t)).join('');
     }
     if (completedList.length) {
-      html += `<button class="shop-add-btn" onclick="clearCompletedTasks()" style="color:var(--danger);border-color:var(--danger);margin-top:.3rem;">🗑 ${lang==='en'?'Delete all completed':'Vymazať dokončené'}</button>`;
+      html += `<button class="shop-add-btn" onclick="clearCompletedTasks()" style="color:var(--danger);border-color:var(--danger);margin-top:.3rem;">🗑 ${t('Vymazať dokončené', 'Delete all completed')}</button>`;
     }
   } else {
     html += renderPriorityGroups(tasks.filter(t => !t.completed));
     if (completedList.length) {
       const recentDone = getRecentCompleted();
       if (recentDone.length) {
-        html += `<div class="task-section-title">✅ ${lang==='en'?'Recently completed':'Nedávno dokončené'} <span class="task-section-count">${recentDone.length}</span></div>`;
+        html += `<div class="task-section-title">✅ ${t('Nedávno dokončené', 'Recently completed')} <span class="task-section-count">${recentDone.length}</span></div>`;
         html += recentDone.slice(0, 5).map(t => renderTaskCard(t)).join('');
       }
       if (completedList.length > 10) {
-        html += `<button class="shop-add-btn" onclick="clearCompletedTasks()" style="color:var(--danger);border-color:var(--danger);margin-top:.3rem;">🗑 ${lang==='en'?'Delete completed':'Vymazať dokončené'}</button>`;
+        html += `<button class="shop-add-btn" onclick="clearCompletedTasks()" style="color:var(--danger);border-color:var(--danger);margin-top:.3rem;">🗑 ${t('Vymazať dokončené', 'Delete completed')}</button>`;
       }
     }
   }
@@ -263,11 +263,11 @@ function renderTasks() {
   }
   if (!hasRenderedTasks) {
     const emptyCopy = {
-      today: [lang === 'en' ? 'Free day' : 'Dnes voľno', lang === 'en' ? 'No tasks for today. Add one if something comes up.' : 'Na dnes nemáš žiadne úlohy. Pridaj si niečo, ak treba.'],
-      tomorrow: [lang === 'en' ? 'Tomorrow is clear' : 'Zajtra je čisto', lang === 'en' ? 'Nothing scheduled for tomorrow yet.' : 'Na zajtra zatiaľ nič nemáš.'],
-      week: [lang === 'en' ? 'Week looks calm' : 'Týždeň vyzerá pokojne', lang === 'en' ? 'No upcoming tasks in the rest of the week.' : 'Vo zvyšku týždňa nie sú žiadne úlohy.'],
-      done: [lang === 'en' ? 'No completed tasks' : 'Žiadne hotové úlohy', lang === 'en' ? 'Completed tasks will appear here.' : 'Dokončené úlohy sa zobrazia tu.'],
-      all: [lang === 'en' ? 'No tasks yet' : 'Zatiaľ žiadne úlohy', lang === 'en' ? 'Create your first task and keep the day organized.' : 'Vytvor prvú úlohu a udrž deň pod kontrolou.']
+      today: [t('Dnes voľno', 'Free day'), t('Na dnes nemáš žiadne úlohy. Pridaj si niečo, ak treba.', 'No tasks for today. Add one if something comes up.')],
+      tomorrow: [t('Zajtra je čisto', 'Tomorrow is clear'), t('Na zajtra zatiaľ nič nemáš.', 'Nothing scheduled for tomorrow yet.')],
+      week: [t('Týždeň vyzerá pokojne', 'Week looks calm'), t('Vo zvyšku týždňa nie sú žiadne úlohy.', 'No upcoming tasks in the rest of the week.')],
+      done: [t('Žiadne hotové úlohy', 'No completed tasks'), t('Dokončené úlohy sa zobrazia tu.', 'Completed tasks will appear here.')],
+      all: [t('Zatiaľ žiadne úlohy', 'No tasks yet'), t('Vytvor prvú úlohu a udrž deň pod kontrolou.', 'Create your first task and keep the day organized.')]
     };
     const copy = emptyCopy[_taskFilter] || emptyCopy.all;
     html += emptyStateHTML({
@@ -322,30 +322,30 @@ function getTaskHeroCopy(data) {
   const doneEn = data.doneTasks + ' done';
   if (data.filter === 'tomorrow') {
     return {
-      title: data.tomorrowCount ? (lang === 'en' ? 'Tomorrow needs attention' : 'Zajtra treba vybaviť') : (lang === 'en' ? 'Tomorrow is clear' : 'Zajtra je čisto'),
+      title: data.tomorrowCount ? (t('Zajtra treba vybaviť', 'Tomorrow needs attention')) : (lang === 'en' ? 'Tomorrow is clear' : 'Zajtra je čisto'),
       sub: lang === 'en' ? `${data.tomorrowCount} tomorrow · ${totalOpenEn}` : `${data.tomorrowCount} na zajtra · ${totalOpenSk}`
     };
   }
   if (data.filter === 'week') {
     return {
-      title: data.weekCount ? (lang === 'en' ? 'Rest of the week' : 'Zvyšok týždňa') : (lang === 'en' ? 'Week looks calm' : 'Týždeň je pokojný'),
+      title: data.weekCount ? (t('Zvyšok týždňa', 'Rest of the week')) : (lang === 'en' ? 'Week looks calm' : 'Týždeň je pokojný'),
       sub: lang === 'en' ? `${data.weekCount} later this week · ${totalOpenEn}` : `${data.weekCount} vo zvyšku týždňa · ${totalOpenSk}`
     };
   }
   if (data.filter === 'all') {
     return {
-      title: data.openTasks ? (lang === 'en' ? 'All open tasks' : 'Všetky otvorené úlohy') : (lang === 'en' ? 'Everything is clear' : 'Všetko je čisté'),
+      title: data.openTasks ? (t('Všetky otvorené úlohy', 'All open tasks')) : (lang === 'en' ? 'Everything is clear' : 'Všetko je čisté'),
       sub: lang === 'en' ? `${totalOpenEn} · ${doneEn}` : `${totalOpenSk} · ${doneSk}`
     };
   }
   if (data.filter === 'done') {
     return {
-      title: data.completedCount ? (lang === 'en' ? 'Completed tasks' : 'Hotové úlohy') : (lang === 'en' ? 'Nothing completed yet' : 'Zatiaľ nič hotové'),
+      title: data.completedCount ? (t('Hotové úlohy', 'Completed tasks')) : (lang === 'en' ? 'Nothing completed yet' : 'Zatiaľ nič hotové'),
       sub: lang === 'en' ? `${data.completedCount} completed · ${totalOpenEn}` : `${data.completedCount} dokončené · ${totalOpenSk}`
     };
   }
   return {
-    title: data.todayCount ? (lang === 'en' ? 'Today needs attention' : 'Dnes treba vybaviť') : (lang === 'en' ? 'Free day' : 'Dnes voľno'),
+    title: data.todayCount ? (t('Dnes treba vybaviť', 'Today needs attention')) : (lang === 'en' ? 'Free day' : 'Dnes voľno'),
     sub: lang === 'en' ? `${data.todayCount} today · ${totalOpenEn}` : `${data.todayCount} na dnes · ${totalOpenSk}`
   };
 }
@@ -359,7 +359,7 @@ function renderTaskCard(t) {
   return `<div class="task-card${done?' done':''} prio-${t.priority}">
     <div class="task-card-body">
       <button type="button" class="tc-check${done ? ' done' : ''}" aria-pressed="${!!done}"
-        aria-label="${escAttr((lang === 'en' ? 'Completed: ' : 'Hotovo: ') + t.title)}" onclick="toggleTask('${t.id}')">
+        aria-label="${escAttr((t('Hotovo: ', 'Completed: ')) + t.title)}" onclick="toggleTask('${t.id}')">
         <span class="list-check-mark" aria-hidden="true">${done ? '✓' : ''}</span>
       </button>
       <div class="tc-info" onclick="openTaskSheet('${t.id}')">
@@ -367,7 +367,7 @@ function renderTaskCard(t) {
         <div class="tc-meta">
           <span class="tc-time">${esc(deadline)}</span>
           ${t.note ? `<span>📝 ${esc(t.note)}</span>` : ''}
-          ${t.repeat !== 'none' ? `<span>🔄 ${t.repeat === 'daily' ? (lang==='en'?'daily':'denne') : (lang==='en'?'weekly':'týždenne')}</span>` : ''}
+          ${t.repeat !== 'none' ? `<span>🔄 ${t.repeat === 'daily' ? (t('denne', 'daily')) : (lang==='en'?'weekly':'týždenne')}</span>` : ''}
         </div>
       </div>
       <div class="tc-actions">
@@ -402,7 +402,7 @@ function toggleTask(id) {
 }
 
 function deleteTask(id) {
-  showConfirmModal(lang === 'en' ? 'Delete this task?' : 'Vymazať túto úlohu?', '🗑️', lang==='en'?'Delete':'Vymazať', function() {
+  showConfirmModal(t('Vymazať túto úlohu?', 'Delete this task?'), '🗑️', lang==='en'?'Delete':'Vymazať', function() {
     const deletedTask = tasks.find(t => t.id === id);
     const deletedIndex = tasks.findIndex(t => t.id === id);
     tasks = tasks.filter(t => t.id !== id);
@@ -410,13 +410,13 @@ function deleteTask(id) {
     const inTasks = document.getElementById('tasks-container')?.style.display !== 'none';
     if (inTasks) renderTasks();
     else { renderTaskWidget(); if (document.getElementById('dashboard')?.style.display !== 'none') renderDashboard(); }
-    showUndoToast('🗑️ ' + (lang==='en'?'Task deleted':'Úloha vymazaná'), function() {
+    showUndoToast('🗑️ ' + (t('Úloha vymazaná', 'Task deleted')), function() {
       if (!deletedTask) return;
       tasks.splice(Math.max(0, deletedIndex), 0, deletedTask);
       saveTasks();
       if (inTasks) renderTasks();
       else { renderTaskWidget(); if (document.getElementById('dashboard')?.style.display !== 'none') renderDashboard(); }
-      showToast(lang === 'en' ? 'Task restored' : 'Úloha obnovená', 'success', 1200);
+      showToast(t('Úloha obnovená', 'Task restored'), 'success', 1200);
     });
   });
 }

@@ -83,10 +83,10 @@ function closeCookingMode() {
 function toggleTimer() {
   if (cookingTimerRunning) { stopTimer(); }
   else {
-    const mins = prompt(lang==='en'?'Timer (minutes):' : 'Timer (minúty):', '5');
+    const mins = prompt(t('Timer (minúty):', 'Timer (minutes):'), '5');
     if (mins === null) return;
     const val = parseInt(mins);
-    if (isNaN(val) || val < 1 || val > 999) { showToast(lang==='en'?'Enter 1-999 minutes.':'Zadaj 1-999 minút.','warning'); return; }
+    if (isNaN(val) || val < 1 || val > 999) { showToast(t('Zadaj 1-999 minút.', 'Enter 1-999 minutes.'),'warning'); return; }
     cookingTimerSeconds = val * 60;
     startTimer();
   }
@@ -98,7 +98,7 @@ function startTimer() {
   updateTimerDisplay();
   cookingTimer = setInterval(() => {
     cookingTimerSeconds--;
-    if (cookingTimerSeconds <= 0) { stopTimer(); showToast('⏰ '+(lang==='en'?'Time up!':'Timer dobehol!'),'warning'); }
+    if (cookingTimerSeconds <= 0) { stopTimer(); showToast('⏰ '+(t('Timer dobehol!', 'Time up!')),'warning'); }
     else updateTimerDisplay();
   }, 1000);
 }
@@ -123,7 +123,7 @@ function toggleVoice() {
   if (voiceSearchListening) stopVoiceSearch();
   if (voiceListening) { stopVoice(); return; }
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) { showToast(lang==='en'?'Voice not supported.':'Hlasové ovládanie nie je podporené.','warning'); return; }
+  if (!SpeechRecognition) { showToast(t('Hlasové ovládanie nie je podporené.', 'Voice not supported.'),'warning'); return; }
   voiceRecognition = new SpeechRecognition();
   voiceRecognition.lang = lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-US' : 'sk-SK';
   voiceRecognition.continuous = true;
@@ -157,7 +157,7 @@ function toggleVoiceSearch() {
   if (voiceListening) stopVoice();
   if (voiceSearchListening) { stopVoiceSearch(); return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { showToast(lang==='en'?'Voice search not supported.':'Hlasové vyhľadávanie nie je podporené.','warning'); return; }
+  if (!SR) { showToast(t('Hlasové vyhľadávanie nie je podporené.', 'Voice search not supported.'),'warning'); return; }
   voiceSearch = new SR();
   voiceSearch.lang = lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-US' : 'sk-SK';
   voiceSearch.interimResults = false;

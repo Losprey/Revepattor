@@ -184,9 +184,9 @@ function updateAuthUI() {
   if (authUser && authUser.photoURL) {
     el.innerHTML = `<img class="user-avatar" src="${authUser.photoURL}" alt="${authUser.displayName||''}" title="${authUser.displayName||''} — ${t("účet", "account")}" onclick="openMorePageFromAnywhere('account')">`;
   } else if (authUser) {
-    el.innerHTML = `<span class="topbar-btn" onclick="openMorePageFromAnywhere('account')" title="${lang==='en'?'Account':'Účet'}">👤</span>`;
+    el.innerHTML = `<span class="topbar-btn" onclick="openMorePageFromAnywhere('account')" title="${t('Účet', 'Account')}">👤</span>`;
   } else if (authIsGuest) {
-    el.innerHTML = `<span class="guest-badge" onclick="openMorePageFromAnywhere('account')">${lang==='en'?'Guest':'Hosť'}</span>`;
+    el.innerHTML = `<span class="guest-badge" onclick="openMorePageFromAnywhere('account')">${t('Hosť', 'Guest')}</span>`;
   } else {
     el.innerHTML = '';
   }

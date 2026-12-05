@@ -56,3 +56,18 @@ test('French catalog fields preserve personal edits and imported recipe content'
   assert.deepEqual(Array.from(box.frenchRecipeField({...recipe, ingredients}, 'ingredients')),
     [french[77].ingredients[0], 'my milk', french[77].ingredients[2]]);
 });
+
+test('Dynamic application labels keep the original Slovak and English and have French alternatives', () => {
+  const data = source('data.js');
+  const box = vm.createContext({lang:'fr'});
+  vm.runInContext(source('i18n.js') + '\n' +
+    data.slice(data.indexOf('function t(key, enFallback)'), data.indexOf('function applyLang()')), box);
+  assert.equal(box.t('Otvoriť recept', 'Open recipe'), 'Ouvrir la recette');
+  assert.equal(box.t('Zelenina', 'Vegetables'), 'Légumes');
+  assert.equal(box.t('Vymazať nákupný zoznam?', 'Clear entire shopping list?'), 'Vider toute la liste de courses ?');
+  assert.equal(box.t('Odškrtni suroviny, ktoré máš doma.', 'Uncheck ingredients you already have.'), 'Décochez les ingrédients que vous avez déjà.');
+  box.lang = 'sk';
+  assert.equal(box.t('Otvoriť recept', 'Open recipe'), 'Otvoriť recept');
+  box.lang = 'en';
+  assert.equal(box.t('Otvoriť recept', 'Open recipe'), 'Open recipe');
+});

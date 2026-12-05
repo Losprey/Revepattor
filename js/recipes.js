@@ -28,8 +28,8 @@ function render() {
       title: t('noRecipes'),
       desc: t('noRecipesHint'),
       actions: [
-        { label: '➕ ' + (lang === 'en' ? 'Add recipe' : 'Pridať recept'), cls: 'btn-primary', onClick: 'openFormModal()' },
-        { label: '🧹 ' + (lang === 'en' ? 'Clear filters' : 'Vyčistiť filtre'), cls: 'btn-secondary', onClick: 'clearRecipeFilters()' }
+        { label: '➕ ' + (t('Pridať recept', 'Add recipe')), cls: 'btn-primary', onClick: 'openFormModal()' },
+        { label: '🧹 ' + (t('Vyčistiť filtre', 'Clear filters')), cls: 'btn-secondary', onClick: 'clearRecipeFilters()' }
       ]
     });
     if (document.body.dataset.tab === 'home') updateMainHeader('home', 0);
@@ -414,23 +414,23 @@ function saveRecipe() {
   autoSeason.tags.forEach(function(t) { if (tags.indexOf(t) < 0) tags.push(t); });
   // Show a small indicator on save
   if (autoSeason.tags.length) {
-    document.getElementById('season-status').textContent = (lang==='en'?'Detected season: ':'Detekovaná sezóna: ') + autoSeason.tags.map(function(t) { return {jar:'🌸',leto:'🌞',jesen:'🍂',zima:'❄️'}[t]||t; }).join(' ');
+    document.getElementById('season-status').textContent = (t('Detekovaná sezóna: ', 'Detected season: ')) + autoSeason.tags.map(function(t) { return {jar:'🌸',leto:'🌞',jesen:'🍂',zima:'❄️'}[t]||t; }).join(' ');
   }
   // Clear previous validation errors before checking
   clearValidationErrors();
   if (!name) {
     var nameEl = document.getElementById('r-name');
     nameEl.classList.add('input-error');
-    nameEl.placeholder = lang === 'en' ? 'Recipe name is required' : 'Názov receptu je povinný';
+    nameEl.placeholder = t('Názov receptu je povinný', 'Recipe name is required');
     nameEl.focus();
-    return showToast(t('formName')+(lang==='en'?' is required.':' je povinný.'),'error');
+    return showToast(t('formName')+(t(' je povinný.', ' is required.')),'error');
   }
   if (!ingredients.length) {
     var ingEl = document.getElementById('r-ingredients');
     ingEl.classList.add('input-error');
-    ingEl.placeholder = lang === 'en' ? 'Ingredients are required' : 'Suroviny sú povinné';
+    ingEl.placeholder = t('Suroviny sú povinné', 'Ingredients are required');
     ingEl.focus();
-    return showToast(t('formIngredients')+(lang==='en'?' are required.':' sú povinné.'),'error');
+    return showToast(t('formIngredients')+(t(' sú povinné.', ' are required.')),'error');
   }
   const nutrition = {kcal,protein,fat,carbs};
   const persist = () => {
@@ -570,8 +570,8 @@ function emptyStateHTML(opts) {
   const actions = (opts.actions || []).map(a => `<button class="btn ${a.cls || 'btn-secondary'}" onclick="${a.onClick || ''}">${a.label || ''}</button>`).join('');
   return `<div class="empty-state-v2 action-empty">
     <div class="empty-orb">${opts.icon || '✨'}</div>
-    <div class="empty-title">${esc(opts.title || (lang === 'en' ? 'Nothing here yet' : 'Zatiaľ tu nič nie je'))}</div>
-    <div class="empty-desc">${esc(opts.desc || (lang === 'en' ? 'Start by adding the first item.' : 'Začni pridaním prvej položky.'))}</div>
+    <div class="empty-title">${esc(opts.title || (t('Zatiaľ tu nič nie je', 'Nothing here yet')))}</div>
+    <div class="empty-desc">${esc(opts.desc || (t('Začni pridaním prvej položky.', 'Start by adding the first item.')))}</div>
     ${actions ? `<div class="empty-actions">${actions}</div>` : ''}
   </div>`;
 }
@@ -619,9 +619,9 @@ function viewRecipe(id, restoringHistory = false) {
       </div>
       <div class="recipe-detail-controls">
         <span class="portion-stepper">
-          <button onclick="changePortions(-1)" aria-label="${escAttr(lang==='en'?'Less portions':'Menej porcií')}">−</button>
+          <button onclick="changePortions(-1)" aria-label="${escAttr(t('Menej porcií', 'Less portions'))}">−</button>
           <strong id="portion-display">${currentPortion}</strong>
-          <button onclick="changePortions(1)" aria-label="${escAttr(lang==='en'?'More portions':'Viac porcií')}">+</button>
+          <button onclick="changePortions(1)" aria-label="${escAttr(t('Viac porcií', 'More portions'))}">+</button>
           <small>${t('portionUnit')}</small>
         </span>
       </div>
@@ -659,7 +659,7 @@ function viewRecipe(id, restoringHistory = false) {
       <p id="detail-nutrition-label"></p>
       <div class="nutrition-grid" id="detail-nutrition-grid"></div>` : `<p>${t('Nutričné hodnoty nie sú k dispozícii.', 'Nutrition values are unavailable.')}</p>`}
     </div>` : ''}
-    <div class="detail-section"><h3>📓 ${lang === 'en' ? 'Notes' : 'Poznámky'}</h3>
+    <div class="detail-section"><h3>📓 ${t('Poznámky', 'Notes')}</h3>
       <textarea id="recipe-notes" style="width:100%;padding:.45rem;border:1px solid var(--border);border-radius:6px;min-height:45px;font-family:inherit;font-size:.82rem;background:var(--input-bg);color:var(--text);" onchange="saveNotes(${id},this.value)">${esc((lang==='en'&&r.notesEn?r.notesEn:r.notes)||'')}</textarea></div>
     </div>
   `;
@@ -711,12 +711,12 @@ function deleteCurrent() {
     saveToLS();
     closeModal('detail-modal');
     render();
-    showUndoToast('🗑️ ' + (lang==='en'?'Recipe deleted':'Recept vymazaný'), function() {
+    showUndoToast('🗑️ ' + (t('Recept vymazaný', 'Recipe deleted')), function() {
       if (!deletedRecipe) return;
       recipes.splice(Math.max(0, deletedIndex), 0, deletedRecipe);
       saveToLS();
       render();
-      showToast(lang === 'en' ? 'Recipe restored' : 'Recept obnovený', 'success', 1200);
+      showToast(t('Recept obnovený', 'Recipe restored'), 'success', 1200);
     });
   });
 }
@@ -791,7 +791,7 @@ function shareRecipe() {
 }
 
 function copyText(text) {
-  navigator.clipboard.writeText(text).then(() => showToast(lang==='en'?'Copied!':'Skopírované!','success')).catch(() => prompt('Copy:', text));
+  navigator.clipboard.writeText(text).then(() => showToast(t('Skopírované!', 'Copied!'),'success')).catch(() => prompt('Copy:', text));
 }
 
 // ======================== COPY RECIPE ========================
@@ -942,14 +942,14 @@ function renderSeasonalWidget(compact) {
   var sr = getSeasonalRecipes();
   var label = lang === 'en' ? sm.labelEn : sm.label;
   var desc = lang === 'en' ? sm.descEn : sm.desc;
-  var html = '<div class="dash-card seasonal-card' + (compact ? ' seasonal-card-compact' : '') + '"><div class="seasonal-header"><span class="seasonal-icon">' + sm.emoji + '</span><div><div class="seasonal-title">' + (lang==='en'?'In season: ':'Sezóna: ') + label + '</div><div class="seasonal-desc">' + desc + '</div></div></div>';
+  var html = '<div class="dash-card seasonal-card' + (compact ? ' seasonal-card-compact' : '') + '"><div class="seasonal-header"><span class="seasonal-icon">' + sm.emoji + '</span><div><div class="seasonal-title">' + (t('Sezóna: ', 'In season: ')) + label + '</div><div class="seasonal-desc">' + desc + '</div></div></div>';
   if (sr.length) {
     html += '<div class="seasonal-recipes">' + sr.map(function(r) {
       var name = lang === 'fr' ? frenchRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
       return '<div class="seasonal-recipe" onclick="viewRecipe(' + r.id + ')">🍽️ ' + esc(name) + '</div>';
     }).join('') + '</div>';
   }
-  html += '<div style="font-size:.62rem;color:var(--text3);margin-top:.25rem;">' + (lang==='en'?'Based on seasonal produce':'Podľa sezónnych surovín') + '</div></div>';
+  html += '<div style="font-size:.62rem;color:var(--text3);margin-top:.25rem;">' + (t('Podľa sezónnych surovín', 'Based on seasonal produce')) + '</div></div>';
   return html;
 }
 
@@ -993,7 +993,7 @@ function previewSeasonTags() {
   var el = document.getElementById('season-status');
   if (el) {
     if (result.tags.length) {
-      el.textContent = (lang==='en'?'Season: ':'Sezóna: ') + result.tags.map(function(t) { return {jar:'🌸 jar',leto:'🌞 leto',jesen:'🍂 jeseň',zima:'❄️ zima'}[t]||t; }).join(', ');
+      el.textContent = (t('Sezóna: ', 'Season: ')) + result.tags.map(function(t) { return {jar:'🌸 jar',leto:'🌞 leto',jesen:'🍂 jeseň',zima:'❄️ zima'}[t]||t; }).join(', ');
     } else {
       el.textContent = '';
     }
@@ -1030,7 +1030,7 @@ function openHistory() {
 }
 
 function clearHistory() {
-  showConfirmModal(lang==='en'?'Clear cooking history?':'Vymazať celú históriu?', '🗑️', lang==='en'?'Clear':'Vymazať', function() {
+  showConfirmModal(t('Vymazať celú históriu?', 'Clear cooking history?'), '🗑️', lang==='en'?'Clear':'Vymazať', function() {
   
   cookingHistory = [];
   localStorage.setItem('cookingHistory', JSON.stringify(cookingHistory));
@@ -1126,11 +1126,11 @@ function validateImportUrl() {
     if (!parsed.protocol.startsWith('http')) throw new Error();
     input.className = 'valid';
     if (btn) btn.disabled = false;
-    setImportStatus('✅ ' + (lang === 'en' ? 'Valid URL' : 'Platná URL'));
+    setImportStatus('✅ ' + (t('Platná URL', 'Valid URL')));
   } catch(e) {
     input.className = 'invalid';
     if (btn) btn.disabled = true;
-    setImportStatus('⚠️ ' + (lang === 'en' ? 'Invalid URL' : 'Neplatná URL'));
+    setImportStatus('⚠️ ' + (t('Neplatná URL', 'Invalid URL')));
   }
 }
 
@@ -1139,7 +1139,7 @@ function pasteImportUrl() {
     const input = document.getElementById('import-url-input');
     if (input && text) { input.value = text; validateImportUrl(); }
   }).catch(function() {
-    showToast(lang === 'en' ? 'Cannot access clipboard' : 'Nedá sa pristúpiť ku schránke');
+    showToast(t('Nedá sa pristúpiť ku schránke', 'Cannot access clipboard'));
   });
 }
 
@@ -1275,11 +1275,11 @@ async function showImportReview(data) {
   div.className = 'modal-overlay active';
   div.innerHTML = `<div class="modal import-review-modal">
     <button class="modal-close" onclick="document.getElementById('import-review-modal').remove()" aria-label="${escAttr(t('Zavrieť', 'Close'))}">✕</button>
-    <h2>🌐 ${lang === 'en' ? 'Review import' : 'Skontrolovať import'}</h2>
+    <h2>🌐 ${t('Skontrolovať import', 'Review import')}</h2>
     <div class="import-review-card">
       <img class="import-review-img" style="display:none" alt="">
       <div class="import-review-info">
-        <div class="import-review-title">${esc(data.name || (lang === 'en' ? 'Untitled recipe' : 'Recept bez názvu'))}</div>
+        <div class="import-review-title">${esc(data.name || (t('Recept bez názvu', 'Untitled recipe')))}</div>
         <div class="import-review-meta">
           <span>⏱ ${esc(String(data.time || 30))} min</span>
           <span>🍽️ ${esc(String(data.portions ?? '—'))}</span>
@@ -1296,14 +1296,14 @@ async function showImportReview(data) {
     </div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="document.getElementById('import-review-modal').remove()">${lang === 'en' ? 'Cancel' : 'Zrušiť'}</button>
-      <button class="btn btn-primary" disabled onclick="acceptImportedRecipe()">${lang === 'en' ? 'Use this recipe' : 'Použiť recept'}</button>
+      <button class="btn btn-primary" disabled onclick="acceptImportedRecipe()">${t('Použiť recept', 'Use this recipe')}</button>
     </div>
   </div>`;
   window._pendingImportRecipe = data;
   document.body.appendChild(div);
   const img = div.querySelector('.import-review-img');
   const status = div.querySelector('.import-photo-status');
-  status.textContent = lang === 'en' ? 'Loading source photo…' : 'Načítavam fotku zo zdroja…';
+  status.textContent = t('Načítavam fotku zo zdroja…', 'Loading source photo…');
   data.image = await selectImportPhoto(data.photoCandidates, div, img);
   if (!div.isConnected) return;
   if (data.image) {
@@ -1311,7 +1311,7 @@ async function showImportReview(data) {
     status.textContent = '';
   } else {
     img.remove();
-    status.textContent = lang === 'en' ? 'No usable source photo. You can save without one.' : 'Zdroj nemá dostupnú fotku. Recept môžeš uložiť aj bez nej.';
+    status.textContent = t('Zdroj nemá dostupnú fotku. Recept môžeš uložiť aj bez nej.', 'No usable source photo. You can save without one.');
   }
   div.querySelector('.btn-primary').disabled = false;
 }
@@ -1324,7 +1324,7 @@ function acceptImportedRecipe() {
     closeModal('import-url-modal');
   } catch(e) {
     console.error('Import accept error:', e);
-    showToast(lang === 'en' ? 'Import could not open the form.' : 'Import sa nepodarilo otvoriť vo formulári.', 'warning');
+    showToast(t('Import sa nepodarilo otvoriť vo formulári.', 'Import could not open the form.'), 'warning');
   }
 }
 
@@ -1333,12 +1333,12 @@ function importFromUrl() {
   const url = input ? input.value.trim() : '';
   if (!url) return;
   // Validate URL
-  try { new URL(url); } catch(e) { setImportStatus('❌ ' + (lang === 'en' ? 'Invalid URL format' : 'Neplatný formát URL')); return; }
+  try { new URL(url); } catch(e) { setImportStatus('❌ ' + (t('Neplatný formát URL', 'Invalid URL format'))); return; }
   const loader = document.getElementById('import-url-loader');
   if (loader) loader.style.display = 'block';
   // Show spinner in status area
   const statusEl = document.getElementById('import-url-status');
-  if (statusEl) statusEl.innerHTML = '<span class="ptr-spinner" style="display:inline-block;width:14px;height:14px;border-width:2px;vertical-align:middle;margin-right:6px;"></span> ' + (lang === 'en' ? 'Fetching recipe...' : 'Sťahujem recept...');
+  if (statusEl) statusEl.innerHTML = '<span class="ptr-spinner" style="display:inline-block;width:14px;height:14px;border-width:2px;vertical-align:middle;margin-right:6px;"></span> ' + (t('Sťahujem recept...', 'Fetching recipe...'));
   setImportBusy(true);
   const SCRAPER_URL = 'https://mealnest-scraper.waldis994.workers.dev';
   let maxRetries = 2;

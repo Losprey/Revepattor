@@ -35,8 +35,8 @@ function guessFoodCategory(name) {
 
 function shopCatLabel(catId) {
   const c = SHOP_CATEGORIES.find(x => x.id === catId);
-  if (!c) return lang === 'en' ? 'Other' : 'Ostatné';
-  return lang === 'en' ? c.nameEn : c.nameSk;
+  if (!c) return t('Ostatné', 'Other');
+  return t(c.nameSk, c.nameEn);
 }
 
 function shopCatIcon(catId) {
@@ -189,8 +189,8 @@ function renderShoppingList() {
   if (!shopItems.length) {
     container.innerHTML = emptyStateHTML({
       icon: '🛒',
-      title: lang === 'en' ? 'Shopping list is empty' : 'Nákupný zoznam je prázdny',
-      desc: lang === 'en' ? 'Add an item manually or choose a recipe to add its ingredients.' : 'Pridaj položku ručne alebo vyber recept a pridaj jeho suroviny.',
+      title: t('Nákupný zoznam je prázdny', 'Shopping list is empty'),
+      desc: t('Pridaj položku ručne alebo vyber recept a pridaj jeho suroviny.', 'Add an item manually or choose a recipe to add its ingredients.'),
       actions: [
         { label: '➕ ' + (lang === 'en' ? 'Add item' : 'Pridať položku'), cls: 'btn-primary', onClick: 'openAddItemSheet()' },
         { label: '📖 ' + t('Vybrať recept', 'Choose a recipe'), cls: 'btn-secondary', onClick: 'switchTab(&quot;home&quot;)' }
@@ -296,8 +296,8 @@ function renderShopItem(it) {
       </div>
     </div>
     <div class="si-actions">
-      <button class="si-btn" onclick="event.stopPropagation();openAddItemSheet('${it.id}')" title="${lang==='en'?'Edit':'Upraviť'}" aria-label="${lang==='en'?'Edit item':'Upraviť položku'}">✏️</button>
-      <button class="si-btn danger" onclick="event.stopPropagation();deleteShopItem('${it.id}')" title="${lang==='en'?'Delete':'Vymazať'}" aria-label="${lang==='en'?'Delete item':'Vymazať položku'}">🗑</button>
+      <button class="si-btn" onclick="event.stopPropagation();openAddItemSheet('${it.id}')" title="${lang==='en'?'Edit':'Upraviť'}" aria-label="${t('Upraviť položku', 'Edit item')}">✏️</button>
+      <button class="si-btn danger" onclick="event.stopPropagation();deleteShopItem('${it.id}')" title="${lang==='en'?'Delete':'Vymazať'}" aria-label="${t('Vymazať položku', 'Delete item')}">🗑</button>
     </div>
     <div class="si-swipe-delete" onclick="event.stopPropagation();deleteShopItem('${it.id}')">🗑 ${lang==='en'?'Delete':'Vymazať'}</div>
   </div>`;
@@ -424,23 +424,23 @@ function toggleShopItem(id) {
 function clearCheckedShopItems() {
   const checked = shopItems.filter(i => i.checked);
   if (!checked.length) {
-    showToast(lang==='en'?'No checked items.':'Žiadne zaškrtnuté položky.','info');
+    showToast(t('Žiadne zaškrtnuté položky.', 'No checked items.'),'info');
     return;
   }
-  showConfirmModal(lang === 'en' ? `Remove ${checked.length} checked items?` : `Odstrániť ${checked.length} zaškrtnutých položiek?`, '🗑️', lang==='en'?'Remove':'Odstrániť', function() {
+  showConfirmModal(lang === 'en' ? `Remove ${checked.length} checked items?` : `Odstrániť ${checked.length} zaškrtnutých položiek?`, '🗑️', t('Odstrániť', 'Remove'), function() {
     shopItems = shopItems.filter(i => !i.checked);
     saveShopItems();
     renderShoppingList();
-    showToast('✅ ' + (lang==='en'?'Cleaned':'Vyčistené'), 'success', 1200);
+    showToast('✅ ' + (t('Vyčistené', 'Cleaned')), 'success', 1200);
   });
 }
 
 function clearAllShopItems() {
-  showConfirmModal(lang === 'en' ? 'Clear entire shopping list?' : 'Vymazať celý nákupný zoznam?', '🗑️', lang==='en'?'Clear all':'Všetko vymazať', function() {
+  showConfirmModal(t('Vymazať celý nákupný zoznam?', 'Clear entire shopping list?'), '🗑️', lang==='en'?'Clear all':'Všetko vymazať', function() {
     shopItems = [];
     saveShopItems();
     renderShoppingList();
-    showToast('🗑️ ' + (lang==='en'?'List cleared':'Zoznam vyčistený'), 'info', 1200);
+    showToast('🗑️ ' + (t('Zoznam vyčistený', 'List cleared')), 'info', 1200);
   });
 }
 
@@ -452,7 +452,7 @@ function mergeDuplicateShopItems() {
   saveShopItems();
   renderShoppingList();
   if (changed) showToast(lang==='en'?'Merged '+changed+' items.':'Zlúčených '+changed+' položiek.','success');
-  else showToast(lang==='en'?'No duplicates.':'Žiadne duplicity.','info');
+  else showToast(t('Žiadne duplicity.', 'No duplicates.'),'info');
 }
 
 function copyShopList() {
@@ -480,7 +480,7 @@ function openAddItemSheet(editId) {
   if (editId) {
     const it = shopItems.find(i => i.id === editId);
     if (!it) return;
-    title.textContent = lang === 'en' ? 'Edit item' : 'Upraviť položku';
+    title.textContent = t('Upraviť položku', 'Edit item');
     nameEl.value = shoppingItemName(it);
     amountEl.value = it.amount || '';
     unitEl.value = it.unit || '';
@@ -580,18 +580,18 @@ function saveShopItem(addAnother = false) {
 }
 
 function deleteShopItem(id) {
-  showConfirmModal(lang === 'en' ? 'Delete this item?' : 'Vymazať túto položku?', '🗑️', lang==='en'?'Delete':'Vymazať', function() {
+  showConfirmModal(t('Vymazať túto položku?', 'Delete this item?'), '🗑️', lang==='en'?'Delete':'Vymazať', function() {
     const deletedItem = shopItems.find(i => i.id === id);
     const deletedIndex = shopItems.findIndex(i => i.id === id);
     shopItems = shopItems.filter(i => i.id !== id);
     saveShopItems();
     renderShoppingList();
-    showUndoToast('🗑️ ' + (lang==='en'?'Item deleted':'Položka vymazaná'), function() {
+    showUndoToast('🗑️ ' + (t('Položka vymazaná', 'Item deleted')), function() {
       if (!deletedItem) return;
       shopItems.splice(Math.max(0, deletedIndex), 0, deletedItem);
       saveShopItems();
       renderShoppingList();
-      showToast(lang === 'en' ? 'Item restored' : 'Položka obnovená', 'success', 1200);
+      showToast(t('Položka obnovená', 'Item restored'), 'success', 1200);
     });
   });
 }

@@ -117,7 +117,7 @@ function showOnboarding(forceShow) {
     <div class="onboard-footer">
       <button type="button" class="onboard-btn onboard-btn-ghost" id="onboard-skip" onclick="closeOnboarding()"></button>
       <div class="onboard-dots" id="onboard-dots"></div>
-      <button class="onboard-btn onboard-btn-primary" id="onboard-next">${lang==='en'?'Next →':'Ďalej →'}</button>
+      <button class="onboard-btn onboard-btn-primary" id="onboard-next">${t('Ďalej →', 'Next →')}</button>
     </div>`;
   document.body.appendChild(ov);
   _onboardIndex = 0;

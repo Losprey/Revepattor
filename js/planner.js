@@ -139,7 +139,7 @@ function renderPlannerDayView(info, weekKey, totalSlots) {
   }).join('');
   return `<section class="planner-day-view">
     <div class="planner-day-view-head">
-      <div><h2>${esc(dayTitle)}</h2><p>${info.date.getDate()}. ${info.date.getMonth()+1}. · ${info.filled}/${totalSlots} ${lang==='en'?'meals':'jedál'}</p></div>
+      <div><h2>${esc(dayTitle)}</h2><p>${info.date.getDate()}. ${info.date.getMonth()+1}. · ${info.filled}/${totalSlots} ${t('jedál', 'meals')}</p></div>
       <button onclick="clearDay('${info.key}','${weekKey}')">Vymazať</button>
     </div>
     <div class="planner-day-cards">${rows}</div>
@@ -149,7 +149,7 @@ function renderPlannerDayView(info, weekKey, totalSlots) {
 function clearDay(dayKey, weekKey) {
   const plan = getWeekPlan(weekKey || currentWeekKey());
   if (!plan[dayKey]) return;
-  showConfirmModal(lang === 'en' ? 'Clear this day?' : 'Vymazať tento deň?', '🗑️', lang === 'en' ? 'Clear' : 'Vymazať', function() {
+  showConfirmModal(t('Vymazať tento deň?', 'Clear this day?'), '🗑️', lang === 'en' ? 'Clear' : 'Vymazať', function() {
     plan[dayKey] = {};
     saveWeekPlan();
     try { localStorage.setItem('mealPlan', JSON.stringify(mealPlan)); } catch(e) {}
@@ -188,7 +188,7 @@ function showDayDetail(dayKey) {
       + (r?' onclick="closeDayDetail();viewRecipe('+r.id+')"':(f?'':' onclick="closeDayDetail();pickRecipe(\''+dayKey+'\',\''+m.id+'\',\''+wk+'\')"'))+'>'
       + '<span style="font-size:1.2rem;">'+m.icon+'</span>'
       + '<span style="font-size:.6rem;text-transform:uppercase;color:var(--text3);width:65px;font-weight:600;">'+mealLabel(m.id)+'</span>'
-      + '<span style="flex:1;font-weight:600;font-size:.78rem;color:var(--text);">'+(f?esc(nm):'<span style="opacity:.3">'+(lang==='en'?'Pick recipe':'Vybra\u0165 recept')+'</span>')+'</span>'
+      + '<span style="flex:1;font-weight:600;font-size:.78rem;color:var(--text);">'+(f?esc(nm):'<span style="opacity:.3">'+(t('Vybra\u0165 recept', 'Pick recipe'))+'</span>')+'</span>'
       + (r&&r.nutrition?'<span style="font-size:.55rem;color:var(--text3);">\ud83d\udd25'+(r.nutrition.kcal||'?')+'</span>':'')
       + (f?'<button class="pv-del-btn" onclick="event.stopPropagation();removeSlot(\''+dayKey+'\',\''+m.id+'\',\''+wk+'\');closeDayDetail()" aria-label="' + escAttr(t('Odstrániť jedlo', 'Remove meal')) + '">\u2715</button>':'')
       + '</div>';
@@ -326,22 +326,22 @@ function createPickerModal() {
       <button class="picker-close sheet-close" onclick="closePickerModal()" aria-label="${escAttr(t('Zavrieť', 'Close'))}">✕</button>
     </div>
     <div class="picker-search-wrap">
-      <input id="picker-search" type="text" placeholder="🔍 ${lang==='en'?'Search recipes...':'Hľadať recept...'}" aria-label="${lang==='en'?'Search recipes':'Hľadať recepty'}" oninput="filterPickerRecipes()">
+      <input id="picker-search" type="text" placeholder="🔍 ${t('Hľadať recept...', 'Search recipes...')}" aria-label="${lang==='en'?'Search recipes':'Hľadať recepty'}" oninput="filterPickerRecipes()">
     </div>
     <div class="picker-chips" id="picker-chips">
       <button type="button" class="picker-chip" data-cat="suggested" onclick="setPickerFilter(this,'suggested')">${t('Odporúčané','Suggested')}</button>
-      <span class="picker-chip" data-cat="" onclick="setPickerFilter(this,'')">${lang==='en'?'All':'Všetky'}</span>
-      <span class="picker-chip" data-cat="Raňajky" onclick="setPickerFilter(this,'Raňajky')">🌅 ${lang==='en'?'Breakfast':'Raňajky'}</span>
-      <span class="picker-chip" data-cat="Polievky" onclick="setPickerFilter(this,'Polievky')">🥣 ${lang==='en'?'Soups':'Polievky'}</span>
-      <span class="picker-chip" data-cat="Hlavné jedlá" onclick="setPickerFilter(this,'Hlavné jedlá')">🍽️ ${lang==='en'?'Mains':'Hlavné'}</span>
-      <span class="picker-chip" data-cat="Šaláty" onclick="setPickerFilter(this,'Šaláty')">🥗 ${lang==='en'?'Salads':'Šaláty'}</span>
-      <span class="picker-chip" data-cat="Dezerty" onclick="setPickerFilter(this,'Dezerty')">🍰 ${lang==='en'?'Desserts':'Dezerty'}</span>
+      <span class="picker-chip" data-cat="" onclick="setPickerFilter(this,'')">${t('Všetky', 'All')}</span>
+      <span class="picker-chip" data-cat="Raňajky" onclick="setPickerFilter(this,'Raňajky')">🌅 ${t('Raňajky', 'Breakfast')}</span>
+      <span class="picker-chip" data-cat="Polievky" onclick="setPickerFilter(this,'Polievky')">🥣 ${t('Polievky', 'Soups')}</span>
+      <span class="picker-chip" data-cat="Hlavné jedlá" onclick="setPickerFilter(this,'Hlavné jedlá')">🍽️ ${t('Hlavné', 'Mains')}</span>
+      <span class="picker-chip" data-cat="Šaláty" onclick="setPickerFilter(this,'Šaláty')">🥗 ${t('Šaláty', 'Salads')}</span>
+      <span class="picker-chip" data-cat="Dezerty" onclick="setPickerFilter(this,'Dezerty')">🍰 ${t('Dezerty', 'Desserts')}</span>
       <span class="picker-chip" data-cat="__favs__" onclick="setPickerFilter(this,'__favs__')">❤️ ${lang==='en'?'Favorites':'Obľúbené'}</span>
     </div>
     <div class="picker-list" id="picker-recipes"></div>
     <div class="picker-custom-row entry-footer" id="picker-custom-row">
-      <input id="picker-custom" type="text" placeholder="✍️ ${lang==='en'?'Or type custom meal...':'Alebo napíš vlastné jedlo...'}" aria-label="${lang==='en'?'Custom meal':'Vlastné jedlo'}">
-      <button type="button" class="btn btn-primary" id="picker-custom-btn" onclick="submitCustomMeal()">${lang==='en'?'Add':'Pridať'}</button>
+      <input id="picker-custom" type="text" placeholder="✍️ ${t('Alebo napíš vlastné jedlo...', 'Or type custom meal...')}" aria-label="${t('Vlastné jedlo', 'Custom meal')}">
+      <button type="button" class="btn btn-primary" id="picker-custom-btn" onclick="submitCustomMeal()">${t('Pridať', 'Add')}</button>
     </div>
   </div>`;
   document.body.appendChild(div);
@@ -404,7 +404,7 @@ function renderPickerRecipes() {
   });
 
   if (!filtered.length) {
-    list.innerHTML = `<div class="picker-empty"><div class="picker-empty-icon">📭</div><div>${lang==='en'?'No recipes found':'Žiadne recepty'}</div><button class="btn btn-primary" onclick="openFormModal();closePickerModal()" style="margin-top:.5rem;">${lang==='en'?'Add new recipe':'Pridať nový recept'}</button></div>`;
+    list.innerHTML = `<div class="picker-empty"><div class="picker-empty-icon">📭</div><div>${t('Žiadne recepty', 'No recipes found')}</div><button class="btn btn-primary" onclick="openFormModal();closePickerModal()" style="margin-top:.5rem;">${lang==='en'?'Add new recipe':'Pridať nový recept'}</button></div>`;
     return;
   }
 
@@ -422,7 +422,7 @@ function renderPickerRecipes() {
         <div class="picker-card-meta"><span>📂 ${esc(catLabel(r.category))}</span><span>${time}</span>${kcal?`<span>${kcal}</span>`:''}</div>
         ${tags.length ? `<div class="picker-card-tags">${tags.map(t => `<span class="picker-card-tag">${esc(t)}</span>`).join('')}</div>` : ''}
       </div>
-      <button class="picker-card-btn" onclick="event.stopPropagation();selectRecipe('${_pickerDay}','${_pickerSlot}',${r.id},'${_pickerWk}');closePickerModal()">${lang==='en'?'Select':'Vybrať'}</button>
+      <button class="picker-card-btn" onclick="event.stopPropagation();selectRecipe('${_pickerDay}','${_pickerSlot}',${r.id},'${_pickerWk}');closePickerModal()">${t('Vybrať', 'Select')}</button>
     </div>`;
   }).join('');
 }
@@ -448,7 +448,7 @@ function selectRecipe(day, slot, id, wk) {
   if (filled === MEALS.length) triggerConfetti();
   if (day === DAYS[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1] && !plannerIsVisible()) renderDashboard();
   // Toast feedback
-  showToast('✅ ' + (lang==='en'?'Added to planner':'Pridané do plánovača'), 'success', 1500);
+  showToast('✅ ' + (t('Pridané do plánovača', 'Added to planner')), 'success', 1500);
 }
 
 function removeSlot(day, slot, wk) {
@@ -456,26 +456,26 @@ function removeSlot(day, slot, wk) {
   const weekPlan = getWeekPlan(weekKey);
   if (!weekPlan[day] || !weekPlan[day][slot]) return;
   const entry = weekPlan[day][slot];
-  const name = getSlotName(entry) || (lang==='en'?'this meal':'toto jedlo');
-  showConfirmModal((lang==='en'?'Remove ':'Odstrániť ') + name + '?', '🗑️', lang==='en'?'Remove':'Odstrániť', function() {
+  const name = getSlotName(entry) || (t('toto jedlo', 'this meal'));
+  showConfirmModal((t('Odstrániť ', 'Remove ')) + name + '?', '🗑️', t('Odstrániť', 'Remove'), function() {
     delete weekPlan[day][slot];
     saveWeekPlan();
     try { localStorage.setItem('mealPlan', JSON.stringify(mealPlan)); } catch(e) {}
     try { localStorage.setItem('mealPlanKids', JSON.stringify(mealPlanKids)); } catch(e) {}
     loadTasks();
     renderPlanner();
-    showToast('🗑️ ' + (lang==='en'?'Removed':'Odstránené'), 'info', 1200);
+    showToast('🗑️ ' + (t('Odstránené', 'Removed')), 'info', 1200);
   });
 }
 
 function clearPlan() {
-  showConfirmModal(lang === 'en' ? 'Clear the current week?' : 'Vymazať aktuálny týždeň?', '🗑️', lang==='en'?'Clear':'Vymazať', function() {
+  showConfirmModal(t('Vymazať aktuálny týždeň?', 'Clear the current week?'), '🗑️', lang==='en'?'Clear':'Vymazať', function() {
     const weekKey = currentWeekKey();
     const weekPlan = getWeekPlan(weekKey);
     DAYS.forEach(d => { weekPlan[d] = {}; });
     saveWeekPlan();
     renderPlanner();
-    showToast('🗑️ ' + (lang==='en'?'Week cleared':'Týždeň vymazaný'), 'info', 1200);
+    showToast('🗑️ ' + (t('Týždeň vymazaný', 'Week cleared')), 'info', 1200);
   });
 }
 
@@ -492,7 +492,7 @@ function copyWeekPlan() {
     }).filter(Boolean);
     if (meals.length) lines.push(dayName + ': ' + meals.join(', '));
   });
-  if (!lines.length) { showToast(lang==='en'?'No meals planned':'Žiadne naplánované jedlá','info'); return; }
+  if (!lines.length) { showToast(t('Žiadne naplánované jedlá', 'No meals planned'),'info'); return; }
   navigator.clipboard.writeText(lines.join('\n')).then(() => {
     const btn = event?.target?.closest?.('.pa-btn');
     if (btn) { btn.textContent = '✓ Skopírované'; setTimeout(() => renderPlanner(), 1500); }
