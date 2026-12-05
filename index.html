@@ -15,7 +15,7 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Mealnest</title>
-  <link rel="stylesheet" href="dist/styles.min.css?v=19">
+  <link rel="stylesheet" href="dist/styles.min.css?v=20">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -330,6 +330,7 @@
     </div>
     <div class="form-section">
       <div class="form-section-title" data-lang="formImage">Obrázok</div>
+      <p class="form-hint" data-lang="formOnlinePhotoHint">Bez vlastnej fotky Mealnest hľadá podľa názvu receptu na Wikimedia Commons.</p>
       <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
         <input id="r-image" data-lang="formImagePlace" placeholder="URL" style="flex:1;">
         <input type="file" id="r-image-file" accept="image/*" style="display:none">
@@ -516,7 +517,7 @@
 
 
 <!-- Bundled via esbuild (was 16 JS + 4 CSS files) -->
-<script src="dist/app.min.js?v=22" defer></script>
+<script src="dist/app.min.js?v=23" defer></script>
 
 <!-- Quick add FAB -->
 <div id="fab-quick-add" style="display:none">
