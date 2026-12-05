@@ -1898,22 +1898,25 @@ body:is([data-tab="dashboard"], [data-tab="board"]) .app-family-write-status {
   transform: rotate(180deg);
 }
 
-/* Category art for recipes without a usable photograph. */
-.recipe-illustration {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: .35rem;
-  padding: .5rem;
-  background: radial-gradient(ellipse at 50% 34%, rgba(84, 146, 104, .18), transparent 68%), var(--today-row, var(--surface));
-  color: var(--text2);
+/* Keep a tiny observation target for the photo lookup, not an illustrated placeholder. */
+#home .recipe-card .recipe-card-img:not(:has(img.loaded)),
+.recipe-detail-hero:not(:has(img.loaded)),
+.cooking-img:not(:has(img.loaded)) {
+  height: 1px;
+  min-height: 0;
+  aspect-ratio: auto;
+  background: transparent;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
 }
-.recipe-illustration-icon { font-size: clamp(1.65rem, 5vw, 2.8rem); line-height: 1.15; }
-.recipe-illustration-label { font-size: .73rem; font-weight: 650; text-align: center; }
-.recipe-card-img > img, .recipe-detail-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.recipe-detail-hero:has(.recipe-illustration):not(:has(img.loaded))::after { display: none; }
+.recipe-card-img > img, .recipe-detail-hero > img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+.recipe-detail-hero:not(:has(img.loaded))::after { display: none; }
+.cooking-img > img { display: block; width: 100%; max-height: 180px; object-fit: contain; }
+.recipe-image-credit:empty { display: none; }
 
 .online-recipe-photo-credit {
   position: absolute; z-index: 1; inset: auto 0 0;
@@ -1921,4 +1924,6 @@ body:is([data-tab="dashboard"], [data-tab="board"]) .app-family-write-status {
   color: #fff; background: rgba(0, 0, 0, .78);
   font-size: .64rem; line-height: 1.3; overflow-wrap: anywhere;
 }
+.recipe-card-img:not(:has(img.loaded)) .online-recipe-photo-credit,
+.cooking-img:not(:has(img.loaded)) .online-recipe-photo-credit { display: none; }
 .online-recipe-photo-credit a { color: inherit; text-decoration: underline; }

@@ -1,12 +1,13 @@
 // Look up a recipe title on Wikimedia Commons, without changing saved recipes.
 const onlineRecipePhotoCache = new Map();
 const onlineRecipePhotoPending = new Map();
-const onlineRecipePhotoCacheKey = 'mealnest-online-recipe-photo-v3';
+const onlineRecipePhotoCacheKey = 'mealnest-online-recipe-photo-v4';
 let onlineRecipePhotoCacheLoaded = false;
 const onlineRecipePhotoQueue = [];
 let onlineRecipePhotoRunning = false;
 let onlineRecipePhotoBackoff = 0;
 let openverseRecipePhotoBackoff = 0;
+let wikidataRecipePhotoBackoff = 0;
 let onlineRecipePhotoNext = 0;
 let onlineRecipePhotoObserver;
 
@@ -64,7 +65,7 @@ function onlineRecipePhotoPlainText(raw) {
   return (template.content.textContent || '').trim().replace(/\s+/g, ' ');
 }
 
-function onlineRecipePhotoCandidates(body, query) {
+function onlineRecipePhotoCandidates(body, query, linkedDishPhoto = false) {
   const match = onlineRecipePhotoWords(query);
   if (!match) return [];
   const candidates = [...(body.query?.pages || [])].sort((a, b) => (a.index || 0) - (b.index || 0)).flatMap(page => {
@@ -78,17 +79,20 @@ function onlineRecipePhotoCandidates(body, query) {
     const info = page.imageinfo?.[0];
     const meta = info?.extmetadata || {};
     const categories = meta.Categories?.value;
-    if (!hasRecipePhotoCategory(categories, match, exactTitle)) return [];
+    if (/\b(illustrat\w*|drawings?|paintings?|engravings?|watercolou?rs?|clipart|ai generated)\b/.test(words + ' ' + onlineRecipePhotoWords(categories || ''))) return [];
+    if (!hasRecipePhotoCategory(categories, match, exactTitle || linkedDishPhoto)) return [];
     // A description can establish the same dish when the file is named in another language.
     const description = titleMatches ? '' : onlineRecipePhotoWords(onlineRecipePhotoPlainText(meta.ImageDescription?.value))
       .replace(/^(?:an? |the )?(?:(?:bowl|cup|glass|plate|serving|dish) of )?/, '');
     // A passing mention (e.g. a street vendor selling a dish) is not a photograph of the dish.
-    if (!titleMatches && description !== match && !description.startsWith(match + ' ')) return [];
+    if (!linkedDishPhoto && !titleMatches && description !== match && !description.startsWith(match + ' ')) return [];
     const license = meta.LicenseShortName?.value || '';
     if (!/^(CC(?: BY(?:-SA)? \d\.\d|0(?: 1\.0)?)|Public domain)$/i.test(license) || meta.Restrictions?.value) return [];
     const url = onlineRecipeThumbnail(info?.thumburl);
     const pageUrl = onlineRecipePhotoUrl(info?.descriptionurl, 'commons.wikimedia.org');
-    const licenseUrl = onlineRecipePhotoUrl(meta.LicenseUrl?.value, 'creativecommons.org');
+    // Historical Commons templates still return HTTP for some valid CC licenses.
+    const licenseUrl = onlineRecipePhotoUrl(String(meta.LicenseUrl?.value || '')
+      .replace(/^http:\/\/creativecommons\.org\//i, 'https://creativecommons.org/'), 'creativecommons.org');
     const rawAuthor = meta.Attribution?.value || meta.Artist?.value || '';
     // Read text only; never inject Commons-supplied markup into the page.
     const author = onlineRecipePhotoPlainText(rawAuthor);
@@ -152,6 +156,7 @@ function loadOnlineRecipePhotoCache() {
   try {
     localStorage.removeItem('mealnest-online-recipe-photo-v1');
     localStorage.removeItem('mealnest-online-recipe-photo-v2');
+    localStorage.removeItem('mealnest-online-recipe-photo-v3');
     for (const [key, value] of JSON.parse(localStorage.getItem(onlineRecipePhotoCacheKey) || '[]')) {
       if (value.expiry > Date.now()) onlineRecipePhotoCache.set(key, value);
     }
@@ -171,7 +176,59 @@ function cachedOnlineRecipePhoto(name) {
   return entry?.expiry > Date.now() ? entry.photos : null;
 }
 
+function wikidataDishEntity(body, query) {
+  const match = onlineRecipePhotoWords(query);
+  if (!match) return '';
+  const options = (body.search || []).filter(entry => onlineRecipePhotoWords(entry.label || '') === match);
+  if (options.length !== 1) return '';
+  const { id, description } = options[0];
+  const type = onlineRecipePhotoWords(description || '');
+  return /^Q[1-9]\d+$/.test(id) && foodPhotoCategory.test(type) && !nonFoodPhotoCategory.test(type) ? id : '';
+}
+
+function wikidataDishFiles(body, id) {
+  return (body.entities?.[id]?.claims?.P18 || []).filter(claim => claim.rank !== 'deprecated')
+    .map(claim => claim.mainsnak?.datavalue?.value)
+    .filter(value => typeof value === 'string' && !/[|:#<>]/.test(value) && /\.(jpe?g|png|webp)$/i.test(value))
+    .slice(0, 3).map(file => 'File:' + file);
+}
+
+async function fetchWikidataRecipePhoto(job) {
+  const options = {
+    credentials: 'omit', referrerPolicy: 'no-referrer',
+    headers: { 'Api-User-Agent': 'Mealnest/1.1 (https://github.com/Losprey/Revepattor)' }
+  };
+  const signal = AbortSignal.timeout(6000);
+  const api = async (host, params) => {
+    const url = 'https://' + host + '/w/api.php?' + new URLSearchParams({ format: 'json', origin: '*', ...params });
+    const res = await fetch(url, { ...options, signal });
+    if (res.status === 429 || res.status === 503) wikidataRecipePhotoBackoff = Date.now() + 60000;
+    if (!res.ok) return null;
+    const body = await res.json();
+    if (body.error?.code === 'ratelimited' || body.error?.code === 'maxlag') wikidataRecipePhotoBackoff = Date.now() + 60000;
+    return body.error ? null : body;
+  };
+  const search = await api('www.wikidata.org', { action: 'wbsearchentities', search: job.query,
+    language: 'en', strictlanguage: '1', limit: '6' });
+  if (!search) return null;
+  const id = wikidataDishEntity(search, job.query);
+  if (!id) return [];
+  const entity = await api('www.wikidata.org', { action: 'wbgetentities', ids: id, props: 'claims' });
+  if (!entity) return null;
+  const files = wikidataDishFiles(entity, id);
+  if (!files.length) return [];
+  const body = await api('commons.wikimedia.org', { action: 'query', prop: 'imageinfo',
+    titles: files.join('|'), iiprop: 'url|extmetadata', iiurlwidth: '640', formatversion: '2',
+    iiextmetadatafilter: 'Artist|Attribution|LicenseShortName|LicenseUrl|Restrictions|Categories|ImageDescription' });
+  return body ? onlineRecipePhotoCandidates(body, job.query, true).slice(0, 3) : null;
+}
+
 async function fetchOnlineRecipePhoto(job) {
+  if (job.provider === 'wikidata') {
+    const photos = await fetchWikidataRecipePhoto(job);
+    if (photos) storeOnlineRecipePhoto(job.key, photos);
+    return photos;
+  }
   if (job.provider === 'openverse') {
     const params = new URLSearchParams({ q: '"' + job.query + '"', category: 'photograph', source: 'flickr',
       license: 'by,by-sa,cc0', page_size: '20' });
@@ -218,7 +275,7 @@ async function drainOnlineRecipePhotos() {
       const urgent = onlineRecipePhotoQueue.findIndex(job => job.priority);
       const job = onlineRecipePhotoQueue.splice(urgent < 0 ? 0 : urgent, 1)[0];
       let photos = null;
-      if (job.watchers.some(wanted => wanted()) && Date.now() >= (job.provider === 'openverse' ? openverseRecipePhotoBackoff : onlineRecipePhotoBackoff)) {
+      if (job.watchers.some(wanted => wanted()) && Date.now() >= ({openverse: openverseRecipePhotoBackoff, wikidata: wikidataRecipePhotoBackoff}[job.provider] || onlineRecipePhotoBackoff)) {
         onlineRecipePhotoNext = Date.now() + 500;
         try { photos = await fetchOnlineRecipePhoto(job); } catch (_) {}
       }
@@ -231,7 +288,7 @@ async function drainOnlineRecipePhotos() {
 function lookupOnlineRecipePhoto(name, { priority = false, active = () => true, provider = 'commons', ingredientMask = 0 } = {}) {
   const query = onlineRecipePhotoQuery(name);
   if (!query) return Promise.resolve([]);
-  const key = provider === 'openverse' ? 'ov:' + ingredientMask + ':' + query.toLowerCase() : query.toLowerCase();
+  const key = provider === 'openverse' ? 'ov:' + ingredientMask + ':' + query.toLowerCase() : (provider === 'wikidata' ? 'wd:' : '') + query.toLowerCase();
   const existing = cachedOnlineRecipePhoto(key);
   if (existing !== null) return Promise.resolve(existing);
   const pending = onlineRecipePhotoPending.get(key);
@@ -303,7 +360,9 @@ function requestOnlineRecipePhoto(node, priority = false) {
     const ovName = onlineRecipePhotoQuery(node.dataset.onlineRecipePhotoEnglish) || names[0];
     const ingredientMask = Number(node.dataset.onlinePhotoIngredientMask) || 0;
     const savedFallback = ovName && cachedOnlineRecipePhoto('ov:' + ingredientMask + ':' + ovName);
+    const savedSemantic = ovName && cachedOnlineRecipePhoto('wd:' + ovName);
     if (savedFallback?.length) { appendOnlineRecipePhoto(node, savedFallback); return; }
+    if (savedSemantic?.length) { appendOnlineRecipePhoto(node, savedSemantic); return; }
     for (const name of names) {
       if (!active()) return;
       const photos = await lookupOnlineRecipePhoto(name, { priority, active });
@@ -311,6 +370,11 @@ function requestOnlineRecipePhoto(node, priority = false) {
     }
     if (ovName && active()) {
       const photos = await lookupOnlineRecipePhoto(ovName, { priority, active, provider: 'openverse', ingredientMask });
+      if (photos?.length) { if (active()) appendOnlineRecipePhoto(node, photos); return; }
+    }
+    // Reserve the extra semantic requests for open recipes rather than all tiles at once.
+    if (priority && node.dataset.onlineRecipePhotoEnglish && ovName && active()) {
+      const photos = await lookupOnlineRecipePhoto(ovName, { priority, active, provider: 'wikidata' });
       if (photos?.length && active()) appendOnlineRecipePhoto(node, photos);
     }
   })().catch(() => {}).finally(() => { delete node.dataset.onlinePhotoStarted; });
@@ -333,7 +397,7 @@ function observeOnlineRecipePhotos(scope, immediate = false) {
 function retryMissingRecipePhoto(img) {
   const node = img.parentElement;
   img.remove();
-  if (node?.dataset.onlineRecipePhoto) requestOnlineRecipePhoto(node, node.classList.contains('recipe-detail-hero'));
+  if (node?.dataset.onlineRecipePhoto) requestOnlineRecipePhoto(node, node.classList.contains('recipe-detail-hero') || node.classList.contains('cooking-img'));
 }
 
 function onlineRecipePhotoAttributes(recipe) {

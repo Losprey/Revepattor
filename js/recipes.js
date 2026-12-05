@@ -53,29 +53,17 @@ function render() {
   } catch(e) { var el = document.getElementById('boot-status'); if (el) { el.style.display = 'block'; el.style.background = 'rgba(200,0,0,.92)'; el.textContent = '❌ render: ' + (e.message || ''); } }
 }
 
-const recipeIllustrations = new Map([
-  ['Hlavné jedlá', '🍲'], ['Polievky', '🥣'], ['Šaláty', '🥗'], ['Dezerty', '🍰'],
-  ['Pečivo', '🍞'], ['Nápoje', '🥤'], ['Predjedlá', '🫒'], ['Raňajky', '🍳'],
-  ['Prílohy', '🥔'], ['Detské', '🍎']
-]);
-
-function renderRecipeIllustration(category) {
-  return `<span class="recipe-illustration" aria-hidden="true">
-    <span class="recipe-illustration-icon">${recipeIllustrations.get(category) || '🍽️'}</span>
-    <span class="recipe-illustration-label">${esc(catLabel(category) || t('Recept', 'Recipe'))}</span>
-  </span>`;
-}
-
 function renderRecipeCard(recipe, index) {
   const name = lang === 'en' && recipe.nameEn ? recipe.nameEn : recipe.name;
   const image = getRecipeImageSource(recipe);
+  const credit = image && renderRecipeImageCredit(recipe, image);
   const favoriteLabel = t('Obľúbené', 'Favorites') + ': ' + name;
   return `<div class="recipe-card" style="animation-delay:${Math.min(index, 8) * .035}s" data-id="${recipe.id}">
     <button type="button" class="fav-btn${recipe.favorite ? ' fav-active' : ''}" aria-label="${escAttr(favoriteLabel)}"
       aria-pressed="${!!recipe.favorite}" onclick="event.stopPropagation();toggleFav(${recipe.id})">${recipe.favorite ? '❤️' : '🤍'}</button>
     <div class="recipe-card-img" id="rcimg-${recipe.id}"${onlineRecipePhotoAttributes(recipe)}>
-      ${renderRecipeIllustration(recipe.category)}
-      ${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="retryMissingRecipePhoto(this)" onload="this.classList.add('loaded')">` : ''}
+      ${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="this.parentElement.querySelector('.online-recipe-photo-credit')?.remove();retryMissingRecipePhoto(this)" onload="this.classList.add('loaded')">` : ''}
+      ${credit ? `<span class="online-recipe-photo-credit" onclick="event.stopPropagation()">${credit}</span>` : ''}
     </div>
     <div class="rc-info">
       <h3 class="rc-name">${esc(name)}</h3>
@@ -623,7 +611,6 @@ function viewRecipe(id, restoringHistory = false) {
   el.innerHTML = `
     <div class="recipe-detail-shell">
     <div id="detail-img-wrap" class="detail-img recipe-detail-hero"${onlineRecipePhotoAttributes(r)}>
-      ${renderRecipeIllustration(r.category)}
       ${image ? `<img src="${escAttr(image)}" alt="" decoding="async" onerror="document.getElementById('recipe-image-credit')?.replaceChildren();retryMissingRecipePhoto(this)" onload="this.classList.add('loaded')">` : ''}
     </div>
     <div id="recipe-image-credit" class="recipe-image-credit">${renderRecipeImageCredit(r, image)}</div>

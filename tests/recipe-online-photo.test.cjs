@@ -155,3 +155,46 @@ test('Openverse accepts independent food evidence, rejects ingredient mismatches
   assert.equal(b.openversePhotoCandidates(photos([]), 'Apple compote', mask).length, 0);
   assert.equal(b.openversePhotoCandidates(photos(['food','apple','cinnamon']), 'Apple compote', mask).length, 1);
 });
+
+test('Wikidata must uniquely identify the prepared dish, not a homonym, and link its photograph', () => {
+  const b = context();
+  const dish = { id: 'Q12344306', label: 'apple compote', description: 'food' };
+  const band = { id: 'Q123', label: 'apple compote', description: 'music band' };
+  assert.equal(b.wikidataDishEntity({search:[dish]}, 'Apple compote'), dish.id);
+  assert.equal(b.wikidataDishEntity({search:[band]}, 'Apple compote'), '');
+  assert.equal(b.wikidataDishEntity({search:[band, dish]}, 'Apple compote'), '');
+  assert.equal(b.wikidataDishEntity({search:[dish]}, 'Peach compote'), '');
+  const claim = (value, rank = 'normal') => ({rank, mainsnak:{datavalue:{value}}});
+  const rows = b.wikidataDishFiles({entities:{[dish.id]:{claims:{P18:[
+    claim('Apfelkompott.jpg'), claim('old.jpg','deprecated'), claim('a.jpg|b.jpg'), claim('drawing.svg')
+  ]}}}}, dish.id);
+  assert.equal(rows.join(','), 'File:Apfelkompott.jpg');
+  const data = {query:{pages:[
+    file('Apfelkompott.jpg', {Categories:{value:'Fruit compotes'}, LicenseUrl:{value:'http://creativecommons.org/licenses/by/4.0/'}}),
+    file('Apfelkompott drawing.jpg', {Categories:{value:'Fruit compotes|Drawings'}})
+  ]}};
+  assert.equal(b.onlineRecipePhotoCandidates(data, 'Apple compote').length, 0);
+  const photos = b.onlineRecipePhotoCandidates(data, 'Apple compote', true);
+  assert.equal(photos.length, 1);
+  assert.equal(photos[0].licenseUrl, 'https://creativecommons.org/licenses/by/4.0/');
+});
+
+test('semantic fallback uses only the title, an exact entity ID, and Commons filenames', async () => {
+  const urls = [];
+  const b = context({fetch: async (url, opts) => {
+    const u = new URL(url); urls.push(u);
+    assert.equal(opts.credentials, 'omit');
+    const bodies = {
+      wbsearchentities:{search:[{id:'Q12344306',label:'apple compote',description:'food'}]},
+      wbgetentities:{entities:{Q12344306:{claims:{P18:[{mainsnak:{datavalue:{value:'Apfelkompott.jpg'}}}]}}}},
+      query:{query:{pages:[file('Apfelkompott.jpg',{Categories:{value:'Fruit compotes'}})]}}
+    };
+    return {ok:true,json:async()=>bodies[u.searchParams.get('action')]};
+  }});
+  const found = await b.lookupOnlineRecipePhoto('Apple compote',{provider:'wikidata',ingredientMask:3});
+  assert.equal(found.length, 1);
+  assert.deepEqual(urls.map(url=>url.hostname), ['www.wikidata.org','www.wikidata.org','commons.wikimedia.org']);
+  assert.equal(urls[0].searchParams.get('search'),'Apple compote');
+  assert.equal(urls[2].searchParams.get('titles'),'File:Apfelkompott.jpg');
+  assert.equal(urls.some(url=>url.href.includes('ingredient')),false);
+});

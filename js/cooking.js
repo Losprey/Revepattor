@@ -21,11 +21,15 @@ function renderCookingStep() {
   const stps = (lang === "en" && r.stepsEn ? r.stepsEn : r.steps) || [];
   document.getElementById('cooking-title').textContent = name;
   const imgEl = document.getElementById('cooking-img');
-  const image = getRecipeImageSource(r);
-  imgEl.classList.toggle('img-skeleton', !image);
-  if (image) {
-    imgEl.innerHTML = `<img src="${escAttr(image)}" style="width:100%;height:100%;object-fit:contain;" loading="lazy" onerror="this.outerHTML='🍽️'">`;
-  } else { imgEl.textContent = '🍽️'; imgEl.className = 'cooking-img img-skeleton'; }
+  if (imgEl.dataset.recipeId !== String(r.id)) {
+    // Replace the node so a lookup for a previously opened dish cannot update this one.
+    imgEl.outerHTML = `<div id="cooking-img" class="cooking-img" data-recipe-id="${escAttr(String(r.id))}"${onlineRecipePhotoAttributes(r)}></div>`;
+    const node = document.getElementById('cooking-img');
+    const image = getRecipeImageSource(r);
+    const credit = image && renderRecipeImageCredit(r, image);
+    if (image) node.innerHTML = `<img src="${escAttr(image)}" alt="" decoding="async" onload="this.classList.add('loaded')" onerror="this.parentElement.querySelector('.online-recipe-photo-credit')?.remove();retryMissingRecipePhoto(this)">${credit ? '<span class="online-recipe-photo-credit">' + credit + '</span>' : ''}`;
+    else requestOnlineRecipePhoto(node, true);
+  }
   document.getElementById('cooking-step-indicator').textContent = `${lang==='en'?'Step':'Krok'} ${cookingStep+1}/${total}`;
   document.getElementById('cooking-step-text').textContent = stps[cookingStep];
   document.getElementById('cooking-step-count').textContent = `${cookingStep+1}/${total}`;
@@ -64,6 +68,8 @@ document.addEventListener('keydown', function(e) {
 
 function closeCookingMode() {
   document.getElementById('cooking-mode').classList.remove('active');
+  const photo = document.getElementById('cooking-img');
+  photo.outerHTML = '<div id="cooking-img" class="cooking-img"></div>';
   stopTimer();
   stopVoice();
 }

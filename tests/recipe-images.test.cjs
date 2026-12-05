@@ -32,3 +32,10 @@ test('existing user-created recipes get an exact Slovak or English catalog match
   assert.equal(context.getRecipeImageSource({ ...manual, image: 'https://example.com/own.webp' }), 'https://example.com/own.webp');
   assert.equal(Object.keys(manual).length, 2);
 });
+
+test('previously saved apple compote uses the real Commons photo without changing saved recipes', () => {
+  const compote = { id:60, name:'Jablkový kompót', image:'https://placehold.co/400x300' };
+  assert.match(context.getRecipeImageSource(compote), /Apfelkompott\.jpg/);
+  assert.equal(context.getRecipeImageSource({...compote,name:'Slivkový kompót'}), '');
+  assert.equal(compote.image, 'https://placehold.co/400x300');
+});
