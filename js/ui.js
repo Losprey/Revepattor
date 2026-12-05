@@ -803,7 +803,7 @@ var _ptrState = null;
 function initPullToRefresh() {
   var ptrEl = document.createElement('div');
   ptrEl.className = 'ptr-indicator';
-  ptrEl.innerHTML = '<div class="ptr-spinner"></div><span class="ptr-text">' + (lang==='en'?'Pull to refresh':'Potiahnite pre obnovenie') + '</span>';
+  ptrEl.innerHTML = '<div class="ptr-spinner"></div><span class="ptr-text" data-lang="pullRefresh">' + t('pullRefresh') + '</span>';
   document.body.appendChild(ptrEl);
   
   var main = document.querySelector('.container') || document.body;

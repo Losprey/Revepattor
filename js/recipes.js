@@ -457,12 +457,12 @@ function saveRecipe() {
 
 
 // ======================== PREPOČET PORCIÍ ========================
-function scaleAmount(text, factor) {
+function scaleAmount(text, factor, language = lang) {
   if (factor === 1) return text;
   const first = readIngredientAmount(text);
   if (!first) return text;
   const rest = text.slice(first.length);
-  const format = new Intl.NumberFormat(lang === 'en' ? 'en' : 'sk', { maximumFractionDigits: 3, useGrouping: false });
+  const format = new Intl.NumberFormat(language === 'en' ? 'en' : 'sk', { maximumFractionDigits: 3, useGrouping: false });
   const range = rest.match(/^\s*(?:[-–]|až\b|to\b)\s*/i);
   const last = range ? readIngredientAmount(rest.slice(range[0].length)) : null;
   const scaled = format.format(first.value * factor);

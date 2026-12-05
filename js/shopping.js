@@ -152,6 +152,25 @@ function toggleStoreMode() {
   renderShoppingList();
 }
 
+let shoppingCatalog;
+function shoppingItemName(item) {
+  if (item.source !== 'recipe-detail' || !shoppingCatalog || !item.ingredientKey || item.customName) return item.name;
+  let key;
+  try { key = JSON.parse(item.ingredientKey); } catch { return item.name; }
+  if (!Array.isArray(key)) return item.name;
+  const [id, servings, index, original] = key;
+  const catalog = shoppingCatalog.get(id);
+  const recipe = recipes.find(row => row.id === id);
+  if (!catalog || !recipe || recipe.source || id !== item.recipeId || !Number.isInteger(index) ||
+      !Number.isInteger(servings) || servings < 1) return item.name;
+  const sk = catalog.ingredients?.[index], en = catalog.ingredientsEn?.[index];
+  if (!sk || !en || original !== sk || recipe.ingredients?.[index] !== sk || recipe.ingredientsEn?.[index] !== en) return item.name;
+  const factor = servings / recipeServingCount(recipe);
+  const skLine = scaleAmount(sk, factor, 'sk'), enLine = scaleAmount(en, factor, 'en');
+  if (item.name !== skLine && item.name !== enLine) return item.name;
+  return lang === 'en' ? enLine : skLine;
+}
+
 function renderShoppingList() {
   const container = document.getElementById('shopping-list-view');
   const modeButton = document.getElementById('shop-store-mode');
@@ -159,6 +178,13 @@ function renderShoppingList() {
   modeButton.setAttribute('aria-pressed', String(appSettings.shopping.storeMode));
   const boughtWasOpen = container.querySelector('.shop-bought-section[open]') !== null;
   loadShopItems();
+  if (!shoppingCatalog && shopItems.some(item => item.source === 'recipe-detail')) {
+    bundledRecipes().then(rows => {
+      if (shoppingCatalog) return;
+      shoppingCatalog = new Map(rows.map(row => [row.id, row]));
+      if (document.body.dataset.tab === 'shopping') renderShoppingList();
+    }).catch(() => {}); // Offline without the catalog: keep the saved wording.
+  }
   if (!shopItems.length) {
     container.innerHTML = emptyStateHTML({
       icon: '🛒',
@@ -251,16 +277,17 @@ function renderShopCategoryCards(groups, opts) {
 }
 
 function renderShopItem(it) {
+  const name = shoppingItemName(it);
   const ch = it.checked ? 'checked' : '';
   const catLabel = shopCatLabel(it.category);
   const amount = it.amount ? (it.unit ? `${it.amount} ${it.unit}` : it.amount) : '';
   return `<div class="shop-item ${ch}" data-id="${it.id}">
     <button type="button" class="si-check ${ch}" aria-pressed="${!!it.checked}"
-      aria-label="${escAttr(t('Kúpené', 'Bought') + ': ' + it.name)}" onclick="toggleShopItem('${it.id}')">
+      aria-label="${escAttr(t('Kúpené', 'Bought') + ': ' + name)}" onclick="toggleShopItem('${it.id}')">
       <span class="list-check-mark" aria-hidden="true">${it.checked ? '✓' : ''}</span>
     </button>
     <div class="si-info" onclick="openAddItemSheet('${it.id}')">
-      <div class="si-name">${esc(it.name)}</div>
+      <div class="si-name">${esc(name)}</div>
       <div class="si-meta">
         ${amount ? `<span>${esc(amount)}</span>` : ''}
         <span class="si-cat-chip">${esc(catLabel)}</span>
@@ -432,7 +459,7 @@ function copyShopList() {
   if (!unchecked.length) return;
   const text = unchecked.map(i => {
     const amount = i.amount ? (i.unit ? `${i.amount} ${i.unit}` : i.amount) : '';
-    return `${i.name}${amount ? ' ' + amount : ''}${i.note ? ' — ' + i.note : ''}`;
+    return `${shoppingItemName(i)}${amount ? ' ' + amount : ''}${i.note ? ' — ' + i.note : ''}`;
   }).join('\n');
   navigator.clipboard.writeText(text).catch(() => {});
   showToast(lang==='en'?'Copied ' + unchecked.length + ' items.':'Skopírovaných ' + unchecked.length + ' položiek.','success');
@@ -453,7 +480,7 @@ function openAddItemSheet(editId) {
     const it = shopItems.find(i => i.id === editId);
     if (!it) return;
     title.textContent = lang === 'en' ? 'Edit item' : 'Upraviť položku';
-    nameEl.value = it.name;
+    nameEl.value = shoppingItemName(it);
     amountEl.value = it.amount || '';
     unitEl.value = it.unit || '';
     noteEl.value = it.note || '';
@@ -511,7 +538,10 @@ function saveShopItem(addAnother = false) {
   if (editId) {
     const it = shopItems.find(i => i.id === editId);
     if (it) {
-      it.name = name;
+      if (name !== shoppingItemName(it)) {
+        it.name = name;
+        if (it.source === 'recipe-detail') it.customName = true;
+      }
       it.amount = amountEl.value.trim();
       it.unit = unitEl.value.trim();
       it.category = category;

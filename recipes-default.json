@@ -3138,14 +3138,14 @@
   },
   {
     "id": 53,
-    "name": "Bravčové riadky",
+    "name": "Bravčové steaky",
     "nameEn": "Pork steaks",
     "category": "Hlavné jedlá",
     "time": 25,
-    "image": "https://placehold.co/400x300/991b1b/fff?text=%F0%9F%8D%96%20Brav%C4%8Dov%C3%A9%20riadky",
+    "image": "https://placehold.co/400x300/991b1b/fff?text=%F0%9F%8D%96%20Brav%C4%8Dov%C3%A9%20steaky",
     "imageData": "",
     "ingredients": [
-      "4 bravčové riadky",
+      "4 bravčové steaky",
       "2 strúčiky cesnaku",
       "soľ, korenie, rasca",
       "olej",

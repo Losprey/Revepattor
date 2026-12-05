@@ -25,6 +25,7 @@ function renderDashboard() {
       </div>
     </header>
     <h1>${t('Dnes', 'Today')}</h1>
+    <button type="button" class="today-link" onclick="showOnboarding(true)">${t('Sprievodca aplikáciou', 'App guide')}</button>
     <p class="today-date">${esc(formatDashboardDate(now))}</p>
     <p class="family-write-status" role="status" data-family-write-status ${familyCode ? '' : 'hidden'}>${esc(familyWriteStatus())}</p>
     <div class="today-columns">

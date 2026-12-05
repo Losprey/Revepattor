@@ -7,14 +7,31 @@ var FALLBACK_RECIPES = [
   {id:1,name:'Nový recept',nameEn:'New recipe',category:'Hlavné jedlá',time:30,image:'',imageData:'',ingredients:['Surovina 1','Surovina 2'],ingredientsEn:['Ingredient 1','Ingredient 2'],steps:['Krok 1','Krok 2'],stepsEn:['Step 1','Step 2'],tags:[],tagsEn:[],rating:0,notes:'',notesEn:'',favorite:false,nutrition:{kcal:0,protein:0,fat:0,carbs:0}}
 ];
 
+// Only correct the shipped wording on the original catalog entry.
+function correctCatalogWording(recipe) {
+  if (recipe?.id !== 53 || recipe.source || recipe.name !== 'Bravčové riadky') return recipe;
+  return { ...recipe, name: 'Bravčové steaky', ingredients: recipe.ingredients?.map(
+    line => line === '4 bravčové riadky' ? '4 bravčové steaky' : line) };
+}
+
+let bundledRecipeRequest;
+function bundledRecipes() {
+  if (!bundledRecipeRequest) {
+    bundledRecipeRequest = fetch('recipes-default.json').then(response => {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }).catch(error => { bundledRecipeRequest = null; throw error; });
+  }
+  return bundledRecipeRequest;
+}
+
 async function loadDefaultRecipes() {
   if (recipes && recipes.length > 0) return;
   try {
-    var resp = await fetch('recipes-default.json');
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    var data = await resp.json();
+    var data = await bundledRecipes();
     if (data && data.length > 5) {
-      recipes = data;
+      if (recipes.length) return;
+      recipes = structuredClone(data);
       saveToLS();
       refreshActiveTab();
       showTipOfDay();
@@ -44,7 +61,7 @@ async function loadDefaultRecipes() {
 let recipes = (function() { var parsed = JSON.parse(localStorage.getItem('recipes') || 'null'); if (!parsed || !Array.isArray(parsed) || parsed.length === 0) { setTimeout(loadDefaultRecipes, 200); return []; } return parsed.filter(function(r) { return r != null && typeof r === 'object'; }); })();
 // Migrate: add allergens/difficulty if missing
 recipes = recipes.filter(function(r) { return r != null && typeof r === 'object'; }).map(r => ({
-  ...r,
+  ...correctCatalogWording(r),
   allergens: r.allergens || [],
   difficulty: r.difficulty || (r.time <= 15 ? 1 : r.time <= 35 ? 2 : 3),
 }));
@@ -363,7 +380,7 @@ function restoreBackupFromFile() {
           throw new Error('invalid-backup');
         }
 
-        if (Array.isArray(data.recipes)) recipes = data.recipes;
+        if (Array.isArray(data.recipes)) recipes = data.recipes.map(correctCatalogWording);
         if (data.mealPlan) mealPlan = migrateFlatMealPlan(data.mealPlan);
         if (data.mealPlanKids) mealPlanKids = migrateFlatMealPlan(data.mealPlanKids);
         if (data.planType) planType = data.planType;

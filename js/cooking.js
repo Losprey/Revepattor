@@ -7,7 +7,7 @@ function openCookingMode() {
   cookingStep = 0;
   const r = recipes.find(rec => rec.id === cookingRecipeId);
   if (!r) return;
-  closeModal('detail-modal');
+  document.getElementById('detail-modal').classList.remove('active');
   document.getElementById('cooking-mode').classList.add('active');
   renderCookingStep();
 
@@ -73,6 +73,10 @@ function closeCookingMode() {
   document.getElementById('cooking-image-credit').replaceChildren();
   stopTimer();
   stopVoice();
+  if (location.hash === '#recipe-' + cookingRecipeId && viewingId === cookingRecipeId) {
+    openModal('detail-modal');
+    document.querySelector('#detail-modal [onclick="openCookingMode()"]')?.focus({ preventScroll: true });
+  }
 }
 
 // ======================== TIMER ========================

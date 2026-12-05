@@ -53,7 +53,7 @@ function initFirebaseAuth() {
       authLoading = false;
       setStoreNamespace('user_' + user.uid + '_');
       // Reload data from new namespace
-      try { recipes = JSON.parse(localStorage.getItem('recipes') || 'null') || []; } catch(e) {}
+      try { recipes = (JSON.parse(localStorage.getItem('recipes') || 'null') || []).map(correctCatalogWording); } catch(e) {}
       try { mealPlan = JSON.parse(localStorage.getItem('mealPlan') || '{}'); } catch(e) {}
       try { mealPlanKids = JSON.parse(localStorage.getItem('mealPlanKids') || '{}'); } catch(e) {}
       try { loadShopItems(); } catch(e) {}
@@ -62,7 +62,7 @@ function initFirebaseAuth() {
       if (!recipes || (Array.isArray(recipes) && recipes.length === 0)) {
         var guestRecipes = window._lsGet.call(localStorage, 'guest_recipes');
         if (guestRecipes) {
-          try { var gr = JSON.parse(guestRecipes); if (gr && gr.length) { recipes = gr; saveToLS(); } } catch(e) {}
+          try { var gr = JSON.parse(guestRecipes); if (gr && gr.length) { recipes = gr.map(correctCatalogWording); saveToLS(); } } catch(e) {}
         }
       }
       localStorage.setItem('authUser', JSON.stringify({ uid: user.uid, name: user.displayName, email: user.email, photo: user.photoURL }));
@@ -497,7 +497,7 @@ function debugFirebasePull() {
     if (val.mealPlanKids) { mealPlanKids = migrateFlatMealPlan(val.mealPlanKids); }
     if (val.shoppingItems) { shopItems = Array.isArray(val.shoppingItems) ? val.shoppingItems : []; saveShopItems(); }
     if (val.tasks) { tasks = Array.isArray(val.tasks) ? val.tasks : []; }
-    if (val.recipes) { recipes = Array.isArray(val.recipes) ? val.recipes : []; saveToLS(); }
+    if (val.recipes) { recipes = Array.isArray(val.recipes) ? val.recipes.map(correctCatalogWording) : []; saveToLS(); }
     if (val.planType) { planType = val.planType; localStorage.setItem('planType', planType); }
     // Also save to localStorage
     keys.forEach(function(k) {
@@ -718,7 +718,7 @@ function autoPullFromFirebase() {
     if (!val) return;
     // Merge recipes (preserve local recipes not in remote)
     if (val.recipes && Array.isArray(val.recipes)) {
-      recipes = mergeRecipes(recipes, val.recipes);
+      recipes = mergeRecipes(recipes, val.recipes).map(correctCatalogWording);
     }
     // Direct assignments for simple data
     if (val.mealPlan) { mealPlan = val.mealPlan; }
@@ -813,6 +813,7 @@ function closeTopModal() {
 }
 
 window.addEventListener('popstate', function(e) {
+  if (document.getElementById('cooking-mode')?.classList.contains('active')) closeCookingMode();
   if (e.state?.entryGuard) {
     const tab = e.state.tab;
     if (closeTopModal() || Date.now() - _backPressTimer >= 2000) {

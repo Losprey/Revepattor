@@ -509,7 +509,7 @@
 
 
 <!-- Bundled via esbuild (was 16 JS + 4 CSS files) -->
-<script src="dist/app.min.js?v=33" defer></script>
+<script src="dist/app.min.js?v=34" defer></script>
 
 <!-- Quick add FAB -->
 <div id="fab-quick-add" style="display:none">
@@ -545,11 +545,12 @@
   var indicator = document.createElement('div');
   indicator.id = 'ptr-indicator';
   indicator.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:12px;font-size:.75rem;color:var(--text3);font-weight:600;transform:translateY(-100%);transition:transform .3s var(--ease-out-expo);background:var(--surface);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);gap:6px;';
-  indicator.innerHTML = '<span class="ptr-icon">' + _seasonIcon + '</span> <span class="ptr-text" data-lang="pullRefresh">Potiahnutím obnovíš</span>';
+  indicator.innerHTML = '<span class="ptr-icon">' + _seasonIcon + '</span> <span class="ptr-text" data-lang="pullRefresh"></span>';
   document.body.appendChild(indicator);
 
   var ptrIcon = indicator.querySelector('.ptr-icon');
   var ptrText = indicator.querySelector('.ptr-text');
+  ptrText.textContent = document.documentElement.lang === 'en' ? 'Pull to refresh' : 'Potiahnutím obnovíš';
   var refreshTimeout = null;
 
   document.addEventListener('touchstart', function(e) {
