@@ -17,7 +17,7 @@ const file = (title, overrides = {}) => ({
   title: 'File:' + title, imageinfo: [{
     thumburl: 'https://thumb.wikimedia.org/example.jpg?utm_source=commons.wikimedia.org',
     descriptionurl: 'https://commons.wikimedia.org/wiki/File:Example.jpg',
-    extmetadata: { LicenseShortName: { value: 'CC BY 4.0' }, LicenseUrl: { value: 'https://creativecommons.org/licenses/by/4.0/' }, Artist: { value: '<b>Photographer</b>' }, ...overrides }
+    extmetadata: { LicenseShortName: { value: 'CC BY 4.0' }, LicenseUrl: { value: 'https://creativecommons.org/licenses/by/4.0/' }, Artist: { value: '<b>Photographer</b>' }, Categories: { value: 'Self-published work|Bryndzové halušky' }, ...overrides }
   }]
 });
 
@@ -59,4 +59,18 @@ test('duplicate views share one request and lookups without matches are cached',
   await Promise.all([b.lookupOnlineRecipePhoto('Babkina polievka'), b.lookupOnlineRecipePhoto('BABKINA POLIEVKA')]);
   await b.lookupOnlineRecipePhoto('Babkina polievka');
   assert.equal(count, 1);
+});
+
+test('reject the Hot Chocolate band and prefer the drink even when the concert ranks first', () => {
+  const b = context();
+  const data = { query: { pages: [
+    { ...file('1998 hot chocolate cologne.jpg', { Categories: { value: 'Errol Brown|1998 in Cologne|Hot Chocolate' } }), index: 1 },
+    { ...file('Hot Chocolate.JPG', { Categories: { value: 'Hot Chocolate' } }), index: 2 },
+    { ...file('Hot chocolate in Montsalvat.jpg', { Categories: { value: 'Hot chocolate' } }), index: 3 },
+    { ...file('Hot chocolate (1).jpg', { Categories: { value: 'Hot chocolate|Hot drinks' } }), index: 4 }
+  ] } };
+  const photos = b.onlineRecipePhotoCandidates(data, 'Hot chocolate');
+  assert.equal(photos.length, 2);
+  assert.equal(photos[0].title, 'Hot chocolate (1)');
+  assert.equal(b.onlineRecipePhotoCandidates({ query: { pages: [file('Hot chocolate.jpg', { Categories: undefined })] } }, 'Hot chocolate').length, 0);
 });

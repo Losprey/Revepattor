@@ -1,7 +1,7 @@
 // Look up a recipe title on Wikimedia Commons, without changing saved recipes.
 const onlineRecipePhotoCache = new Map();
 const onlineRecipePhotoPending = new Map();
-const onlineRecipePhotoCacheKey = 'mealnest-online-recipe-photo-v1';
+const onlineRecipePhotoCacheKey = 'mealnest-online-recipe-photo-v2';
 let onlineRecipePhotoCacheLoaded = false;
 let onlineRecipePhotoQueue = Promise.resolve();
 let onlineRecipePhotoBackoff = 0;
@@ -34,10 +34,25 @@ function onlineRecipeThumbnail(value) {
   return url.href;
 }
 
+// A filename alone can name a band, a person, a film, or a place.
+function hasRecipePhotoCategory(value, match) {
+  const tokens = match.split(' ').filter(token => token.length > 1);
+  return String(value || '').split('|').some(raw => {
+    const category = raw.trim();
+    const label = onlineRecipePhotoWords(category);
+    if (!label || /\b(bands?|concerts?|songs?|music|musicians?|singers?|television|films?|actors?|albums?|logos?|posters?|buildings?|packaging|perfumes?)\b/.test(label)) return false;
+    // Commons separates the band "Hot Chocolate" from the drink "Hot chocolate".
+    if (category === 'Hot Chocolate') return false;
+    if (label === match) return true;
+    const foodContext = /\b(food|foods|dish|dishes|cuisine|drink|drinks|beverage|beverages|cooking|desserts?|soups?|pasta|spaghetti|noodles|dumplings|salads?|breads?|cakes?|chocolate|halusky)\b/.test(label);
+    return foodContext && tokens.length >= 2 && tokens.every(token => (' ' + label + ' ').includes(' ' + token + ' '));
+  });
+}
+
 function onlineRecipePhotoCandidates(body, query) {
   const match = onlineRecipePhotoWords(query);
   if (!match) return [];
-  return [...(body.query?.pages || [])].sort((a, b) => (a.index || 0) - (b.index || 0)).flatMap(page => {
+  const candidates = [...(body.query?.pages || [])].sort((a, b) => (a.index || 0) - (b.index || 0)).flatMap(page => {
     const file = (page.title || '').replace(/^File:/i, '');
     if (!/\.(jpe?g|png|webp)$/i.test(file)) return [];
     const words = onlineRecipePhotoWords(file.replace(/\.[^.]+$/, ''));
@@ -45,6 +60,7 @@ function onlineRecipePhotoCandidates(body, query) {
     if (/\b(flag|logo|icon|label|map|menu|packaging|restaurant|sign|vector|diagram)\b/.test(words)) return [];
     const info = page.imageinfo?.[0];
     const meta = info?.extmetadata || {};
+    if (!hasRecipePhotoCategory(meta.Categories?.value, match)) return [];
     const license = meta.LicenseShortName?.value || '';
     if (!/^(CC(?: BY(?:-SA)? \d\.\d|0(?: 1\.0)?)|Public domain)$/i.test(license) || meta.Restrictions?.value) return [];
     const url = onlineRecipeThumbnail(info?.thumburl);
@@ -56,14 +72,18 @@ function onlineRecipePhotoCandidates(body, query) {
     template.innerHTML = rawAuthor;
     const author = (template.content.textContent || '').trim().replace(/\s+/g, ' ');
     if (!url || !pageUrl || (/^CC BY/i.test(license) && (!author || !licenseUrl))) return [];
-    return [{ url, pageUrl, licenseUrl, license, author, title: file.replace(/\.[^.]+$/, '') }];
+    const title = file.replace(/\.[^.]+$/, '');
+    const score = onlineRecipePhotoWords(title.replace(/\s*\(\d+\)$/, '')) === match ? 0 : 1;
+    return [{ url, pageUrl, licenseUrl, license, author, title, score }];
   });
+  return candidates.sort((a, b) => a.score - b.score);
 }
 
 function loadOnlineRecipePhotoCache() {
   if (onlineRecipePhotoCacheLoaded) return;
   onlineRecipePhotoCacheLoaded = true;
   try {
+    localStorage.removeItem('mealnest-online-recipe-photo-v1');
     for (const [key, value] of JSON.parse(localStorage.getItem(onlineRecipePhotoCacheKey) || '[]')) {
       if (value.expiry > Date.now()) onlineRecipePhotoCache.set(key, value);
     }
@@ -89,9 +109,9 @@ function lookupOnlineRecipePhoto(name) {
     if (Date.now() < onlineRecipePhotoNext) await new Promise(resolve => setTimeout(resolve, onlineRecipePhotoNext - Date.now()));
     onlineRecipePhotoNext = Date.now() + 500;
     const params = new URLSearchParams({
-      action: 'query', generator: 'search', gsrsearch: '"' + query + '"', gsrnamespace: '6', gsrlimit: '7',
+      action: 'query', generator: 'search', gsrsearch: '"' + query + '"', gsrnamespace: '6', gsrlimit: '12',
       prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '640',
-      iiextmetadatafilter: 'Artist|Attribution|LicenseShortName|LicenseUrl|Restrictions',
+      iiextmetadatafilter: 'Artist|Attribution|LicenseShortName|LicenseUrl|Restrictions|Categories',
       format: 'json', formatversion: '2', origin: '*'
     });
     try {
