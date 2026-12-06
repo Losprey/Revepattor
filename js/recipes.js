@@ -1,6 +1,39 @@
 // Mealnest — Recipes CRUD, form, search, seasonal
 // ==========================================
 
+// Keep existing catalog/storage keys. Localize the label, never the value.
+const recipeCategoryLabels = {
+  'Hlavné jedlá':'Main dishes', 'Polievky':'Soups', 'Šaláty':'Salads', 'Dezerty':'Desserts',
+  'Pečivo':'Bakery', 'Nápoje':'Drinks', 'Predjedlá':'Appetizers', 'Raňajky':'Breakfast',
+  'Prílohy':'Sides', 'Detské':'Kids'
+};
+const recipeCategoryPhrases = [frenchPhrases, czechPhrases, polishPhrases, germanPhrases, spanishPhrases];
+const recipeCategoryAliases = (() => {
+  const aliases = new Map([
+    ['main course', 'Hlavné jedlá'], ['main dish', 'Hlavné jedlá'], ['soup', 'Polievky'], ['salad', 'Šaláty'],
+    ['dessert', 'Dezerty'], ['bread', 'Pečivo'], ['drink', 'Nápoje'], ['appetizer', 'Predjedlá'],
+    ['side dish', 'Prílohy'], ['children', 'Detské'], ['deti', 'Detské']
+  ]);
+  for (const [key,label] of Object.entries(recipeCategoryLabels)) {
+    const names = [key,label, ...recipeCategoryPhrases.map(phrases => phrases.get(label))];
+    if (key === 'Detské') names.push(...Object.values(LANG).map(copy => copy.uiKids));
+    for (const name of names) if (name) aliases.set(normalizeRecipeCategory(name), key);
+  }
+  return aliases;
+})();
+
+function normalizeRecipeCategory(value) {
+  return typeof value === 'string' ? value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/\s+/g,' ') : '';
+}
+
+function canonicalRecipeCategory(value) {
+  return recipeCategoryAliases.get(normalizeRecipeCategory(value)) || (typeof value === 'string' ? value : '');
+}
+
+function matchingRecipeCategory(value, filter) {
+  return !filter || canonicalRecipeCategory(value) === canonicalRecipeCategory(filter);
+}
+
 // ======================== RECIPES TAB ========================
 function render() {
   try {
@@ -17,7 +50,7 @@ function render() {
     const tags = ((usesRecipeCatalog(lang) ? localizedRecipeField(r, 'tags') : lang === 'en' && r.tagsEn ? r.tagsEn : r.tags) || []).slice(0, 2);
     const tagMatch = tags.some(t => norm(t).includes(normalizedSearch));
     const matchSearch = norm(name).includes(normalizedSearch) || tagMatch;
-    const matchCat = !cat || r.category === cat;
+    const matchCat = matchingRecipeCategory(r.category, cat);
     const matchFav = !showFav || r.favorite;
     const matchAge = matchesAgeFilter(r);
     return matchSearch && matchCat && matchFav && matchAge;
@@ -364,7 +397,7 @@ function openFormModal(recipe) {
   setTextSafe('form-submit-btn', recipe ? t('save') : t('btnAdd'));
   setValueSafe('r-name', formRecipeValue(recipe, 'name'));
   setValueSafe('r-nameEn', recipe && recipe.nameEn ? recipe.nameEn : '');
-  setValueSafe('r-category', recipe ? recipe.category : 'Hlavné jedlá');
+  setValueSafe('r-category', (recipe && canonicalRecipeCategory(recipe.category)) || 'Hlavné jedlá');
   setValueSafe('r-difficulty', recipe ? (recipe.difficulty || 1) : 1);
   setValueSafe('r-time', recipe ? recipe.time : '');
   setValueSafe('r-image', recipe && recipe.image && !recipe.imageData ? recipe.image : '');
@@ -637,6 +670,7 @@ function viewRecipe(id, restoringHistory = false) {
       ${image ? `<img src="${escAttr(image)}" alt="" decoding="async" onerror="document.getElementById('recipe-image-credit')?.replaceChildren();this.remove()" onload="this.classList.add('loaded')">` : ''}
     </div>
     <div id="recipe-image-credit" class="recipe-image-credit">${renderRecipeImageCredit(r, image)}</div>
+    ${!image && parseRecipeSourceUrl(r.source) ? `<button type="button" class="btn btn-secondary" onclick="fillMissingRecipePhoto(${id}, this)">${recipeImportCopy('photo')}</button>` : ''}
     <div class="recipe-detail-head">
       <div class="recipe-detail-title">
         <span>${sanCat}</span>
@@ -859,11 +893,11 @@ function renderIngredientSearch() {
   const cat = document.getElementById('ingr-category').value;
   const fullMatch = recipes.filter(r => {
     const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
-    return (!cat || r.category === cat) && sel.every(s => ingr.some(i => norm(i).includes(norm(s))));
+    return matchingRecipeCategory(r.category, cat) && sel.every(s => ingr.some(i => norm(i).includes(norm(s))));
   });
   const partialMatch = recipes.filter(r => {
     const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
-    return (!cat || r.category === cat) && !fullMatch.includes(r) && sel.some(s => ingr.some(i => norm(i).includes(norm(s))));
+    return matchingRecipeCategory(r.category, cat) && !fullMatch.includes(r) && sel.some(s => ingr.some(i => norm(i).includes(norm(s))));
   });
   let html = '';
   if (fullMatch.length) html += `<div style="color:var(--success);">✅ ${fullMatch.length} ${t('matchCount')}</div>`;
@@ -1070,7 +1104,7 @@ function applyIngredientSearch() {
     const cat = document.getElementById('ingr-category').value;
     const matching = recipes.filter(r => {
       const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
-      return sel.some(s => ingr.some(i => norm(i).includes(norm(s)))) && (!cat || r.category === cat);
+      return sel.some(s => ingr.some(i => norm(i).includes(norm(s)))) && matchingRecipeCategory(r.category, cat);
     });
     const grid = document.getElementById('recipe-grid');
     if (!matching.length) { grid.innerHTML = `<div class="empty-state"><h3>😕 ${t('noRecipes')}</h3></div>`; return; }
@@ -1118,10 +1152,122 @@ function cleanHtml(text) {
   return t.trim();
 }
 
+function extractImportedRecipeSteps(instructions) {
+  const steps = [];
+  function pushText(value) {
+    if (typeof value !== 'string') return;
+    for (const line of cleanHtml(value).split('\n')) {
+      if (line.trim()) steps.push(line.trim());
+    }
+  }
+  function walk(node, depth) {
+    if (depth > 20 || steps.length >= 1000 || node == null) return;
+    if (typeof node === 'string') { pushText(node); return; }
+    if (Array.isArray(node)) { node.forEach(child => walk(child, depth + 1)); return; }
+    if (typeof node !== 'object') return;
+    const type = [node['@type']].flat().filter(value => typeof value === 'string');
+    const isSection = type.some(value => /(?:^|[/:#])HowToSection$/i.test(value));
+    const nested = node.itemListElement ?? node.recipeInstructions ?? node.steps ?? node.item;
+    if (isSection || nested != null) {
+      const before = steps.length;
+      walk(nested, depth + 1);
+      if (steps.length === before) pushText(node.text);
+      return;
+    }
+    // Schema producers sometimes represent individual steps solely by name.
+    pushText(typeof node.text === 'string' && node.text.trim() ? node.text : node.name);
+  }
+  walk(instructions, 0);
+  return steps;
+}
+
+function parseRecipeSourceUrl(value) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  try {
+    const url = new URL(value);
+    return ['https:','http:'].includes(url.protocol) && !url.username && !url.password ? url : null;
+  } catch { return null; }
+}
+
+function parseImportedRecipePage(raw) {
+  let html = raw;
+  try {
+    const parsed = JSON.parse(raw);
+    if (typeof parsed?.contents === 'string') html = parsed.contents;
+  } catch {}
+  // Source scripts and images stay in the inert template, never the app DOM.
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  const page = template.content;
+  const jsonlds = [];
+  for (const script of page.querySelectorAll('script[type]')) {
+    if (script.type.split(';')[0].trim().toLowerCase() !== 'application/ld+json') continue;
+    try { jsonlds.push(JSON.parse(script.textContent)); } catch {}
+  }
+  const nodes = jsonlds.flat().flatMap(item => [item, ...(Array.isArray(item?.['@graph']) ? item['@graph'] : [])]);
+  const recipe = nodes.find(item => [item?.['@type']].flat().some(type => typeof type === 'string' && /(?:^|[/:#])Recipe$/i.test(type)));
+  return {page, recipe, html};
+}
+
+function fetchRecipeSource(url) {
+  const proxy = 'https://mealnest-scraper.waldis994.workers.dev?url=' + encodeURIComponent(url.href);
+  const fetchUrl = url.origin === window.location.origin || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(url.hostname) ? url.href : proxy;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  return fetch(fetchUrl, {cache:'no-store', signal:controller.signal})
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .finally(() => clearTimeout(timeout));
+}
+
+const recipeImportCopyByLocale = {
+  sk: ['Doplniť chýbajúcu fotku zo zdroja', 'Zdroj nemá dostupnú fotku.', 'Zdroj sa nepodarilo načítať. Fotka sa nezmenila.', 'Fotka zo zdroja bola pridaná.', 'Zdroj neobsahuje čitateľný postup. Pred uložením ho skontroluj a doplň.'],
+  en: ['Fill missing photo from source', 'No usable photo is available at the source.', 'Could not load the source. The photo was not changed.', 'A photo from the source was added.', 'No readable steps were found. Review and add the steps before saving.'],
+  fr: ['Ajouter la photo d’origine manquante', 'Aucune photo utilisable dans la source.', 'Impossible de charger la source. La photo n’a pas été modifiée.', 'Une photo d’origine a été ajoutée.', 'Aucune étape lisible trouvée. Vérifiez et ajoutez les étapes avant d’enregistrer.'],
+  cs: ['Doplnit chybějící fotku ze zdroje', 'Ve zdroji není použitelná fotka.', 'Zdroj se nepodařilo načíst. Fotka se nezměnila.', 'Fotka ze zdroje byla přidána.', 'Zdroj neobsahuje čitelný postup. Před uložením ho zkontrolujte a doplňte.'],
+  pl: ['Uzupełnij brakujące zdjęcie ze źródła', 'Brak odpowiedniego zdjęcia w źródle.', 'Nie udało się wczytać źródła. Zdjęcie nie uległo zmianie.', 'Dodano zdjęcie ze źródła.', 'Nie znaleziono czytelnej instrukcji. Sprawdź i dodaj kroki przed zapisaniem.'],
+  de: ['Fehlendes Foto aus der Quelle ergänzen', 'In der Quelle ist kein brauchbares Foto verfügbar.', 'Quelle konnte nicht geladen werden. Das Foto wurde nicht geändert.', 'Ein Foto aus der Quelle wurde hinzugefügt.', 'Keine lesbaren Schritte gefunden. Prüfe und ergänze die Schritte vor dem Speichern.'],
+  es: ['Añadir la foto que falta desde la fuente', 'No hay una foto utilizable en la fuente.', 'No se pudo cargar la fuente. La foto no ha cambiado.', 'Se añadió una foto de la fuente.', 'No se encontraron pasos legibles. Revísalos y añádelos antes de guardar.']
+};
+function recipeImportCopy(key) {
+  const keys = ['photo','noPhoto','fetchFailed','photoAdded','noSteps'];
+  return (recipeImportCopyByLocale[lang] || recipeImportCopyByLocale.en)[keys.indexOf(key)];
+}
+
+async function fillMissingRecipePhoto(id, button) {
+  const initial = recipes.find(recipe => recipe.id === id);
+  const url = parseRecipeSourceUrl(initial?.source);
+  if (!url || !button?.isConnected || button.disabled || getRecipeImageSource(initial)) return;
+  button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
+  try {
+    const {recipe,page} = parseImportedRecipePage(await fetchRecipeSource(url));
+    const img = document.createElement('img');
+    const candidate = recipe && await selectImportPhoto(importPhotoCandidates(recipe, page, url.href), button, img);
+    if (!button.isConnected) return;
+    if (!candidate) { showToast(recipeImportCopy('noPhoto'), 'warning'); return; }
+    // If the user navigated away or another device added a photo, don't replace it.
+    const latest = recipes.find(recipe => recipe.id === id);
+    if (!latest || latest.source !== initial.source || getRecipeImageSource(latest)) return;
+    latest.image = candidate;
+    saveToLS();
+    viewRecipe(id, true);
+    render();
+    showToast(recipeImportCopy('photoAdded'), 'success');
+  } catch {
+    if (button.isConnected) showToast(recipeImportCopy('fetchFailed'), 'warning');
+  } finally {
+    if (button.isConnected) {
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+    }
+  }
+}
+
 const IMPORT_URL_HISTORY_KEY = 'importUrlHistory';
 const SUPPORTED_SITES = ['varecha.pravda.sk', 'mnamky.sk', 'recepty.sk', 'allrecipes.com', 'bbcgoodfood.com', 'foodnetwork.com'];
 
 function showImportUrlModal(focusInput = true) {
+  importRequestVersion++;
   const input = document.getElementById('import-url-input');
   if (input) { input.value = ''; input.className = ''; }
   setImportStatus('');
@@ -1147,8 +1293,7 @@ function validateImportUrl() {
   const url = input.value.trim();
   if (!url) { input.className = ''; if (btn) btn.disabled = true; setImportStatus(''); return; }
   try {
-    const parsed = new URL(url);
-    if (!parsed.protocol.startsWith('http')) throw new Error();
+    if (!parseRecipeSourceUrl(url)) throw new Error();
     input.className = 'valid';
     if (btn) btn.disabled = false;
     setImportStatus('✅ ' + (t('Platná URL', 'Valid URL')));
@@ -1319,6 +1464,7 @@ async function showImportReview(data) {
       <div><strong>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiIngredients') : lang === 'fr' ? 'Ingrédients' : lang === 'en' ? 'Ingredients' : 'Suroviny'}</strong><pre>${esc((data.ingredients || '').slice(0, 700))}</pre></div>
       <div><strong>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiSteps') : lang === 'fr' ? 'Étapes' : lang === 'en' ? 'Steps' : 'Postup'}</strong><pre>${esc((data.steps || '').slice(0, 700))}</pre></div>
     </div>
+    ${!stepsCount ? `<p class="form-hint" role="status">${recipeImportCopy('noSteps')}</p>` : ''}
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="document.getElementById('import-review-modal').remove()">${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiCancel') : lang === 'fr' ? 'Annuler' : lang === 'en' ? 'Cancel' : 'Zrušiť'}</button>
       <button class="btn btn-primary" disabled onclick="acceptImportedRecipe()">${t('Použiť recept', 'Use this recipe')}</button>
@@ -1353,121 +1499,67 @@ function acceptImportedRecipe() {
   }
 }
 
-function importFromUrl() {
-  const input = document.getElementById('import-url-input');
-  const url = input ? input.value.trim() : '';
-  if (!url) return;
-  // Validate URL
-  try { new URL(url); } catch(e) { setImportStatus('❌ ' + (t('Neplatný formát URL', 'Invalid URL format'))); return; }
-  const loader = document.getElementById('import-url-loader');
-  if (loader) loader.style.display = 'block';
-  // Show spinner in status area
-  const statusEl = document.getElementById('import-url-status');
-  if (statusEl) statusEl.innerHTML = '<span class="ptr-spinner" style="display:inline-block;width:14px;height:14px;border-width:2px;vertical-align:middle;margin-right:6px;"></span> ' + (t('Sťahujem recept...', 'Fetching recipe...'));
-  setImportBusy(true);
-  const SCRAPER_URL = 'https://mealnest-scraper.waldis994.workers.dev';
-  let maxRetries = 2;
-  function tryFetch(retriesLeft) {
-    if (retriesLeft === undefined) retriesLeft = maxRetries;
-    const proxyUrl = SCRAPER_URL + '?url=' + encodeURIComponent(url);
-    let fetchUrl = proxyUrl;
-    try {
-      const parsedUrl = new URL(url, window.location.href);
-      if (parsedUrl.origin === window.location.origin || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(parsedUrl.hostname)) {
-        fetchUrl = parsedUrl.href;
-      }
-    } catch(e) {}
-    setImportStatus('⏳ ' + (retriesLeft < maxRetries
-      ? t('Skúšam znova…', 'Trying again…') : t('Načítavam recept…', 'Loading the recipe…')));
-    fetch(fetchUrl, { cache: 'no-store' })
-      .then(r => {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.text();
-      })
-      .catch(err => {
-        if (retriesLeft > 0) { setTimeout(() => tryFetch(retriesLeft - 1), 1500); return; }
-        throw err;
-      })
-      .then(raw => {
-        if (!raw || !document.getElementById('import-url-modal').classList.contains('active')) return;
-        let html = raw;
-        try {
-          const parsed = JSON.parse(raw);
-          if (parsed.contents) html = parsed.contents;
-        } catch(e) {}
-        // Template contents stay inert: source scripts and images never enter the app DOM.
-        const template = document.createElement('template');
-        template.innerHTML = html;
-        const page = template.content;
-        const jsonlds = [];
-        for (const script of page.querySelectorAll('script[type]')) {
-          if (script.type.split(';')[0].trim().toLowerCase() !== 'application/ld+json') continue;
-          try { jsonlds.push(JSON.parse(script.textContent)); } catch {}
-        }
-        const recipeNodes = jsonlds.flat().flatMap(item => [item, ...(Array.isArray(item?.['@graph']) ? item['@graph'] : [])]);
-        const recipe = recipeNodes.find(item => [item?.['@type']].flat().some(type => typeof type === 'string' && /(?:^|[/:#])Recipe$/.test(type)));
-        if (!recipe) {
-          setImportStatus(html.length < 200
-            ? t('importUrlFail') + ' ' + t('(prázdna odpoveď)', '(empty response)')
-            : t('importUrlBad'));
-          setImportBusy(false);
-          return;
-        }
-        const name = cleanHtml(recipe.name || '');
-        const ingr = recipe.recipeIngredient || [];
-        const steps = recipe.recipeInstructions || [];
-        const time = recipe.totalTime || recipe.cookTime || '';
-        const yield_ = recipe.recipeYield || '';
-        const cuisine = recipe.recipeCuisine || '';
-        const category = recipe.recipeCategory || '';
-        const ingrText = (Array.isArray(ingr) ? ingr : []).map(i => cleanHtml(typeof i === 'string' ? i : '')).join('\n');
-        const stepsArr = Array.isArray(steps) ? steps.map(s => cleanHtml(typeof s === 'string' ? s : s.text || s.name || '')) :
-          typeof steps === 'string' ? cleanHtml(steps).split('\n').filter(Boolean) : [];
-        // Ak nedostaneme vela krokov, skusime delit podla <p> alebo <br>
-        if (stepsArr.length <= 2 && typeof steps === 'string' && steps.match(/<p|<br|<li/i)) {
-          const htmlSteps = steps.split(/<\/p>|<br\s*\/?|<\/li>/i).map(s => cleanHtml(s)).filter(s => s.length > 3);
-          if (htmlSteps.length > stepsArr.length) stepsArr.length = 0, stepsArr.push.apply(stepsArr, htmlSteps);
-        }
-        const stepText = stepsArr.join('\n');
-        let timeNum = 30;
-        if (time) {
-          timeNum = 0;
-          const hMatch = time.match(/(\d+)\s*H/i);
-          const mMatch = time.match(/(\d+)\s*M/i);
-          if (hMatch) timeNum += parseInt(hMatch[1]) * 60;
-          if (mMatch) timeNum += parseInt(mMatch[1]);
-          if (!timeNum) timeNum = parseInt(time.replace(/[^0-9]/g,'')) || 30;
-        }
-        const cats = ['Hlavné jedlá','Polievky','Šaláty','Dezerty','Pečivo','Nápoje','Predjedlá','Raňajky','Prílohy','Detské'];
-        const catMatch = cats.find(c => norm(category).includes(norm(c)) || norm(c).includes(norm(category)));
-        const yieldNum = parseImportedServings(yield_);
-        const tags = [];
-        if (cuisine) { const t = cuisine.split(',').map(s => s.trim().toLowerCase()); tags.push(...t); }
-        if (recipe.keywords) { const t = (typeof recipe.keywords === 'string' ? recipe.keywords : (Array.isArray(recipe.keywords) ? recipe.keywords.join(',') : '')).split(',').map(s => s.trim().toLowerCase()); tags.push(...t); }
-        const importData = {
-          name: name,
-          photoCandidates: importPhotoCandidates(recipe, page, url),
-          ingredients: ingrText,
-          steps: stepText,
-          time: timeNum,
-          category: catMatch || '',
-          tags: [...new Set(tags)],
-          nutrition: parseImportedNutrition(recipe.nutrition, yieldNum),
-          portions: yieldNum,
-          source: url
-        };
-        setImportStatus(t('importUrlOk'));
-        setImportBusy(false);
-        showImportReview(importData);
-      })
-      .catch(err => {
-        // Chyba už je ošetrená v .catch() pred .then()
-        // Ak by sa dostala sem, skúsime ešte raz
-        setImportStatus(t('importUrlFail'));
-        setImportBusy(false);
-        console.error('Scraper error:', err);
-      });
-  }
-  tryFetch(maxRetries);
+function importedRecipeTimeMinutes(value) {
+  if (typeof value !== 'string') return 30;
+  const iso = value.trim().match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i);
+  if (iso) return Math.ceil(Number(iso[1] || 0) * 60 + Number(iso[2] || 0) + Number(iso[3] || 0) / 60) || 30;
+  return Math.ceil(cookingStepDurationSeconds(value) / 60) || (/^\d+$/.test(value.trim()) ? Number(value) : 0) || 30;
 }
 
+function importedCategory(value) {
+  return [value].flat().map(canonicalRecipeCategory).find(key => Object.hasOwn(recipeCategoryLabels, key)) || '';
+}
+
+let importRequestVersion = 0;
+async function importFromUrl() {
+  const request = ++importRequestVersion;
+  const input = document.getElementById('import-url-input');
+  if (!input?.value.trim()) return;
+  const url = parseRecipeSourceUrl(input.value);
+  if (!url) { setImportStatus('❌ ' + t('Neplatný formát URL', 'Invalid URL format')); return; }
+  const active = () => request === importRequestVersion &&
+    document.getElementById('import-url-modal').classList.contains('active');
+  setImportBusy(true);
+  try {
+    let raw;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (!active()) return;
+      setImportStatus('⏳ ' + (attempt ? t('Skúšam znova…', 'Trying again…') : t('Načítavam recept…', 'Loading the recipe…')));
+      try { raw = await fetchRecipeSource(url); break; }
+      catch (err) {
+        if (attempt === 2) throw err;
+        if (active()) await new Promise(resolve => setTimeout(resolve, 1500));
+      }
+    }
+    if (!active()) return;
+    const {html,page,recipe} = parseImportedRecipePage(raw);
+    if (!recipe) {
+      setImportStatus(html.length < 200 ? t('importUrlFail') + ' ' + t('(prázdna odpoveď)', '(empty response)') : t('importUrlBad'));
+      return;
+    }
+    const portions = parseImportedServings(recipe.recipeYield);
+    const tags = [recipe.recipeCuisine,recipe.keywords].flat().filter(value => typeof value === 'string')
+      .flatMap(value => value.split(',')).map(value => value.trim().toLowerCase()).filter(Boolean);
+    const data = {
+      name: cleanHtml(recipe.name),
+      photoCandidates: importPhotoCandidates(recipe, page, url.href),
+      ingredients: [recipe.recipeIngredient].flat().map(cleanHtml).filter(Boolean).join('\n'),
+      steps: extractImportedRecipeSteps(recipe.recipeInstructions).join('\n'),
+      time: importedRecipeTimeMinutes(recipe.totalTime || recipe.cookTime),
+      category: importedCategory(recipe.recipeCategory),
+      tags: [...new Set(tags)],
+      nutrition: parseImportedNutrition(recipe.nutrition, portions),
+      portions,
+      source: url.href
+    };
+    setImportStatus(t('importUrlOk'));
+    await showImportReview(data);
+  } catch (err) {
+    if (active()) {
+      setImportStatus(t('importUrlFail'));
+      console.error('Scraper error:', err);
+    }
+  } finally {
+    if (request === importRequestVersion) setImportBusy(false);
+  }
+}

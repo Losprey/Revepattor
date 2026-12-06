@@ -2,7 +2,7 @@
 // ==========================================
 
 // Web build version, independent of optional features.
-const APP_VERSION = '1.0.62';
+const APP_VERSION = '1.0.63';
 
 // ======================== AUTH + DATA NAMESPACE ========================
 let authUser = null;      // Firebase user object
@@ -39,11 +39,49 @@ const GLOBAL_KEYS = new Set(['lang','dark','accent','appSettings','notifFired','
   // Save raw refs for migration
   window._lsGet = _get;
   window._lsSet = _set;
+  window._lsRemove = _remove;
 })();
 
 function setStoreNamespace(ns) { storeNs = ns; }
 
 // Firebase Auth functions
+const GUEST_TRANSFER_KEYS = ['recipes', 'mealPlan', 'mealPlanKids', 'planType', 'shoppingItems', 'tasks', 'cookingHistory'];
+const GUEST_REDIRECT_KEY = 'mealnest:guest-transfer-offer-until';
+let guestTransferUid = null;
+
+// Older versions stored unscoped consent before the account was known. Never use it.
+try { localStorage.removeItem('authMigrateFromGuest'); } catch (_) {}
+
+function rememberGuestRedirect() {
+  try { window._lsSet.call(sessionStorage, GUEST_REDIRECT_KEY, String(Date.now() + 10 * 60 * 1000)); } catch (_) {}
+}
+
+function takeGuestRedirect() {
+  try {
+    const until = Number(window._lsGet.call(sessionStorage, GUEST_REDIRECT_KEY));
+    window._lsRemove.call(sessionStorage, GUEST_REDIRECT_KEY);
+    return until > Date.now();
+  } catch (_) { return false; }
+}
+
+function reloadAccountLocalData() {
+  const read = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch (_) { return fallback; }
+  };
+  const list = key => { const value = read(key, []); return Array.isArray(value) ? value : []; };
+  const plan = key => {
+    const value = read(key, {});
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  };
+  recipes = list('recipes').filter(r => r && typeof r === 'object').map(correctCatalogWording);
+  mealPlan = plan('mealPlan');
+  mealPlanKids = plan('mealPlanKids');
+  tasks = list('tasks');
+  cookingHistory = list('cookingHistory');
+  planType = localStorage.getItem('planType') === 'kids' ? 'kids' : 'adults';
+  loadShopItems();
+}
+
 function initFirebaseAuth() {
   if (!firebaseReady || typeof firebase.auth !== 'function') return;
   firebase.auth().onAuthStateChanged(user => {
@@ -52,23 +90,13 @@ function initFirebaseAuth() {
       authIsGuest = false;
       authLoading = false;
       setStoreNamespace('user_' + user.uid + '_');
-      // Reload data from new namespace
-      try { recipes = (JSON.parse(localStorage.getItem('recipes') || 'null') || []).map(correctCatalogWording); } catch(e) {}
-      try { mealPlan = JSON.parse(localStorage.getItem('mealPlan') || '{}'); } catch(e) {}
-      try { mealPlanKids = JSON.parse(localStorage.getItem('mealPlanKids') || '{}'); } catch(e) {}
-      try { loadShopItems(); } catch(e) {}
-      try { tasks = JSON.parse(localStorage.getItem('tasks') || '[]'); } catch(e) {}
-      // If user namespace is empty, try to load from guest namespace
-      if (!recipes || (Array.isArray(recipes) && recipes.length === 0)) {
-        var guestRecipes = window._lsGet.call(localStorage, 'guest_recipes');
-        if (guestRecipes) {
-          try { var gr = JSON.parse(guestRecipes); if (gr && gr.length) { recipes = gr.map(correctCatalogWording); saveToLS(); } } catch(e) {}
-        }
-      }
+      reloadAccountLocalData();
+      // Show the built-in catalog in an empty account without storing guest data.
+      if (!recipes.length) showDefaultRecipesForAccount(user.uid);
       localStorage.setItem('authUser', JSON.stringify({ uid: user.uid, name: user.displayName, email: user.email, photo: user.photoURL }));
       localStorage.removeItem('authGuest');
       document.getElementById('login-overlay').style.display = 'none';
-      migrateGuestToUser();
+      offerGuestTransfer();
       updateAuthUI();
       initNotifications();
       renderDashboard();
@@ -78,6 +106,8 @@ function initFirebaseAuth() {
         authUser = null;
         authIsGuest = true;
         setStoreNamespace('guest_');
+        reloadAccountLocalData();
+        if (!recipes.length) loadDefaultRecipes();
         document.getElementById('login-overlay').style.display = 'none';
         updateAuthUI();
         renderDashboard();
@@ -93,14 +123,33 @@ function initFirebaseAuth() {
     if (window._hideSplash) window._hideSplash();
     openPendingSharedRecipe();
   });
+  const auth = firebase.auth();
+  if (takeGuestRedirect() && typeof auth.getRedirectResult === 'function') {
+    auth.getRedirectResult().then(result => requestGuestTransfer(result?.user)).catch(() => {});
+  }
+}
+
+function showDefaultRecipesForAccount(uid) {
+  bundledRecipes().then(rows => {
+    if (authUser?.uid !== uid || recipes.length || !Array.isArray(rows) || !rows.length) return;
+    recipes = structuredClone(rows);
+    refreshActiveTab();
+  }).catch(() => {});
 }
 
 function signInWithGoogle() {
   if (!firebaseReady || !firebase.auth) { showToast(lang === 'es' ? 'No se puede iniciar sesión en este momento.' : lang === 'de' ? 'Die Anmeldung ist gerade nicht verfügbar.' : lang === 'pl' ? 'Logowanie jest teraz niedostępne.' : lang === 'cs' ? 'Přihlášení teď není dostupné.' : 'Firebase Auth nie je dostupná.','error'); return; }
   const provider = new firebase.auth.GoogleAuthProvider();
-  const doSignIn = () => firebase.auth().signInWithPopup(provider).catch(err => {
+  const fromGuest = authIsGuest;
+  return firebase.auth().signInWithPopup(provider).then(result => {
+    if (fromGuest) requestGuestTransfer(result?.user);
+  }).catch(err => {
     if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
-      firebase.auth().signInWithRedirect(provider);
+      if (fromGuest) rememberGuestRedirect();
+      return firebase.auth().signInWithRedirect(provider).catch(() => {
+        if (fromGuest) takeGuestRedirect();
+        showToast(guestTransferMessage('signInFailed'), 'error');
+      });
     } else if (err.code === 'auth/network-request-failed') {
       showToast(lang === 'es' ? '❌ Error de conexión. Revisa la conexión y vuelve a intentarlo.' : lang === 'de' ? '❌ Netzwerkfehler. Prüfe deine Verbindung und versuche es erneut.' : lang === 'pl' ? '❌ Błąd sieci. Sprawdź połączenie i spróbuj ponownie.' : lang === 'cs' ? '❌ Chyba sítě. Zkontroluj připojení a zkus to znovu.' : '❌ Sieťová chyba — skontroluj pripojenie a skús znova.','error',4000);
     } else if (err.code === 'auth/user-disabled') {
@@ -110,13 +159,7 @@ function signInWithGoogle() {
       console.error('Google Sign-In error:', err);
     }
   });
-  if (authIsGuest) {
-    // Guest logging in — ask about migration
-    showConfirmModal(localizedPhrase('Chceš preniesť aktuálne dáta do účtu?', 'Transfer your data to this account?'), '📦', localizedPhrase('Preniesť', 'Transfer'), function() {
-        localStorage.setItem('authMigrateFromGuest', '1');
-      });
-  }
-  doSignIn();
+
 }
 
 function signOutUser() {
@@ -126,6 +169,7 @@ function signOutUser() {
   firebase.auth().signOut().then(() => {
     authUser = null;
     authIsGuest = false;
+    guestTransferUid = null;
     setStoreNamespace('guest_');
     localStorage.removeItem('authUser');
     localStorage.removeItem('authGuest');
@@ -140,6 +184,8 @@ function continueAsGuest() {
   authIsGuest = true;
   authUser = null;
   setStoreNamespace('guest_');
+  reloadAccountLocalData();
+  if (!recipes.length) loadDefaultRecipes();
   localStorage.setItem('authGuest', '1');
   localStorage.removeItem('authUser');
   document.getElementById('login-overlay').style.display = 'none';
@@ -153,29 +199,62 @@ function continueAsGuest() {
   openPendingSharedRecipe();
 }
 
-function migrateGuestToUser() {
-  const flag = localStorage.getItem('authMigrateFromGuest');
-  if (flag !== '1') return;
-  localStorage.removeItem('authMigrateFromGuest');
-  const userNs = 'user_' + authUser.uid + '_';
-  const guestKeys = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (k.startsWith('guest_')) guestKeys.push(k);
+const GUEST_TRANSFER_COPY = {
+  sk: ['Skopírovať recepty, plány, nákup, úlohy a históriu hosťa z tohto zariadenia do účtu {account}? Kópia hosťa ostane.', 'Skopírovať', 'Účet už má vlastné dáta. Nič som neprepísal. Dáta hosťa môžeš samostatne exportovať po návrate do režimu hosťa.', 'Dáta hosťa sa nepodarilo skopírovať.', 'Prihlásenie sa nepodarilo.'],
+  en: ['Copy guest recipes, plans, shopping, tasks and cooking history from this device to {account}? The guest copy will stay on this device.', 'Copy', 'This account already has its own data. Nothing was overwritten. You can export the guest data separately after returning to guest mode.', 'Guest data could not be copied.', 'Sign-in failed.'],
+  fr: ['Copier les recettes, menus, courses, tâches et l’historique du mode invité de cet appareil vers le compte {account} ? La copie invitée restera sur cet appareil.', 'Copier', 'Ce compte contient déjà des données. Rien n’a été remplacé. Revenez en mode invité pour exporter ses données séparément.', 'Impossible de copier les données du mode invité.', 'La connexion a échoué.'],
+  cs: ['Zkopírovat recepty, plány, nákup, úkoly a historii hosta z tohoto zařízení do účtu {account}? Kopie hosta v zařízení zůstane.', 'Zkopírovat', 'Účet už má vlastní data. Nic se nepřepsalo. Data hosta můžete po návratu do režimu hosta samostatně exportovat.', 'Data hosta se nepodařilo zkopírovat.', 'Přihlášení se nezdařilo.'],
+  pl: ['Skopiować przepisy, plany, zakupy, zadania i historię gościa z tego urządzenia na konto {account}? Kopia gościa pozostanie na urządzeniu.', 'Skopiuj', 'To konto ma już własne dane. Niczego nie nadpisano. Dane gościa możesz wyeksportować osobno po powrocie do trybu gościa.', 'Nie udało się skopiować danych gościa.', 'Nie udało się zalogować.'],
+  de: ['Rezepte, Pläne, Einkäufe, Aufgaben und Kochverlauf des Gasts von diesem Gerät in das Konto {account} kopieren? Die Gastkopie bleibt auf dem Gerät.', 'Kopieren', 'Dieses Konto enthält bereits Daten. Nichts wurde überschrieben. Im Gastmodus kannst du die Gastdaten getrennt exportieren.', 'Die Gastdaten konnten nicht kopiert werden.', 'Die Anmeldung ist fehlgeschlagen.'],
+  es: ['¿Copiar las recetas, planes, compras, tareas y el historial de cocina del modo invitado de este dispositivo a {account}? La copia se conservará en este dispositivo.', 'Copiar', 'Esta cuenta ya tiene sus propios datos. No se ha sobrescrito nada. Puedes volver al modo invitado y exportar esos datos por separado.', 'No se pudieron copiar los datos del modo invitado.', 'No se pudo iniciar sesión.']
+};
+
+function guestTransferMessage(key) {
+  const pos = { prompt: 0, copy: 1, occupied: 2, failed: 3, signInFailed: 4 }[key];
+  return (GUEST_TRANSFER_COPY[lang] || GUEST_TRANSFER_COPY.en)[pos];
+}
+
+function requestGuestTransfer(user) {
+  if (!user?.uid) return;
+  guestTransferUid = user.uid;
+  offerGuestTransfer();
+}
+
+function offerGuestTransfer() {
+  if (!authUser?.uid || authUser.uid !== guestTransferUid) return;
+  const { uid, email, displayName } = authUser;
+  guestTransferUid = null;
+  // showConfirmModal has a legacy auto-confirm fallback if markup is missing.
+  if (!document.getElementById('confirm-modal')) return;
+  const read = key => window._lsGet.call(localStorage, key);
+  const targetNs = 'user_' + uid + '_';
+  const guest = GUEST_TRANSFER_KEYS.map(key => [key, read('guest_' + key)]).filter(([, value]) => value !== null);
+  if (!guest.some(([key]) => key !== 'planType')) return;
+  if (GUEST_TRANSFER_KEYS.some(key => read(targetNs + key) !== null)) {
+    showToast(guestTransferMessage('occupied'), 'info', 8000);
+    return;
   }
-  // Bypass namespace patch: use raw getItem
-  const rawGet = Storage.prototype.getItem;
-  guestKeys.forEach(k => {
-    const dataKey = k.replace('guest_', '');
-    if (GLOBAL_KEYS.has(dataKey)) return;
-    const val = rawGet.call(localStorage, k);
-    if (val !== null) {
-      // Write using current namespace (user_{uid}_ key)
-      localStorage.setItem(dataKey, val);
-    }
-  });
-  // Reload to pick up migrated data in JS variables
-  setTimeout(() => location.reload(), 300);
+  showConfirmModal(guestTransferMessage('prompt').replace('{account}', () => email || displayName || uid), '📦',
+    guestTransferMessage('copy'), () => {
+      if (storeNs !== targetNs || authUser?.uid !== uid || firebase.auth().currentUser?.uid !== uid) return;
+      if (GUEST_TRANSFER_KEYS.some(key => read(targetNs + key) !== null)) {
+        showToast(guestTransferMessage('occupied'), 'info', 8000);
+        return;
+      }
+      const copied = [];
+      try {
+        for (const [key, value] of guest) {
+          window._lsSet.call(localStorage, targetNs + key, value);
+          copied.push(key);
+        }
+      } catch (_) {
+        // Only roll back keys this callback created; the original guest copy is untouched.
+        for (const key of copied) localStorage.removeItem(key);
+        showToast(guestTransferMessage('failed'), 'error');
+        return;
+      }
+      location.reload();
+    });
 }
 
 function updateAuthUI() {

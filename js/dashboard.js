@@ -286,7 +286,7 @@ function dashboardDinnerPool() {
 
 function pickDashboardDinnerRecipe(pool = dashboardDinnerPool()) {
   if (!pool.length) return null;
-  const dayKey = new Date().toISOString().slice(0, 10);
+  const dayKey = localDateKey(new Date());
   const seed = dayKey.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const preferenceSeed = (appSettings.dietPrefs || []).join('|').split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
   return pool[(seed + preferenceSeed + _dinnerSuggestionIndex) % pool.length];
@@ -561,7 +561,7 @@ function renderSuggestions() {
   // Favorite dinners
   const dinners = recipes.filter(r => {
     const t = [...(r.tags||[]), ...(r.tagsEn||[])];
-    return t.some(tag => ['večera','dinner','hlavné','main'].includes(tag)) || r.category === 'Hlavné jedlá';
+    return t.some(tag => ['večera','dinner','hlavné','main'].includes(tag)) || canonicalRecipeCategory(r.category) === 'Hlavné jedlá';
   }).sort((a,b) => (b.rating||0) - (a.rating||0)).slice(0, 4);
 
   const suggs = weatherRecipes.length >= 2 ? weatherRecipes : quick;
@@ -571,17 +571,18 @@ function renderSuggestions() {
   return all.map(r => {
     const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
     const tags = [...(r.tags||[]), ...(r.tagsEn||[])];
+    const category = canonicalRecipeCategory(r.category);
     let icon = '🍽️';
     if (isCold && tags.some(t => ['polievka','soup'].includes(t))) icon = '🍲';
     else if (isHot && tags.some(t => ['šalát','salad'].includes(t))) icon = '🥗';
-    else if (r.category === 'Dezerty') icon = '🍰';
-    else if (r.category === 'Raňajky') icon = '🌅';
-    else if (r.category === 'Polievky') icon = '🥣';
-    else if (r.category === 'Nápoje') icon = '🍹';
+    else if (category === 'Dezerty') icon = '🍰';
+    else if (category === 'Raňajky') icon = '🌅';
+    else if (category === 'Polievky') icon = '🥣';
+    else if (category === 'Nápoje') icon = '🍹';
     return `<div class="suggestion-card press-scale" onclick="viewRecipe(${r.id})">
       <div class="sugg-icon">${icon}</div>
       <div class="sugg-name">${esc(name)}</div>
-      <div class="sugg-meta">⏱${r.time} · ${r.category}</div>
+      <div class="sugg-meta">⏱${esc(r.time)} · ${esc(catLabel(category))}</div>
     </div>`;
   }).join('');
 }
@@ -643,7 +644,7 @@ function quickAddTask() {
   const input = document.getElementById('tw-quick-input');
   const title = input.value.trim();
   if (!title) return;
-  const today = new Date().toISOString().slice(0,10);
+  const today = localDateKey(new Date());
   const cat = guessTaskCategory(title);
   tasks.push({ id: generateTaskId(), title, category: cat, completed: false, date: today, time: '', priority: 'medium', repeat: 'none', note: '', source: 'manual', completedDate: '' });
   saveTasks();

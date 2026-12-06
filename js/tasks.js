@@ -18,29 +18,43 @@ function loadTasks() {
 function saveTasks() {
   localStorage.setItem('tasks', JSON.stringify(tasks));
 }
-function processRecurringTasks() {
-  const today = new Date().toISOString().slice(0,10);
+const TASK_DAY_MS = 86400000;
+
+// Date inputs are calendar days, not instants. Use UTC only for day arithmetic.
+function taskDayOrdinal(key) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key || '')) return NaN;
+  return Date.parse(key + 'T00:00:00Z') / TASK_DAY_MS;
+}
+function shiftTaskDay(key, days) {
+  return new Date((taskDayOrdinal(key) + days) * TASK_DAY_MS).toISOString().slice(0, 10);
+}
+function completedTaskDay(task) {
+  if (Number.isFinite(task.completedAt)) return localDateKey(new Date(task.completedAt));
+  const key = String(task.completedDate || '').slice(0, 10);
+  return Number.isFinite(taskDayOrdinal(key)) ? key : '';
+}
+function processRecurringTasks(now = new Date()) {
+  const today = localDateKey(now);
   let changed = false;
-  tasks.forEach(t => {
-    if (!t.completed || t.repeat === 'none') return;
-    const lastDate = t.completedDate || t.date;
-    if (!lastDate) return;
-    if (t.repeat === 'daily') {
-      if (lastDate < today) {
-        t.completed = false;
-        t.completedDate = '';
-        changed = true;
-      }
-    } else if (t.repeat === 'weekly') {
-      const last = new Date(lastDate);
-      const now = new Date(today);
-      const daysDiff = Math.floor((now - last) / (1000*60*60*24));
-      if (daysDiff >= 7) {
-        t.completed = false;
-        t.completedDate = '';
-        changed = true;
-      }
-    }
+  tasks.forEach(task => {
+    const interval = task.repeat === 'daily' ? 1 : task.repeat === 'weekly' ? 7 : 0;
+    if (!task.completed || !interval) return;
+    const completeKey = completedTaskDay(task);
+    const due = Number.isFinite(taskDayOrdinal(task.date)) ? task.date : '';
+    const anchor = due || completeKey;
+    const anchorDay = taskDayOrdinal(anchor);
+    const completionDay = completeKey ? taskDayOrdinal(completeKey) : anchorDay;
+    const elapsed = taskDayOrdinal(today) - anchorDay;
+    const latestCycle = Math.floor(elapsed / interval);
+    // Keep the scheduled weekday even when completion was early or late.
+    const nextCycle = Math.max(1, Math.floor((completionDay - anchorDay) / interval) + 1);
+    if (!Number.isFinite(latestCycle) || latestCycle < nextCycle) return;
+    // Catch up to the latest due occurrence without creating duplicates.
+    task.date = shiftTaskDay(anchor, latestCycle * interval);
+    task.completed = false;
+    task.completedDate = '';
+    delete task.completedAt;
+    changed = true;
   });
   if (changed) saveTasks();
 }
@@ -51,30 +65,34 @@ function taskCatInfo(catId) {
   return TASK_CATEGORIES.find(c => c.id === catId) || TASK_CATEGORIES[4];
 }
 
-function getTodayTasks() {
-  const today = new Date().toISOString().slice(0,10);
-  return tasks.filter(t => t.date === today && !t.completed);
+function getTodayTasks(now = new Date()) {
+  processRecurringTasks(now);
+  return getDateTasks(localDateKey(now));
 }
 function getDateTasks(dateStr) {
   return tasks.filter(t => t.date === dateStr && !t.completed);
 }
-function getWeekTasks() {
-  const today = new Date();
-  const start = new Date(today); start.setDate(today.getDate() - today.getDay() + 1);
-  const end = new Date(start); end.setDate(start.getDate() + 6);
-  const dates = [];
-  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-    dates.push(d.toISOString().slice(0,10));
-  }
-  return tasks.filter(t => !t.completed && dates.includes(t.date));
+function getWeekTasks(now = new Date()) {
+  processRecurringTasks(now);
+  const start = getWeekKey(now);
+  const end = shiftTaskDay(start, 6);
+  return tasks.filter(t => !t.completed && t.date >= start && t.date <= end);
+}
+function taskCompletionTime(task) {
+  if (Number.isFinite(task.completedAt)) return task.completedAt;
+  // Old backups only carry a date (or occasionally a full timestamp).
+  const key = String(task.completedDate || '');
+  return new Date(/^\d{4}-\d{2}-\d{2}$/.test(key) ? key + 'T00:00:00' : key).getTime();
 }
 function getCompletedTasks() {
-  return tasks.filter(t => t.completed).sort((a,b) => (b.completedDate||'').localeCompare(a.completedDate||''));
+  return tasks.filter(t => t.completed).sort((a,b) => (taskCompletionTime(b) || 0) - (taskCompletionTime(a) || 0));
 }
 function getRecentCompleted() {
   const now = Date.now();
-  const day = 24 * 60 * 60 * 1000;
-  return tasks.filter(t => t.completed && t.completedDate && (now - new Date(t.completedDate).getTime()) < day);
+  return tasks.filter(task => {
+    const elapsed = now - taskCompletionTime(task);
+    return task.completed && elapsed >= 0 && elapsed < TASK_DAY_MS;
+  });
 }
 function clearCompletedTasks() {
   showConfirmModal(t('Vymazať všetky dokončené úlohy?', 'Delete all completed tasks?'), '🗑️', localizedPhrase('Vymazať', 'Delete'), function() {
@@ -85,8 +103,9 @@ function clearCompletedTasks() {
   renderDashboard();
   });
 }
-function getTodayProgress() {
-  const today = new Date().toISOString().slice(0,10);
+function getTodayProgress(now = new Date()) {
+  processRecurringTasks(now);
+  const today = localDateKey(now);
   const dayTasks = tasks.filter(t => t.date === today);
   const total = dayTasks.length;
   const done = dayTasks.filter(t => t.completed).length;
@@ -96,9 +115,8 @@ function getTodayProgress() {
 function formatTaskDate(dateStr) {
   if (!dateStr) return '';
   const d = new Date(dateStr + (dateStr.includes('T') ? '' : 'T00:00:00'));
-  const today = new Date(); today.setHours(0,0,0,0);
-  const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
-  const diff = Math.floor((d - today) / (1000*60*60*24));
+  if (!Number.isFinite(d.getTime())) return '';
+  const diff = taskDayOrdinal(localDateKey(d)) - taskDayOrdinal(localDateKey(new Date()));
   if (diff === 0) return localizedPhrase('Dnes', 'Today');
   if (diff === 1) return localizedPhrase('Zajtra', 'Tomorrow');
   if (diff > 0 && diff < 7) return d.toLocaleDateString(lang === 'es' ? 'es-ES' : lang === 'de' ? 'de-DE' : lang === 'pl' ? 'pl-PL' : lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK', { weekday: 'long' });
@@ -157,7 +175,7 @@ function quickAddTask() {
   const input = document.getElementById('tw-quick-input');
   const title = input.value.trim();
   if (!title) return;
-  const today = new Date().toISOString().slice(0,10);
+  const today = localDateKey(new Date());
   const cat = guessTaskCategory(title);
   tasks.push({ id: generateTaskId(), title, category: cat, completed: false, date: today, time: '', priority: 'medium', repeat: 'none', note: '', source: 'manual', completedDate: '' });
   saveTasks();
@@ -178,8 +196,8 @@ function guessTaskCategory(title) {
 function renderTasks() {
   const container = document.getElementById('tasks-view');
   loadTasks();
-  const today = new Date().toISOString().slice(0,10);
-  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1); const tomStr = tomorrow.toISOString().slice(0,10);
+  const today = localDateKey(new Date());
+  const tomStr = shiftTaskDay(today, 1);
   const weekTasks = getWeekTasks();
   const todayTasks = getTodayTasks();
   const tomTasks = getDateTasks(tomStr);
@@ -290,13 +308,10 @@ function renderTasks() {
 
 function renderTaskProductivityCard() {
   const labels = lang === 'es' ? ['Lu','Ma','Mi','Ju','Vi','Sá','Do'] : lang === 'de' ? ['Mo','Di','Mi','Do','Fr','Sa','So'] : lang === 'pl' ? ['Pn','Wt','Śr','Cz','Pt','So','Nd'] : lang === 'cs' ? ['Po','Út','St','Čt','Pá','So','Ne'] : lang === 'fr' ? ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'] : ['Po','Ut','St','Št','Pi','So','Ne'];
-  const start = new Date();
-  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  const start = getWeekKey(new Date());
   const counts = labels.map((_, index) => {
-    const date = new Date(start);
-    date.setDate(start.getDate() + index);
-    const key = date.toISOString().slice(0, 10);
-    return tasks.filter(t => t.completed && (t.completedDate || '').slice(0, 10) === key).length;
+    const key = shiftTaskDay(start, index);
+    return tasks.filter(task => task.completed && completedTaskDay(task) === key).length;
   });
   const max = Math.max(1, ...counts);
   const total = counts.reduce((sum, count) => sum + count, 0);
@@ -403,7 +418,13 @@ function toggleTask(id) {
   const t = tasks.find(x => x.id === id);
   if (!t) return;
   t.completed = !t.completed;
-  t.completedDate = t.completed ? new Date().toISOString().slice(0,10) : '';
+  if (t.completed) {
+    t.completedAt = Date.now();
+    t.completedDate = localDateKey(new Date(t.completedAt));
+  } else {
+    t.completedDate = '';
+    delete t.completedAt;
+  }
   haptic(10);
   saveTasks();
   const inTasks = document.getElementById('tasks-container')?.style.display !== 'none';
@@ -444,7 +465,7 @@ function openTaskSheet(editId) {
   document.getElementById('task-date-label').textContent = t('Termín', 'Due date');
   document.getElementById('task-time-label').textContent = t('Čas', 'Time');
   if (!editId) {
-    document.getElementById('task-date').value = new Date().toISOString().slice(0,10);
+    document.getElementById('task-date').value = localDateKey(new Date());
     document.getElementById('task-time').value = '';
     document.getElementById('task-priority').value = 'medium';
     document.getElementById('task-repeat').value = 'none';
@@ -507,14 +528,14 @@ function saveTask() {
     if (t) {
       t.title = title;
       t.category = category;
-      t.date = date || new Date().toISOString().slice(0,10);
+      t.date = date || localDateKey(new Date());
       t.time = time;
       t.priority = priority;
       t.repeat = repeat;
       t.note = note;
     }
   } else {
-    tasks.push({ id: generateTaskId(), title, category, completed: false, date: date || new Date().toISOString().slice(0,10), time, priority, repeat, note, source: 'manual', completedDate: '' });
+    tasks.push({ id: generateTaskId(), title, category, completed: false, date: date || localDateKey(new Date()), time, priority, repeat, note, source: 'manual', completedDate: '' });
   }
   if (saveTasks() === false) {
     loadTasks();

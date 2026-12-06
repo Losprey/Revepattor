@@ -11,7 +11,7 @@ const LANG = {
     sortName: '📋 Názov', sortTime: '⏱ Čas', sortRating: '⭐ Hodnotenie',
     heroCta: 'Zobraziť recept',
     formTitle: 'Nový recept', formName: 'Názov', formNamePlace: 'Názov',
-    formCategory: 'Kategória', formTime: 'Čas (min)', formOnlinePhotoHint: 'Bez vlastnej fotky Mealnest hľadá podľa názvu receptu na Wikimedia Commons a Openverse.',
+    formCategory: 'Kategória', formTime: 'Čas (min)', formOnlinePhotoHint: 'Fotka je voliteľná. Pridaj vlastnú alebo vlož odkaz. Pri importe receptu sa Mealnest pokúsi načítať fotku z pôvodnej stránky.',
     formImage: 'Obrázok',
     formImagePlace: 'URL', formUpload: 'Nahrať', formNutrition: 'Nutričné hodnoty (na porciu)',
     formIngredients: 'Suroviny (každá na nový riadok)', formIngrPlace: '200g múky',
@@ -86,7 +86,7 @@ const LANG = {
     sortName: '📋 Name', sortTime: '⏱ Time', sortRating: '⭐ Rating',
     heroCta: 'View recipe',
     formTitle: 'New Recipe', formName: 'Name', formNamePlace: 'Recipe name',
-    formCategory: 'Category', formTime: 'Time (min)', formOnlinePhotoHint: 'Without your own photo, Mealnest searches Wikimedia Commons and Openverse using the recipe title.',
+    formCategory: 'Category', formTime: 'Time (min)', formOnlinePhotoHint: 'A photo is optional. Upload one or paste a link. When you import a recipe, Mealnest tries to use its original photo.',
     formImage: 'Image',
     formImagePlace: 'URL', formUpload: 'Upload', formNutrition: 'Nutrition (per serving)',
     formIngredients: 'Ingredients (one per line)', formIngrPlace: '200g flour',
@@ -367,7 +367,7 @@ LANG.fr = {
   "formNamePlace": "Nom de la recette",
   "formCategory": "Catégorie",
   "formTime": "Durée (min)",
-  "formOnlinePhotoHint": "Sans photo personnelle, Mealnest recherche le titre de la recette sur Wikimedia Commons et Openverse.",
+  "formOnlinePhotoHint": "La photo est facultative. Ajoutez-en une ou collez son lien. Lors d’un import, Mealnest essaie de récupérer la photo d’origine.",
   "formImage": "Image",
   "formImagePlace": "URL",
   "formUpload": "Importer",
@@ -1197,7 +1197,7 @@ LANG.cs = {
   "formNamePlace": "Název receptu",
   "formCategory": "Kategorie",
   "formTime": "Čas (min)",
-  "formOnlinePhotoHint": "Bez vlastní fotky Mealnest vyhledá obrázek podle názvu receptu na Wikimedia Commons a Openverse.",
+  "formOnlinePhotoHint": "Fotka je volitelná. Nahraj vlastní nebo vlož odkaz. Při importu receptu se Mealnest pokusí načíst fotku z původní stránky.",
   "formImage": "Obrázek",
   "formImagePlace": "URL",
   "formUpload": "Nahrát",
@@ -2041,7 +2041,7 @@ LANG.pl = {
   "formNamePlace": "Nazwa przepisu",
   "formCategory": "Kategoria",
   "formTime": "Czas (min)",
-  "formOnlinePhotoHint": "Jeśli nie dodasz własnego zdjęcia, Mealnest wyszuka obraz według nazwy przepisu w Wikimedia Commons i Openverse.",
+  "formOnlinePhotoHint": "Zdjęcie jest opcjonalne. Dodaj własne lub wklej link. Przy imporcie przepisu Mealnest spróbuje pobrać oryginalne zdjęcie.",
   "formImage": "Zdjęcie",
   "formImagePlace": "Adres URL",
   "formUpload": "Prześlij",
@@ -2919,7 +2919,7 @@ LANG.de = {
   "formNamePlace": "Rezeptname",
   "formCategory": "Kategorie",
   "formTime": "Zeit (Min.)",
-  "formOnlinePhotoHint": "Wenn du kein eigenes Foto hinzufügst, sucht Mealnest anhand des Rezeptnamens auf Wikimedia Commons und Openverse nach einem Bild.",
+  "formOnlinePhotoHint": "Ein Foto ist optional. Lade eines hoch oder füge einen Link ein. Beim Rezeptimport versucht Mealnest, das Originalfoto zu übernehmen.",
   "formImage": "Bild",
   "formImagePlace": "URL",
   "formUpload": "Hochladen",
@@ -3771,7 +3771,7 @@ LANG.es = {
   "formNamePlace": "Nombre de la receta",
   "formCategory": "Categoría",
   "formTime": "Tiempo (min)",
-  "formOnlinePhotoHint": "Si no añades una foto propia, Mealnest busca una imagen por el nombre de la receta en Wikimedia Commons y Openverse.",
+  "formOnlinePhotoHint": "La foto es opcional. Sube una o pega un enlace. Al importar una receta, Mealnest intenta recuperar la foto original.",
   "formImage": "Imagen",
   "formImagePlace": "URL",
   "formUpload": "Subir",
@@ -4591,3 +4591,19 @@ for (const [english, spanish] of Object.entries({
   "Showers": "Chubascos",
   "Thunderstorm": "Tormenta"
 })) spanishPhrases.set(english, spanish);
+
+// Long labels are used for day navigation and short chips are exact catalog tags.
+const plannerAndAgeCopy = {
+  sk: ['8m+', 'Vekové štítky receptov', 'Bez filtra', 'Filtruje podľa štítku, nie podľa vhodnosti pre konkrétne dieťa.', 'Zobrazenie plánu', 'Deň', 'Týždeň', 'Vyber deň', 'Predchádzajúci deň', 'Nasledujúci deň', 'Upraviť jedlo', 'Nenaplánované', 'dnes', 'Zmeniť jazyk'],
+  en: ['8m+', 'Recipe age labels', 'No filter', 'Filters by label, not by suitability for an individual child.', 'Planner view', 'Day', 'Week', 'Choose a day', 'Previous day', 'Next day', 'Edit meal', 'Not planned', 'today', 'Change language'],
+  fr: ['8 mois et +', 'Étiquettes d’âge des recettes', 'Sans filtre', 'Filtre par étiquette, sans évaluer si la recette convient à votre enfant.', 'Vue du planning', 'Jour', 'Semaine', 'Choisir un jour', 'Jour précédent', 'Jour suivant', 'Modifier le repas', 'Non planifié', 'aujourd’hui', 'Changer de langue'],
+  cs: ['8 měs.+', 'Věkové štítky receptů', 'Bez filtru', 'Filtruje podle štítku, ne podle vhodnosti pro konkrétní dítě.', 'Zobrazení plánu', 'Den', 'Týden', 'Vyber den', 'Předchozí den', 'Následující den', 'Upravit jídlo', 'Nenaplánováno', 'dnes', 'Změnit jazyk'],
+  pl: ['8 mies.+', 'Etykiety wiekowe przepisów', 'Bez filtra', 'Filtruje według etykiety, nie według tego, czy przepis jest odpowiedni dla danego dziecka.', 'Widok planu', 'Dzień', 'Tydzień', 'Wybierz dzień', 'Poprzedni dzień', 'Następny dzień', 'Edytuj posiłek', 'Nie zaplanowano', 'dzisiaj', 'Zmień język'],
+  de: ['Ab 8 Mon.', 'Alterskennzeichen für Rezepte', 'Ohne Filter', 'Filtert nach Kennzeichen und bewertet nicht, ob das Rezept für ein bestimmtes Kind geeignet ist.', 'Planansicht', 'Tag', 'Woche', 'Tag auswählen', 'Vorheriger Tag', 'Nächster Tag', 'Mahlzeit bearbeiten', 'Nicht geplant', 'heute', 'Sprache ändern'],
+  es: ['Desde 8 meses', 'Etiquetas de edad de las recetas', 'Sin filtro', 'Filtra por etiqueta, sin valorar si la receta es adecuada para un menor en particular.', 'Vista del plan', 'Día', 'Semana', 'Elige un día', 'Día anterior', 'Día siguiente', 'Editar comida', 'Sin planificar', 'hoy', 'Cambiar idioma'],
+};
+const plannerAndAgeKeys = ['age8m', 'recipeAgeLabels', 'recipeAllAgeLabels', 'recipeAgeLabelHint',
+  'plannerView', 'plannerDayView', 'plannerWeekView', 'plannerDayPicker', 'plannerPreviousDay', 'plannerNextDay', 'plannerEditMeal', 'plannerNotPlanned', 'plannerToday', 'onboardingChangeLanguage'];
+for (const [locale, labels] of Object.entries(plannerAndAgeCopy)) {
+  plannerAndAgeKeys.forEach((key, index) => { LANG[locale][key] = labels[index]; });
+}

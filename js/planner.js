@@ -23,12 +23,9 @@ function mealShortLabel(id) {
 }
 
 function catLabel(cat) {
-  const map = {
-    'Hlavné jedlá':'Main dishes','Polievky':'Soups','Šaláty':'Salads','Dezerty':'Desserts',
-    'Pečivo':'Bakery','Nápoje':'Drinks','Predjedlá':'Appetizers','Raňajky':'Breakfast',
-    'Prílohy':'Sides','Detské':'Kids'
-  };
-  return map[cat] ? t(cat, map[cat]) : cat;
+  const key = canonicalRecipeCategory(cat);
+  if (key === 'Detské') return lang === 'sk' ? key : t('uiKids');
+  return Object.hasOwn(recipeCategoryLabels, key) ? t(key, recipeCategoryLabels[key]) : key;
 }
 
 function diffLabel(d) {
@@ -36,12 +33,35 @@ function diffLabel(d) {
   return map[d] ? map[d][lang]||map[d].sk : '';
 }
 
+const narrowPlannerQuery = typeof matchMedia === 'function' ? matchMedia('(max-width: 679px)') : null;
+
+let chosenPlannerView;
+
+function plannerViewMode() {
+  if (chosenPlannerView) return chosenPlannerView;
+  let preference;
+  try { preference = localStorage.getItem('mealnestPlannerView'); } catch (_) {}
+  return preference === 'day' || preference === 'week' ? preference : narrowPlannerQuery?.matches ? 'day' : 'week';
+}
+
+function setPlannerView(view) {
+  if (view !== 'day' && view !== 'week') return;
+  chosenPlannerView = view;
+  try { localStorage.setItem('mealnestPlannerView', view); } catch (_) {}
+  renderPlanner();
+}
+
+narrowPlannerQuery?.addEventListener?.('change', () => {
+  if (document.body.dataset.tab === 'planner') renderPlanner();
+});
+
 function selectPlannerDay(idx) {
+  if (!Number.isInteger(idx) || idx < 0 || idx >= DAYS.length) return;
   _selectedPlannerDay = idx;
   renderPlanner();
 }
-function nextPlannerDay() { if (_selectedPlannerDay < 6) selectPlannerDay(_selectedPlannerDay+1); }
-function prevPlannerDay() { if (_selectedPlannerDay > 0) selectPlannerDay(_selectedPlannerDay-1); }
+function nextPlannerDay() { selectPlannerDay(_selectedPlannerDay + 1); }
+function prevPlannerDay() { selectPlannerDay(_selectedPlannerDay - 1); }
 
 function renderPlanner() {
   const weekKey = currentWeekKey();
@@ -56,19 +76,48 @@ function renderPlanner() {
     : dateFormat.format(start);
   const range = startLabel + ' – ' + dateFormat.format(end);
 
-  document.getElementById('weekly-title').textContent = t('Jedálniček', 'Meal planner');
+  document.getElementById('weekly-title').textContent = t('uiMealPlanner');
   document.getElementById('weekly-range').textContent = range;
-  document.getElementById('week-previous').setAttribute('aria-label', t('Predchádzajúci týždeň', 'Previous week'));
-  document.getElementById('week-next').setAttribute('aria-label', t('Nasledujúci týždeň', 'Next week'));
-  document.querySelector('.weekly-search').setAttribute('aria-label', t('Hľadať recepty', 'Search recipes'));
-  document.getElementById('weekly-reset').textContent = t('Tento týždeň', 'This week');
-  document.getElementById('pt-adults-label').textContent = t('Dospelí', 'Adults');
-  document.getElementById('pt-kids-label').textContent = t('Deti', 'Kids');
+  document.getElementById('week-previous').setAttribute('aria-label', t('uiPreviousWeek'));
+  document.getElementById('week-next').setAttribute('aria-label', t('uiNextWeek'));
+  document.querySelector('.weekly-search').setAttribute('aria-label', t('uiSearchRecipes'));
+  const reset = document.getElementById('weekly-reset');
+  reset.title = t('uiThisWeek');
+  reset.setAttribute('aria-label', range + ' · ' + reset.title);
+  document.getElementById('pt-adults-label').textContent = t('uiAdults');
+  document.getElementById('pt-kids-label').textContent = t('uiKids');
   document.querySelectorAll('.weekly-types .plan-type-btn').forEach(button => {
     const selected = button.dataset.pt === planType;
     button.classList.toggle('active', selected);
     button.setAttribute('aria-pressed', String(selected));
   });
+
+  const dayMode = plannerViewMode() === 'day';
+  document.getElementById('planner-view-day').setAttribute('aria-pressed', String(dayMode));
+  document.getElementById('planner-view-week').setAttribute('aria-pressed', String(!dayMode));
+  const dayPanel = document.getElementById('planner-day-panel');
+  const weeklyGrid = document.getElementById('planner-week-grid');
+  dayPanel.hidden = !dayMode;
+  weeklyGrid.hidden = dayMode;
+  if (dayMode) {
+    const dayFormat = new Intl.DateTimeFormat(locale, { weekday: 'long', month: 'short', day: 'numeric' });
+    const dates = DAYS.map((_, i) => {
+      const date = new Date(start);
+      date.setDate(start.getDate() + i);
+      return date;
+    });
+    const selected = _selectedPlannerDay;
+    const dayName = DAYS[selected];
+    const day = weekPlan[dayName] || {};
+    const select = document.getElementById('planner-day-picker');
+    select.innerHTML = dates.map((date, index) => `<option value="${index}">${esc(dayFormat.format(date))}</option>`).join('');
+    select.value = String(selected);
+    document.getElementById('planner-day-previous').setAttribute('aria-disabled', String(selected === 0));
+    document.getElementById('planner-day-next').setAttribute('aria-disabled', String(selected === DAYS.length - 1));
+    document.getElementById('planner-day-content').innerHTML = renderPlannerDayView(
+      { date: dates[selected], key: dayName, day }, weekKey, dayFormat
+    );
+  }
 
   const today = localDateKey(new Date());
   const dayNames = lang === 'es' ? DAYS_ES : lang === 'de' ? DAYS_DE : lang === 'pl' ? DAYS_PL : lang === 'cs' ? DAYS_CS : lang === 'fr' ? DAYS_FR : lang === 'en' ? DAYS_EN : DAYS_SK;
@@ -87,27 +136,29 @@ function renderPlanner() {
         totalKcal += Number(recipe.nutrition?.kcal) || 0;
         totalTime += Number(recipe.time) || 0;
       }
+      if (dayMode) return '';
       const pick = `pickRecipe('${day}','${meal.id}','${weekKey}')`;
       const label = mealLabel(meal.id);
       const action = entry ? `openMealSlotActions('${day}','${meal.id}','${weekKey}')` : pick;
       return `<td><button type="button" class="weekly-slot ${entry ? 'filled' : 'empty'}" onclick="${action}"
-          title="${escAttr(name || label)}" aria-label="${escAttr(label + ': ' + (name || t('Pridať jedlo','Add meal')))}">
+          title="${escAttr(name || label)}" aria-label="${escAttr(label + ': ' + (name || t('uiAddMeal')))}">
           <span>${entry?.type === 'custom' ? '<span class="weekly-custom-mark" aria-hidden="true">✎</span> ' : ''}${entry ? esc(name || t('Uložené jedlo','Saved meal')) : '+'}</span>
         </button></td>`;
     }).join('');
+    if (dayMode) return '';
     return `<tr${isToday ? ' class="weekly-today"' : ''}>
       <th scope="row"><button type="button" class="weekly-day" onclick="showDayDetail('${day}')"
         title="${escAttr(dayNames[index])}" ${isToday ? 'aria-current="date"' : ''}>${esc(dayShort)}
-        ${isToday ? `<small>${t('dnes','today')}</small>` : ''}</button></th>
+        ${isToday ? `<small>${t('plannerToday')}</small>` : ''}</button></th>
       ${slots}</tr>`;
   }).join('');
 
   const headers = MEALS.map(meal => `<th scope="col" title="${escAttr(mealLabel(meal.id))}">
     <span class="weekly-short" aria-hidden="true">${esc(mealShortLabel(meal.id))}</span>
     <span class="weekly-full">${esc(mealLabel(meal.id))}</span></th>`).join('');
-  document.getElementById('planner-week-grid').innerHTML = `<table aria-label="${escAttr(range)}">
+  weeklyGrid.innerHTML = dayMode ? '' : `<table aria-label="${escAttr(range)}">
     <colgroup><col class="weekly-day-column"><col span="${MEALS.length}"></colgroup>
-    <thead><tr><th scope="col" aria-label="${t('Deň','Day')}"></th>${headers}</tr></thead>
+    <thead><tr><th scope="col" aria-label="${t('plannerDayView')}"></th>${headers}</tr></thead>
     <tbody>${rows}</tbody></table>`;
 
   const maxMeals = DAYS.length * MEALS.length;
@@ -119,28 +170,29 @@ function renderPlanner() {
     <div><strong>📖 ${recipes.length}</strong><span>${t('receptov','recipes')}</span></div></div>`;
 }
 
-function renderPlannerDayView(info, weekKey, totalSlots) {
-  if (!info) return '';
-  const dayTitle = (lang === 'es' ? DAYS_ES : lang === 'de' ? DAYS_DE : lang === 'pl' ? DAYS_PL : lang === 'cs' ? DAYS_CS : lang === 'fr' ? DAYS_FR : lang === 'en' ? DAYS_EN : DAYS_SK)[info.index] || '';
-  const rows = MEALS.map(function(meal) {
+function renderPlannerDayView(info, weekKey, dayFormat) {
+  const title = dayFormat.format(info.date);
+  const isToday = localDateKey(info.date) === localDateKey(new Date());
+  const rows = MEALS.map(meal => {
     const entry = info.day[meal.id];
-    const recipe = getSlotRecipe(entry);
     const name = getSlotName(entry);
-    const status = recipe ? `${recipe.time || 20} min${recipe.nutrition && recipe.nutrition.kcal ? ' · ' + recipe.nutrition.kcal + ' kcal' : ''}` : (entry ? t('Vlastné jedlo', 'Custom meal') : t('Nenaplánované', 'Not planned'));
+    const label = mealLabel(meal.id);
+    const add = t('uiAddMeal');
+    const edit = t('plannerEditMeal');
+    const action = entry ? `openMealSlotActions('${info.key}','${meal.id}','${weekKey}')` : `pickRecipe('${info.key}','${meal.id}','${weekKey}')`;
     return `<article class="planner-day-card ${entry ? 'filled' : 'empty'}">
-      <span>${meal.icon}</span>
+      <span aria-hidden="true">${meal.icon}</span>
       <div>
-        <strong>${esc(mealLabel(meal.id))}</strong>
-        <small>${entry ? esc(name) : (lang === 'es' ? 'Aún no se ha elegido una comida' : lang === 'de' ? 'Noch keine Mahlzeit ausgewählt' : lang === 'pl' ? 'Nie wybrano jeszcze posiłku' : lang === 'cs' ? 'Zatím není vybrané žádné jídlo' : lang === 'en' ? 'No meal selected' : 'Jedlo zatiaľ nie je vybrané')}</small>
-        <em>${esc(status)}</em>
+        <strong>${esc(label)}</strong>
+        <small>${esc(entry ? name || t('Uložené jedlo', 'Saved meal') : t('plannerNotPlanned'))}</small>
       </div>
-      <button onclick="${recipe ? `viewRecipe(${recipe.id})` : `pickRecipe('${info.key}','${meal.id}','${weekKey}')`}">${entry ? (localizedPhrase('Upraviť', 'Edit')) : '+'}</button>
+      <button type="button" class="planner-day-slot" data-slot="${meal.id}" aria-label="${escAttr((entry ? edit : add) + ': ' + label)}"
+        onclick="${action}">${entry ? '⋯' : '+'}</button>
     </article>`;
   }).join('');
   return `<section class="planner-day-view">
     <div class="planner-day-view-head">
-      <div><h2>${esc(dayTitle)}</h2><p>${info.date.getDate()}. ${info.date.getMonth()+1}. · ${info.filled}/${totalSlots} ${t('jedál', 'meals')}</p></div>
-      <button onclick="clearDay('${info.key}','${weekKey}')">${t('Vymazať', 'Delete')}</button>
+      <h2 aria-live="polite">${esc(title)}${isToday ? ` · ${esc(t('plannerToday'))}` : ''}</h2>
     </div>
     <div class="planner-day-cards">${rows}</div>
   </section>`;
@@ -396,7 +448,7 @@ function renderPickerRecipes() {
   let filtered = recipes;
   if (_pickerCat === 'suggested') filtered = preferredMealRecipes(filtered, _pickerSlot, planType);
   else if (_pickerCat === '__favs__') filtered = filtered.filter(r => r.favorite);
-  else if (_pickerCat) filtered = filtered.filter(r => r.category === _pickerCat);
+  else if (_pickerCat) filtered = filtered.filter(r => matchingRecipeCategory(r.category, _pickerCat));
   if (search) filtered = filtered.filter(r => {
     const name = norm(r.name + ' ' + (r.nameEn||'') + (usesRecipeCatalog(lang) ? ' ' + localizedRecipeField(r, 'name') : ''));
     const tags = norm([...(r.tags||[]), ...(r.tagsEn||[])].join(' '));
@@ -501,5 +553,5 @@ function copyWeekPlan() {
 
 // Keep these helpers unchanged
 function toggleWeekGrid() {}
-function resetWeek() { plannerWeekOffset = 0; renderPlanner(); }
+function resetWeek() { plannerWeekOffset = 0; selectPlannerDay((new Date().getDay() + 6) % 7); }
 

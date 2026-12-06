@@ -80,18 +80,21 @@ self.addEventListener('message', function(e) {
   }
 });
 
-var CACHE = 'mealnest-v108';
+var CACHE = 'mealnest-v109';
 const appShell = new URL('index.html', self.registration.scope).href;
 const PRECACHE = [
   appShell,
-  'dist/app.min.js?v=44',
-  'dist/styles.min.css?v=26',
+  'dist/app.min.js?v=45',
+  'dist/styles.min.css?v=27',
   'recipes-default.json',
   'locales/fr/recipes.json',
   'locales/cs/recipes.json',
   'locales/pl/recipes.json',
   'locales/de/recipes.json',
   'locales/es/recipes.json',
+  'privacy-policy.html',
+  'privacy-policy-en.html',
+  'privacy-policy-fr.html',
   'privacy-policy-cs.html',
   'privacy-policy-pl.html',
   'privacy-policy-de.html',

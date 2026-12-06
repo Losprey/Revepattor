@@ -14,126 +14,21 @@ const ONBOARDING_SLIDES = [
     langPicker: true
   },
   {
-    icon: '👋', title: 'Vitaj v aplikácii Mealnest', titleFr: "Bienvenue dans Mealnest", titleEn: 'Welcome to Mealnest',
-    titleCs: "Vítej v Mealnestu", subCs: "Plánuj jídla, nákupy a úkoly pro celou rodinu.",
-    titlePl: "Witamy w Mealnest", subPl: "Planuj posiłki, zakupy i zadania dla całej rodziny.",
-    titleDe: "Willkommen bei Mealnest", subDe: "Plane Mahlzeiten, Einkäufe und Aufgaben für die ganze Familie.",
-    titleEs: "Te damos la bienvenida a Mealnest", subEs: "Planifica comidas, compras y tareas para toda la familia.",
-    sub: 'Tvoj moderný plánovač jedál, nákupov a úloh pre celú rodinu.',
-    subFr: "Planifiez les repas, les courses et les tâches de toute la famille.", subEn: 'Your modern meal planner, shopping list & task manager for the whole family.',
-    mockup: `<div class="onboard-mockup">
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item">📅 Plán</div><div class="onboard-mockup-item">📖 Recepty</div><div class="onboard-mockup-item">🛒 Nákup</div></div>
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item">✅ Úlohy</div><div class="onboard-mockup-item">🍽️ Recepty</div><div class="onboard-mockup-item">🏠 Domov</div></div>
-    </div>`,
-    mockupEn: `<div class="onboard-mockup">
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item">📅 Plan</div><div class="onboard-mockup-item">📖 Recipes</div><div class="onboard-mockup-item">🛒 Shop</div></div>
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item">✅ Tasks</div><div class="onboard-mockup-item">🍽️ Recipes</div><div class="onboard-mockup-item">🏠 Home</div></div>
-    </div>`
-  },
-  {
-    icon: '📅', title: 'Plánovač jedál', titleFr: "Planning des repas", titleEn: 'Meal Planner',
-    titleCs: "Plánovač jídel", subCs: "Naplánuj si celý týden několika klepnutími. Zvlášť pro dospělé i děti.",
-    titlePl: "Plan posiłków", subPl: "Zaplanuj cały tydzień w kilku krokach. Osobno dla dorosłych i dzieci.",
-    titleDe: "Essensplaner", subDe: "Plane die ganze Woche mit wenigen Schritten, getrennt für Erwachsene und Kinder.",
-    titleEs: "Planificador de comidas", subEs: "Planifica toda la semana en unos pocos pasos. Hay un plan para adultos y otro para niños.",
-    sub: 'Naplánuj si celý týždeň na pár kliknutí. Režim pre dospelých aj pre deti.',
-    subFr: "Organisez la semaine en quelques gestes, pour les adultes comme pour les enfants.", subEn: 'Plan your whole week in a few taps. Adult & kids mode.',
-    mockup: `<div class="onboard-mockup">
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item" style="background:var(--primary-light);color:#fff;">🌅 Raňajky: Palacinky</div></div>
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item">🍽️ Obed: Rizoto</div></div>
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item">🌙 Večera: Losos</div></div>
-    </div>`,
-    mockupEn: `<div class="onboard-mockup">
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item" style="background:var(--primary-light);color:#fff;">🌅 Breakfast: Pancakes</div></div>
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item">🍽️ Lunch: Risotto</div></div>
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item">🌙 Dinner: Salmon</div></div>
-    </div>`
-  },
-  {
-    icon: '📖', title: 'Recepty', titleFr: "Recettes", titleEn: 'Recipes',
-    titleCs: "Recepty", subCs: "Ukládej oblíbené recepty, prohlížej výživové hodnoty a importuj recepty z webu.",
-    titlePl: "Przepisy", subPl: "Zapisuj ulubione przepisy, sprawdzaj wartości odżywcze i importuj przepisy z internetu.",
-    titleDe: "Rezepte", subDe: "Speichere deine Lieblingsrezepte, sieh dir Nährwerte an und importiere Rezepte aus dem Internet.",
-    titleEs: "Recetas", subEs: "Guarda tus recetas favoritas, consulta la información nutricional e importa recetas de internet.",
-    sub: 'Ukladaj si obľúbené recepty, prezeraj nutričné hodnoty a importuj z webu.',
-    subFr: "Enregistrez vos recettes préférées, consultez leurs valeurs nutritionnelles et importez des recettes du Web.", subEn: 'Save your favorite recipes, check nutrition & import from the web.',
-    mockup: `<div class="onboard-mockup">
-      <div class="onboard-mockup-bar" style="background:var(--primary);width:60%;"></div>
-      <div style="font-size:.7rem;color:var(--text2);">🍽️ 65 receptov · 🔥 nutričné hodnoty · ❤️ obľúbené</div>
-    </div>`,
-    mockupEn: `<div class="onboard-mockup">
-      <div class="onboard-mockup-bar" style="background:var(--primary);width:60%;"></div>
-      <div style="font-size:.7rem;color:var(--text2);">🍽️ 65 recipes · 🔥 nutrition · ❤️ favorites</div>
-    </div>`
-  },
-  {
-    icon: '🌐', title: 'Import z URL', titleFr: "Importer depuis un lien", titleEn: 'Import from URL',
-    titleCs: "Import z odkazu", subCs: "Zkopíruj odkaz z webu a Mealnest recept načte.",
-    titlePl: "Import z linku", subPl: "Skopiuj link do przepisu, a Mealnest automatycznie go wczyta.",
-    titleDe: "Aus einem Link importieren", subDe: "Kopiere den Rezeptlink und Mealnest lädt das Rezept automatisch.",
-    titleEs: "Importar desde un enlace", subEs: "Copia el enlace de una receta y Mealnest la cargará automáticamente.",
-    sub: 'Stačí skopírovať odkaz na recept z webu a aplikácia ho spracuje za teba.',
-    subFr: "Copiez le lien d’une recette pour l’importer automatiquement.", subEn: 'Just copy a recipe link from the web and the app imports it automatically.',
-    mockup: `<div class="onboard-steps">
-      <div class="onboard-step"><div class="onboard-step-num">1</div><span>Skopíruj URL receptu z webu</span></div>
-      <div class="onboard-step"><div class="onboard-step-num">2</div><span>Klikni Import z URL v aplikácii</span></div>
-      <div class="onboard-step"><div class="onboard-step-num">3</div><span>Recept sa automaticky spracuje ✨</span></div>
-    </div>`,
-    mockupEn: `<div class="onboard-steps">
-      <div class="onboard-step"><div class="onboard-step-num">1</div><span>Copy a recipe URL from the web</span></div>
-      <div class="onboard-step"><div class="onboard-step-num">2</div><span>Tap Import from URL in the app</span></div>
-      <div class="onboard-step"><div class="onboard-step-num">3</div><span>The recipe is automatically imported ✨</span></div>
-    </div>`
-  },
-  {
-    icon: '🛒', title: 'Nákupný zoznam', titleFr: "Liste de courses", titleEn: 'Shopping List',
-    titleCs: "Nákupní seznam", subCs: "Rozděl potraviny do kategorií a odškrtávej je přímo v obchodě.",
-    titlePl: "Lista zakupów", subPl: "Posortuj produkty według kategorii i odznaczaj je podczas zakupów.",
-    titleDe: "Einkaufsliste", subDe: "Sortiere deine Artikel nach Kategorien und hake sie direkt beim Einkaufen ab.",
-    titleEs: "Lista de compras", subEs: "Ordena los productos por categorías y márcalos conforme los compres.",
-    sub: 'Vytvor si zoznam potravín, rozdeľ ho do kategórií a odškrtávaj priamo v obchode.',
-    subFr: "Créez vos listes par catégorie et cochez vos achats en magasin.", subEn: 'Create grocery lists, organize by categories, and check off items in the store.',
-    mockup: `<div class="onboard-mockup">
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item">🥦 Zelenina</div><div class="onboard-mockup-item">2/5 ✅</div></div>
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item">🥩 Mäso</div><div class="onboard-mockup-item">0/3</div></div>
-      <div class="onboard-mockup-bar"><div style="background:var(--success);width:40%;height:100%;border-radius:2px;"></div></div>
-    </div>`,
-    mockupEn: `<div class="onboard-mockup">
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item">🥦 Vegetables</div><div class="onboard-mockup-item">2/5 ✅</div></div>
-      <div class="onboard-mockup-row"><div class="onboard-mockup-item">🥩 Meat</div><div class="onboard-mockup-item">0/3</div></div>
-      <div class="onboard-mockup-bar"><div style="background:var(--success);width:40%;height:100%;border-radius:2px;"></div></div>
-    </div>`
-  },
-  {
-    icon: '✅', title: 'Úlohy', titleFr: "Tâches", titleEn: 'Tasks',
-    titleCs: "Úkoly", subCs: "Měj každý den přehled o tom, co uvařit, nakoupit a zařídit.",
-    titlePl: "Zadania", subPl: "Sprawdzaj na bieżąco, co ugotować, kupić i załatwić.",
-    titleDe: "Aufgaben", subDe: "Behalte im Blick, was du heute kochen, einkaufen und erledigen möchtest.",
-    titleEs: "Tareas", subEs: "Lleva un registro de lo que toca cocinar, comprar y hacer cada día.",
-    sub: 'Maj prehľad o tom, čo treba uvariť, nakúpiť a vybaviť — každý deň.',
-    subFr: "Gardez une vue sur les repas à préparer, les courses et les tâches du jour.", subEn: 'Keep track of what to cook, buy, and organize. Every day.',
-    mockup: `<div class="onboard-mockup" style="text-align:left;">
-      <div style="font-size:.7rem;">📅 Dnes</div>
-      <div style="background:var(--bg);border-radius:6px;padding:.3rem;margin:.2rem 0;font-size:.68rem;">☐ Tvoja úloha <span style="color:var(--primary-light);float:right;">●</span></div>
-      <div style="background:var(--bg);border-radius:6px;padding:.3rem;font-size:.68rem;opacity:.5;">Žiadne demo dáta</div>
-      <div style="font-size:.65rem;color:var(--text3);text-align:center;margin-top:.3rem;">Reálne úlohy po pridaní</div>
-    </div>`,
-    mockupEn: `<div class="onboard-mockup" style="text-align:left;">
-      <div style="font-size:.7rem;">📅 Today</div>
-      <div style="background:var(--bg);border-radius:6px;padding:.3rem;margin:.2rem 0;font-size:.68rem;">☐ Your task <span style="color:var(--primary-light);float:right;">●</span></div>
-      <div style="background:var(--bg);border-radius:6px;padding:.3rem;font-size:.68rem;opacity:.5;">No demo data</div>
-      <div style="font-size:.65rem;color:var(--text3);text-align:center;margin-top:.3rem;">Real tasks after adding</div>
-    </div>`
-  },
-  {
-    icon: '✨', title: 'Všetko pripravené!', titleFr: "Tout est prêt !", titleEn: 'All set!',
-    titleCs: "Všechno je připravené!", subCs: "Můžeš začít plánovat a vařit. Dobrou chuť!",
-    titlePl: "Wszystko gotowe!", subPl: "Możesz już planować i gotować. Smacznego!",
-    titleDe: "Alles bereit!", subDe: "Jetzt kannst du planen und kochen. Guten Appetit!",
-    titleEs: "¡Todo listo!", subEs: "Ya puedes planificar y cocinar. ¡Buen provecho!",
-    sub: 'Môžeš začať plánovať, variť a organizovať. Dobrú chuť!',
-    subFr: "Vous pouvez commencer à planifier et à cuisiner. Bon appétit !", subEn: 'You\'re ready to plan, cook, and organize. Enjoy your meal!',
-    mockup: `<div style="font-size:4rem;margin-top:.5rem;">🍽️</div>`
+    icon: '🍽️',
+    title: 'Naplánuj si prvé jedlo',
+    titleEn: 'Plan your first meal',
+    titleFr: 'Planifiez votre premier repas',
+    titleCs: 'Naplánuj si první jídlo',
+    titlePl: 'Zaplanuj pierwszy posiłek',
+    titleDe: 'Plane deine erste Mahlzeit',
+    titleEs: 'Planifica tu primera comida',
+    sub: 'Vyber recept alebo pridaj vlastné jedlo. Suroviny z receptu môžeš potom pridať do nákupného zoznamu.',
+    subEn: 'Choose a recipe or add your own meal. You can then add ingredients from the recipe to your shopping list.',
+    subFr: 'Choisissez une recette ou ajoutez votre propre repas. Vous pourrez ensuite ajouter les ingrédients de la recette à votre liste de courses.',
+    subCs: 'Vyber recept nebo přidej vlastní jídlo. Suroviny z receptu pak můžeš přidat do nákupního seznamu.',
+    subPl: 'Wybierz przepis lub dodaj własny posiłek. Składniki z przepisu możesz potem dodać do listy zakupów.',
+    subDe: 'Wähle ein Rezept oder füge eine eigene Mahlzeit hinzu. Danach kannst du Zutaten aus dem Rezept zur Einkaufsliste hinzufügen.',
+    subEs: 'Elige una receta o añade una comida propia. Después puedes añadir los ingredientes de la receta a tu lista de la compra.',
   },
 ];
 
@@ -145,16 +40,37 @@ function showOnboarding(forceShow) {
   const ov = document.createElement('div');
   ov.id = 'onboarding-overlay';
   ov.className = 'active';
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('aria-labelledby', 'onboard-active-title');
   ov.innerHTML = `<div class="onboard-slides" id="onboard-slides"></div>
     <div class="onboard-footer">
       <button type="button" class="onboard-btn onboard-btn-ghost" id="onboard-skip" onclick="closeOnboarding()"></button>
-      <div class="onboard-dots" id="onboard-dots"></div>
-      <button class="onboard-btn onboard-btn-primary" id="onboard-next">${t('Ďalej →', 'Next →')}</button>
+      <div class="onboard-dots" id="onboard-dots" aria-hidden="true"></div>
+      <button type="button" class="onboard-btn onboard-btn-primary" id="onboard-next">${t('Ďalej →', 'Next →')}</button>
     </div>`;
   document.body.appendChild(ov);
   _onboardIndex = 0;
   renderOnboardSlide();
   document.getElementById('onboard-next').onclick = nextOnboardSlide;
+  ov.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeOnboarding();
+    } else if (event.key === 'Tab') {
+      const buttons = [...ov.querySelectorAll('button:not([disabled])')].filter(button => !button.closest('[inert]'));
+      const first = buttons[0];
+      const last = buttons[buttons.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement?.id === 'onboard-active-title')) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+  document.getElementById('onboard-active-title').focus({ preventScroll: true });
   let start;
   ov.addEventListener('touchstart', event => { start = event.touches[0]; }, { passive: true });
   ov.addEventListener('touchcancel', () => { start = null; }, { passive: true });
@@ -172,7 +88,6 @@ function showOnboarding(forceShow) {
 
 function renderOnboardSlide() {
   const slides = document.getElementById('onboard-slides');
-  const s = ONBOARDING_SLIDES[_onboardIndex];
   const l = lang;
   slides.innerHTML = ONBOARDING_SLIDES.map((s2, i) => {
     let cls = 'onboard-slide';
@@ -190,8 +105,9 @@ function renderOnboardSlide() {
           <button id="onboard-lang-de" aria-pressed="${l === 'de'}" onclick="event.stopPropagation();pickOnboardLang('de')">🇩🇪 Deutsch</button>
           <button id="onboard-lang-es" aria-pressed="${l === 'es'}" onclick="event.stopPropagation();pickOnboardLang('es')">🇪🇸 Español</button>
         </div>`
-      : ['es', 'de', 'pl', 'cs', 'fr'].includes(l) ? '' : l === 'en' && s2.mockupEn ? s2.mockupEn : s2.mockup || '';
-    return `<div class="${cls}"><div class="onboard-illustration">${s2.icon}</div><div class="onboard-title">${title}</div><div class="onboard-sub">${sub}</div>${mockup}</div>`;
+      : `<button type="button" class="onboard-btn onboard-btn-ghost onboard-change-language" onclick="prevOnboardSlide()">${esc(t('onboardingChangeLanguage'))}</button>`;
+    const current = i === _onboardIndex;
+    return `<div class="${cls}"${current ? '' : ' inert aria-hidden="true"'}><div class="onboard-illustration" aria-hidden="true">${s2.icon}</div><h2 class="onboard-title"${current ? ' id="onboard-active-title" tabindex="-1"' : ''}>${title}</h2><p class="onboard-sub">${sub}</p>${mockup}</div>`;
   }).join('');
   // Dots
   const dots = document.getElementById('onboard-dots');
@@ -200,28 +116,40 @@ function renderOnboardSlide() {
   const btn = document.getElementById('onboard-next');
   const isLast = _onboardIndex === ONBOARDING_SLIDES.length - 1;
   const skip = document.getElementById('onboard-skip');
-  skip.hidden = isLast;
   skip.textContent = l === 'es' ? 'Omitir' : l === 'de' ? 'Überspringen' : l === 'pl' ? 'Pomiń' : l === 'cs' ? 'Přeskočit' : l === 'fr' ? 'Passer' : t('Preskočiť', 'Skip');
-  btn.textContent = isLast ? (l==='es'?'Empezar a usar Mealnest':l==='de'?'Mealnest starten':l==='pl'?'Zacznij korzystać z Mealnest':l==='cs'?'Začít používat Mealnest':l==='fr'?'Commencer':l==='en'?'Start using Mealnest':'Začať používať') : (l==='es'?'Siguiente →':l==='de'?'Weiter →':l==='pl'?'Dalej →':l==='cs'?'Další →':l==='fr'?'Suivant →':l==='en'?'Next →':'Ďalej →');
+  btn.textContent = isLast ? ({ sk: 'Otvoriť plán', en: 'Open planner', fr: 'Ouvrir le planning', cs: 'Otevřít plán', pl: 'Otwórz plan', de: 'Plan öffnen', es: 'Abrir el plan' })[l] : (l==='es'?'Siguiente →':l==='de'?'Weiter →':l==='pl'?'Dalej →':l==='cs'?'Další →':l==='fr'?'Suivant →':l==='en'?'Next →':'Ďalej →');
 }
 
 function nextOnboardSlide() {
-  if (_onboardIndex < ONBOARDING_SLIDES.length - 1) { _onboardIndex++; renderOnboardSlide(); }
-  else closeOnboarding();
+  if (_onboardIndex < ONBOARDING_SLIDES.length - 1) {
+    _onboardIndex++;
+    renderOnboardSlide();
+    document.getElementById('onboard-active-title').focus({ preventScroll: true });
+  } else closeOnboarding(true);
 }
 function prevOnboardSlide() {
-  if (_onboardIndex > 0) { _onboardIndex--; renderOnboardSlide(); }
+  if (_onboardIndex > 0) {
+    _onboardIndex--;
+    renderOnboardSlide();
+    document.getElementById('onboard-active-title').focus({ preventScroll: true });
+  }
 }
-function closeOnboarding() {
+function closeOnboarding(openPlanner = false) {
   document.getElementById('onboarding-overlay')?.remove();
   localStorage.setItem('onboardingCompleted', '1');
-  openPendingSharedRecipe();
+  if (openPlanner && !pendingSharedRecipe) {
+    switchTab('planner');
+    document.getElementById('weekly-title').focus({ preventScroll: true });
+  } else openPendingSharedRecipe();
 }
 
 function pickOnboardLang(l) {
+  const hadKeyboardFocus = document.activeElement?.id === 'onboard-lang-' + l;
   appSettings.lang = l;
   saveSettings();
   renderOnboardSlide();
+  if (hadKeyboardFocus && !document.getElementById('locale-catalog-dialog')?.open)
+    document.getElementById('onboard-lang-' + l)?.focus({ preventScroll: true });
 }
 
 // Show onboarding on first visit (after data loads)

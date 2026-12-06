@@ -1,41 +1,18 @@
-🌟 Plánuj, var a nakupuj s prehľadom.
+Mealnest spája rodinný jedálniček, recepty, nákupný zoznam a úlohy na jednom mieste.
 
-Mealnest je moderný rodinný plánovač jedál, ktorý ti pomôže zorganizovať celý týždeň — od receptov cez nákupný zoznam až po každodenné úlohy.
+📅 PLÁNOVANIE JEDÁL
+Naplánuj si jedlá na jednotlivé dni alebo na celý týždeň. Veď samostatný plán pre dospelých aj pre deti. Pridaj recept z receptára alebo napíš vlastné jedlo.
 
-📅 PLÁNOVAČ JEDÁL
-Naplánuj si raňajky, obed aj večeru na celý týždeň. Prepínaj medzi režimom pre dospelých a pre deti. Jednoducho vyber recept alebo napíš vlastné jedlo.
+🍽️ RECEPTY A VARENIE
+Prezeraj si vstavané recepty, ukladaj obľúbené a pridávaj vlastné. Uprav porcie, sleduj jednotlivé kroky a presuň vybrané suroviny do nákupného zoznamu. Pri podporovaných stránkach vlož odkaz na recept a pred uložením si import skontroluj.
 
-🤖 AI ASISTENT
-Umelá inteligencia ti vygeneruje jedálniček na celý týždeň, navrhne recepty z tvojich surovín, upraví porcie, odhadne nutričné hodnoty a vytvorí kompletný nákupný zoznam.
+🛒 NÁKUP A ÚLOHY
+Roztrieď položky podľa kategórií a odškrtávaj ich v režime obchodu. K úlohám môžeš pridať termín, prioritu alebo opakovanie.
 
-📖 RECEPTÁR
-Ukladaj si obľúbené recepty, prezeraj nutričné hodnoty (kalórie, bielkoviny, tuky, sacharidy) a importuj nové recepty priamo z webu — stačí vložiť odkaz.
+👨‍👩‍👧‍👦 VOLITEĽNÉ ZDIEĽANIE
+Ak chcete plánovať spoločne, použite rodinný kód. Rodinná synchronizácia potrebuje internet. Vlastné plány a nákup môžeš používať aj bez pripojenia k rodine.
 
-🛒 NÁKUPNÝ ZOZNAM
-Vytvor si zoznam potravín, rozdeľ ho do kategórií a odškrtávaj priamo v obchode. Režim obchodu zväčší písmo a checkboxy pre pohodlné nakupovanie.
+🌙 VZHĽAD A JAZYKY
+Vyber si svetlý alebo tmavý režim a jeden zo siedmich jazykov: angličtinu, slovenčinu, francúzštinu, češtinu, poľštinu, nemčinu alebo španielčinu.
 
-✅ ÚLOHY
-Maj prehľad o tom, čo treba uvariť, nakúpiť a vybaviť. Nastav si prioritu, termín, opakovanie a kategóriu. Aplikácia ťa upozorní v správny čas.
-
-🌤️ POČASIE
-Zadaj svoje mesto a aplikácia ti ukáže aktuálne počasie — vrátane tipov na jedlá podľa sezóny.
-
-👨‍👩‍👧‍👦 RODINNÉ ZDIELANIE
-Vytvor rodinný kód a zdieľaj plánovač aj nákupný zoznam s celou rodinou v reálnom čase. Všetci vidia to isté — žiadne zmätky.
-
-🔔 NOTIFIKÁCIE
-Pripomienky na raňajky, varenie, nákup, pitný režim, jedlo pre deti a večerné plánovanie. Všetko si nastavíš podľa seba.
-
-🌐 IMPORT Z URL
-Našiel si recept na webe? Skopíruj odkaz, klikni na Import a aplikácia ho automaticky spracuje.
-
-🌙 TMAVÝ REŽIM
-Príjemný tmavý režim pre večerné plánovanie.
-
-📱 FUNGUJE AJ BEZ INTERNETU
-Všetky dáta sú uložené v tvojom zariadení. Aplikácia funguje aj offline.
-
-🔒 ŽIADNE REKLAMY
-Mealnest je úplne zadarmo a bez reklám.
-
-Vytvorené s ❤️ na Slovensku.
+Miestne uložené údaje možno používať aj offline po prvom úplnom načítaní. Import z webu, rodinná synchronizácia a niektoré externé obrázky potrebujú internet.

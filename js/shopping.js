@@ -18,19 +18,36 @@ const SHOP_CATEGORIES = [
   { id: 'other',  icon: '📦', nameSk: 'Ostatné',          nameEn: 'Other',           keywords: [] },
 ];
 
+function shopSearchKey(value) {
+  return String(value || '').toLowerCase().normalize('NFD')
+    .replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+const SHOP_CATEGORY_ALIASES = {
+  dairy: ['parmezanu', 'parmezanom', 'mlieka', 'smotany', 'masla', 'syra', 'vajec'],
+  veg: ['spenatu', 'spenatom', 'mrkvy', 'cibule', 'paradajok', 'papriky', 'brokolice', 'uhorky', 'zemiakov'],
+  fruit: ['jablka', 'jablk', 'bananu', 'bananov', 'jahod', 'citrona', 'cucoriedok', 'malin'],
+  grain: ['ryze', 'ryzou', 'muky', 'chleba', 'cestovin', 'vlociek'],
+  canned: ['vyvaru', 'vyvarom', 'oleja', 'octu', 'pretlaku', 'omacky', 'passaty'],
+  spice: ['soli', 'solou', 'korenia', 'mleta paprika', 'black pepper', 'papriky mletej'],
+  frozen: ['mrazeneho', 'mrazenej', 'mrazenych'],
+};
+const SHOP_CATEGORY_TERMS = SHOP_CATEGORIES.flatMap(category =>
+  [...category.keywords, ...(SHOP_CATEGORY_ALIASES[category.id] || [])].map(keyword =>
+    ({ id: category.id, term: shopSearchKey(keyword) })));
+
 function guessFoodCategory(name) {
-  const n = name.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  let best = null, bestLen = 0;
-  for (const cat of SHOP_CATEGORIES) {
-    if (!cat.keywords.length) continue;
-    for (const kw of cat.keywords) {
-      if (n.includes(kw) && kw.length > bestLen) {
-        best = cat.id;
-        bestLen = kw.length;
-      }
+  const key = ' ' + shopSearchKey(name) + ' ';
+  let best = 'other', bestLen = 0;
+  for (const { id, term } of SHOP_CATEGORY_TERMS) {
+    if (!key.includes(' ' + term + ' ')) continue;
+    if (id === 'frozen') return id;
+    if (term.length > bestLen) {
+      best = id;
+      bestLen = term.length;
     }
   }
-  return best || 'other';
+  return best;
 }
 
 function shopCatLabel(catId) {
@@ -62,38 +79,59 @@ function saveShopItems() {
   localStorage.setItem('shoppingItems', JSON.stringify(shopItems));
 }
 
+const SHOP_UNIT_ALIASES = {
+  gram: 'g', grams: 'g', gramy: 'g', gramov: 'g',
+  kilogram: 'kg', kilograms: 'kg', kilogramy: 'kg', kilogramov: 'kg', kilo: 'kg',
+  liter: 'l', liters: 'l', litre: 'l', litres: 'l', litrov: 'l', literov: 'l',
+  milliliter: 'ml', milliliters: 'ml', millilitre: 'ml', millilitres: 'ml', mililiter: 'ml', mililitrov: 'ml',
+  kus: 'ks', kusy: 'ks', kusov: 'ks', piece: 'ks', pieces: 'ks', pc: 'ks', pcs: 'ks',
+};
+const SHOP_UNIT_MEASURES = {
+  g: ['mass', 1], kg: ['mass', 1000], dag: ['mass', 10],
+  ml: ['volume', 1], cl: ['volume', 10], dl: ['volume', 100], l: ['volume', 1000],
+};
+
+function parseShopAmount(value) {
+  const raw = String(value ?? '').trim().replace(',', '.');
+  if (!raw) return null;
+  const amount = Number(raw);
+  return Number.isFinite(amount) && amount >= 0 ? amount : NaN;
+}
+
 function autoMergeShopItems() {
-  const merged = Object.create(null);
-  let changed = 0;
-  const unitMap = { gram: 'g', grams: 'g', gramy: 'g', kilogram: 'kg', kilograms: 'kg', kilo: 'kg', liter: 'l', litre: 'l', literov: 'l', kus: 'ks', piece: 'ks', pieces: 'ks' };
-  const cleanUnit = u => unitMap[norm(String(u || '').trim().toLowerCase())] || norm(String(u || '').trim().toLowerCase());
-  shopItems.forEach(it => {
-    if (it.source === 'recipe-detail') {
-      merged['recipe:' + it.id] = it;
-      return;
+  const merged = new Map();
+  const output = [];
+  for (const item of shopItems) {
+    if (item.source === 'recipe-detail' || item.checked) {
+      output.push(item);
+      continue;
     }
-    const key = 'manual:' + norm(it.name.trim().toLowerCase());
-    it.unit = cleanUnit(it.unit);
-    if (!it.category || it.category === 'other') it.category = guessFoodCategory(it.name || '');
-    if (merged[key]) {
-      const existing = merged[key];
-      const a1 = parseFloat(existing.amount) || 0;
-      const a2 = parseFloat(it.amount) || 0;
-      existing.unit = cleanUnit(existing.unit);
-      if (a1 && a2 && existing.unit === it.unit) {
-        existing.amount = String(a1 + a2);
-        changed++;
-      } else {
-        const extra = [it.amount, it.unit].filter(Boolean).join(' ');
-        existing.note = [existing.note, extra, it.note].filter(Boolean).join('; ');
-        changed++;
-      }
-      existing.checked = existing.checked && it.checked;
-    } else {
-      merged[key] = it;
+    const category = item.category || 'other';
+    const rawUnit = shopSearchKey(item.unit);
+    const unit = Object.hasOwn(SHOP_UNIT_ALIASES, rawUnit) ? SHOP_UNIT_ALIASES[rawUnit] : rawUnit;
+    const measure = Object.hasOwn(SHOP_UNIT_MEASURES, unit) ? SHOP_UNIT_MEASURES[unit] : null;
+    const amount = parseShopAmount(item.amount);
+    // Keep incompatible units or legacy invalid entries visible as distinct rows.
+    if (Number.isNaN(amount) || !shopSearchKey(item.name)) {
+      output.push(item);
+      continue;
     }
-  });
-  if (changed) shopItems = Object.values(merged);
+    const key = JSON.stringify([shopSearchKey(item.name), category, measure?.[0] || 'unit:' + unit, amount === null]);
+    const existing = merged.get(key);
+    if (!existing) {
+      merged.set(key, { item, amount, factor: measure?.[1] || 1 });
+      output.push(item);
+      continue;
+    }
+    if (amount !== null) {
+      const total = existing.amount + amount * ((measure?.[1] || 1) / existing.factor);
+      if (!Number.isFinite(total)) { output.push(item); continue; }
+      existing.amount = Number(total.toPrecision(14));
+      existing.item.amount = String(existing.amount);
+    }
+    existing.item.note = [...new Set([existing.item.note, item.note].filter(Boolean))].join('; ');
+  }
+  shopItems = output;
 }
 
 function mergeShoppingItems(localArr, remoteArr) {
@@ -466,7 +504,9 @@ function copyShopList() {
   showToast(lang==='es'?'Copiado: ' : lang==='de'?'Kopiert: ' : lang==='pl'?'Skopiowano: ' : lang==='cs'?'Zkopírováno: '+unchecked.length:lang==='en'?'Copied ' + unchecked.length + ' items.':'Skopírovaných ' + unchecked.length + ' položiek.','success');
 }
 
+let shopCategoryIsManual = false;
 function openAddItemSheet(editId) {
+  shopCategoryIsManual = Boolean(editId);
   const sheet = document.getElementById('shop-sheet');
   const title = document.getElementById('shop-sheet-title');
   const nameEl = document.getElementById('shop-item-name');
@@ -512,6 +552,7 @@ function renderCategoryChips(selected) {
 }
 
 function selectCatChip(el) {
+  shopCategoryIsManual = true;
   document.querySelectorAll('#shop-cat-chips .cat-chip').forEach(b => b.classList.remove('active'));
   el.classList.add('active');
 }
@@ -535,6 +576,22 @@ function saveShopItem(addAnother = false) {
     setTimeout(() => nameEl.style.borderColor = '', 1500);
     return;
   }
+  const status = document.getElementById('shop-entry-status');
+  const amount = amountEl.value.trim();
+  if (amountEl.validity.badInput || Number.isNaN(parseShopAmount(amount))) {
+    const errors = {
+      sk: 'Zadaj množstvo ako nezáporné číslo.',
+      en: 'Enter a quantity of zero or more.',
+      fr: 'Saisissez une quantité positive ou nulle.',
+      cs: 'Zadej nezáporné množství.',
+      pl: 'Podaj ilość większą lub równą zero.',
+      de: 'Gib eine Menge von null oder mehr ein.',
+      es: 'Introduce una cantidad igual o superior a cero.'
+    };
+    status.textContent = errors[lang] || errors.en;
+    amountEl.focus();
+    return;
+  }
   const editId = editIdEl.value;
   if (editId) {
     const it = shopItems.find(i => i.id === editId);
@@ -543,7 +600,7 @@ function saveShopItem(addAnother = false) {
         it.name = name;
         if (it.source === 'recipe-detail') it.customName = true;
       }
-      it.amount = amountEl.value.trim();
+      it.amount = amount;
       it.unit = unitEl.value.trim();
       it.category = category;
       it.note = noteEl.value.trim();
@@ -552,7 +609,7 @@ function saveShopItem(addAnother = false) {
     shopItems.push({
       id: generateShopId(),
       name: name,
-      amount: amountEl.value.trim(),
+      amount,
       unit: unitEl.value.trim(),
       category: category,
       checked: false,
@@ -563,7 +620,6 @@ function saveShopItem(addAnother = false) {
   }
   // Auto-merge duplicates after adding new item
   try { autoMergeShopItems(); } catch(e) {}
-  const status = document.getElementById('shop-entry-status');
   if (saveShopItems() === false) {
     loadShopItems();
     status.textContent = t('Položku sa nepodarilo uložiť. Skús to znova.', 'Could not save the item. Try again.');
@@ -602,7 +658,7 @@ function toggleShopCategory(headerEl) {
 }
 
 function guessShopCategory() {
-  if (!appSettings.shopping.autoCategories) return;
+  if (shopCategoryIsManual || !appSettings.shopping.autoCategories) return;
   const name = document.getElementById('shop-item-name').value.trim();
   if (!name) return;
   const cat = guessFoodCategory(name);

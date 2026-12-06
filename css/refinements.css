@@ -1981,3 +1981,207 @@ body:is([data-tab="dashboard"], [data-tab="board"]) .app-family-write-status {
     font-size: 1.075rem;
   }
 }
+
+/* Use larger controls where an icon is the entire action, not just decoration. */
+#home .recipe-card .fav-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+
+.recipe-tools-panel .age-filter-wrap {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.recipe-tools-panel .age-filter-wrap p {
+  margin: 0 0 .35rem;
+  color: var(--today-text);
+  font-size: .79rem;
+  line-height: 1.4;
+}
+
+.recipe-tools-panel .age-filter {
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: .35rem;
+}
+
+.recipe-tools-panel .age-btn {
+  min-height: 44px;
+  white-space: normal;
+}
+
+.planner-view-switch,
+.planner-days-nav {
+  display: grid;
+  margin-bottom: 10px;
+  background: var(--today-card);
+  color: var(--today-text);
+  border: 1px solid var(--today-line);
+  border-radius: 14px;
+}
+
+.planner-view-switch {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 2px;
+}
+
+.planner-days-nav {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+
+.planner-view-switch button,
+.planner-days-nav button,
+.planner-days-nav select {
+  min-height: 44px;
+  margin: 0;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 750;
+}
+
+.planner-view-switch button,
+.planner-days-nav button {
+  cursor: pointer;
+}
+
+.planner-days-nav select {
+  width: 100%;
+  min-width: 0;
+  padding-inline: .5rem;
+  background: var(--today-row);
+}
+
+.planner-days-nav button {
+  font-size: 1.55rem;
+  color: var(--today-accent);
+}
+
+.planner-days-nav button[aria-disabled="true"] {
+  opacity: .42;
+  cursor: default;
+}
+
+.planner-view-switch button[aria-pressed="true"] {
+  background: var(--today-accent);
+  color: var(--today-action-text);
+}
+
+.planner-days-nav label.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.planner-day-view {
+  padding: clamp(8px, 2.8vw, 16px);
+}
+
+.planner-day-view .planner-day-card {
+  grid-template-columns: 34px minmax(0, 1fr) 44px;
+  min-height: 64px;
+  gap: clamp(6px, 2vw, 12px);
+  padding: 8px;
+  border-radius: 14px;
+}
+
+.planner-day-view .planner-day-card > span {
+  width: 34px;
+  height: 34px;
+  background: var(--today-card);
+}
+
+.planner-day-view .planner-day-card strong,
+.planner-day-view .planner-day-card small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.planner-day-view .planner-day-card strong {
+  text-transform: capitalize;
+}
+
+.planner-day-view .planner-day-card > .planner-day-slot {
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+#planner-container .weekly-types .plan-type-btn {
+  min-height: 44px;
+}
+
+:is(.planner-view-switch button, .planner-days-nav :is(button, select), .planner-day-slot, .age-btn, .fav-btn):focus-visible {
+  outline: 2px solid var(--today-accent, var(--primary));
+  outline-offset: 2px;
+}
+
+.planner-view-switch button[aria-pressed="true"]:focus-visible,
+.planner-day-view .planner-day-card > .planner-day-slot:focus-visible {
+  outline-color: var(--today-text);
+  outline-offset: -3px;
+}
+
+#onboarding-overlay .onboard-title {
+  margin-top: 0;
+}
+
+#onboarding-overlay .onboard-footer {
+  gap: .35rem;
+  padding-inline: clamp(.6rem, 3vw, 1.5rem);
+}
+
+#onboarding-overlay .onboard-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: clamp(.4rem, 2vw, 1.5rem);
+  overflow-wrap: anywhere;
+}
+
+#onboarding-overlay .onboard-change-language {
+  margin-top: .75rem;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.weekly-nav .weekly-range-button {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  min-width: 0;
+  padding: .3rem .2rem;
+  color: var(--today-text);
+  font: inherit;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.weekly-nav .weekly-range-button:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+html body[data-tab] #planner-container .planner-week-total-ring {
+  background: radial-gradient(circle closest-side, var(--today-card) 82%, transparent 84%),
+    conic-gradient(var(--today-accent) calc(var(--pct) * 1%), var(--today-line) 0);
+}
+
+html body[data-tab] #planner-container .planner-week-total strong {
+  color: var(--today-text);
+}
+
+html body[data-tab] #planner-container .planner-week-total span {
+  color: var(--today-muted);
+}

@@ -15,7 +15,7 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Mealnest</title>
-  <link rel="stylesheet" href="dist/styles.min.css?v=26">
+  <link rel="stylesheet" href="dist/styles.min.css?v=27">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -166,12 +166,16 @@
       </select>
       <label class="fav-filter-label"><input type="checkbox" id="filter-fav" onchange="render()"> ❤️</label>
       <button class="btn btn-secondary" onclick="randomRecipe()" style="font-size:.68rem;padding:.22rem .45rem;" aria-label="Náhodný recept" title="Náhodný recept" data-lang-title="uiRandomRecipe" data-lang-aria-label="uiRandomRecipe">🎲</button>
-      <div class="age-filter" id="age-filter">
-        <button class="age-btn active" data-age="" onclick="setAgeFilter('')"><span data-lang="allAges">Všetky veky</span></button>
-        <button class="age-btn" data-age="baby-6m" onclick="setAgeFilter('baby-6m')">👶 <span data-lang="age6m">6m+</span></button>
-        <button class="age-btn" data-age="baby-1" onclick="setAgeFilter('baby-1')">👶 <span data-lang="age1">1r+</span></button>
-        <button class="age-btn" data-age="baby-2" onclick="setAgeFilter('baby-2')">👶 <span data-lang="age2">2r+</span></button>
-        <button class="age-btn" data-age="baby-3" onclick="setAgeFilter('baby-3')">👶 <span data-lang="age3">3r+</span></button>
+      <div class="age-filter-wrap">
+        <p id="age-filter-hint" data-lang="recipeAgeLabelHint">Filtruje podľa štítku, nie podľa vhodnosti pre konkrétne dieťa.</p>
+        <div class="age-filter" id="age-filter" role="group" aria-describedby="age-filter-hint" data-lang-aria-label="recipeAgeLabels" aria-label="Vekové štítky receptov">
+          <button type="button" class="age-btn active" data-age="" aria-pressed="true" onclick="setAgeFilter('')"><span data-lang="recipeAllAgeLabels">Bez filtra</span></button>
+          <button type="button" class="age-btn" data-age="baby-6m" aria-pressed="false" onclick="setAgeFilter('baby-6m')">👶 <span data-lang="age6m">6m+</span></button>
+          <button type="button" class="age-btn" data-age="baby-8m" aria-pressed="false" onclick="setAgeFilter('baby-8m')">👶 <span data-lang="age8m">8m+</span></button>
+          <button type="button" class="age-btn" data-age="baby-1" aria-pressed="false" onclick="setAgeFilter('baby-1')">👶 <span data-lang="age1">1r+</span></button>
+          <button type="button" class="age-btn" data-age="baby-2" aria-pressed="false" onclick="setAgeFilter('baby-2')">👶 <span data-lang="age2">2r+</span></button>
+          <button type="button" class="age-btn" data-age="baby-3" aria-pressed="false" onclick="setAgeFilter('baby-3')">👶 <span data-lang="age3">3r+</span></button>
+        </div>
       </div>
     </div>
     </div>
@@ -200,17 +204,30 @@
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
     </button>
   </div>
-  <h1 id="weekly-title" data-lang="uiMealPlanner">Jedálniček</h1>
+  <h1 id="weekly-title" tabindex="-1" data-lang="uiMealPlanner">Jedálniček</h1>
   <div class="weekly-controls">
     <div class="weekly-nav">
       <button type="button" id="week-previous" onclick="goToWeek(plannerWeekOffset - 1)" aria-label="Predchádzajúci týždeň" data-lang-aria-label="uiPreviousWeek">‹</button>
-      <span id="weekly-range" aria-live="polite"></span>
+      <button type="button" class="weekly-range-button" id="weekly-reset" onclick="resetWeek()"><span id="weekly-range" aria-live="polite"></span></button>
       <button type="button" id="week-next" onclick="goToWeek(plannerWeekOffset + 1)" aria-label="Nasledujúci týždeň" data-lang-aria-label="uiNextWeek">›</button>
     </div>
     <div class="weekly-types" id="plan-type-switch">
       <button type="button" class="plan-type-btn active" data-pt="adults" onclick="setPlanType('adults')" aria-pressed="true"><span id="pt-adults-label" data-lang="uiAdults">Dospelí</span></button>
       <button type="button" class="plan-type-btn" data-pt="kids" onclick="setPlanType('kids')" aria-pressed="false"><span id="pt-kids-label" data-lang="uiKids">Deti</span></button>
     </div>
+  </div>
+  <div class="planner-view-switch" role="group" data-lang-aria-label="plannerView" aria-label="Zobrazenie plánu">
+    <button type="button" id="planner-view-day" onclick="setPlannerView('day')" aria-controls="planner-day-panel" data-lang="plannerDayView">Deň</button>
+    <button type="button" id="planner-view-week" onclick="setPlannerView('week')" aria-controls="planner-week-grid" data-lang="plannerWeekView">Týždeň</button>
+  </div>
+  <div class="planner-day-panel" id="planner-day-panel" hidden>
+    <div class="planner-days-nav">
+      <button type="button" id="planner-day-previous" onclick="prevPlannerDay()" aria-label="Predchádzajúci deň" data-lang-aria-label="plannerPreviousDay">‹</button>
+      <label class="sr-only" for="planner-day-picker" data-lang="plannerDayPicker">Vyber deň</label>
+      <select id="planner-day-picker" onchange="selectPlannerDay(Number(this.value))"></select>
+      <button type="button" id="planner-day-next" onclick="nextPlannerDay()" aria-label="Nasledujúci deň" data-lang-aria-label="plannerNextDay">›</button>
+    </div>
+    <div id="planner-day-content"></div>
   </div>
   <div id="planner-week-grid" class="weekly-overview"></div>
 
@@ -219,7 +236,6 @@
 
   <!-- ACTIONS -->
   <div class="planner-actions">
-    <button class="pa-btn" id="weekly-reset" onclick="resetWeek()" data-lang="uiThisWeek">Tento týždeň</button>
     <button class="pa-btn" onclick="clearPlan()" aria-label="Vymazať týždeň" data-lang-aria-label="uiClearWeek">🗑 <span id="pa-clear-label" data-lang="uiClearWeek">Vymazať týždeň</span></button>
   </div>
 </div>
@@ -343,7 +359,7 @@
     </div>
     <div class="form-section">
       <div class="form-section-title" data-lang="formImage">Obrázok</div>
-      <p class="form-hint" data-lang="formOnlinePhotoHint">Bez vlastnej fotky Mealnest hľadá podľa názvu receptu na Wikimedia Commons a Openverse.</p>
+      <p class="form-hint" data-lang="formOnlinePhotoHint">Fotka je voliteľná. Pridaj vlastnú alebo vlož odkaz. Pri importe receptu sa Mealnest pokúsi načítať fotku z pôvodnej stránky.</p>
       <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
         <input id="r-image" data-lang="formImagePlace" placeholder="URL" style="flex:1;">
         <input type="file" id="r-image-file" accept="image/*" style="display:none">
@@ -524,7 +540,7 @@
 
 
 <!-- Bundled via esbuild (was 16 JS + 4 CSS files) -->
-<script src="dist/app.min.js?v=44" defer></script>
+<script src="dist/app.min.js?v=45" defer></script>
 
 <!-- Quick add FAB -->
 <div id="fab-quick-add" style="display:none">

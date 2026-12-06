@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mealnest | Avis de confidentialité</title>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:44rem;margin:0 auto;padding:1.5rem;color:#173225;background:#faf5e9;line-height:1.65;}
+    h1{font-size:clamp(1.5rem,5vw,2rem);line-height:1.25;}
+    h2{font-size:1.2rem;margin-top:1.75rem;}
+    a{color:#146242;}
+    footer{margin-top:2rem;padding-top:1rem;border-top:1px solid #9aab9e;}
+    @media(prefers-color-scheme:dark){body{color:#edf5ee;background:#10231a;}a{color:#8fdfa9;}}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Mealnest: Avis de confidentialité</h1>
+    <h2>Données sur votre appareil</h2>
+    <p>Mealnest enregistre les recettes, les menus, les listes de courses, les tâches, l’historique de cuisine et les réglages dans le stockage de l’application ou du navigateur. Vous pouvez utiliser le mode invité. Si vous choisissez la connexion Google, Firebase Authentication la gère et fournit, si disponibles, un identifiant de compte, un nom, une adresse e-mail et une photo de profil. Mealnest ne demande pas votre mot de passe Google.</p>
+    <h2>Partage familial</h2>
+    <p>Lorsque vous rejoignez une famille, Mealnest utilise Firebase Realtime Database pour synchroniser les menus partagés, les recettes, les courses, les tâches et le tableau. L’âge d’un enfant enregistré dans une version précédente peut également être synchronisé. Un code familial relie les appareils. Le nom de l’appareil et son état de connexion peuvent être partagés. Ne donnez le code qu’aux personnes autorisées à accéder aux données partagées.</p>
+    <h2>Importation, images et météo</h2>
+    <p>Pour importer une recette, Mealnest transmet son URL à un service Cloudflare Worker qui récupère la page source. Le navigateur contacte le fournisseur des images hébergées à l’extérieur. Si vous utilisez la météo, la ville recherchée ou ses coordonnées sont transmises à Open-Meteo.</p>
+    <h2>Notifications et partage externe</h2>
+    <p>Si vous activez les notifications push familiales, les informations de livraison peuvent être enregistrées dans Firebase puis transmises à un service Cloudflare Worker avec le texte de la notification. Les rappels quotidiens sont vérifiés par l’application en cours d’exécution. Si vous partagez une recette via un autre service, celui-ci reçoit le contenu partagé.</p>
+    <h2>Sauvegardes et suppression</h2>
+    <p>Dans les réglages, vous pouvez télécharger une sauvegarde ou supprimer les données de cet appareil. Supprimer les données locales ou quitter une famille ne supprime pas automatiquement les données familiales ni les sauvegardes téléchargées. Pour toute question sur les données partagées ou votre compte, utilisez le contact d’assistance indiqué pour l’application.</p>
+  </main>
+  <footer><a href="index.html">← Revenir à l’application</a></footer>
+</body>
+</html>

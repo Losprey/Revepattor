@@ -249,6 +249,21 @@ function openMorePageFromAnywhere(page) {
   openMorePage(page || 'settings');
 }
 
+const SETTINGS_COPY = {
+  sk: ['Jazyk aplikácie', 'Zálohy', 'Prvky domova a počasie', 'Denné pripomienky sa kontrolujú iba počas behu aplikácie. Po jej zatvorení alebo pri uzamknutej obrazovke sa na ne nespoliehaj.', 'Povolenie oznámení', 'Stiahnuť kópiu pred obnovou', 'Bez mesta sa počasie nezobrazí.', 'Súbor obsahuje recepty, oba jedálničky, nákup, úlohy, históriu varenia, nastavenia a prípadný vek zo staršej verzie. Účet, členstvo v rodine a nástenka sa neexportujú.'],
+  en: ['App language', 'Backups', 'Home widgets and weather', 'Daily reminders are checked only while the app is running. Do not rely on them when the app is closed or the screen is locked.', 'Notification permission', 'Download pre-restore copy', 'Weather is hidden if no city is set.', 'The file includes recipes, both meal plans, shopping, tasks, cooking history, settings and a legacy age value if present. It does not include your account, family membership or board posts.'],
+  fr: ['Langue de l’application', 'Sauvegardes', 'Widgets d’accueil et météo', 'Les rappels quotidiens sont vérifiés uniquement pendant que l’application est en cours d’exécution. Ne comptez pas dessus si l’application est fermée ou l’écran verrouillé.', 'Autorisation des notifications', 'Télécharger la copie avant restauration', 'Sans ville, la météo ne s’affiche pas.', 'Le fichier contient les recettes, les deux menus, les courses, les tâches, l’historique de cuisine, les réglages et l’âge enregistré dans une version précédente, s’il existe. Le compte, l’appartenance à une famille et le tableau ne sont pas exportés.'],
+  cs: ['Jazyk aplikace', 'Zálohy', 'Prvky domovské obrazovky a počasí', 'Denní připomínky se kontrolují jen za běhu aplikace. Nespoléhej na ně, když je aplikace zavřená nebo je obrazovka zamknutá.', 'Oprávnění k oznámením', 'Stáhnout kopii před obnovením', 'Bez města se počasí nezobrazí.', 'Soubor obsahuje recepty, oba jídelníčky, nákupy, úkoly, historii vaření, nastavení a případný věk ze starší verze. Účet, členství v rodině a nástěnka se neexportují.'],
+  pl: ['Język aplikacji', 'Kopie zapasowe', 'Widżety ekranu startowego i pogoda', 'Codzienne przypomnienia są sprawdzane tylko wtedy, gdy aplikacja działa. Nie polegaj na nich po zamknięciu aplikacji lub zablokowaniu ekranu.', 'Uprawnienie do powiadomień', 'Pobierz kopię sprzed przywrócenia', 'Jeśli nie podasz miasta, pogoda się nie wyświetli.', 'Plik zawiera przepisy, oba plany posiłków, zakupy, zadania, historię gotowania, ustawienia oraz wiek, jeśli zapisano go we wcześniejszej wersji. Konto, członkostwo w rodzinie i wpisy na tablicy nie są eksportowane.'],
+  de: ['App-Sprache', 'Sicherungen', 'Startseiten-Widgets und Wetter', 'Tägliche Erinnerungen werden nur geprüft, solange die App läuft. Verlass dich nicht darauf, wenn die App geschlossen oder der Bildschirm gesperrt ist.', 'Benachrichtigungsberechtigung', 'Sicherung vor der Wiederherstellung herunterladen', 'Ohne Ort wird kein Wetter angezeigt.', 'Die Datei enthält Rezepte, beide Essenspläne, Einkäufe, Aufgaben, Kochverlauf, Einstellungen und gegebenenfalls das in einer älteren Version gespeicherte Alter. Konto, Familienmitgliedschaft und Pinnwandeinträge werden nicht exportiert.'],
+  es: ['Idioma de la aplicación', 'Copias de seguridad', 'Elementos de inicio y tiempo', 'Los recordatorios diarios solo se comprueban mientras la aplicación está en funcionamiento. No confíes en ellos con la aplicación cerrada o la pantalla bloqueada.', 'Permiso de notificaciones', 'Descargar copia previa a la restauración', 'Sin una ciudad, no se muestra el tiempo.', 'El archivo incluye recetas, ambos planes de comidas, compras, tareas, historial de cocina, ajustes y la edad guardada en una versión anterior, si existe. No incluye la cuenta, la pertenencia a una familia ni las publicaciones del tablón.']
+};
+function settingsCopy(key) {
+  const keys = ['language', 'backups', 'home', 'reminders', 'permission', 'safetyBackup', 'cityHelp', 'backupCoverage'];
+  const copy = Object.hasOwn(SETTINGS_COPY, lang) ? SETTINGS_COPY[lang] : SETTINGS_COPY.en;
+  return copy[keys.indexOf(key)];
+}
+
 function renderMoreHome() {
   try { loadTasks(); } catch(e) {}
   const view = document.getElementById('board-container-view');
@@ -275,9 +290,9 @@ function renderMoreHome() {
     </div>
     <div class="more-list">
       ${renderMoreRow('family', '👨‍👩‍👧‍👦', familyState, familyCode ? t("Členovia, zdieľanie a aktivita", "Members, sharing and activity") : t("Pozvánky a spoločné plánovanie", "Invites and shared planning"))}
-      ${renderMoreRow('language', '🌐', t("Jazyk", "Language"), 'Slovenčina / English / Français')}
+      ${renderMoreRow('language', '🌐', t("Jazyk", "Language"), settingsCopy('language'))}
       ${renderMoreRow('notifications', '🔔', t("Oznámenia", "Notifications"), t("Pripomienky a push povolenia", "Reminders and push permissions"))}
-      ${renderMoreRow('backup-sync', '☁️', t("Backup a synchronizácia", "Backup and sync"), t("Zálohy, obnovenie a história", "Backups, restore and history"))}
+      ${renderMoreRow('backup-sync', '☁️', settingsCopy('backups'), t("Zálohy, obnovenie a história", "Backups, restore and history"))}
       ${renderMoreRow('privacy-security', '🔒', t("Súkromie a bezpečnosť", "Privacy and security"), t("Oprávnenia, export a vymazanie dát", "Permissions, data export and deletion"))}
       ${renderMoreRow('about', 'ℹ️', t("O aplikácii", "About"), t("Verzia, changelog, licencie", "Version, release notes and licenses"))}
     </div>
@@ -316,7 +331,7 @@ function openMorePage(page) {
     'family-permissions': renderMoreFamilyPermissionsPage,
     language: renderMoreLanguagePage,
     onboarding: renderMoreOnboardingPage,
-    'notifications-account': renderMoreNotificationsAccountPage,
+    'notifications-account': renderMoreNotificationsPage,
     'backup-sync': renderMoreBackupSyncPage,
     'privacy-security': renderMorePrivacySecurityPage,
     about: renderMoreAboutPage
@@ -446,10 +461,10 @@ function renderMoreSettingsHub() {
     ['appearance','🎨',t("Vzhľad", "Appearance"),t("Téma, akcent, text a hustota", "Theme, accent, text and density")],
     ['notifications','🔔',t("Oznámenia", "Notifications"),t("Pripomienky a push nastavenia", "Reminders and push settings")],
     ['account','👤',t("Účet", "Account"),t("Profil, prihlásenie a odhlásenie", "Profile, sign in and sign out")],
-    ['language','🌐',t("Jazyk", "Language"),t('Slovenčina alebo angličtina', 'Slovak or English')],
+    ['language','🌐',t("Jazyk", "Language"),settingsCopy('language')],
     ['family','👨‍👩‍👧‍👦',t("Rodina", "Family"),t("Kód, členovia a synchronizácia", "Code, members and sync")],
     ['privacy-security','🔒',t("Súkromie", "Privacy"),t("Oprávnenia a export dát", "Permissions and data export")],
-    ['backup-sync','☁️',t("Synchronizácia", "Sync"),t("Backup, restore a rodinný sync", "Backup, restore and family sync")],
+    ['backup-sync','☁️',settingsCopy('backups'),t("Zálohy, obnovenie a história", "Backups, restore and history")],
     ['data-settings','🧰',t("Dáta", "Data"),t("Import, export a údržba", "Import, export and maintenance")]
   ];
   const body = `<div class="more-grid">${cards.map(c => renderMoreTile(c[0], c[1], c[2], c[3], t("Otvoriť", "Open"))).join('')}</div>`;
@@ -513,19 +528,6 @@ function setMoreWeatherLocation(value) {
   setNestedSetting('weather.location', (value || '').trim(), 'home-settings');
 }
 
-function setMoreChildAge(value) {
-  const clean = String(value || '').trim();
-  if (clean && Number.isNaN(parseFloat(clean))) {
-    showToast(t("Zadaj vek ako číslo", "Enter age as a number"), 'warning');
-    openMorePage('home-settings');
-    return;
-  }
-  if (clean) localStorage.setItem('childAge', clean);
-  else localStorage.removeItem('childAge');
-  showToast(t("Uložené", "Saved"), 'success');
-  openMorePage('home-settings');
-}
-
 function setMoreDeviceName(value) {
   const clean = String(value || '').trim();
   if (!clean) return;
@@ -562,12 +564,11 @@ function renderMoreHomeSettingsPage() {
     ${moreCard(t("Widgety domova", "Home widgets"), widgets.map(([key, icon, title, desc]) => moreToggleRow(icon, title, desc, !!w[key], `setMoreCheckbox('homeWidgets.${key}', this.checked, 'home-settings')`)).join(''))}
     ${moreCard(t("Počasie", "Weather"), `
       ${moreToggleRow('🌤️',t("Počasie aktívne", "Weather enabled"),t("Použije sa v kompaktnej hlavičke", "Shown in the compact header"), !!appSettings.weather.enabled, "setMoreCheckbox('weather.enabled', this.checked, 'home-settings')")}
-      ${moreInputRow('📍',t("Mesto", "City"),t("Prázdne = automaticky alebo bez lokality", "Leave blank for automatic location or no location"), appSettings.weather.location || '', "setMoreWeatherLocation(this.value)")}
+      ${moreInputRow('📍',t("Mesto", "City"),settingsCopy('cityHelp'), appSettings.weather.location || '', "setMoreWeatherLocation(this.value)")}
     `)}
-    ${moreCard(t("Dieťa", "Child"), `${moreInputRow('👶',t("Vek dieťaťa", "Child's age"),t("Používa sa pre detské odporúčania", "Used for meal suggestions for kids"), localStorage.getItem('childAge') || '', "setMoreChildAge(this.value)", 'number')}`)}
     ${moreCard(t("Obnoviť", "Reset"), `<button class="more-secondary" onclick="resetWidgetsToDefaults();openMorePage('home-settings')">${esc(t("Obnoviť predvolené widgety", "Reset default widgets"))}</button>`)}
   `;
-  return renderMoreShell(t("Domov", "Home"), t("Widgety, počasie a detské nastavenia", "Widgets, weather and settings for kids"), body);
+  return renderMoreShell(t("Domov", "Home"), settingsCopy('home'), body);
 }
 
 function renderMoreMealSettingsPage() {
@@ -614,8 +615,7 @@ function renderMoreDataSettingsPage() {
       ${moreActionRow('🖼️',t("Obnoviť obrázky", "Refresh images"),t("Znovu načíta obrázky receptov", "Reloads recipe images"),"refreshRecipeImages();openMorePage('data-settings')")}
     `)}
     ${moreCard(t("Záloha", "Backup"), `
-      ${moreActionRow('📦',t("Export / backup", "Export / backup"),t("Stiahnuť zálohu dát", "Download a data backup"),"createBackup();openMorePage('data-settings')")}
-      ${moreActionRow('☁️',t("Backup a sync", "Backup and sync"),t("Zálohy a rodinná synchronizácia", "Backups and family sync"),"openMorePage('backup-sync')")}
+      ${moreActionRow('☁️',settingsCopy('backups'),t("Zálohy, obnovenie a história", "Backups, restore and history"),"openMorePage('backup-sync')")}
     `)}
     ${moreCard(t("Údržba", "Maintenance"), `
       ${moreActionRow('❓',t("Onboarding centrum", "Getting started"),t("Návody bez modálneho okna", "Guides you can open any time"),"openMorePage('onboarding')")}
@@ -720,8 +720,8 @@ function renderMoreNotificationsPage() {
     ['eveningPlanningReminder','evening','🌙',t("Večerné plánovanie", "Evening planning")]
   ];
   const body = `
-    ${moreCard(t("Oznámenia", "Notifications"), rows.map(([key, timeKey, icon, title]) => `<div class="more-setting-row"><span>${icon}</span><div><strong>${title}</strong><small>${times[timeKey] || '--:--'} · ${notifications[key] ? t("Zapnuté", "On") : t("Vypnuté", "Off")}</small></div><input class="more-time-input" type="time" value="${escAttr(times[timeKey] || '')}" onchange="setNestedSetting('notifTimes.${timeKey}', this.value, 'notifications')"><label class="toggle-switch"><input type="checkbox" ${notifications[key] ? 'checked' : ''} onchange="setMoreCheckbox('notifications.${key}', this.checked, 'notifications')"><span class="toggle-slider"></span></label></div>`).join(''))}
-    ${moreCard(t("Oprávnenia", "Permissions"), `${moreActionRow('🔔',t("Push povolenia", "Push permissions"), typeof Notification === 'undefined' ? t('Nedostupné', 'Unavailable') : ({granted:t('Povolené', 'Allowed'),denied:t('Zablokované', 'Blocked'),default:t('Nenastavené', 'Not set')}[Notification.permission] || t('Nenastavené', 'Not set')), 'pushNotifSetup()')}`)}
+    ${moreCard(t("Oznámenia", "Notifications"), `<p class="more-muted">${esc(settingsCopy("reminders"))}</p>` + rows.map(([key, timeKey, icon, title]) => `<div class="more-setting-row"><span>${icon}</span><div><strong>${title}</strong><small>${times[timeKey] || '--:--'} · ${notifications[key] ? t("Zapnuté", "On") : t("Vypnuté", "Off")}</small></div><input class="more-time-input" type="time" aria-label="${escAttr(title)}" value="${escAttr(times[timeKey] || '')}" onchange="setNestedSetting('notifTimes.${timeKey}', this.value, 'notifications')"><label class="toggle-switch"><input type="checkbox" aria-label="${escAttr(title)}" ${notifications[key] ? 'checked' : ''} onchange="setMoreCheckbox('notifications.${key}', this.checked, 'notifications')"><span class="toggle-slider"></span></label></div>`).join(''))}
+    ${moreCard(t("Oprávnenia", "Permissions"), `${moreActionRow('🔔',settingsCopy('permission'), typeof Notification === 'undefined' ? t('Nedostupné', 'Unavailable') : ({granted:t('Povolené', 'Allowed'),denied:t('Zablokované', 'Blocked'),default:t('Nenastavené', 'Not set')}[Notification.permission] || t('Nenastavené', 'Not set')), 'pushNotifSetup()')}`)}
   `;
   return renderMoreShell(t("Oznámenia", "Notifications"), t("Pripomienky a povolenia", "Reminders and permissions"), body);
 }
@@ -734,59 +734,42 @@ function renderMoreAccountPage() {
   const body = `
     ${moreCard(t("Účet", "Account"), `<div class="more-account-card"><button class="more-avatar">${getDashboardAvatar()}</button><div><strong>${esc(user)}</strong><small>${authUser ? t("Prihlásený účet", "Signed-in account") : t("Režim hosťa", "Guest mode")}</small></div></div>`)}
     ${moreCard(t("E-mail", "Email"), `${moreInfoRow('✉️',t("E-mail", "Email"), authUser && authUser.email ? authUser.email : t("Nepripojený", "Not connected"), authUser ? 'Google' : '')}`)}
-    ${moreCard(t("Plán", "Plan"), `${moreInfoRow('⭐','Mealnest',t("Aktuálne free plán", "Currently on the free plan"), t("Bezplatný", "Free"))}`)}
     ${moreCard(authUser ? t("Odhlásenie", "Logout") : t("Prihlásenie", "Login"), authAction)}
   `;
   return renderMoreShell(t("Účet", "Account"), t("Profil a prihlásenie", "Profile and sign-in"), body);
 }
 
-function renderMoreNotificationsAccountPage() {
-  const body = `
-    ${moreCard(t("Oznámenia", "Notifications"), `${moreActionRow('🔔',t("Push notifikácie", "Push notifications"),t("Raňajky, nákup a plánovanie", "Breakfast, shopping and meal planning"),"openMorePage('notifications')")}`)}
-    ${moreCard(t("E-mail", "Email"), `${moreActionRow('✉️',t("E-mail", "Email"),t("Nastavenia emailovej komunikácie", "Email preferences"),"openMorePage('account')")}`)}
-    ${moreCard(t("Účet", "Account"), `${moreActionRow('👤',t("Účet", "Account"),t("Profil a prihlásenie", "Profile and sign-in"),"openMorePage('account')")}`)}
-    ${moreCard(t("Predplatné", "Subscription"), `${moreActionRow('⭐',t("Predplatné", "Subscription"),t("Free plán", "Free plan"),"openMorePage('account')")}`)}
-    ${moreCard(authUser ? t("Odhlásenie", "Logout") : t("Prihlásenie", "Login"), authUser ? `<button class="more-danger" onclick="signOutUser()">${esc(t("Odhlásenie", "Logout"))}</button>` : `<button class="more-primary" onclick="signInWithGoogle()">${esc(t("Prihlásiť cez Google", "Sign in with Google"))}</button>`)}
-  `;
-  return renderMoreShell(t("Notifikácie a účet", "Notifications and account"), t("Komunikácia, účet a predplatné", "Communication, account and subscription"), body);
-}
-
 function renderMoreBackupSyncPage() {
-  const syncText = familyCode ? t("Rodinný sync aktívny", "Family sync active") : t("Lokálny režim", "Local mode");
   const lastBackup = parseInt(localStorage.getItem('_lastBackup') || '0', 10);
   const lastBackupText = lastBackup ? new Date(lastBackup).toLocaleString(lang === 'es' ? 'es-ES' : lang === 'de' ? 'de-DE' : lang === 'pl' ? 'pl-PL' : lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-GB' : 'sk-SK') : t("Zatiaľ nebola vytvorená záloha", "No backup has been created yet");
   let backupHistory = [];
   try { backupHistory = JSON.parse(localStorage.getItem('_backupHistoryLocal') || '[]'); } catch(e) { backupHistory = []; }
   const body = `
-    ${moreCard(t("Posledná synchronizácia", "Last sync"), `<div class="more-board-row"><span>☁️</span><strong>${syncText}</strong><small>${familyCode ? t("Aktívne", "Active") : t("Bez rodiny", "No family connected")}</small></div>`)}
-    ${moreCard(t("Zálohovať teraz", "Backup now"), `<button class="more-primary" onclick="createBackup()">${t("Zálohovať teraz", "Backup now")}</button>`)}
+    ${moreCard(t("Zálohovať teraz", "Backup now"), `<button class="more-primary" onclick="createBackup()">${t("Zálohovať teraz", "Backup now")}</button><p class="more-muted">${esc(settingsCopy("backupCoverage"))}</p>`)}
     ${moreCard(t("Posledná záloha", "Last backup"), `<div class="more-board-row"><span>📦</span><strong>${esc(lastBackupText)}</strong><small>${localizedPhrase('Lokálne zariadenie', 'This device')}</small></div>`)}
-    ${moreCard(t("Obnoviť zálohu", "Restore backup"), `<button class="more-secondary" onclick="restoreBackupFromFile()">${t("Obnoviť zálohu", "Restore backup")}</button>`)}
-    ${moreCard(t("Stav rodinnej synchronizácie", "Family sync status"), `${moreActionRow('👨‍👩‍👧‍👦',t("Stav rodinnej synchronizácie", "Family sync status"), syncText, "openMorePage('family')")}`)}
+    ${moreCard(t("Obnoviť zálohu", "Restore backup"), `<button class="more-secondary" onclick="restoreBackupFromFile()">${t("Obnoviť zálohu", "Restore backup")}</button>${typeof hasPreRestoreBackup === 'function' && hasPreRestoreBackup() ? ` <button class="more-secondary" onclick="downloadPreRestoreBackup()">${esc(settingsCopy('safetyBackup'))}</button>` : ''}`)}
     ${moreCard(t("História", "History"), backupHistory.length ? `<div class="more-feed">${backupHistory.slice(-3).reverse().map(item => `<div><span>📦</span><strong>${esc(t("Záloha", "Backup"))}</strong><small>${esc(item)}</small></div>`).join('')}</div>` : moreEmptyState('📦', t("Zatiaľ žiadna história záloh", "No backup history yet"), t("Keď vytvoríš backup, zobrazí sa tu reálny čas.", "Your backups will appear here with their time.")))}
   `;
-  return renderMoreShell(t("Backup a sync", "Backup and sync"), t("Zálohy, obnovenie a história", "Backups, restore and history"), body);
+  return renderMoreShell(settingsCopy('backups'), t("Zálohy, obnovenie a história", "Backups, restore and history"), body);
 }
 
 function renderMorePrivacySecurityPage() {
   const body = `
-    ${moreCard(t("Heslo", "Password"), `${moreActionRow('🔑',t("Heslo", "Password"),t("Správa hesla účtu", "Manage your account password"),"openMorePage('account')")}`)}
     ${moreCard(t("Nastavenia súkromia", "Privacy controls"), `${moreActionRow('🛡️',t("Nastavenia súkromia", "Privacy controls"),t("Rodinné zdieľanie a viditeľnosť", "Family sharing and visibility"),"openMorePage('family')")}`)}
     ${moreCard(t("Oprávnenia", "Permissions"), `${moreActionRow('🔔',t("Oprávnenia", "Permissions"),t("Notifikácie a lokálne úložisko", "Notifications and local storage"),"openMorePage('notifications')")}`)}
-    ${moreCard(t("Exportovať dáta", "Export data"), `<button class="more-secondary" onclick="createBackup()">${esc(t("Exportovať dáta", "Export data"))}</button>`)}
+    ${moreCard(settingsCopy('backups'), `<button class="more-secondary" onclick="openMorePage('backup-sync')">${esc(settingsCopy('backups'))}</button>`)}
     ${moreCard(t("Vymazať lokálne dáta", "Delete local data"), `<button class="more-danger" onclick="__confirmDeleteAll && __confirmDeleteAll()">${esc(t("Vymazať lokálne dáta", "Delete local data"))}</button>`)}
   `;
   return renderMoreShell(t("Súkromie", "Privacy"), t("Bezpečnosť, dáta a oprávnenia", "Security, data and permissions"), body);
 }
 
 function renderMoreAboutPage() {
+  const policy = ['en','fr','cs','pl','de','es'].includes(lang) ? `privacy-policy-${lang}.html` : 'privacy-policy.html';
   const body = `
     ${moreCard(t("Verzia", "Version"), `<div class="more-board-row"><span>🍽️</span><strong>Mealnest</strong><small>v${APP_VERSION} · ${localizedPhrase('GitHub build', 'GitHub build')}</small></div>`)}
     ${moreCard(t("Prehľad zmien", "Changelog"), `<div class="more-feed"><div><span>✨</span><strong>${localizedPhrase('Nový Dashboard a Viac', 'Dashboard & More section')}</strong><small>${localizedPhrase('Prémiový mobilný dizajn', 'Premium mobile design')}</small></div><div><span>🛒</span><strong>${localizedPhrase('Nákup a úlohy', 'Shopping & Tasks')}</strong><small>${localizedPhrase('Rýchle prehľady', 'Quick overviews')}</small></div></div>`)}
     ${moreCard(t("Licencie", "Licenses"), `${moreInfoRow('📄',t("Licencie", "Licenses"),t("Open-source knižnice a assety", "Open-source libraries and assets"),t("Informácie", "Info"))}`)}
-    ${moreCard(t("Kontakt", "Contact"), `${moreInfoRow('✉️',t("Kontakt", "Contact"),t("Podpora aplikácie", "App support"),'mealnest@app.com')}`)}
-    ${moreCard(t("Podmienky", "Terms"), `${moreInfoRow('📜',t("Podmienky", "Terms"),t("Podmienky používania", "Terms of use"),t("Súkromie", "Privacy"))}`)}
-    ${moreCard(t("Zásady ochrany súkromia", "Privacy policy"), `${moreActionRow('🔒',t("Zásady ochrany súkromia", "Privacy policy"),t("Ochrana súkromia", "Privacy protection"),"window.open('" + (lang === 'es' ? 'privacy-policy-es.html' : lang === 'de' ? 'privacy-policy-de.html' : lang === 'pl' ? 'privacy-policy-pl.html' : lang === 'cs' ? 'privacy-policy-cs.html' : 'privacy-policy.html') + "', '_blank')")}`)}
+    ${moreCard(t("Zásady ochrany súkromia", "Privacy policy"), `${moreActionRow('🔒',t("Zásady ochrany súkromia", "Privacy policy"),t("Ochrana súkromia", "Privacy protection"),"window.open('" + policy + "', '_blank')")}`)}
   `;
   return renderMoreShell(t("O aplikácii", "About"), t("Verzia, licencie a dokumenty", "Version, licenses and documents"), body);
 }

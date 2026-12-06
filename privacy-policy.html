@@ -1,51 +1,32 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Zásady ochrany osobných údajov | Mealnest</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mealnest | Zásady ochrany osobných údajov</title>
   <style>
-    body{font-family:system-ui,sans-serif;padding:2rem;max-width:700px;margin:0 auto;color:#1e293b;line-height:1.6;}
-    h1{color:#dc2626;border-bottom:2px solid #fef3c7;padding-bottom:.5rem;}
-    h2{margin-top:2rem;}
-    footer{margin-top:3rem;padding-top:1rem;border-top:1px solid #e2e8f0;font-size:.85rem;color:#64748b;}
+    body{font-family:system-ui,sans-serif;max-width:44rem;margin:0 auto;padding:1.5rem;color:#173225;background:#faf5e9;line-height:1.65;}
+    h1{font-size:clamp(1.5rem,5vw,2rem);line-height:1.25;}
+    h2{font-size:1.2rem;margin-top:1.75rem;}
+    a{color:#146242;}
+    footer{margin-top:2rem;padding-top:1rem;border-top:1px solid #9aab9e;}
+    @media(prefers-color-scheme:dark){body{color:#edf5ee;background:#10231a;}a{color:#8fdfa9;}}
   </style>
 </head>
 <body>
-  <h1>🍽️ Mealnest — Zásady ochrany osobných údajov</h1>
-  <p><em>Posledná aktualizácia: 8. júna 2026</em></p>
-
-  <h2>1. Úvod</h2>
-  <p>Mealnest (ďalej len „aplikácia“) rešpektuje vaše súkromie. Tento dokument vysvetľuje, aké údaje aplikácia spracúva a ako.</p>
-
-  <h2>2. Aké údaje spracúvame</h2>
-  <p><strong>Lokálne uložené údaje:</strong> Aplikácia ukladá všetky vaše recepty, jedálničky, nákupné zoznamy a úlohy výhradne vo vašom zariadení (localStorage). Tieto údaje nie sú odosielané na žiadny server.</p>
-  <p><strong>Autentifikácia (voliteľné):</strong> Ak sa prihlásite cez Google, používame Firebase Authentication na identifikáciu. Vaša emailová adresa a meno sú uložené vo Firebase.</p>
-  <p><strong>Rodinné zdieľanie (voliteľné):</strong> Ak vytvoríte alebo sa pripojíte k rodine, vaše plány jedál a nákupné zoznamy sú synchronizované cez Firebase Realtime Database. Tieto údaje sú prístupné iba členom vašej rodiny na základe unikátneho rodinného kódu.</p>
-  <p><strong>AI asistent:</strong> Keď používate funkcie umelej inteligencie (generovanie jedálnička, nutričné hodnoty), požiadavky sú odosielané cez Cloudflare Workers na DeepSeek API. Neodosielame žiadne osobné údaje ani identifikátory.</p>
-
-  <h2>3. Služby tretích strán</h2>
-  <ul>
-    <li><strong>Firebase (Google)</strong> — autentifikácia a synchronizácia rodinných dát</li>
-    <li><strong>Cloudflare Workers</strong> — AI proxy a scraper pre import receptov</li>
-    <li><strong>DeepSeek API</strong> — spracovanie AI požiadaviek</li>
-  </ul>
-
-  <h2>4. Cookies</h2>
-  <p>Aplikácia nepoužíva cookies na sledovanie. Firebase Authentication používa lokálne úložisko pre udržanie relácie.</p>
-
-  <h2>5. Tretie strany</h2>
-  <p>Aplikácia nepredáva, neposkytuje ani nezdieľa vaše údaje s tretími stranami na marketingové účely.</p>
-
-  <h2>6. Vymazanie údajov</h2>
-  <p>Všetky lokálne údaje môžete kedykoľvek vymazať v Nastavenia → Vymazať všetky dáta. Rodinné dáta vo Firebase je možné odstrániť kontaktovaním správcu rodiny alebo vymazaním účtu.</p>
-
-  <h2>7. Kontakt</h2>
-  <p>V prípade otázok kontaktujte správcu aplikácie.</p>
-
-  <footer>
-    <p>© 2026 Mealnest. Všetky práva vyhradené.</p>
-    <p><a href="index.html">← Späť do aplikácie</a></p>
-  </footer>
+  <main>
+    <h1>Mealnest: Zásady ochrany osobných údajov</h1>
+    <h2>Údaje v zariadení</h2>
+    <p>Mealnest ukladá recepty, jedálničky, nákup, úlohy, históriu varenia a nastavenia v úložisku aplikácie alebo prehliadača. Môžete používať hosťovský režim. Pri dobrovoľnom prihlásení cez Google spracúva Firebase Authentication prihlásenie a poskytuje identifikátor účtu, meno, e-mail a profilovú fotku, ak sú dostupné. Aplikácia nepýta vaše heslo Google.</p>
+    <h2>Rodinné zdieľanie</h2>
+    <p>Ak sa pripojíte k rodine, aplikácia používa Firebase Realtime Database na synchronizáciu zdieľaných jedálničkov, receptov, nákupu, úloh a nástenky. Ak bol uložený vek dieťaťa v staršej verzii, môže byť tiež súčasťou synchronizácie. Pre spojenie zariadení používa rodinný kód a môže zdieľať názov zariadenia a stav pripojenia. Kód zdieľajte iba s ľuďmi, ktorí majú mať prístup k rodinným údajom.</p>
+    <h2>Import, obrázky a počasie</h2>
+    <p>Pri importe odošle aplikácia odkaz na recept službe Cloudflare Worker, ktorá načíta zdrojovú stránku. Pri externých obrázkoch prehliadač kontaktuje ich poskytovateľa. Ak používate počasie, Open-Meteo dostane hľadané mesto alebo jeho súradnice.</p>
+    <h2>Oznámenia a zdieľanie mimo Mealnestu</h2>
+    <p>Ak povolíte rodinné push oznámenia, údaje potrebné na doručenie sa môžu uložiť vo Firebase a odoslať službe Cloudflare Worker spolu s textom rodinného oznámenia. Bežné denné pripomienky kontroluje spustená aplikácia. Ak si vyberiete externú službu na zdieľanie receptu, odovzdá sa jej obsah, ktorý zdieľate.</p>
+    <h2>Zálohy a vymazanie</h2>
+    <p>V nastaveniach môžete stiahnuť zálohu alebo vymazať dáta na tomto zariadení. Vymazanie lokálnych dát alebo odchod z rodiny automaticky neodstráni údaje uložené pre rodinu ani stiahnuté zálohy. Pri otázkach k zdieľaným údajom alebo účtu sa obráťte na podporu cez kontakt uvedený pri aplikácii.</p>
+  </main>
+  <footer><a href="index.html">← Späť do aplikácie</a></footer>
 </body>
 </html>

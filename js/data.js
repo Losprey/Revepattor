@@ -103,8 +103,10 @@ function localizedRecipeField(recipe, field, code = lang) {
 
 async function loadDefaultRecipes() {
   if (recipes && recipes.length > 0) return;
+  const namespace = storeNs;
   try {
     var data = await bundledRecipes();
+    if (namespace !== storeNs) return;
     if (data && data.length > 5) {
       if (recipes.length) return;
       recipes = structuredClone(data);
@@ -116,6 +118,8 @@ async function loadDefaultRecipes() {
   } catch(e) {
     // Silent fail - use minimal fallback
   }
+  // A login can switch the profile while the catalog was loading.
+  if (namespace !== storeNs) return;
   // If fetch failed, use minimal fallback
   if (!recipes || recipes.length === 0) {
     recipes = JSON.parse(JSON.stringify(FALLBACK_RECIPES));
@@ -335,13 +339,14 @@ function applyLang() {
   // Planner labels
   const paC = document.getElementById('pa-clear-label'); if (paC) paC.textContent = lang==='es'?'Borrar el plan de esta semana' : lang==='de'?'Plan dieser Woche leeren' : lang==='pl'?'Wyczyść plan tego tygodnia' : lang==='cs'?'Smazat plán na tento týden':lang==='fr'?'Vider le planning de cette semaine':lang==='en'?'Clear current week':'Vymazať aktuálny týždeň';
   // Category dropdowns
-  const cats = ['Hlavné jedlá','Polievky','Šaláty','Dezerty','Pečivo','Nápoje','Predjedlá','Raňajky','Prílohy','Detské'];
   ['filter-category','r-category','ingr-category'].forEach(id => {
     const sel = document.getElementById(id); if (!sel) return;
-    const val = sel.value;
-    const opts = sel.querySelectorAll('option:not([value=""])');
-    opts.forEach((opt,i) => { if (cats[i]) opt.textContent = catLabel(cats[i]); });
-    sel.value = val;
+    for (const opt of sel.options) {
+      if (!opt.value) continue;
+      const key = canonicalRecipeCategory(opt.value);
+      opt.value = key;
+      opt.textContent = catLabel(key);
+    }
   });
   // Form placeholders
   [['shop-item-name','Názov potraviny','Food name','Nom de l’article'],['shop-item-amount','Množstvo','Quantity','Quantité'],['shop-item-unit','Jednotka (g, ks, ml...)','Unit (g, pcs, ml...)','Unité (g, pièces, ml…)'],['shop-item-note','Poznámka (voliteľné)','Note (optional)','Note (facultative)'],['task-title','Názov úlohy','Task title','Titre de la tâche'],['task-note','✏️ Poznámka (voliteľné)','✏️ Note (optional)','✏️ Note (facultative)']].forEach(p => { const el=document.getElementById(p[0]); if(el) el.placeholder = lang==='fr'?p[3]:t(p[1],p[2]); });
@@ -383,6 +388,7 @@ function setAgeFilter(age) {
   document.querySelectorAll('#age-filter .age-btn').forEach(b => {
     const isActive = b.dataset.age === age;
     b.classList.toggle('active', isActive);
+    b.setAttribute('aria-pressed', String(isActive));
     if (isActive) springBounce(b);
   });
   render();
@@ -390,7 +396,7 @@ function setAgeFilter(age) {
 
 function matchesAgeFilter(recipe) {
   if (!ageFilter) return true;
-  const map = { 'baby-6m': ['deti-6m','baby-6m'], 'baby-1': ['deti-1','baby-1y'], 'baby-2': ['deti-2','baby-2y'], 'baby-3': ['deti-3','baby-3y'] };
+  const map = { 'baby-6m': ['deti-6m','baby-6m'], 'baby-8m': ['deti-8m','baby-8m'], 'baby-1': ['deti-1','baby-1y'], 'baby-2': ['deti-2','baby-2y'], 'baby-3': ['deti-3','baby-3y'] };
   const targets = map[ageFilter] || []; const rtags = [...(recipe.tags||[]), ...(recipe.tagsEn||[])];
   return targets.some(t => rtags.includes(t));
 }
@@ -435,102 +441,177 @@ function importRecipes(e) {
 }
 
 // ======================== AUTOMATED BACKUP ========================
-function createBackup() {
-  var data = {
-    version: '1.7',
-    exportedAt: new Date().toISOString(),
-    app: 'Mealnest',
-    recipes: recipes,
-    mealPlan: mealPlan,
-    mealPlanKids: mealPlanKids,
-    planType: planType,
-    shoppingItems: shopItems || [],
-    tasks: tasks,
-    cookingHistory: JSON.parse(localStorage.getItem('cookingHistory') || '[]'),
-    appSettings: appSettings,
-    stats: {
-      recipeCount: recipes.length,
-      mealPlanned: (function() {
-        var c = 0;
-        Object.values(mealPlan).forEach(function(w) { Object.values(w).forEach(function(d) { Object.values(d).forEach(function(v) { if (v) c++; }); }); });
-        return c;
-      })(),
-      tasksTotal: tasks.length,
-      tasksDone: tasks.filter(function(t) { return t.completed; }).length,
-      shoppingItems: (shopItems||[]).length
-    }
-  };
-  var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
+const BACKUP_COPY = {
+  sk: ['Skontroluj údaje nahradené zálohou:', 'Obnoviť', 'Recepty', 'Plán dospelých', 'Detský plán', 'Nákup', 'Úlohy', 'História varenia', 'Nastavenia', 'Pôvodný údaj o veku', 'Pred obnovou sa vytvorí miestna záchranná kópia.', 'Neplatný súbor zálohy.', 'Záloha obnovená.', 'Najprv odpoj rodinné zdieľanie. Obnova je len miestna.', 'Obnova zlyhala. Záchrannú kópiu nájdeš v nastaveniach zálohy.', 'Záchrannú kópiu sa nepodarilo vytvoriť. Údaje zostali nezmenené.', 'Záloha stiahnutá.', 'Záchrannú kópiu sa nepodarilo načítať.'],
+  en: ['Review the data this backup will replace:', 'Restore', 'Recipes', 'Adult plan', 'Kids plan', 'Shopping', 'Tasks', 'Cooking history', 'Settings', 'Previous child age entry', 'A local recovery copy will be saved first.', 'Invalid backup file.', 'Backup restored.', 'Disconnect family sharing first. Restoring is local only.', 'Restore failed. Find the recovery copy in backup settings.', 'Could not save a recovery copy. Your data was not changed.', 'Backup downloaded.', 'Could not load the recovery copy.'],
+  fr: ['Vérifiez les données que la sauvegarde remplacera :', 'Restaurer', 'Recettes', 'Menu des adultes', 'Menu des enfants', 'Courses', 'Tâches', 'Historique de cuisine', 'Réglages', 'Ancienne valeur de l’âge', 'Une copie de secours locale sera d’abord enregistrée.', 'Fichier de sauvegarde non valide.', 'Sauvegarde restaurée.', 'Désactivez d’abord le partage familial. La restauration est uniquement locale.', 'Échec de la restauration. La copie de secours est dans les réglages de sauvegarde.', 'Impossible d’enregistrer une copie de secours. Vos données restent inchangées.', 'Sauvegarde téléchargée.', 'Impossible de charger la copie de secours.'],
+  cs: ['Zkontrolujte údaje, které záloha nahradí:', 'Obnovit', 'Recepty', 'Plán dospělých', 'Dětský plán', 'Nákup', 'Úkoly', 'Historie vaření', 'Nastavení', 'Původní údaj o věku', 'Nejprve se uloží místní záchranná kopie.', 'Neplatný soubor zálohy.', 'Záloha obnovena.', 'Nejprve odpojte rodinné sdílení. Obnova je pouze místní.', 'Obnova selhala. Záchranná kopie je v nastavení záloh.', 'Záchrannou kopii nelze uložit. Data zůstala nezměněna.', 'Záloha stažena.', 'Záchrannou kopii nelze načíst.'],
+  pl: ['Sprawdź dane, które zastąpi kopia zapasowa:', 'Przywróć', 'Przepisy', 'Plan dorosłych', 'Plan dzieci', 'Zakupy', 'Zadania', 'Historia gotowania', 'Ustawienia', 'Poprzedni wpis wieku', 'Najpierw zapiszemy lokalną kopię awaryjną.', 'Nieprawidłowy plik kopii zapasowej.', 'Przywrócono kopię zapasową.', 'Najpierw odłącz udostępnianie rodzinne. Przywracanie działa tylko lokalnie.', 'Przywracanie nie powiodło się. Kopię awaryjną znajdziesz w ustawieniach kopii zapasowych.', 'Nie udało się zapisać kopii awaryjnej. Dane nie zostały zmienione.', 'Pobrano kopię zapasową.', 'Nie udało się wczytać kopii awaryjnej.'],
+  de: ['Prüfe, welche Daten durch die Sicherung ersetzt werden:', 'Wiederherstellen', 'Rezepte', 'Plan für Erwachsene', 'Kinderplan', 'Einkauf', 'Aufgaben', 'Kochverlauf', 'Einstellungen', 'Bisherige Altersangabe', 'Zuerst wird eine lokale Wiederherstellungskopie gespeichert.', 'Ungültige Sicherungsdatei.', 'Sicherung wiederhergestellt.', 'Beende zuerst die Familienfreigabe. Die Wiederherstellung erfolgt nur lokal.', 'Wiederherstellung fehlgeschlagen. Die Rettungskopie findest du in den Sicherungseinstellungen.', 'Rettungskopie konnte nicht gespeichert werden. Deine Daten wurden nicht geändert.', 'Sicherung heruntergeladen.', 'Rettungskopie konnte nicht geladen werden.'],
+  es: ['Revisa los datos que esta copia reemplazará:', 'Restaurar', 'Recetas', 'Plan de adultos', 'Plan infantil', 'Compra', 'Tareas', 'Historial de cocina', 'Ajustes', 'Dato anterior de edad', 'Primero se guardará una copia local de recuperación.', 'Archivo de copia de seguridad no válido.', 'Copia restaurada.', 'Desconecta primero la función familiar. La restauración es solo local.', 'No se pudo restaurar. La copia de recuperación está en los ajustes de copias.', 'No se pudo guardar una copia de recuperación. Tus datos no han cambiado.', 'Copia de seguridad descargada.', 'No se pudo cargar la copia de recuperación.']
+};
+const BACKUP_KEYS = ['recipes', 'mealPlan', 'mealPlanKids', 'shoppingItems', 'tasks', 'cookingHistory', 'appSettings', 'childAge', 'planType'];
+const backupStrings = () => BACKUP_COPY[lang] || BACKUP_COPY.en;
+const backupObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const backupId = value => (typeof value === 'number' && Number.isFinite(value)) || (typeof value === 'string' && value.trim() !== '');
+const backupArrayOfStrings = value => Array.isArray(value) && value.every(item => typeof item === 'string');
+const preRestoreKey = (namespace = storeNs) => namespace + '_preRestoreBackup';
+function backupSnapshot() {
+  let childAge = localStorage.getItem('childAge');
+  if (childAge !== null && !/^\d{1,3}$/.test(childAge)) childAge = null;
+  return { version: '1.8', exportedAt: new Date().toISOString(), app: 'Mealnest',
+    recipes, mealPlan, mealPlanKids, planType, shoppingItems: shopItems || [], tasks,
+    cookingHistory, appSettings, childAge };
+}
+
+function downloadBackupData(data, prefix) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
   a.href = url;
-  var date = new Date().toISOString().slice(0,10);
-  a.download = 'mealnest-backup-' + date + '.json';
+  a.download = prefix + '-' + localDateKey(new Date()) + '.json';
   document.body.appendChild(a);
   a.click();
-  setTimeout(function() {
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }, 100);
-  showToast(lang==='es' ? 'Copia de seguridad descargada ✓' : lang==='de' ? 'Sicherung heruntergeladen ✓' : lang==='pl' ? 'Pobrano kopię zapasową ✓' : lang==='cs' ? 'Záloha byla stažena ✓' : lang==='en' ? 'Backup downloaded ✓' : 'Záloha stiahnutá ✓', 'success');
-  // Store last backup timestamp
-  localStorage.setItem('_lastBackup', Date.now().toString());
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 100);
+}
+
+function createBackup() {
+  const data = backupSnapshot();
+  downloadBackupData(data, 'mealnest-backup');
+  showToast(backupStrings()[16], 'success');
+  localStorage.setItem('_lastBackup', String(Date.now()));
   try {
     const history = JSON.parse(localStorage.getItem('_backupHistoryLocal') || '[]');
-    history.push(new Date().toISOString());
+    history.push(data.exportedAt);
     localStorage.setItem('_backupHistoryLocal', JSON.stringify(history.slice(-5)));
   } catch(e) {}
   return data;
 }
 
+function hasPreRestoreBackup() { return localStorage.getItem('_hasPreRestoreBackup') === '1'; }
+async function downloadPreRestoreBackup() {
+  const saved = await dbGet(preRestoreKey());
+  if (!saved) { showToast(backupStrings()[17], 'error'); return; }
+  downloadBackupData(saved, 'mealnest-recovery');
+  showToast(backupStrings()[16], 'success');
+}
+
+function validateMealnestBackup(data) {
+  if (!backupObject(data) || data.app !== 'Mealnest' || !BACKUP_KEYS.some(key => Object.hasOwn(data, key))) return false;
+  const dataList = (key, check) => !Object.hasOwn(data, key) || (Array.isArray(data[key]) && data[key].every(check));
+  const records = (item, label) => backupObject(item) && backupId(item.id) && typeof item[label] === 'string' && item[label].trim() !== '';
+  const row = value => value == null || backupId(value) ||
+    (backupObject(value) && (value.type === 'custom' ? typeof value.text === 'string' : backupId(value.id ?? value.recipeId)));
+  const day = value => backupObject(value) && Object.values(value).every(row);
+  const week = value => backupObject(value) && Object.values(value).every(day);
+  const plan = value => backupObject(value) && Object.entries(value).every(([key, value]) => DAYS.includes(key) ? day(value) : /^\d{4}-\d{2}-\d{2}$/.test(key) && week(value));
+  const compatible = (input, current) => current == null ? input == null || typeof input === 'number' :
+    Array.isArray(current) ? backupArrayOfStrings(input) : typeof input === typeof current && input != null;
+  const settings = value => backupObject(value) &&
+    Object.keys(appSettings).every(k => !Object.hasOwn(value, k) || (backupObject(appSettings[k]) ?
+      backupObject(value[k]) && Object.keys(appSettings[k]).every(sub => !Object.hasOwn(value[k], sub) || compatible(value[k][sub], appSettings[k][sub])) :
+      compatible(value[k], appSettings[k]))) &&
+    (!Object.hasOwn(value, 'lang') || Object.hasOwn(BACKUP_COPY, value.lang)) &&
+    ['homeWidgets','mealPlanner','notifications','shopping','quickAdd','notifTimes','weather'].every(k => !Object.hasOwn(value, k) || backupObject(value[k])) &&
+    (!Object.hasOwn(value, 'dietPrefs') || backupArrayOfStrings(value.dietPrefs));
+  const history = item => backupObject(item) && backupId(item.recipeId) && typeof item.date === 'string';
+  return dataList('recipes', r => records(r, 'name') && ['ingredients','steps','tags','ingredientsEn','stepsEn','tagsEn','allergens'].every(k => !Object.hasOwn(r,k) || backupArrayOfStrings(r[k]))) &&
+    dataList('shoppingItems', r => records(r, 'name')) && dataList('tasks', r => records(r, 'title')) &&
+    dataList('cookingHistory', history) &&
+    ['mealPlan','mealPlanKids'].every(k => !Object.hasOwn(data,k) || plan(data[k])) &&
+    (!Object.hasOwn(data,'appSettings') || settings(data.appSettings)) &&
+    (!Object.hasOwn(data,'planType') || ['adults','kids'].includes(data.planType)) &&
+    (!Object.hasOwn(data,'childAge') || data.childAge === null || (['number','string'].includes(typeof data.childAge) && /^\d{1,3}$/.test(String(data.childAge))));
+}
+
+function backupRestorePreview(data) {
+  const copy = backupStrings();
+  const names = BACKUP_KEYS.slice(0,8).flatMap((key, index) => {
+    if (!Object.hasOwn(data,key)) return [];
+    const value = data[key];
+    return [copy[index + 2] + (Array.isArray(value) ? ' (' + value.length + ')' : '')];
+  });
+  if (Object.hasOwn(data, 'planType') && !Object.hasOwn(data, 'appSettings')) names.push(copy[8]);
+  return copy[0] + ' ' + names.join(', ') + '. ' + copy[10];
+}
+
+let backupRestoreInProgress = false;
+async function applyConfirmedBackup(data, namespace) {
+  if (backupRestoreInProgress) return;
+  backupRestoreInProgress = true;
+  try { await writeConfirmedBackup(data, namespace); }
+  finally { backupRestoreInProgress = false; }
+}
+
+async function writeConfirmedBackup(data, namespace) {
+  const copy = backupStrings();
+  if (familyCode || namespace !== storeNs) { showToast(copy[13], 'warning'); return; }
+  const recovered = await dbSet(preRestoreKey(namespace), backupSnapshot());
+  if (!recovered) { showToast(copy[15], 'error'); return; }
+  if (familyCode || namespace !== storeNs) { showToast(copy[13], 'warning'); return; }
+  const updates = new Map();
+  for (const key of BACKUP_KEYS) {
+    if (!Object.hasOwn(data, key)) continue;
+    let value = data[key];
+    if (key === 'recipes') value = value.map(correctCatalogWording);
+    if (key === 'mealPlan' || key === 'mealPlanKids') value = migrateFlatMealPlan(value);
+    if (key === 'appSettings') {
+      // Preserve current defaults and accept only keys already understood by this build.
+      value = Object.fromEntries(Object.keys(appSettings).map(k => {
+        if (!Object.hasOwn(value, k)) return [k, appSettings[k]];
+        if (backupObject(appSettings[k]) && backupObject(value[k])) return [k, Object.assign({}, appSettings[k],
+          Object.fromEntries(Object.keys(appSettings[k]).filter(sub => Object.hasOwn(value[k], sub)).map(sub => [sub, value[k][sub]])))];
+        return [k, value[k]];
+      }));
+    }
+    updates.set(key, key === 'planType' ? value : key === 'childAge' ? (value === null ? null : String(value)) : JSON.stringify(value));
+  }
+  const previous = new Map([...updates.keys()].map(k => [k, localStorage.getItem(k)]));
+  const write = ([key,value]) => value === null ? localStorage.removeItem(key) : localStorage.setItem(key,value);
+  try {
+    localStorage.setItem('_hasPreRestoreBackup', '1');
+    // Free space before the writes; rollback restores these exact previous values.
+    for (const [key] of updates) localStorage.removeItem(key);
+    for (const entry of updates) write(entry);
+  } catch(e) {
+    try {
+      for (const [key] of updates) localStorage.removeItem(key);
+      for (const entry of previous) write(entry);
+    } catch(rollbackError) {}
+    showToast(copy[14], 'error');
+    return;
+  }
+  if (Object.hasOwn(data, 'recipes')) recipes = JSON.parse(updates.get('recipes'));
+  if (Object.hasOwn(data, 'mealPlan')) mealPlan = JSON.parse(updates.get('mealPlan'));
+  if (Object.hasOwn(data, 'mealPlanKids')) mealPlanKids = JSON.parse(updates.get('mealPlanKids'));
+  if (Object.hasOwn(data, 'planType')) planType = data.planType;
+  if (Object.hasOwn(data, 'shoppingItems')) shopItems = data.shoppingItems;
+  if (Object.hasOwn(data, 'tasks')) tasks = data.tasks;
+  if (Object.hasOwn(data, 'cookingHistory')) cookingHistory = data.cookingHistory;
+  if (Object.hasOwn(data, 'appSettings')) { loadSettings(); applySettings(); }
+  try { localStorage.setItem('_lastBackupRestore', String(Date.now())); } catch(e) {}
+  render();
+  renderTasks();
+  renderShoppingList();
+  openMorePage('backup-sync');
+  showToast(backupStrings()[12], 'success');
+}
+
 function restoreBackupFromFile() {
+  if (familyCode) { showToast(backupStrings()[13], 'warning'); return; }
+  const namespace = storeNs;
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = 'application/json,.json';
-  input.onchange = function(e) {
-    const file = e.target.files && e.target.files[0];
+  input.onchange = async function(e) {
+    const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(ev) {
-      try {
-        const data = JSON.parse(ev.target.result);
-        if (!data || data.app !== 'Mealnest') throw new Error('invalid-backup');
-        const arrayKeys = ['recipes', 'shoppingItems', 'tasks', 'cookingHistory'];
-        const objectKeys = ['mealPlan', 'mealPlanKids', 'appSettings'];
-        if (arrayKeys.some(key => key in data && !Array.isArray(data[key])) ||
-            objectKeys.some(key => key in data && (!data[key] || typeof data[key] !== 'object' || Array.isArray(data[key]))) ||
-            ('planType' in data && !['adults', 'kids'].includes(data.planType))) {
-          throw new Error('invalid-backup');
-        }
-
-        if (Array.isArray(data.recipes)) recipes = data.recipes.map(correctCatalogWording);
-        if (data.mealPlan) mealPlan = migrateFlatMealPlan(data.mealPlan);
-        if (data.mealPlanKids) mealPlanKids = migrateFlatMealPlan(data.mealPlanKids);
-        if (data.planType) planType = data.planType;
-        if (Array.isArray(data.shoppingItems)) shopItems = data.shoppingItems;
-        if (Array.isArray(data.tasks)) tasks = data.tasks;
-        if (data.appSettings && typeof data.appSettings === 'object') {
-          appSettings = Object.assign({}, appSettings, data.appSettings);
-          localStorage.setItem('appSettings', JSON.stringify(appSettings));
-        }
-        saveToLS();
-        saveTasks();
-        saveShopItems();
-        saveWeekPlan();
-        if (Array.isArray(data.cookingHistory)) {
-          localStorage.setItem('cookingHistory', JSON.stringify(data.cookingHistory));
-        }
-        localStorage.setItem('_lastBackupRestore', Date.now().toString());
-        render();
-        renderTasks();
-        renderShoppingList();
-        openMorePage('backup-sync');
-        showToast(lang === 'es' ? 'Copia de seguridad restaurada ✓' : lang === 'de' ? 'Sicherung wiederhergestellt ✓' : lang === 'pl' ? 'Przywrócono kopię zapasową ✓' : lang === 'cs' ? 'Záloha byla obnovena ✓' : lang === 'en' ? 'Backup restored ✓' : 'Záloha obnovená ✓', 'success');
-      } catch(err) {
-        showToast(lang === 'es' ? 'Archivo de copia de seguridad no válido' : lang === 'de' ? 'Ungültige Sicherungsdatei' : lang === 'pl' ? 'Nieprawidłowy plik kopii zapasowej' : lang === 'cs' ? 'Neplatný soubor zálohy' : lang === 'en' ? 'Invalid backup file' : 'Neplatný súbor zálohy', 'error');
-      }
-    };
-    reader.readAsText(file);
+    try {
+      const data = JSON.parse(await file.text());
+      if (!validateMealnestBackup(data)) throw new Error('invalid-backup');
+      if (!document.getElementById('confirm-modal')) return;
+      showConfirmModal(backupRestorePreview(data), '📥', backupStrings()[1], () => applyConfirmedBackup(data, namespace));
+    } catch(err) { showToast(backupStrings()[11], 'error'); }
   };
   input.click();
 }

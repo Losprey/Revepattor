@@ -1,6 +1,36 @@
 // Mealnest — Cooking mode, timer, voice
 // ==========================================
 
+// Read the first explicit, unambiguous duration. Only adjacent, descending
+// units are combined ("1 h 20 min", not "1 h and then 20 min").
+function cookingStepDurationSeconds(text) {
+  const source = String(text || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  const amounts = /(?:^|(?<=[^\p{L}\p{N}.,/]))(\d+(?:[.,]\d+)?)\s*(h(?:ours?|rs?|od(?:in(?:a|y|u|ou|ami)?|\.)?|eur(?:es?)?|oras?)?|stunden?|godz(?:in(?:a|e|y|ami)?|\.)?|min(?:uten|utes?|ut(?:a|e|u|y|ach|ami|os?)?)?|s(?:ec(?:onds?|ondes?|undos?)?|ek(?:und(?:a|e|u|y|en|os?)?)?)?)(?![\p{L}\p{N}])/gu;
+  const scale = unit => /^(?:h|stund|godz)/.test(unit) ? 3600 : /^m/.test(unit) ? 60 : 1;
+  let total = 0, lastEnd = 0, lastScale = Infinity;
+  for (const match of source.matchAll(amounts)) {
+    const gap = source.slice(lastEnd, match.index);
+    if (!total && /(?:\d\s*(?:-|–|—|\/|to|az|do|bis|a)\s*|[-−]\s*)$/.test(gap)) return 0;
+    const unitScale = scale(match[2]);
+    if (total && (!/^\s*(?:,\s*|\b(?:and|a|et|i|und|y)\s+)?$/.test(gap) || unitScale >= lastScale)) break;
+    const amount = Number(match[1].replace(',', '.'));
+    if (!Number.isFinite(amount) || amount <= 0) return 0;
+    total += amount * unitScale;
+    lastScale = unitScale;
+    lastEnd = match.index + match[0].length;
+  }
+  return total > 0 && total <= 999 * 60 ? Math.round(total) : 0;
+}
+
+function formatCookingDuration(seconds) {
+  const mins = Math.floor(seconds / 60);
+  return `${String(mins).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function cookingVoiceAvailable(SpeechRecognition) {
+  return ['en', 'sk'].includes(lang) && typeof SpeechRecognition === 'function';
+}
+
 // ======================== COOKING MODE ========================
 function openCookingMode() {
   cookingRecipeId = viewingId;
@@ -16,6 +46,8 @@ function openCookingMode() {
 function renderCookingStep() {
   const r = recipes.find(rec => rec.id === cookingRecipeId);
   if (!r) return;
+  const voice = document.getElementById('voice-btn');
+  voice.style.display = cookingVoiceAvailable(window.SpeechRecognition || window.webkitSpeechRecognition) ? '' : 'none';
   const total = r.steps.length;
   const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
   const stps = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'steps') : lang === "en" && r.stepsEn ? r.stepsEn : r.steps) || [];
@@ -36,18 +68,15 @@ function renderCookingStep() {
   document.getElementById('cooking-progress-bar').style.width = `${((cookingStep+1)/total)*100}%`;
   document.getElementById('cooking-prev').disabled = cookingStep === 0;
   document.getElementById('cooking-next').innerHTML = cookingStep === total-1 ? `✓ ${lang==='es'?'Listo' : lang==='de'?'Fertig' : lang==='pl'?'Gotowe' : lang==='cs'?'Hotovo':lang==='fr'?'Terminé':lang==='en'?'Done':'Hotovo'}` : `${lang==='es'?'Siguiente' : lang==='de'?'Weiter' : lang==='pl'?'Dalej' : lang==='cs'?'Další':lang==='fr'?'Suivant':lang==='en'?'Next':'Ďalší'} →`;
-  const timeMatch = stps[cookingStep].match(/(\d+)\s*(minút|min|minutes|hodín|hour|hours)/i);
+  const stepDuration = cookingStepDurationSeconds(stps[cookingStep]);
   const timerBtn = document.getElementById('cooking-timer-btn');
-  if (timeMatch) {
-    const mins = parseInt(timeMatch[1]);
+  if (stepDuration) {
     timerBtn.style.display = 'inline-flex';
-    timerBtn.textContent = `⏱ ${mins} ${lang==='en'?'min':'min'}`;
-    timerBtn.onclick = () => {
-      cookingTimerSeconds = mins * 60;
-      startTimer();
-    };
+    timerBtn.textContent = `⏱ ${formatCookingDuration(stepDuration)}`;
+    timerBtn.onclick = () => startTimer(stepDuration);
   } else {
     timerBtn.style.display = 'none';
+    timerBtn.onclick = null;
   }
 }
 
@@ -61,6 +90,7 @@ function cookingPrev() { if (cookingStep > 0) { cookingStep--; renderCookingStep
 
 document.addEventListener('keydown', function(e) {
   if (!document.getElementById('cooking-mode').classList.contains('active')) return;
+  if ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('button, a, input, select, textarea')) return;
   if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); cookingNext(); }
   if (e.key === 'ArrowLeft') { e.preventDefault(); cookingPrev(); }
   if (e.key === 'Escape') { closeCookingMode(); }
@@ -83,21 +113,26 @@ function closeCookingMode() {
 function toggleTimer() {
   if (cookingTimerRunning) { stopTimer(); }
   else {
-    const mins = prompt(t('Timer (minúty):', 'Timer (minutes):'), '5');
+    const mins = prompt(t('Časovač (minúty):', 'Timer (minutes):'), '5');
     if (mins === null) return;
-    const val = parseInt(mins);
-    if (isNaN(val) || val < 1 || val > 999) { showToast(t('Zadaj 1-999 minút.', 'Enter 1-999 minutes.'),'warning'); return; }
-    cookingTimerSeconds = val * 60;
-    startTimer();
+    const val = Number(mins);
+    if (!/^\d+$/.test(mins.trim()) || !Number.isInteger(val) || val < 1 || val > 999) { showToast(t('Zadaj 1-999 minút.', 'Enter 1-999 minutes.'),'warning'); return; }
+    startTimer(val * 60);
   }
 }
 
-function startTimer() {
+function startTimer(seconds) {
+  if (!Number.isInteger(seconds) || seconds < 1 || seconds > 999 * 60) return;
+  // Starting another duration replaces the original interval, rather than
+  // creating a second tick source. Wall-clock time survives tab throttling.
+  stopTimer();
+  const until = Date.now() + seconds * 1000;
+  cookingTimerSeconds = seconds;
   cookingTimerRunning = true;
   document.getElementById('cooking-timer').classList.add('running');
   updateTimerDisplay();
   cookingTimer = setInterval(() => {
-    cookingTimerSeconds--;
+    cookingTimerSeconds = Math.ceil((until - Date.now()) / 1000);
     if (cookingTimerSeconds <= 0) { stopTimer(); showToast('⏰ '+(t('Timer dobehol!', 'Time up!')),'warning'); }
     else updateTimerDisplay();
   }, 1000);
@@ -105,15 +140,16 @@ function startTimer() {
 
 function stopTimer() {
   cookingTimerRunning = false;
-  document.getElementById('cooking-timer').classList.remove('running');
-  if (cookingTimer) { clearInterval(cookingTimer); cookingTimer = null; }
-  document.getElementById('cooking-timer').textContent = '⏱️ 00:00';
+  cookingTimerSeconds = 0;
+  if (cookingTimer !== null) { clearInterval(cookingTimer); cookingTimer = null; }
+  const timer = document.getElementById('cooking-timer');
+  timer.classList.remove('running');
+  timer.style.color = '';
+  timer.textContent = '⏱️ 00:00';
 }
 
 function updateTimerDisplay() {
-  const m = Math.floor(cookingTimerSeconds / 60);
-  const s = cookingTimerSeconds % 60;
-  document.getElementById('cooking-timer').textContent = `⏱️ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.getElementById('cooking-timer').textContent = `⏱️ ${formatCookingDuration(cookingTimerSeconds)}`;
   if (cookingTimerSeconds <= 60) document.getElementById('cooking-timer').style.color = '#ef4444';
   else document.getElementById('cooking-timer').style.color = '';
 }
@@ -123,12 +159,14 @@ function toggleVoice() {
   if (voiceSearchListening) stopVoiceSearch();
   if (voiceListening) { stopVoice(); return; }
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) { showToast(t('Hlasové ovládanie nie je podporené.', 'Voice not supported.'),'warning'); return; }
-  voiceRecognition = new SpeechRecognition();
-  voiceRecognition.lang = lang === 'es' ? 'es-ES' : lang === 'de' ? 'de-DE' : lang === 'pl' ? 'pl-PL' : lang === 'cs' ? 'cs-CZ' : lang === 'fr' ? 'fr-FR' : lang === 'en' ? 'en-US' : 'sk-SK';
-  voiceRecognition.continuous = true;
-  voiceRecognition.interimResults = false;
-  voiceRecognition.onresult = function(e) {
+  if (!cookingVoiceAvailable(SpeechRecognition)) return;
+  const recognition = new SpeechRecognition();
+  voiceRecognition = recognition;
+  recognition.lang = lang === 'en' ? 'en-US' : 'sk-SK';
+  recognition.continuous = true;
+  recognition.interimResults = false;
+  recognition.onresult = function(e) {
+    if (voiceRecognition !== recognition) return;
     const txt = e.results[e.results.length-1][0].transcript.toLowerCase();
     if (txt.includes('next') || txt.includes('ďalší') || txt.includes('dalej') || txt.includes('hotovo') || txt.includes('done')) cookingNext();
     if (txt.includes('previous') || txt.includes('predošlý') || txt.includes('späť') || txt.includes('back')) cookingPrev();
@@ -136,15 +174,18 @@ function toggleVoice() {
     if (txt.includes('timer') || txt.includes('časovač')) toggleTimer();
     if (txt.includes('stop') || txt.includes('halt')) stopTimer();
   };
-  voiceRecognition.onerror = function() { stopVoice(); };
-  voiceRecognition.start();
+  recognition.onend = recognition.onerror = () => { if (voiceRecognition === recognition) stopVoice(); };
+  try { recognition.start(); }
+  catch { stopVoice(); return; }
   voiceListening = true;
   document.getElementById('voice-btn').classList.add('listening');
   document.getElementById('voice-btn').textContent = '🎤';
 }
 
 function stopVoice() {
-  if (voiceRecognition) { try { voiceRecognition.stop(); } catch(e) {} voiceRecognition = null; }
+  const recognition = voiceRecognition;
+  voiceRecognition = null;
+  if (recognition) { try { recognition.stop(); } catch(e) {} }
   voiceListening = false;
   document.getElementById('voice-btn').classList.remove('listening');
   document.getElementById('voice-btn').textContent = '🎤';
