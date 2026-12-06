@@ -2,7 +2,7 @@
 // ==========================================
 
 // Web build version, independent of optional features.
-const APP_VERSION = '1.0.66';
+const APP_VERSION = '1.0.67';
 
 // ======================== AUTH + DATA NAMESPACE ========================
 let authUser = null;      // Firebase user object
@@ -1014,7 +1014,7 @@ function autoPullFromFirebase() {
     if (!val) return;
     // Merge recipes (preserve local recipes not in remote)
     if (val.recipes && Array.isArray(val.recipes)) {
-      recipes = mergeRecipes(recipes, val.recipes).map(correctCatalogWording);
+      recipes = mergeRecipes(recipes, val.recipes);
     }
     // Task and plan listeners own their collections, including empty snapshots.
     if (val.planType && !planType) { planType = val.planType; }

@@ -78,3 +78,38 @@ test('exiting cooking reopens the existing detail without rebuilding its checked
     assert.ok(focused);
   }
 });
+
+test('a newer legacy family snapshot cannot restore the broken built-in title or remove its photo', () => {
+  const box = vm.createContext({ remote: null, local: null });
+  vm.runInContext(section('js/data.js','function correctCatalogWording','let bundledRecipeRequest') +
+    section('js/nutrition.js','function mergeRecipes','function saveToLS') + read('js/ai.js'),box);
+  for (const id of [53, '53']) {
+    box.local = [{ ...pork, updatedAt:1, favorite:true, rating:5 }];
+    box.remote = [{ ...pork, id, updatedAt:2, name:'Bravčové riadky', notes:'Moja poznámka',
+      ingredients:['4 bravčové riadky','vlastná prísada'] }];
+    const [fixed] = box.mergeRecipes(box.local, box.remote);
+    assert.equal(fixed.id,53);
+    assert.equal(fixed.name,'Bravčové steaky');
+    assert.equal(fixed.notes,'Moja poznámka');
+    assert.equal(fixed.favorite,true);
+    assert.equal(fixed.rating,5);
+    assert.deepEqual(Array.from(fixed.ingredients),['4 bravčové steaky','vlastná prísada']);
+    assert.equal(box.getRecipeImageSource(fixed),'images/recipes/53.webp');
+  }
+  const intentional = {...pork,name:'Moje steaky',ingredients:['Moje suroviny'],updatedAt:2,image:'https://example.test/personal.jpg'};
+  const imported = {...pork,id:7777,name:'Bravčové riadky',source:'https://example.test/recipe'};
+  const result = box.mergeRecipes([pork],[intentional,imported]);
+  assert.equal(result[0].name,intentional.name);
+  assert.equal(box.getRecipeImageSource(result[0]),intentional.image);
+  assert.equal(result[1].name,imported.name);
+});
+
+test('legacy catalog cache is normalized before becoming the shared catalog baseline', async () => {
+  const older = [{...pork,name:'Bravčové riadky',ingredients:['4 bravčové riadky']}];
+  const box = vm.createContext({ fetch:async () => ({ok:true,json:async()=>older}) });
+  vm.runInContext(section('js/data.js','function correctCatalogWording','const recipeCatalogs'),box);
+  const [clean] = await box.bundledRecipes();
+  assert.equal(clean.name,'Bravčové steaky');
+  assert.equal(clean.ingredients[0],'4 bravčové steaky');
+  assert.equal(older[0].name,'Bravčové riadky');
+});

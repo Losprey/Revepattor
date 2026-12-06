@@ -9,9 +9,12 @@ var FALLBACK_RECIPES = [
 
 // Only correct the shipped wording on the original catalog entry.
 function correctCatalogWording(recipe) {
-  if (recipe?.id !== 53 || recipe.source || recipe.name !== 'Bravčové riadky') return recipe;
-  return { ...recipe, name: 'Bravčové steaky', ingredients: recipe.ingredients?.map(
-    line => line === '4 bravčové riadky' ? '4 bravčové steaky' : line) };
+  if (String(recipe?.id) !== '53' || recipe.source || recipe.name !== 'Bravčové riadky') return recipe;
+  const fixed = { ...recipe, id: 53, name: 'Bravčové steaky' };
+  if (Array.isArray(recipe.ingredients)) {
+    fixed.ingredients = recipe.ingredients.map(line => line === '4 bravčové riadky' ? '4 bravčové steaky' : line);
+  }
+  return fixed;
 }
 
 let bundledRecipeRequest;
@@ -20,7 +23,8 @@ function bundledRecipes() {
     bundledRecipeRequest = fetch('recipes-default.json').then(response => {
       if (!response.ok) throw new Error('HTTP ' + response.status);
       return response.json();
-    }).catch(error => { bundledRecipeRequest = null; throw error; });
+    }).then(data => Array.isArray(data) ? data.map(correctCatalogWording) : data)
+      .catch(error => { bundledRecipeRequest = null; throw error; });
   }
   return bundledRecipeRequest;
 }

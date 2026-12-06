@@ -21,7 +21,9 @@ function mergeRecipes(localArr, remoteArr) {
       }
     }
   });
-  return Object.values(map);
+  // The live listener persists this merged result. A newer sync timestamp
+  // must not revive the exact wording from an older built-in recipe.
+  return Object.values(map).map(correctCatalogWording);
 }
 
 function saveToLS() {
