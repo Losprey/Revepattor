@@ -2,7 +2,7 @@
 // ==========================================
 
 // Web build version, independent of optional features.
-const APP_VERSION = '1.0.64';
+const APP_VERSION = '1.0.65';
 
 // ======================== AUTH + DATA NAMESPACE ========================
 let authUser = null;      // Firebase user object
@@ -421,6 +421,51 @@ function leaveFamily() {
   });
 }
 
+// RTDB represents an empty collection as null, just like a path never set.
+const FAMILY_COLLECTION_EMPTY = { tasks: () => [], mealPlan: () => ({}), mealPlanKids: () => ({}) };
+
+function familyCollectionBaseline(path, value) {
+  function stable(entry, trimEmpty = false) {
+    if (Array.isArray(entry)) return entry.map(item => stable(item));
+    if (!entry || typeof entry !== 'object') return entry;
+    const pairs = Object.keys(entry).sort().map(key => [key, stable(entry[key], trimEmpty)]);
+    return Object.fromEntries(trimEmpty ? pairs.filter(([, item]) =>
+      item !== null && !(item && typeof item === 'object' && !Array.isArray(item) && !Object.keys(item).length)
+    ) : pairs);
+  }
+  // Planner allocates blank days/weeks locally. They are not pending edits.
+  return JSON.stringify(stable(value, path !== 'tasks'));
+}
+
+function resolveFamilyCollection(path, family, remoteData, storage = localStorage) {
+  if (!Object.hasOwn(FAMILY_COLLECTION_EMPTY, path)) return remoteData;
+  const marker = 'remoteCollectionBaseline:' + path;
+  const valid = value => path === 'tasks' ? Array.isArray(value) :
+    !!value && typeof value === 'object' && !Array.isArray(value);
+  if (remoteData !== null) return valid(remoteData) ? remoteData : undefined;
+  try {
+    const known = JSON.parse(storage.getItem(marker) || 'null');
+    const local = JSON.parse(storage.getItem(path) || 'null');
+    // Without a baseline for this family, null must not erase a local draft.
+    // An edited local copy is also preserved until the user can sync it.
+    if (known?.family === family && valid(local) && known.snapshot === familyCollectionBaseline(path, local)) {
+      return FAMILY_COLLECTION_EMPTY[path]();
+    }
+  } catch (_) {}
+  return undefined;
+}
+
+function rememberFamilyCollection(path, family, value, storage = localStorage) {
+  if (!Object.hasOwn(FAMILY_COLLECTION_EMPTY, path)) return;
+  try {
+    storage.setItem('remoteCollectionBaseline:' + path, JSON.stringify({
+      family, snapshot: familyCollectionBaseline(path, value),
+    }));
+  } catch (_) {
+    // At quota, skip recording the baseline rather than risk erasing local data.
+  }
+}
+
 function connectToFamily(code) {
   if (!firebaseReady || !code) return;
   const db = firebase.database();
@@ -434,10 +479,13 @@ function connectToFamily(code) {
   firebaseListeners = [];
 
   // Listen for remote changes on each data set
+  const boundFamily = familyDbRef;
   const bindPath = (path, localKey, mergeFn) => {
-    const ref = familyDbRef.child(path);
+    const ref = boundFamily.child(path);
     ref.on('value', snap => {
-      var remoteData = snap.val();
+      if (familyDbRef !== boundFamily) return;
+      const remoteData = resolveFamilyCollection(path, code, snap.val());
+      if (remoteData === undefined) return;
       if (remoteData === null && path !== 'shoppingItems') return;
       if (mergeFn) {
         var localRaw = localStorage.getItem(localKey);
@@ -447,6 +495,7 @@ function connectToFamily(code) {
         reloadFromLocalStorage(localKey, merged);
       } else {
         localStorage.setItem(localKey, JSON.stringify(remoteData));
+        rememberFamilyCollection(path, code, remoteData);
         reloadFromLocalStorage(localKey, remoteData);
       }
       showSyncToast(localKey);
@@ -459,21 +508,17 @@ function connectToFamily(code) {
     firebaseListeners.push(ref);
   };
 
-  const shoppingIdsKey = 'remoteShoppingIds:' + code;
-  let previousShoppingIds = new Set();
-  try {
-    previousShoppingIds = new Set(JSON.parse(localStorage.getItem(shoppingIdsKey) || '[]').map(String));
-  } catch (error) {}
-  bindPath('shoppingItems', 'shoppingItems', (localItems, remoteItems) => {
-    const currentItems = shoppingRows(remoteItems);
-    const currentIds = new Set(currentItems.map(item => String(item.id)));
-    const retainedItems = shoppingRows(localItems).filter(item =>
-      !previousShoppingIds.has(String(item.id)) || currentIds.has(String(item.id))
-    );
-    previousShoppingIds = currentIds;
-    localStorage.setItem(shoppingIdsKey, JSON.stringify([...currentIds]));
-    return mergeShoppingItems(retainedItems, currentItems);
+  const shoppingScope = storeNs + ':' + code;
+  bindPath('shoppingItems', 'shoppingItems', (local, remote) => {
+    latestFamilyShoppingSnapshot = {scope:shoppingScope, data:remote};
+    return mergeFamilyShoppingSnapshot(code, local, remote);
   });
+  const shoppingConnection = db.ref('.info/connected');
+  shoppingConnection.on('value', snapshot => {
+    if (snapshot.val() === true && familyCode === code) void flushFamilyShoppingChanges();
+  });
+  firebaseListeners.push(shoppingConnection);
+  void flushFamilyShoppingChanges();
   bindPath('mealPlan', 'mealPlan');
   bindPath('mealPlanKids', 'mealPlanKids');
   bindPath('tasks', 'tasks');
@@ -510,10 +555,14 @@ async function pushAllLocalData() {
   familyUpload = ref;
   showToast(t('Čakám na potvrdenie synchronizácie…', 'Waiting for sync confirmation…'), 'info');
   try {
-    const data = { shoppingItems: shopItems, mealPlan, mealPlanKids, tasks, recipes, planType };
+    const data = { mealPlan, mealPlanKids, tasks, recipes, planType };
     const childAge = JSON.parse(localStorage.getItem('childAge') || 'null');
     if (childAge !== null) data.childAge = childAge;
-    await ref.update(data);
+    const knownShoppingIds = knownFamilyShoppingIds(familyCode);
+    const seeds = shoppingRows(shopItems).filter(row => !knownShoppingIds.has(String(row.id)))
+      .map(row => ({id:String(row.id), kind:'create', row}));
+    const [shoppingShared] = await Promise.all([queueFamilyShoppingChanges(seeds), ref.update(data)]);
+    if (!shoppingShared) throw new Error('Shopping sync pending');
     if (familyDbRef === ref) showToast(t('Dáta boli synchronizované.', 'Data synced.'), 'success');
   } catch (error) {
     if (familyDbRef === ref) showToast(t('Synchronizácia zlyhala.', 'Sync failed.'), 'error');
@@ -574,13 +623,13 @@ function debugFirebasePull() {
     // Directly set JS variables
     if (val.mealPlan) { mealPlan = migrateFlatMealPlan(val.mealPlan); }
     if (val.mealPlanKids) { mealPlanKids = migrateFlatMealPlan(val.mealPlanKids); }
-    if (val.shoppingItems) { shopItems = Array.isArray(val.shoppingItems) ? val.shoppingItems : []; saveShopItems(); }
+    // Shopping has its own live merge and must not be written back by a read.
     if (val.tasks) { tasks = Array.isArray(val.tasks) ? val.tasks : []; }
     if (val.recipes) { recipes = Array.isArray(val.recipes) ? val.recipes.map(correctCatalogWording) : []; saveToLS(); }
     if (val.planType) { planType = val.planType; localStorage.setItem('planType', planType); }
     // Also save to localStorage
     keys.forEach(function(k) {
-      if (val[k] !== null && val[k] !== undefined) {
+      if (k !== 'shoppingItems' && val[k] !== null && val[k] !== undefined) {
         try { localStorage.setItem(k, JSON.stringify(val[k])); } catch(e) {}
       }
     });
@@ -627,43 +676,100 @@ function updateFamilyWriteStatus() {
   updateSyncIndicator();
 }
 
-function pushFamilyShoppingCheck(id, checked, updatedAt) {
-  const family = familyDbRef;
-  if (!family) return;
-  const path = 'shoppingItems:' + id;
-  const write = { state: 'pending' };
-  const time = Number(updatedAt) || Date.now(), device = getDeviceId();
-  familyWrites.set(path, write);
-  updateFamilyWriteStatus();
-  const finish = error => {
-    if (familyDbRef !== family || familyWrites.get(path) !== write) return;
-    write.state = error ? 'error' : 'shared';
+const familyShoppingRuns = new Map();
+let latestFamilyShoppingSnapshot = null;
+
+function shoppingJournalKey(code) { return 'pendingFamilyShopping:' + code; }
+function familyShoppingJournal(code) {
+  try {
+    const data = JSON.parse(localStorage.getItem(shoppingJournalKey(code)) || '[]');
+    return Array.isArray(data) ? data : [];
+  } catch (_) { return []; }
+}
+function knownFamilyShoppingIds(code) {
+  try {
+    const data = JSON.parse(localStorage.getItem('remoteShoppingIds:' + code) || '[]');
+    return new Set(Array.isArray(data) ? data.map(String) : []);
+  } catch (_) { return new Set(); }
+}
+function mergeFamilyShoppingSnapshot(code, local, remote) {
+  const priorIds = knownFamilyShoppingIds(code);
+  const remoteRows = shoppingRows(remote);
+  const remoteIds = new Set(remoteRows.map(row => String(row.id)));
+  const localOnly = shoppingRows(local).filter(row =>
+    !priorIds.has(String(row.id)) && !remoteIds.has(String(row.id)));
+  localStorage.setItem('remoteShoppingIds:' + code, JSON.stringify([...remoteIds]));
+  return shoppingRows(applyFamilyShoppingChanges([...localOnly, ...remoteRows], familyShoppingJournal(code)));
+}
+function queueFamilyShoppingChanges(changes) {
+  if (!familyCode) return Promise.resolve(true);
+  if (changes.length) {
+    const journal = familyShoppingJournal(familyCode);
+    // Persist across a page reload or failed connection, not just an SDK queue in memory.
+    const queued = changes.map(change => ({...change, token:generateShopId()}));
+    localStorage.setItem(shoppingJournalKey(familyCode), JSON.stringify([...journal, ...queued]));
+    familyWrites.set('shoppingItems', {state:'pending'});
     updateFamilyWriteStatus();
-    // Bound per-row status storage once the server has acknowledged the operation.
-    if (!error) for (const [key, state] of familyWrites) {
-      if (key !== path && key.startsWith('shoppingItems:') && state.state === 'shared') familyWrites.delete(key);
+  }
+  return flushFamilyShoppingChanges();
+}
+function flushFamilyShoppingChanges() {
+  const code = familyCode, family = familyDbRef, namespace = storeNs;
+  if (!code) return Promise.resolve(true);
+  if (!family) return Promise.resolve(!familyShoppingJournal(code).length);
+  const scope = namespace + ':' + code;
+  const running = familyShoppingRuns.get(scope);
+  if (running) {
+    familyWrites.set('shoppingItems', {state:'pending'});
+    updateFamilyWriteStatus();
+    return running;
+  }
+  if (!familyShoppingJournal(code).length) return Promise.resolve(true);
+  const isActive = () => familyCode === code && storeNs === namespace;
+  const setState = state => {
+    if (isActive()) {
+      familyWrites.set('shoppingItems', {state});
+      updateFamilyWriteStatus();
     }
   };
-  (async () => {
+  const task = Promise.resolve().then(async () => {
+    setState('pending');
     const list = family.child('shoppingItems');
-    // Warm the SDK cache so a first transaction does not abort on an unknown list.
+    // Warm the cache for legacy sparse arrays; Firebase retries against newer server snapshots.
     await list.once('value');
-    if (familyDbRef !== family || familyWrites.get(path) !== write) return;
-    const result = await list.transaction(data => {
-      if (familyDbRef !== family || familyWrites.get(path) !== write) return undefined;
-      return updateRemoteShoppingCheck(data, id, checked, time, device);
-    }, undefined, false);
-    finish(!result.committed);
-  })().catch(() => finish(true));
+    while (isActive()) {
+      const changes = familyShoppingJournal(code);
+      if (!changes.length) { setState('shared'); return true; }
+      const beforeTransaction = latestFamilyShoppingSnapshot;
+      const result = await list.transaction(data =>
+        isActive() ? applyFamilyShoppingChanges(data, changes) : undefined, undefined, false);
+      if (!isActive()) return false;
+      if (!result.committed) { setState('error'); return false; }
+      const tokenSet = new Set(changes.map(change => change.token));
+      const remaining = familyShoppingJournal(code).filter(change => !tokenSet.has(change.token));
+      localStorage.setItem(shoppingJournalKey(code), JSON.stringify(remaining));
+      // Drop locally pending overlays now acknowledged by the server, including updates to removed rows.
+      const current = JSON.parse(localStorage.getItem('shoppingItems') || '[]');
+      // A newer change may already have arrived via the live listener.
+      const remote = latestFamilyShoppingSnapshot?.scope === scope && latestFamilyShoppingSnapshot !== beforeTransaction
+        ? latestFamilyShoppingSnapshot.data : result.snapshot.val();
+      const merged = mergeFamilyShoppingSnapshot(code, current, remote);
+      localStorage.setItem('shoppingItems', JSON.stringify(merged));
+      reloadFromLocalStorage('shoppingItems', merged);
+    }
+    return false;
+  }).catch(() => { setState('error'); return false; }).finally(() => familyShoppingRuns.delete(scope));
+  familyShoppingRuns.set(scope, task);
+  return task;
 }
 
 function pushToFirebase(path, localKey) {
+  if (path === 'shoppingItems' || localKey === 'shoppingItems') return;
   if (!familyDbRef) { console.log('Firebase push SKIP: no familyDbRef'); return; }
   try {
     var data = null;
     if (localKey === 'mealPlan') data = mealPlan;
     else if (localKey === 'mealPlanKids') data = mealPlanKids;
-    else if (localKey === 'shoppingItems') data = shopItems;
     else if (localKey === 'tasks') data = tasks;
     else if (localKey === 'recipes') data = recipes;
     else if (localKey === 'planType') data = planType;
@@ -832,10 +938,7 @@ function autoPullFromFirebase() {
     if (val.recipes && Array.isArray(val.recipes)) {
       recipes = mergeRecipes(recipes, val.recipes).map(correctCatalogWording);
     }
-    // Direct assignments for simple data
-    if (val.mealPlan) { mealPlan = val.mealPlan; }
-    if (val.mealPlanKids) { mealPlanKids = val.mealPlanKids; }
-    if (val.tasks) { tasks = Array.isArray(val.tasks) ? val.tasks : []; }
+    // Task and plan listeners own their collections, including empty snapshots.
     if (val.planType && !planType) { planType = val.planType; }
     if (val.childAge) { localStorage.setItem('childAge', val.childAge); }
     try { render(); } catch(e) {}

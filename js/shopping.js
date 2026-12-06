@@ -72,19 +72,33 @@ function saveShopItems() {
   if (!Array.isArray(shopItems)) shopItems = [];
   let previous = [];
   try { previous = JSON.parse(localStorage.getItem('shoppingItems') || '[]'); } catch (_) {}
-  const before = new Map((Array.isArray(previous) ? previous : []).filter(Boolean).map(item => [String(item.id), item]));
+  const before = new Map(shoppingRows(previous).map(item => [String(item.id), item]));
   const now = Date.now(), device = getDeviceId();
+  const changes = [];
   for (const item of shopItems) {
-    const old = before.get(String(item.id));
+    const id = String(item.id), old = before.get(id);
+    before.delete(id);
     if (!item.createdAt) item.createdAt = old?.createdAt || now;
-    const fields = new Set([...Object.keys(item), ...Object.keys(old || {})]);
-    fields.delete('updatedAt'); fields.delete('updatedBy'); fields.delete('createdAt');
-    if (!old || [...fields].some(key => item[key] !== old[key])) {
-      item.updatedAt = Math.max(now, (Number(old?.updatedAt) || 0) + 1);
+    const updatedAt = Math.max(now, (Number(old?.updatedAt) || 0) + 1);
+    if (!old) {
+      item.updatedAt = updatedAt;
       item.updatedBy = device;
+      changes.push({id, kind:'create', row:{...item}, updatedAt, device});
+      continue;
+    }
+    const keys = new Set([...Object.keys(item), ...Object.keys(old)]);
+    for (const key of ['id', 'createdAt', 'updatedAt', 'updatedBy']) keys.delete(key);
+    const fields = Object.fromEntries([...keys].filter(key => item[key] !== old[key])
+      .map(key => [key, item[key] ?? null]));
+    if (Object.keys(fields).length) {
+      item.updatedAt = updatedAt;
+      item.updatedBy = device;
+      changes.push({id, kind:'patch', fields, updatedAt, device});
     }
   }
+  for (const [id] of before) changes.push({id, kind:'remove'});
   localStorage.setItem('shoppingItems', JSON.stringify(shopItems));
+  return changes;
 }
 
 const SHOP_UNIT_ALIASES = {
@@ -156,14 +170,35 @@ function mergeShoppingItems(local, remote) {
   return [...rows.values()];
 }
 
-function updateRemoteShoppingCheck(data, id, checked, timestamp, device) {
-  if (!data || typeof data !== 'object') return undefined;
-  const key = Object.keys(data).find(key => data[key]?.id != null && String(data[key].id) === String(id));
-  if (key === undefined) return undefined;
-  const row = data[key], next = Array.isArray(data) ? data.slice() : { ...data };
-  next[key] = { ...row, checked: !!checked, updatedAt: Math.max(timestamp, (Number(row.updatedAt) || 0) + 1), updatedBy: device };
-  return next;
+function applyFamilyShoppingChanges(data, changes) {
+  // Keep the existing legacy array/sparse-object shape compatible with older clients.
+  const next = Object.fromEntries(Object.entries(data || {}));
+  let lastIndex = Object.keys(next).reduce((max, key) =>
+    /^(0|[1-9]\d{0,8})$/.test(key) ? Math.max(max, Number(key)) : max, -1);
+  const keys = new Map(Object.entries(next).filter(([, row]) => row?.id != null)
+    .map(([key, row]) => [String(row.id), key]));
+  for (const change of changes) {
+    const key = keys.get(change.id);
+    if (change.kind === 'remove') {
+      if (key !== undefined) { delete next[key]; keys.delete(change.id); }
+    } else if (change.kind === 'patch' && key !== undefined) {
+      const row = {...next[key]};
+      for (const [field, value] of Object.entries(change.fields || {})) {
+        if (value === null) delete row[field];
+        else row[field] = value;
+      }
+      row.updatedAt = Math.max(Number(change.updatedAt) || 0, (Number(row.updatedAt) || 0) + 1);
+      row.updatedBy = change.device;
+      next[key] = row;
+    } else if (change.kind === 'create' && key === undefined) {
+      const newKey = String(++lastIndex);
+      next[newKey] = {...change.row};
+      keys.set(change.id, newKey);
+    }
+  }
+  return Object.keys(next).length ? next : null;
 }
+
 function generateShopId() {
   return 'si_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
 }
@@ -449,11 +484,15 @@ function onSwipeEnd(e) {
 function toggleShopItem(id) {
   const it = shopItems.find(i => i.id === id);
   if (!it) return;
-  const oldChecked = it.checked;
+  const oldChecked = it.checked, oldCheckChangeId = it.checkChangeId;
   it.checked = !it.checked;
+  it.checkChangeId = generateShopId();
   haptic(10);
-  if (saveShopItems(false) === false) { it.checked = oldChecked; return; }
-  if (familyCode) pushFamilyShoppingCheck(it.id, it.checked, it.updatedAt);
+  if (saveShopItems() === false) {
+    it.checked = oldChecked;
+    it.checkChangeId = oldCheckChangeId;
+    return;
+  }
   var checkEl = document.querySelector('.shop-item[data-id="' + id + '"] .si-check');
   if (checkEl) microCheckmark(checkEl);
   var itemEl = document.querySelector('.shop-item[data-id="' + id + '"]');
@@ -462,15 +501,19 @@ function toggleShopItem(id) {
   if (appSettings.shopping.storeMode) {
     const checked = it.checked;
     const activeFamily = familyCode;
-    const updatedAt = it.updatedAt;
+    const checkChangeId = it.checkChangeId;
     showUndoToast(checked ? t('Položka označená ako kúpená', 'Item marked bought') : t('Položka vrátená do nákupu', 'Item marked unbought'), () => {
       if (familyCode !== activeFamily) return;
       loadShopItems();
       const current = shopItems.find(item => item.id === id);
-      if (!current || current.checked !== checked || current.updatedAt !== updatedAt) return;
+      if (!current || current.checked !== checked || current.checkChangeId !== checkChangeId) return;
       current.checked = !checked;
-      if (saveShopItems(false) === false) { current.checked = checked; return; }
-      if (familyCode) pushFamilyShoppingCheck(current.id, current.checked, current.updatedAt);
+      current.checkChangeId = generateShopId();
+      if (saveShopItems() === false) {
+        current.checked = checked;
+        current.checkChangeId = checkChangeId;
+        return;
+      }
       renderShoppingList();
     });
   }
@@ -654,13 +697,14 @@ function saveShopItem(addAnother = false) {
 
 function deleteShopItem(id) {
   showConfirmModal(t('Vymazať túto položku?', 'Delete this item?'), '🗑️', localizedPhrase('Vymazať', 'Delete'), function() {
+    const deletedFamily = familyCode;
     const deletedItem = shopItems.find(i => i.id === id);
     const deletedIndex = shopItems.findIndex(i => i.id === id);
     shopItems = shopItems.filter(i => i.id !== id);
     saveShopItems();
     renderShoppingList();
     showUndoToast('🗑️ ' + (t('Položka vymazaná', 'Item deleted')), function() {
-      if (!deletedItem) return;
+      if (!deletedItem || familyCode !== deletedFamily || shopItems.some(item => item.id === id)) return;
       shopItems.splice(Math.max(0, deletedIndex), 0, deletedItem);
       saveShopItems();
       renderShoppingList();
