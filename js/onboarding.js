@@ -181,14 +181,14 @@ function renderOnboardSlide() {
     const title = l === 'es' ? s2.titleEs : l === 'de' ? s2.titleDe : l === 'pl' ? s2.titlePl : l === 'cs' ? s2.titleCs : l === 'fr' ? s2.titleFr : l === 'en' ? s2.titleEn : s2.title;
     const sub = l === 'es' ? s2.subEs : l === 'de' ? s2.subDe : l === 'pl' ? s2.subPl : l === 'cs' ? s2.subCs : l === 'fr' ? s2.subFr : l === 'en' ? s2.subEn : s2.sub;
     const mockup = s2.langPicker
-      ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:1rem;width:min(100%,22rem);">
-          <button id="onboard-lang-en" aria-pressed="${l === 'en'}" onclick="event.stopPropagation();pickOnboardLang('en')" style="padding:.55rem .35rem;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.92rem;font-weight:700;cursor:pointer;overflow-wrap:anywhere;">🇬🇧 English</button>
-          <button id="onboard-lang-sk" aria-pressed="${l === 'sk'}" onclick="event.stopPropagation();pickOnboardLang('sk')" style="padding:.55rem .35rem;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.92rem;font-weight:700;cursor:pointer;overflow-wrap:anywhere;">🇸🇰 Slovenčina</button>
-          <button id="onboard-lang-fr" aria-pressed="${l === 'fr'}" onclick="event.stopPropagation();pickOnboardLang('fr')" style="padding:.55rem .35rem;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.92rem;font-weight:700;cursor:pointer;overflow-wrap:anywhere;">🇫🇷 Français</button>
-          <button id="onboard-lang-cs" aria-pressed="${l === 'cs'}" onclick="event.stopPropagation();pickOnboardLang('cs')" style="padding:.55rem .35rem;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.92rem;font-weight:700;cursor:pointer;overflow-wrap:anywhere;">🇨🇿 Čeština</button>
-          <button id="onboard-lang-pl" aria-pressed="${l === 'pl'}" onclick="event.stopPropagation();pickOnboardLang('pl')" style="padding:.55rem .35rem;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.92rem;font-weight:700;cursor:pointer;overflow-wrap:anywhere;">🇵🇱 Polski</button>
-          <button id="onboard-lang-de" aria-pressed="${l === 'de'}" onclick="event.stopPropagation();pickOnboardLang('de')" style="padding:.55rem .35rem;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.92rem;font-weight:700;cursor:pointer;overflow-wrap:anywhere;">🇩🇪 Deutsch</button>
-          <button id="onboard-lang-es" aria-pressed="${l === 'es'}" onclick="event.stopPropagation();pickOnboardLang('es')" style="padding:.55rem .35rem;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.92rem;font-weight:700;cursor:pointer;overflow-wrap:anywhere;">🇪🇸 Español</button>
+      ? `<div class="onboard-language-grid">
+          <button id="onboard-lang-en" aria-pressed="${l === 'en'}" onclick="event.stopPropagation();pickOnboardLang('en')">🇬🇧 English</button>
+          <button id="onboard-lang-sk" aria-pressed="${l === 'sk'}" onclick="event.stopPropagation();pickOnboardLang('sk')">🇸🇰 Slovenčina</button>
+          <button id="onboard-lang-fr" aria-pressed="${l === 'fr'}" onclick="event.stopPropagation();pickOnboardLang('fr')">🇫🇷 Français</button>
+          <button id="onboard-lang-cs" aria-pressed="${l === 'cs'}" onclick="event.stopPropagation();pickOnboardLang('cs')">🇨🇿 Čeština</button>
+          <button id="onboard-lang-pl" aria-pressed="${l === 'pl'}" onclick="event.stopPropagation();pickOnboardLang('pl')">🇵🇱 Polski</button>
+          <button id="onboard-lang-de" aria-pressed="${l === 'de'}" onclick="event.stopPropagation();pickOnboardLang('de')">🇩🇪 Deutsch</button>
+          <button id="onboard-lang-es" aria-pressed="${l === 'es'}" onclick="event.stopPropagation();pickOnboardLang('es')">🇪🇸 Español</button>
         </div>`
       : ['es', 'de', 'pl', 'cs', 'fr'].includes(l) ? '' : l === 'en' && s2.mockupEn ? s2.mockupEn : s2.mockup || '';
     return `<div class="${cls}"><div class="onboard-illustration">${s2.icon}</div><div class="onboard-title">${title}</div><div class="onboard-sub">${sub}</div>${mockup}</div>`;

@@ -1946,3 +1946,38 @@ body:is([data-tab="dashboard"], [data-tab="board"]) .app-family-write-status {
 }
 #hero-ai-label:empty { display: none; }
 .recipe-card:has(.recipe-card-img:not(:has(img.loaded))) .recipe-ai-badge { display: none; }
+
+/* Keep the compact phone layout and use more room on wide displays. */
+.onboard-language-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+  margin-top: 1rem;
+  width: min(100%, 22rem);
+}
+
+.onboard-language-grid button {
+  min-height: 44px;
+  padding: .55rem .35rem;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: .92rem;
+  font-weight: 700;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 40rem) {
+  .onboard-language-grid {
+    gap: .75rem;
+    width: min(100%, 32rem);
+  }
+
+  .onboard-language-grid button {
+    min-height: clamp(56px, 8vh, 64px);
+    padding: .75rem .6rem;
+    font-size: 1.075rem;
+  }
+}
