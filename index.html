@@ -15,7 +15,7 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Mealnest</title>
-  <link rel="stylesheet" href="dist/styles.min.css?v=28">
+  <link rel="stylesheet" href="dist/styles.min.css?v=29">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -200,6 +200,10 @@
 <div class="container planner-container" id="planner-container" style="display:none;">
   <div class="weekly-brand">
     <span class="today-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11h20a10 10 0 0 1-20 0Z" fill="currentColor"/><path d="M12 10c0-6 4-8 9-8-1 4-4 7-9 8ZM12 10C10 6 7 5 4 6c1 3 4 5 8 4Z"/></svg> Mealnest</span>
+    <div class="planner-view-switch" role="group" data-lang-aria-label="plannerView" aria-label="Zobrazenie plánu">
+      <button type="button" id="planner-view-day" onclick="setPlannerView('day')" aria-controls="planner-day-panel" data-lang="plannerDayView">Deň</button>
+      <button type="button" id="planner-view-week" onclick="setPlannerView('week')" aria-controls="planner-week-grid" data-lang="plannerWeekView">Týždeň</button>
+    </div>
     <button type="button" class="weekly-search" onclick="switchTab('home');document.getElementById('search').focus()" data-lang-title="searchPlaceholder" aria-label="Hľadať recepty" data-lang-aria-label="uiSearchRecipes">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
     </button>
@@ -215,10 +219,6 @@
       <button type="button" class="plan-type-btn active" data-pt="adults" onclick="setPlanType('adults')" aria-pressed="true"><span id="pt-adults-label" data-lang="uiAdults">Dospelí</span></button>
       <button type="button" class="plan-type-btn" data-pt="kids" onclick="setPlanType('kids')" aria-pressed="false"><span id="pt-kids-label" data-lang="uiKids">Deti</span></button>
     </div>
-  </div>
-  <div class="planner-view-switch" role="group" data-lang-aria-label="plannerView" aria-label="Zobrazenie plánu">
-    <button type="button" id="planner-view-day" onclick="setPlannerView('day')" aria-controls="planner-day-panel" data-lang="plannerDayView">Deň</button>
-    <button type="button" id="planner-view-week" onclick="setPlannerView('week')" aria-controls="planner-week-grid" data-lang="plannerWeekView">Týždeň</button>
   </div>
   <div class="planner-day-panel" id="planner-day-panel" hidden>
     <div class="planner-days-nav">
@@ -541,7 +541,7 @@
 
 
 <!-- Bundled via esbuild (was 16 JS + 4 CSS files) -->
-<script src="dist/app.min.js?v=49" defer></script>
+<script src="dist/app.min.js?v=50" defer></script>
 
 <!-- Quick add FAB -->
 <div id="fab-quick-add" style="display:none">

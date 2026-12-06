@@ -33,15 +33,13 @@ function diffLabel(d) {
   return map[d] ? map[d][lang]||map[d].sk : '';
 }
 
-const narrowPlannerQuery = typeof matchMedia === 'function' ? matchMedia('(max-width: 679px)') : null;
-
 let chosenPlannerView;
 
 function plannerViewMode() {
   if (chosenPlannerView) return chosenPlannerView;
   let preference;
   try { preference = localStorage.getItem('mealnestPlannerView'); } catch (_) {}
-  return preference === 'day' || preference === 'week' ? preference : narrowPlannerQuery?.matches ? 'day' : 'week';
+  return preference === 'day' ? 'day' : 'week';
 }
 
 function setPlannerView(view) {
@@ -50,10 +48,6 @@ function setPlannerView(view) {
   try { localStorage.setItem('mealnestPlannerView', view); } catch (_) {}
   renderPlanner();
 }
-
-narrowPlannerQuery?.addEventListener?.('change', () => {
-  if (document.body.dataset.tab === 'planner') renderPlanner();
-});
 
 function selectPlannerDay(idx) {
   if (!Number.isInteger(idx) || idx < 0 || idx >= DAYS.length) return;

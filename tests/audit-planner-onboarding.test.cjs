@@ -5,12 +5,15 @@ const path = require('node:path');
 const vm = require('node:vm');
 const source = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 
-test('narrow planner defaults to day and wide to week; explicit preferences are respected', () => {
+test('the full week is the default even on narrow screens; explicit Day remains available', () => {
   let pref;
+  let renders = 0;
   const query = { matches: true, addEventListener() {} };
-  const ctx = vm.createContext({ matchMedia: () => query, localStorage: {getItem: () => pref} });
+  const ctx = vm.createContext({ matchMedia: () => query, localStorage: {getItem: () => pref, setItem: (key, value) => {
+    assert.equal(key, 'mealnestPlannerView'); pref = value;
+  }} });
   vm.runInContext(source('js/planner.js'), ctx);
-  assert.equal(ctx.plannerViewMode(), 'day');
+  assert.equal(ctx.plannerViewMode(), 'week');
   query.matches = false;
   assert.equal(ctx.plannerViewMode(), 'week');
   pref = 'day';
@@ -18,6 +21,14 @@ test('narrow planner defaults to day and wide to week; explicit preferences are 
   pref = 'week';
   query.matches = true;
   assert.equal(ctx.plannerViewMode(), 'week');
+  pref = 'invalid';
+  assert.equal(ctx.plannerViewMode(), 'week');
+  ctx.renderPlanner = () => renders++;
+  ctx.setPlannerView('day');
+  assert.equal(ctx.plannerViewMode(), 'day');
+  ctx.setPlannerView('week');
+  assert.equal(ctx.plannerViewMode(), 'week');
+  assert.equal(renders, 2);
 });
 
 test('8m filter is an exact catalog label, not a suitability inference', () => {
