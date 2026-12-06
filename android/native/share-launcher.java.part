@@ -1,0 +1,34 @@
+        // Convert a text share into a normal same-origin Mealnest navigation. Some
+        // TWA browsers open the app but do not deliver the optional share extras.
+        android.content.Intent incoming = getIntent();
+        if (incoming != null && android.content.Intent.ACTION_SEND.equals(incoming.getAction())) {
+            Uri mealnest = Uri.parse(getString(R.string.launchUrl));
+            final String host = mealnest.getHost();
+            String link = null;
+            try {
+                link = RecipeSharePayload.firstLink(
+                        incoming.getCharSequenceExtra(android.content.Intent.EXTRA_TEXT), host);
+                android.content.ClipData clip = incoming.getClipData();
+                if (link == null && clip != null) {
+                    for (int i = 0; i < Math.min(clip.getItemCount(), 8) && link == null; i++) {
+                        android.content.ClipData.Item item = clip.getItemAt(i);
+                        link = RecipeSharePayload.firstLink(item.getText(), host);
+                        if (link == null && item.getUri() != null) {
+                            link = RecipeSharePayload.firstLink(item.getUri().toString(), host);
+                        }
+                    }
+                }
+                if (link == null && incoming.getData() != null) {
+                    link = RecipeSharePayload.firstLink(incoming.getData().toString(), host);
+                }
+                if (link == null) {
+                    link = RecipeSharePayload.firstLink(
+                            incoming.getCharSequenceExtra(android.content.Intent.EXTRA_SUBJECT), host);
+                }
+            } catch (RuntimeException malformedExtras) {
+                // An exported activity can receive an invalid extras bundle. Don't crash.
+            }
+            // No arbitrary shared text or content:// files are forwarded. The web
+            // app gives its existing no-link warning when an empty value is sent.
+            return mealnest.buildUpon().appendQueryParameter("shared_url", link == null ? "" : link).build();
+        }
