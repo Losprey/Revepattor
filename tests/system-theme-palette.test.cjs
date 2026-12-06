@@ -20,3 +20,9 @@ test('first paint has one system color and respects Mealnest theme choice', () =
   }
   assert.match(fs.readFileSync(require.resolve('../css/refinements.css'),'utf8'), /:root\s*\{\s*background-color: var\(--today-bg\);/);
 });
+
+test('board-only background does not paint the global HTML canvas', () => {
+  const css = fs.readFileSync(require.resolve('../css/sections.css'), 'utf8');
+  assert.doesNotMatch(css, /html,\s*body\[data-tab="board"\]\s*\{/);
+  assert.match(css, /body\[data-tab="board"\]\s*\{\s*background: #0F1115 !important/);
+});
