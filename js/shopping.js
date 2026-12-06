@@ -565,8 +565,10 @@ function copyShopList() {
 }
 
 let shopCategoryIsManual = false;
+let shopEditDraft = null;
 function openAddItemSheet(editId) {
   shopCategoryIsManual = Boolean(editId);
+  shopEditDraft = null;
   const sheet = document.getElementById('shop-sheet');
   const title = document.getElementById('shop-sheet-title');
   const nameEl = document.getElementById('shop-item-name');
@@ -586,7 +588,12 @@ function openAddItemSheet(editId) {
     unitEl.value = it.unit || '';
     noteEl.value = it.note || '';
     editIdEl.value = editId;
-    renderCategoryChips(it.category);
+    shopEditDraft = {
+      id:editId, scope:storeNs + ':' + familyCode,
+      fields:{name:nameEl.value.trim(), amount:amountEl.value.trim(), unit:unitEl.value.trim(),
+        note:noteEl.value.trim(), category:it.category || 'other'}
+    };
+    renderCategoryChips(it.category || 'other');
   } else {
     title.textContent = localizedPhrase('Pridať položku', 'Add item');
     nameEl.value = '';
@@ -655,15 +662,24 @@ function saveShopItem(addAnother = false) {
   const editId = editIdEl.value;
   if (editId) {
     const it = shopItems.find(i => i.id === editId);
-    if (it) {
-      if (name !== shoppingItemName(it)) {
-        it.name = name;
-        if (it.source === 'recipe-detail') it.customName = true;
-      }
-      it.amount = amount;
-      it.unit = unitEl.value.trim();
-      it.category = category;
-      it.note = noteEl.value.trim();
+    if (!it || shopEditDraft?.id !== editId || shopEditDraft.scope !== storeNs + ':' + familyCode) {
+      const unavailable = {
+        sk: 'Položka už nie je v tomto nákupe. Zmeny sa neuložili.',
+        en: 'This item is no longer in this list. Changes were not saved.',
+        fr: 'Cet article ne figure plus dans cette liste. Les modifications n’ont pas été enregistrées.',
+        cs: 'Položka už v tomto seznamu není. Změny se neuložily.',
+        pl: 'Tej pozycji nie ma już na tej liście. Zmiany nie zostały zapisane.',
+        de: 'Dieser Artikel steht nicht mehr auf dieser Liste. Die Änderungen wurden nicht gespeichert.',
+        es: 'Este artículo ya no está en la lista. No se guardaron los cambios.'
+      };
+      status.textContent = unavailable[lang] || unavailable.en;
+      return;
+    }
+    const fields = {name, amount, unit:unitEl.value.trim(), category, note:noteEl.value.trim()};
+    for (const [field, value] of Object.entries(fields)) {
+      if (value === shopEditDraft.fields[field]) continue;
+      it[field] = value;
+      if (field === 'name' && it.source === 'recipe-detail') it.customName = true;
     }
   } else {
     shopItems.push({
@@ -678,8 +694,8 @@ function saveShopItem(addAnother = false) {
       recipeId: ''
     });
   }
-  // Auto-merge duplicates after adding new item
-  try { autoMergeShopItems(); } catch(e) {}
+  // Do not turn edits of one existing row into implicit writes/deletions on other rows.
+  if (!editId) try { autoMergeShopItems(); } catch(e) {}
   if (saveShopItems() === false) {
     loadShopItems();
     status.textContent = t('Položku sa nepodarilo uložiť. Skús to znova.', 'Could not save the item. Try again.');

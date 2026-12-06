@@ -80,10 +80,14 @@ function openPendingSharedRecipe() {
 captureSharedRecipe();
 try { applyLang(); } catch(e) {}
 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch(e) {}
-const initialHashTab = (location.hash || '').replace(/^#tab-/, '').replace('#', '');
-const validInitialTabs = new Set(['dashboard', 'planner', 'home', 'shopping', 'tasks', 'board', 'family']);
-const savedTab = localStorage.getItem('lastTab');
-const initialTab = validInitialTabs.has(initialHashTab) ? initialHashTab : validInitialTabs.has(savedTab) ? savedTab : 'dashboard';
+function resolveInitialTab(hash, search, savedTab) {
+  const validTabs = new Set(['dashboard', 'planner', 'home', 'shopping', 'tasks', 'board', 'family']);
+  const hashTab = (hash || '').replace(/^#(?:tab-)?/, '');
+  const shortcutTab = new URLSearchParams(search).get('tab');
+  return [hashTab, shortcutTab, savedTab].find(tab => validTabs.has(tab)) || 'dashboard';
+}
+
+const initialTab = resolveInitialTab(location.hash, location.search, localStorage.getItem('lastTab'));
 document.body.dataset.tab = initialTab;
 if (history.length <= 1) {
   history.replaceState({ entryGuard: true, tab: initialTab }, '', '#tab-' + initialTab);

@@ -15,7 +15,7 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Mealnest</title>
-  <link rel="stylesheet" href="dist/styles.min.css?v=27">
+  <link rel="stylesheet" href="dist/styles.min.css?v=28">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -235,8 +235,9 @@
   <div class="planner-summary" id="planner-summary"></div>
 
   <!-- ACTIONS -->
-  <div class="planner-actions">
-    <button class="pa-btn" onclick="clearPlan()" aria-label="Vymazať týždeň" data-lang-aria-label="uiClearWeek">🗑 <span id="pa-clear-label" data-lang="uiClearWeek">Vymazať týždeň</span></button>
+  <div class="planner-week-actions">
+    <button type="button" class="pa-btn" id="planner-copy-week" onclick="copyWeekPlan()"></button>
+    <button type="button" class="pa-btn" id="planner-clear-week" onclick="clearPlan()"></button>
   </div>
 </div>
 
@@ -540,7 +541,7 @@
 
 
 <!-- Bundled via esbuild (was 16 JS + 4 CSS files) -->
-<script src="dist/app.min.js?v=47" defer></script>
+<script src="dist/app.min.js?v=48" defer></script>
 
 <!-- Quick add FAB -->
 <div id="fab-quick-add" style="display:none">

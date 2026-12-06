@@ -4,21 +4,39 @@
 // Read the first explicit, unambiguous duration. Only adjacent, descending
 // units are combined ("1 h 20 min", not "1 h and then 20 min").
 function cookingStepDurationSeconds(text) {
-  const source = String(text || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-  const amounts = /(?:^|(?<=[^\p{L}\p{N}.,/]))(\d+(?:[.,]\d+)?)\s*(h(?:ours?|rs?|od(?:in(?:a|y|u|ou|ami)?|\.)?|eur(?:es?)?|oras?)?|stunden?|godz(?:in(?:a|e|y|ami)?|\.)?|min(?:uten|utes?|ut(?:a|e|u|y|ach|ami|os?)?)?|s(?:ec(?:onds?|ondes?|undos?)?|ek(?:und(?:a|e|u|y|en|os?)?)?)?)(?![\p{L}\p{N}])/gu;
-  const scale = unit => /^(?:h|stund|godz)/.test(unit) ? 3600 : /^m/.test(unit) ? 60 : 1;
-  let total = 0, lastEnd = 0, lastScale = Infinity;
+  const source = String(text || '').toLowerCase().normalize('NFD')
+    .replace(/\ba\u0300(?=\s)/g, 'to').replace(/\p{M}/gu, '');
+  const amounts = /((?:\d+\s*)?[¼½¾⅓⅔⅛⅜⅝⅞]|\d+(?:[.,]\d+)?|[.,]\d+)\s*(h(?:ours?|rs?|od(?:in(?:a|y|u|ou|ami)?)?|eur(?:es?)?|oras?)?|stunden?|std|godz(?:in(?:a|e|y|ami)?)?|min(?:uten|utes?|ut(?:a|e|u|y|ach|ami|os?)?)?|s(?:ec(?:onds?|ondes?|undos?)?|ek(?:und(?:a|e|u|y|en|os?)?)?)?)(?!\p{L})/gu;
+  const scale = unit => /^(?:h|stund|std|godz)/.test(unit) ? 3600 : /^m/.test(unit) ? 60 : 1;
+  const fractions = {'¼':1/4,'½':1/2,'¾':3/4,'⅓':1/3,'⅔':2/3,'⅛':1/8,'⅜':3/8,'⅝':5/8,'⅞':7/8};
+  const dashedRange = /^\s*[-–—−/]\s*$/;
+  const namedRange = /^\s*(?:to|up to|az(?: do)?|do|bis(?: zu)?|hasta|through|or|albo|oder|ou|alebo|nebo|o)\s*$/;
+  const abbreviation = /^(?:h|hrs?|hod|std|godz|min|s|sec|sek)$/;
+  let total = 0, lastEnd = 0, lastScale = Infinity, lastUnit = '', between = false;
   for (const match of source.matchAll(amounts)) {
-    const gap = source.slice(lastEnd, match.index);
-    if (!total && /(?:\d\s*(?:-|–|—|\/|to|az|do|bis|a)\s*|[-−]\s*)$/.test(gap)) return 0;
+    let gap = source.slice(lastEnd, match.index);
     const unitScale = scale(match[2]);
-    if (total && (!/^\s*(?:,\s*|\b(?:and|a|et|i|und|y)\s+)?$/.test(gap) || unitScale >= lastScale)) break;
-    const amount = Number(match[1].replace(',', '.'));
+    if (!total) {
+      if (/[\p{L}\p{N}.,/]$/u.test(gap)) continue;
+      if (/(?:\d\s*(?:[-–—−/]|to|up to|az(?: do)?|do|bis(?: zu)?|a|hasta)\s*|[-−]\s*)$/.test(gap)) return 0;
+      between = /\b(?:between|entre|zwischen|medzi|mezi|miedzy)\s*$/.test(gap);
+    } else {
+      if (abbreviation.test(lastUnit)) gap = gap.replace(/^\./, '');
+      const joining = /^\s*(?:,\s*|(?:and|a|et|i|und|y)\s+)?$/.test(gap);
+      if (dashedRange.test(gap) || namedRange.test(gap) || (joining && between) ||
+        (/^\s*a\s+$/.test(gap) && unitScale >= lastScale)) return 0;
+      if (!joining || unitScale >= lastScale) break;
+    }
+    const fraction = fractions[match[1].at(-1)];
+    const amount = fraction ? Number(match[1].slice(0, -1)) + fraction : Number(match[1].replace(',', '.'));
     if (!Number.isFinite(amount) || amount <= 0) return 0;
     total += amount * unitScale;
     lastScale = unitScale;
     lastEnd = match.index + match[0].length;
+    lastUnit = match[2];
   }
+  // Don't offer a partial timer for an unsupported compact tail ("1h20").
+  if (/^\d/.test(source.slice(lastEnd))) return 0;
   return total > 0 && total <= 999 * 60 ? Math.round(total) : 0;
 }
 

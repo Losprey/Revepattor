@@ -161,6 +161,11 @@ function renderPlanner() {
     <thead><tr><th scope="col" aria-label="${t('plannerDayView')}"></th>${headers}</tr></thead>
     <tbody>${rows}</tbody></table>`;
 
+  const copy = document.getElementById('planner-copy-week');
+  const clear = document.getElementById('planner-clear-week');
+  copy.textContent = plannerRetestText('copy');
+  clear.textContent = plannerRetestText('clear');
+  copy.disabled = clear.disabled = totalMeals === 0;
   const maxMeals = DAYS.length * MEALS.length;
   const mealPct = Math.round(totalMeals / maxMeals * 100);
   document.getElementById('planner-summary').innerHTML = `<div class="planner-week-total">
@@ -218,45 +223,48 @@ function goToWeek(offset) {
 }
 
 function showDayDetail(dayKey) {
-  var weekPlan = getWeekPlan(currentWeekKey());
-  var d = weekPlan[dayKey] || {};
-  var dayNames = lang==='es'?DAYS_ES:lang==='de'?DAYS_DE:lang==='pl'?DAYS_PL:lang==='cs'?DAYS_CS:lang==='fr'?DAYS_FR:lang==='en'?DAYS_EN:DAYS_SK;
-  var idx = DAYS.indexOf(dayKey);
-  var date = plannerWeekStart(plannerWeekOffset); date.setDate(date.getDate()+idx);
-  var name = dayNames[idx]+' '+date.getDate()+'.'+(date.getMonth()+1)+'.';
-  var filled = Object.values(d).filter(Boolean).length;
-  var html = '<div class="modal-overlay active" id="day-detail-modal" style="z-index:2000;" onclick="if(event.target===this)closeDayDetail()">'
-    + '<div class="modal" style="max-width:480px;">'
-    + '<button class="modal-close" onclick="closeDayDetail()" aria-label="' + escAttr(t('Zavrieť', 'Close')) + '">\u2715</button>'
-    + '<h2>\ud83d\udcc5 '+name+' ('+filled+'/'+MEALS.length+')</h2>';
-  MEALS.forEach(function(m) {
-    var e = d[m.id];
-    var r = getSlotRecipe(e);
-    var nm = getSlotName(e);
-    var isC = e && e.type==='custom';
-    var f = r||isC;
-    var wk = currentWeekKey();
-    html += '<div style="display:flex;align-items:center;gap:.6rem;padding:.5rem;border-bottom:1px solid var(--border);cursor:pointer;min-height:44px;"'
-      + (r?' onclick="closeDayDetail();viewRecipe('+r.id+')"':(f?'':' onclick="closeDayDetail();pickRecipe(\''+dayKey+'\',\''+m.id+'\',\''+wk+'\')"'))+'>'
-      + '<span style="font-size:1.2rem;">'+m.icon+'</span>'
-      + '<span style="font-size:.6rem;text-transform:uppercase;color:var(--text3);width:65px;font-weight:600;">'+mealLabel(m.id)+'</span>'
-      + '<span style="flex:1;font-weight:600;font-size:.78rem;color:var(--text);">'+(f?esc(nm):'<span style="opacity:.3">'+(t('Vybra\u0165 recept', 'Pick recipe'))+'</span>')+'</span>'
-      + (r&&r.nutrition?'<span style="font-size:.55rem;color:var(--text3);">\ud83d\udd25'+(r.nutrition.kcal||'?')+'</span>':'')
-      + (f?'<button class="pv-del-btn" onclick="event.stopPropagation();removeSlot(\''+dayKey+'\',\''+m.id+'\',\''+wk+'\');closeDayDetail()" aria-label="' + escAttr(t('Odstrániť jedlo', 'Remove meal')) + '">\u2715</button>':'')
-      + '</div>';
-  });
-  html += '</div></div>';
-  var old = document.getElementById('day-detail-modal');
+  const idx = DAYS.indexOf(dayKey);
+  if (idx < 0) return;
+  const date = plannerWeekStart(plannerWeekOffset);
+  date.setDate(date.getDate() + idx);
+  const title = new Intl.DateTimeFormat(lang, { weekday: 'long', month: 'short', day: 'numeric' }).format(date);
+  const weekKey = currentWeekKey();
+  const day = getWeekPlan(weekKey)[dayKey] || {};
+  const old = document.getElementById('day-detail-modal');
   if (old) old.remove();
-  var div = document.createElement('div');
-  div.innerHTML = html;
-  document.body.appendChild(div.firstChild);
+  const dialog = document.createElement('dialog');
+  dialog.id = 'day-detail-modal';
+  dialog.className = 'entry-sheet meal-slot-dialog planner-day-detail';
+  dialog.setAttribute('aria-labelledby', 'day-detail-title');
+  dialog.innerHTML = `<div class="sheet-header">
+    <h2 id="day-detail-title">${esc(title)}</h2>
+    <button type="button" class="sheet-close" aria-label="${escAttr(t('uiClose'))}" data-day-action="close">✕</button>
+  </div>
+  <div class="planner-day-detail-list">${MEALS.map((meal, index) => {
+    const entry = day[meal.id];
+    const label = mealLabel(meal.id);
+    const action = entry ? t('plannerEditMeal') : t('uiAddMeal');
+    const name = getSlotName(entry) || (entry ? t('Uložené jedlo', 'Saved meal') : t('plannerNotPlanned'));
+    return `<button type="button" data-day-action="${index}" aria-label="${escAttr(action + ': ' + label + ' · ' + name)}">
+      <span aria-hidden="true">${meal.icon}</span><strong>${esc(label)}</strong><span>${esc(name)}</span>
+    </button>`;
+  }).join('')}</div>`;
+  dialog.addEventListener('click', event => {
+    const button = event.target.closest('[data-day-action]');
+    if (!button && event.target !== dialog) return;
+    dialog.close();
+    const raw = button?.dataset.dayAction;
+    const meal = raw && raw !== 'close' ? MEALS[Number(raw)] : null;
+    if (meal) openMealSlotActions(dayKey, meal.id, weekKey);
+  });
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  document.body.appendChild(dialog);
+  dialog.showModal();
 }
 
 function closeDayDetail() {
-  var m = document.getElementById('day-detail-modal');
-  if (m) m.remove();
-  renderPlanner();
+  const dialog = document.getElementById('day-detail-modal');
+  if (dialog?.open) dialog.close();
 }
 
 function setPlanType(type) {
@@ -520,35 +528,70 @@ function removeSlot(day, slot, wk) {
   });
 }
 
-function clearPlan() {
-  showConfirmModal(t('Vymazať aktuálny týždeň?', 'Clear the current week?'), '🗑️', localizedPhrase('Vymazať', 'Clear'), function() {
-    const weekKey = currentWeekKey();
-    const weekPlan = getWeekPlan(weekKey);
-    DAYS.forEach(d => { weekPlan[d] = {}; });
-    saveWeekPlan();
-    renderPlanner();
-    showToast('🗑️ ' + (t('Týždeň vymazaný', 'Week cleared')), 'info', 1200);
-  });
+const plannerRetestCopy = {
+  sk: ['Skopírovať týždeň', 'Vymazať týždeň', 'Vymazať všetky jedlá zo zobrazeného týždňa tohto plánu?', 'Týždeň vymazaný.', 'Týždeň skopírovaný.', 'Týždeň sa nepodarilo skopírovať.', 'V tomto týždni nie sú žiadne jedlá.', 'Večera je už naplánovaná.', 'Pridať na večeru'],
+  en: ['Copy week', 'Clear week', 'Remove all meals from the displayed week in this plan?', 'Week cleared.', 'Week copied.', 'Could not copy the week.', 'No meals are planned this week.', 'Dinner is already planned.', 'Add for dinner'],
+  fr: ['Copier la semaine', 'Vider la semaine', 'Supprimer tous les repas de la semaine affichée dans ce planning ?', 'Semaine vidée.', 'Semaine copiée.', 'Impossible de copier la semaine.', 'Aucun repas prévu cette semaine.', 'Le dîner est déjà prévu.', 'Ajouter au dîner'],
+  cs: ['Zkopírovat týden', 'Smazat týden', 'Smazat všechna jídla ze zobrazeného týdne tohoto plánu?', 'Týden smazán.', 'Týden zkopírován.', 'Týden se nepodařilo zkopírovat.', 'Na tento týden nejsou naplánovaná žádná jídla.', 'Večeře už je naplánovaná.', 'Přidat k večeři'],
+  pl: ['Skopiuj tydzień', 'Wyczyść tydzień', 'Usunąć wszystkie posiłki z wyświetlanego tygodnia w tym planie?', 'Wyczyszczono tydzień.', 'Skopiowano tydzień.', 'Nie udało się skopiować tygodnia.', 'Na ten tydzień nie zaplanowano posiłków.', 'Kolacja jest już zaplanowana.', 'Dodaj na kolację'],
+  de: ['Woche kopieren', 'Woche leeren', 'Alle Mahlzeiten der angezeigten Woche in diesem Plan entfernen?', 'Woche geleert.', 'Woche kopiert.', 'Die Woche konnte nicht kopiert werden.', 'Für diese Woche sind keine Mahlzeiten geplant.', 'Das Abendessen ist schon geplant.', 'Zum Abendessen hinzufügen'],
+  es: ['Copiar semana', 'Vaciar semana', '¿Quitar todas las comidas de la semana mostrada en este plan?', 'Semana vaciada.', 'Semana copiada.', 'No se pudo copiar la semana.', 'No hay comidas planificadas esta semana.', 'La cena ya está planificada.', 'Añadir para la cena']
+};
+const plannerRetestKeys = ['copy', 'clear', 'clearQuestion', 'cleared', 'copied', 'copyError', 'empty', 'dinnerFilled', 'dinnerAdd'];
+function plannerRetestText(key) {
+  return (plannerRetestCopy[lang] || plannerRetestCopy.en)[plannerRetestKeys.indexOf(key)];
 }
 
-function copyWeekPlan() {
-  const weekKey = currentWeekKey();
-  const weekPlan = getWeekPlan(weekKey);
-  const lines = [];
-  DAYS.forEach((d, i) => {
-    const day = weekPlan[d] || {};
-    const dayName = lang === 'es' ? DAYS_ES : lang === 'de' ? DAYS_DE : lang === 'pl' ? DAYS_PL : lang === 'cs' ? DAYS_CS : lang === 'fr' ? DAYS_FR[i] : lang === 'en' ? DAYS_EN[i] : DAYS_SK[i];
-    const meals = MEALS.map(m => {
-      const entry = day[m.id];
-      return entry ? getSlotName(entry) : '';
-    }).filter(Boolean);
-    if (meals.length) lines.push(dayName + ': ' + meals.join(', '));
-  });
-  if (!lines.length) { showToast(t('Žiadne naplánované jedlá', 'No meals planned'),'info'); return; }
-  navigator.clipboard.writeText(lines.join('\n')).then(() => {
-    const btn = event?.target?.closest?.('.pa-btn');
-    if (btn) { btn.textContent = '✓ Skopírované'; setTimeout(() => renderPlanner(), 1500); }
-  }).catch(() => {});
+function clearPlan() {
+  const week = getWeekPlan(currentWeekKey());
+  if (!DAYS.some(day => Object.values(week[day] || {}).some(Boolean))) return;
+  if (document.getElementById('clear-week-dialog')) return;
+  const dialog = document.createElement('dialog');
+  dialog.id = 'clear-week-dialog';
+  dialog.className = 'entry-sheet meal-slot-dialog planner-day-detail';
+  dialog.setAttribute('aria-labelledby', 'clear-week-title');
+  dialog.innerHTML = `<form method="dialog">
+    <h2 id="clear-week-title">${esc(plannerRetestText('clear'))}</h2>
+    <p>${esc(plannerRetestText('clearQuestion'))}</p>
+    <div class="meal-slot-buttons">
+      <button value="cancel" class="btn btn-secondary" autofocus>${esc(t('uiCancel'))}</button>
+      <button value="clear" class="btn btn-secondary meal-remove">${esc(plannerRetestText('clear'))}</button>
+    </div>
+  </form>`;
+  dialog.addEventListener('close', () => {
+    const confirmed = dialog.returnValue === 'clear';
+    dialog.remove();
+    if (!confirmed) return;
+    DAYS.forEach(day => { week[day] = {}; });
+    saveWeekPlan();
+    renderPlanner();
+    renderDashboard();
+    showToast(plannerRetestText('cleared'), 'info');
+  }, { once: true });
+  document.body.appendChild(dialog);
+  dialog.showModal();
+}
+
+function formatPlannerWeekCopy(week, weekStart) {
+  const dayFormat = new Intl.DateTimeFormat(lang, { weekday: 'long' });
+  return DAYS.flatMap((day, index) => {
+    const meals = MEALS.map(meal => getSlotName(week[day]?.[meal.id])).filter(Boolean);
+    if (!meals.length) return [];
+    const date = new Date(weekStart);
+    date.setDate(date.getDate() + index);
+    return dayFormat.format(date) + ': ' + meals.join(', ');
+  }).join('\n');
+}
+
+async function copyWeekPlan() {
+  const text = formatPlannerWeekCopy(getWeekPlan(currentWeekKey()), plannerWeekStart(plannerWeekOffset));
+  if (!text) return showToast(plannerRetestText('empty'), 'info');
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(plannerRetestText('copied'), 'success');
+  } catch {
+    showToast(plannerRetestText('copyError'), 'error');
+  }
 }
 
 // Keep these helpers unchanged

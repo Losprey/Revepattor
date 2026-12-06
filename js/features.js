@@ -3,12 +3,12 @@
 
 // ======================== NOTIFICATIONS ========================
 const NOTIF_MESSAGES = {
-  breakfastReminder: { sk: ['Raňajky 🌅', 'Čas na raňajky! Čo si dáš dobré?'], en: ['Breakfast time 🌅', 'Time for breakfast! What\'s cooking?'], cs: ["Snídaně 🌅", "Je čas na snídani. Na co máš chuť?"], pl: ["Śniadanie 🌅", "Czas na śniadanie. Na co masz ochotę?"], de: ["Frühstück 🌅", "Zeit fürs Frühstück. Worauf hast du Lust?"], es: ["Desayuno 🌅", "Es hora de desayunar. ¿Qué te apetece?"] },
-  todayCookingReminder: { sk: ['Čo uvariť dnes? 🍳', 'Pozri si návrhy na dnešné jedlá.'], en: ['What to cook today? 🍳', 'Check your meal suggestions.'], cs: ["Co dnes uvařit? 🍳", "Podívej se na tipy na dnešní jídla."], pl: ["Co dziś ugotować? 🍳", "Sprawdź propozycje posiłków na dziś."], de: ["Was koche ich heute? 🍳", "Schau dir deine Essensvorschläge für heute an."], es: ["¿Qué cocinar hoy? 🍳", "Consulta las sugerencias de comidas para hoy."] },
-  shoppingReminder: { sk: ['Nákup 🛒', 'Nezabudni, že máš nákupný zoznam.'], en: ['Shopping 🛒', 'Don\'t forget your shopping list.'], cs: ["Nákup 🛒", "Nezapomeň na nákupní seznam."], pl: ["Zakupy 🛒", "Nie zapomnij o liście zakupów."], de: ["Einkauf 🛒", "Vergiss deine Einkaufsliste nicht."], es: ["Compras 🛒", "No olvides la lista de compras."] },
-  hydrationReminder: { sk: ['Pitný režim 💧', 'Nezabudni piť vodu!'], en: ['Stay hydrated 💧', 'Remember to drink water!'], cs: ["Pitný režim 💧", "Nezapomeň se napít vody."], pl: ["Nawodnienie 💧", "Pamiętaj o piciu wody!"], de: ["Wasser trinken 💧", "Denk daran, Wasser zu trinken."], es: ["Hidratación 💧", "Recuerda beber agua."] },
-  childMealReminder: { sk: ['Jedlo pre dieťa 👶', 'Je čas pripraviť jedlo pre malého.'], en: ['Kid\'s meal 👶', 'Time to prep a meal for the little one.'], cs: ["Jídlo pro dítě 👶", "Je čas připravit jídlo pro dítě."], pl: ["Posiłek dla dziecka 👶", "Czas przygotować posiłek dla dziecka."], de: ["Mahlzeit fürs Kind 👶", "Zeit, das Essen fürs Kind vorzubereiten."], es: ["Comida para tu hijo 👶", "Ya puedes preparar la comida para tu hijo."] },
-  eveningPlanningReminder: { sk: ['Zajtrajší plán 🌙', 'Naplánuj si jedlá na zajtra.'], en: ['Plan tomorrow 🌙', 'Take a minute to plan tomorrow\'s meals.'], cs: ["Zítřejší plán 🌙", "Naplánuj si jídla na zítra."], pl: ["Plan na jutro 🌙", "Zaplanuj posiłki na jutro."], de: ["Plan für morgen 🌙", "Plane deine Mahlzeiten für morgen."], es: ["Plan de mañana 🌙", "Planifica tus comidas para mañana."] },
+  breakfastReminder: { sk: ['Raňajky 🌅', 'Čas na raňajky! Čo si dáš dobré?'], en: ['Breakfast time 🌅', 'Time for breakfast! What\'s cooking?'], fr: ["Petit-déjeuner 🌅","C’est l’heure du petit-déjeuner ! Que vas-tu préparer ?"], cs: ["Snídaně 🌅", "Je čas na snídani. Na co máš chuť?"], pl: ["Śniadanie 🌅", "Czas na śniadanie. Na co masz ochotę?"], de: ["Frühstück 🌅", "Zeit fürs Frühstück. Worauf hast du Lust?"], es: ["Desayuno 🌅", "Es hora de desayunar. ¿Qué te apetece?"] },
+  todayCookingReminder: { sk: ['Čo uvariť dnes? 🍳', 'Pozri si návrhy na dnešné jedlá.'], en: ['What to cook today? 🍳', 'Check your meal suggestions.'], fr: ["Qu’est-ce qu’on cuisine aujourd’hui ? 🍳","Consulte les idées de repas du jour."], cs: ["Co dnes uvařit? 🍳", "Podívej se na tipy na dnešní jídla."], pl: ["Co dziś ugotować? 🍳", "Sprawdź propozycje posiłków na dziś."], de: ["Was koche ich heute? 🍳", "Schau dir deine Essensvorschläge für heute an."], es: ["¿Qué cocinar hoy? 🍳", "Consulta las sugerencias de comidas para hoy."] },
+  shoppingReminder: { sk: ['Nákup 🛒', 'Nezabudni, že máš nákupný zoznam.'], en: ['Shopping 🛒', 'Don\'t forget your shopping list.'], fr: ["Courses 🛒","Pense à consulter ta liste de courses."], cs: ["Nákup 🛒", "Nezapomeň na nákupní seznam."], pl: ["Zakupy 🛒", "Nie zapomnij o liście zakupów."], de: ["Einkauf 🛒", "Vergiss deine Einkaufsliste nicht."], es: ["Compras 🛒", "No olvides la lista de compras."] },
+  hydrationReminder: { sk: ['Pitný režim 💧', 'Nezabudni piť vodu!'], en: ['Stay hydrated 💧', 'Remember to drink water!'], fr: ["Pense à t’hydrater 💧","N’oublie pas de boire de l’eau !"], cs: ["Pitný režim 💧", "Nezapomeň se napít vody."], pl: ["Nawodnienie 💧", "Pamiętaj o piciu wody!"], de: ["Wasser trinken 💧", "Denk daran, Wasser zu trinken."], es: ["Hidratación 💧", "Recuerda beber agua."] },
+  childMealReminder: { sk: ['Jedlo pre dieťa 👶', 'Je čas pripraviť jedlo pre malého.'], en: ['Kid\'s meal 👶', 'Time to prep a meal for the little one.'], fr: ["Repas de ton enfant 👶","C’est le moment de préparer son repas."], cs: ["Jídlo pro dítě 👶", "Je čas připravit jídlo pro dítě."], pl: ["Posiłek dla dziecka 👶", "Czas przygotować posiłek dla dziecka."], de: ["Mahlzeit fürs Kind 👶", "Zeit, das Essen fürs Kind vorzubereiten."], es: ["Comida para tu hijo 👶", "Ya puedes preparar la comida para tu hijo."] },
+  eveningPlanningReminder: { sk: ['Zajtrajší plán 🌙', 'Naplánuj si jedlá na zajtra.'], en: ['Plan tomorrow 🌙', 'Take a minute to plan tomorrow\'s meals.'], fr: ["Prépare le menu de demain 🌙","Prends un instant pour planifier les repas de demain."], cs: ["Zítřejší plán 🌙", "Naplánuj si jídla na zítra."], pl: ["Plan na jutro 🌙", "Zaplanuj posiłki na jutro."], de: ["Plan für morgen 🌙", "Plane deine Mahlzeiten für morgen."], es: ["Plan de mañana 🌙", "Planifica tus comidas para mañana."] },
 };
 
 let notifInterval = null;
@@ -80,10 +80,26 @@ function initNotifications() {
   checkAndFireNotifications(); // immediate first check
 }
 
-function checkAndFireNotifications() {
+const reminderDeliveryInProgress = new Set();
+async function showTimedReminder(title, body) {
+  const options = {
+    body,
+    icon: new URL('icon-192.png', document.baseURI).href,
+    badge: new URL('icon-48.png', document.baseURI).href,
+  };
+  // Mobile browsers often support only worker-created system notifications.
+  const registration = await navigator.serviceWorker?.getRegistration?.();
+  if (typeof registration?.showNotification === 'function') {
+    await registration.showNotification(title, options);
+  } else {
+    new Notification(title, options);
+  }
+}
+
+async function checkAndFireNotifications() {
   if (Notification.permission !== 'granted') return;
   const now = new Date();
-  const today = now.toISOString().slice(0, 10);
+  const today = localDateKey(now);
   const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
 
   const mapping = [
@@ -100,20 +116,25 @@ function checkAndFireNotifications() {
     if (notifFiredToday[k] !== today) delete notifFiredToday[k];
   });
 
-  for (const m of mapping) {
-    if (!appSettings.notifications[m.key]) continue;
-    if (notifFiredToday[m.key] === today) continue;
+  await Promise.all(mapping.map(async m => {
+    if (!appSettings.notifications[m.key]) return;
+    if (notifFiredToday[m.key] === today) return;
     const target = appSettings.notifTimes[m.timeKey];
-    if (target !== hhmm) continue;
-    // Fire!
+    const deliveryKey = today + ':' + m.key;
+    if (target !== hhmm || reminderDeliveryInProgress.has(deliveryKey)) return;
     const msg = NOTIF_MESSAGES[m.key];
-    const l = Object.hasOwn(msg, appSettings.lang) ? appSettings.lang : 'sk';
+    const l = Object.hasOwn(msg, appSettings.lang) ? appSettings.lang : 'en';
+    reminderDeliveryInProgress.add(deliveryKey);
     try {
-      new Notification(msg[l][0], { body: msg[l][1], icon: '/icon-192.png', badge: '/icon-192.png' });
-    } catch(e) { /* ignore */ }
-    notifFiredToday[m.key] = today;
-    saveNotifFired();
-  }
+      await showTimedReminder(msg[l][0], msg[l][1]);
+      if (localDateKey(new Date()) === today) {
+        notifFiredToday[m.key] = today;
+        saveNotifFired();
+      }
+    } catch (_) {
+      // Delivery was not confirmed. Do not mark the reminder as already shown.
+    } finally { reminderDeliveryInProgress.delete(deliveryKey); }
+  }));
 }
 
 // ======================== WEATHER ========================
@@ -225,7 +246,22 @@ try { initNotifications(); } catch(e) {}
     return true;
   };
   saveWeekPlan = function() { try { _origSWP(); } catch(e) {}; if (familyCode) try { pushToFirebase('mealPlan','mealPlan'); pushToFirebase('mealPlanKids','mealPlanKids'); } catch(e) {} };
-  saveTasks = function() { try { _origST(); } catch(e) { return false; } if (familyCode) try { pushToFirebase('tasks','tasks'); } catch(e) {} return true; };
+  saveTasks = function() {
+    const code = familyCode, namespace = storeNs;
+    let previous = [];
+    if (code) try { previous = JSON.parse(localStorage.getItem('tasks') || '[]'); } catch (_) {}
+    try { _origST(); } catch (_) { return false; }
+    if (code && familyCode === code && storeNs === namespace) {
+      const reportQueueError = () => {
+        if (familyCode !== code || storeNs !== namespace) return;
+        familyWrites.set('tasks', {state:'error'});
+        updateFamilyWriteStatus();
+      };
+      try { void queueFamilyTaskChanges(previous).catch(reportQueueError); }
+      catch (_) { reportQueueError(); }
+    }
+    return true;
+  };
   saveToLS = function() { try { _origSLS(); } catch(e) {}; if (familyCode) try { pushToFirebase('recipes','recipes'); } catch(e) {} };
 })();
 

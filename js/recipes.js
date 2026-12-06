@@ -47,8 +47,8 @@ function render() {
   const showFav = document.getElementById('filter-fav')?.checked;
   let filtered = recipes.filter(r => {
     const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
-    const tags = ((usesRecipeCatalog(lang) ? localizedRecipeField(r, 'tags') : lang === 'en' && r.tagsEn ? r.tagsEn : r.tags) || []).slice(0, 2);
-    const tagMatch = tags.some(t => norm(t).includes(normalizedSearch));
+    const tags = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'tags') : lang === 'en' && r.tagsEn ? r.tagsEn : r.tags) || [];
+    const tagMatch = tags.some(tag => typeof tag === 'string' && norm(tag).includes(normalizedSearch));
     const matchSearch = norm(name).includes(normalizedSearch) || tagMatch;
     const matchCat = matchingRecipeCategory(r.category, cat);
     const matchFav = !showFav || r.favorite;
@@ -1061,11 +1061,12 @@ function previewSeasonTags() {
 
 // ======================== COOKING HISTORY ========================
 function logCooking(recipeId) {
-  const existing = cookingHistory.find(h => h.recipeId === recipeId && h.date === new Date().toISOString().slice(0,10));
+  const date = localDateKey(new Date());
+  const existing = cookingHistory.find(h => h.recipeId === recipeId && h.date === date);
   if (existing) {
     existing.count = (existing.count || 1) + 1;
   } else {
-    cookingHistory.push({ recipeId, date: new Date().toISOString().slice(0,10), notes: '', count: 1 });
+    cookingHistory.push({ recipeId, date, notes: '', count: 1 });
   }
   localStorage.setItem('cookingHistory', JSON.stringify(cookingHistory));
 }

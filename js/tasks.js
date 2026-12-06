@@ -18,6 +18,171 @@ function loadTasks() {
 function saveTasks() {
   localStorage.setItem('tasks', JSON.stringify(tasks));
 }
+// Family writes are a durable journal of row-level intents, not a delayed snapshot overwrite.
+const familyTaskRuns = new Map();
+let latestFamilyTaskSnapshot = null;
+
+function familyTaskRows(data) {
+  return (data && typeof data === 'object' ? Object.values(data) : [])
+    .filter(row => row && typeof row === 'object' && row.id != null);
+}
+
+function familyTaskChanges(before, after) {
+  const prior = new Map(familyTaskRows(before).map(row => [String(row.id), row]));
+  const changes = [];
+  for (const row of familyTaskRows(after)) {
+    const id = String(row.id), old = prior.get(id);
+    prior.delete(id);
+    if (!old) {
+      changes.push({id, kind:'create', row:{...row}});
+      continue;
+    }
+    const keys = new Set([...Object.keys(old), ...Object.keys(row)]);
+    keys.delete('id');
+    const fields = Object.fromEntries([...keys].filter(key => row[key] !== old[key])
+      .map(key => [key, row[key] ?? null]));
+    if (Object.keys(fields).length) changes.push({id, kind:'patch', fields});
+  }
+  for (const [id] of prior) changes.push({id, kind:'remove'});
+  return changes;
+}
+
+function applyFamilyTaskChanges(data, changes) {
+  // Preserve numeric keys of legacy dense and sparse RTDB task lists.
+  const next = Object.fromEntries(Object.entries(data || {}));
+  let lastKey = Object.keys(next).reduce((max, key) =>
+    /^(0|[1-9]\d{0,8})$/.test(key) ? Math.max(max, Number(key)) : max, -1);
+  const keys = new Map(Object.entries(next).filter(([, row]) => row?.id != null)
+    .map(([key, row]) => [String(row.id), key]));
+  for (const change of changes) {
+    const key = keys.get(change.id);
+    if (change.kind === 'remove' && key !== undefined) {
+      delete next[key];
+      keys.delete(change.id);
+    } else if (change.kind === 'patch' && key !== undefined) {
+      const row = {...next[key]};
+      for (const [field, value] of Object.entries(change.fields || {})) {
+        if (value === null) delete row[field];
+        else row[field] = value;
+      }
+      next[key] = row;
+    } else if (change.kind === 'create' && key === undefined) {
+      const newKey = String(++lastKey);
+      next[newKey] = {...change.row};
+      keys.set(change.id, newKey);
+    }
+  }
+  return Object.keys(next).length ? next : null;
+}
+
+function taskJournalKey(code) { return 'pendingFamilyTasks:' + code; }
+
+function familyTaskJournal(code) {
+  try {
+    const journal = JSON.parse(localStorage.getItem(taskJournalKey(code)) || '[]');
+    return Array.isArray(journal) ? journal : [];
+  } catch (_) { return []; }
+}
+
+function knownFamilyTaskIds(code) {
+  try {
+    const saved = localStorage.getItem('remoteTaskIds:' + code);
+    if (saved !== null) {
+      const ids = JSON.parse(saved);
+      return new Set(Array.isArray(ids) ? ids.map(String) : []);
+    }
+    // Upgrade the previous version's remembered remote task list when one exists.
+    const old = JSON.parse(localStorage.getItem('remoteCollectionBaseline:tasks') || 'null');
+    if (old?.family === code) return new Set(familyTaskRows(JSON.parse(old.snapshot)).map(row => String(row.id)));
+  } catch (_) {}
+  return new Set();
+}
+
+function mergeFamilyTaskSnapshot(code, local, remote) {
+  const priorIds = knownFamilyTaskIds(code);
+  const remoteRows = familyTaskRows(remote);
+  const remoteIds = new Set(remoteRows.map(row => String(row.id)));
+  const localOnly = familyTaskRows(local).filter(row =>
+    !priorIds.has(String(row.id)) && !remoteIds.has(String(row.id)));
+  localStorage.setItem('remoteTaskIds:' + code, JSON.stringify([...remoteIds]));
+  return familyTaskRows(applyFamilyTaskChanges([...localOnly, ...remoteRows], familyTaskJournal(code)));
+}
+
+function acceptFamilyTaskSnapshot(code, local, remote) {
+  latestFamilyTaskSnapshot = {scope:storeNs + ':' + code, data:remote};
+  return mergeFamilyTaskSnapshot(code, local, remote);
+}
+
+function enqueueFamilyTaskOperations(changes) {
+  if (!familyCode) return Promise.resolve(true);
+  if (changes.length) {
+    const journal = familyTaskJournal(familyCode);
+    const queued = changes.map(change => ({...change, token:generateTaskId()}));
+    localStorage.setItem(taskJournalKey(familyCode), JSON.stringify([...journal, ...queued]));
+    familyWrites.set('tasks', {state:'pending'});
+    updateFamilyWriteStatus();
+  }
+  return flushFamilyTaskChanges();
+}
+
+function queueFamilyTaskChanges(previousTasks) {
+  return enqueueFamilyTaskOperations(familyTaskChanges(previousTasks, tasks));
+}
+
+function seedFamilyTasks() {
+  const known = knownFamilyTaskIds(familyCode);
+  return enqueueFamilyTaskOperations(familyTaskRows(tasks).filter(row => !known.has(String(row.id)))
+    .map(row => ({id:String(row.id), kind:'create', row:{...row}})));
+}
+
+function flushFamilyTaskChanges() {
+  const code = familyCode, family = familyDbRef, namespace = storeNs;
+  if (!code) return Promise.resolve(true);
+  if (!family) return Promise.resolve(!familyTaskJournal(code).length);
+  const scope = namespace + ':' + code;
+  const running = familyTaskRuns.get(scope);
+  if (running) {
+    familyWrites.set('tasks', {state:'pending'});
+    updateFamilyWriteStatus();
+    return running;
+  }
+  if (!familyTaskJournal(code).length) return Promise.resolve(true);
+  const isActive = () => familyCode === code && storeNs === namespace;
+  const setState = state => {
+    if (isActive()) {
+      familyWrites.set('tasks', {state});
+      updateFamilyWriteStatus();
+    }
+  };
+  const operation = Promise.resolve().then(async () => {
+    setState('pending');
+    const list = family.child('tasks');
+    // Warm SDK cache; the transaction can retry against the current server collection.
+    await list.once('value');
+    while (isActive()) {
+      const changes = familyTaskJournal(code);
+      if (!changes.length) { setState('shared'); return true; }
+      const beforeTransaction = latestFamilyTaskSnapshot;
+      const result = await list.transaction(data =>
+        isActive() ? applyFamilyTaskChanges(data, changes) : undefined, undefined, false);
+      if (!isActive()) return false;
+      if (!result.committed) { setState('error'); return false; }
+      const acked = new Set(changes.map(change => change.token));
+      const remaining = familyTaskJournal(code).filter(change => !acked.has(change.token));
+      localStorage.setItem(taskJournalKey(code), JSON.stringify(remaining));
+      const current = JSON.parse(localStorage.getItem('tasks') || '[]');
+      const remote = latestFamilyTaskSnapshot?.scope === scope && latestFamilyTaskSnapshot !== beforeTransaction
+        ? latestFamilyTaskSnapshot.data : result.snapshot.val();
+      const merged = mergeFamilyTaskSnapshot(code, current, remote);
+      localStorage.setItem('tasks', JSON.stringify(merged));
+      reloadFromLocalStorage('tasks', merged);
+    }
+    return false;
+  }).catch(() => { setState('error'); return false; }).finally(() => familyTaskRuns.delete(scope));
+  familyTaskRuns.set(scope, operation);
+  return operation;
+}
+
 const TASK_DAY_MS = 86400000;
 
 // Date inputs are calendar days, not instants. Use UTC only for day arithmetic.
@@ -177,8 +342,14 @@ function quickAddTask() {
   if (!title) return;
   const today = localDateKey(new Date());
   const cat = guessTaskCategory(title);
-  tasks.push({ id: generateTaskId(), title, category: cat, completed: false, date: today, time: '', priority: 'medium', repeat: 'none', note: '', source: 'manual', completedDate: '' });
-  saveTasks();
+  const task = { id: generateTaskId(), title, category: cat, completed: false, date: today, time: '', priority: 'medium', repeat: 'none', note: '', source: 'manual', completedDate: '' };
+  tasks.push(task);
+  if (saveTasks() === false) {
+    loadTasks();
+    showToast(t('Úlohu sa nepodarilo uložiť. Skús to znova.', 'Could not save the task. Try again.'), 'error');
+    return;
+  }
+  notifyNewFamilyTask(task);
   input.value = '';
   renderTaskWidget();
 }
@@ -434,7 +605,9 @@ function toggleTask(id) {
 
 function deleteTask(id) {
   showConfirmModal(t('Vymazať túto úlohu?', 'Delete this task?'), '🗑️', localizedPhrase('Vymazať', 'Delete'), function() {
+    const deletedScope = storeNs + ':' + familyCode;
     const deletedTask = tasks.find(t => t.id === id);
+    if (!deletedTask) return;
     const deletedIndex = tasks.findIndex(t => t.id === id);
     tasks = tasks.filter(t => t.id !== id);
     saveTasks();
@@ -442,7 +615,7 @@ function deleteTask(id) {
     if (inTasks) renderTasks();
     else { renderTaskWidget(); if (document.getElementById('dashboard')?.style.display !== 'none') renderDashboard(); }
     showUndoToast('🗑️ ' + (t('Úloha vymazaná', 'Task deleted')), function() {
-      if (!deletedTask) return;
+      if (deletedScope !== storeNs + ':' + familyCode || tasks.some(task => task.id === id)) return;
       tasks.splice(Math.max(0, deletedIndex), 0, deletedTask);
       saveTasks();
       if (inTasks) renderTasks();
@@ -452,7 +625,10 @@ function deleteTask(id) {
   });
 }
 
+let taskEditDraft = null;
+
 function openTaskSheet(editId) {
+  taskEditDraft = null;
   const sheet = document.getElementById('task-sheet');
   document.getElementById('task-sheet-title').textContent = editId
     ? (localizedPhrase('Upraviť úlohu', 'Edit task'))
@@ -490,7 +666,12 @@ function openTaskSheet(editId) {
     document.getElementById('task-repeat').value = t.repeat || 'none';
     document.getElementById('task-note').value = t.note || '';
     document.getElementById('task-edit-id').value = editId;
-    document.querySelectorAll('#task-cat-chips .cat-chip').forEach(b => b.classList.toggle('active', b.dataset.cat === t.category));
+    const category = t.category || 'custom';
+    taskEditDraft = {id:editId, scope:storeNs + ':' + familyCode, fields:{
+      title:t.title, category, date:t.date || '', time:t.time || '',
+      priority:t.priority || 'medium', repeat:t.repeat || 'none', note:t.note || ''
+    }};
+    document.querySelectorAll('#task-cat-chips .cat-chip').forEach(b => b.classList.toggle('active', b.dataset.cat === category));
   }
 
   sheet.classList.add('active');
@@ -504,6 +685,19 @@ function selectTaskCat(el) {
 
 function closeTaskSheet() {
   document.getElementById('task-sheet').classList.remove('active');
+}
+
+function notifyNewFamilyTask(task) {
+  // Do not announce a new task before the family database acknowledges it.
+  if (!familyCode || typeof sendPushToFamily !== 'function') return;
+  const scope = storeNs + ':' + familyCode;
+  const author = authUser ? (authUser.displayName || t('Člen rodiny', 'Family member')) : t('Hosť', 'Guest');
+  const title = task.title.length > 80 ? task.title.slice(0, 80) + '…' : task.title;
+  void flushFamilyTaskChanges().then(shared => {
+    if (shared && scope === storeNs + ':' + familyCode && tasks.some(item => item.id === task.id)) {
+      return sendPushToFamily('✅ ' + t('Nová úloha', 'New task'), author + ': ' + title, 'tasks');
+    }
+  }).catch(() => {});
 }
 
 function saveTask() {
@@ -523,19 +717,30 @@ function saveTask() {
   const repeat = document.getElementById('task-repeat').value;
   const note = document.getElementById('task-note').value.trim();
 
+  let addedTask = null;
   if (editId) {
-    const t = tasks.find(x => x.id === editId);
-    if (t) {
-      t.title = title;
-      t.category = category;
-      t.date = date || localDateKey(new Date());
-      t.time = time;
-      t.priority = priority;
-      t.repeat = repeat;
-      t.note = note;
+    const task = tasks.find(x => x.id === editId);
+    if (!task || taskEditDraft?.id !== editId || taskEditDraft.scope !== storeNs + ':' + familyCode) {
+      const unavailable = {
+        sk: 'Úloha už nie je v tomto zozname. Zmeny sa neuložili.',
+        en: 'This task is no longer in this list. Changes were not saved.',
+        fr: 'Cette tâche ne figure plus dans cette liste. Les modifications n’ont pas été enregistrées.',
+        cs: 'Úloha už v tomto seznamu není. Změny se neuložily.',
+        pl: 'Tego zadania nie ma już na tej liście. Zmiany nie zostały zapisane.',
+        de: 'Diese Aufgabe steht nicht mehr auf dieser Liste. Die Änderungen wurden nicht gespeichert.',
+        es: 'Esta tarea ya no está en la lista. No se guardaron los cambios.'
+      };
+      document.getElementById('task-entry-status').textContent = unavailable[lang] || unavailable.en;
+      return;
+    }
+    const fields = {title, category, date, time, priority, repeat, note};
+    for (const [field, value] of Object.entries(fields)) {
+      if (value !== taskEditDraft.fields[field]) task[field] = field === 'date' ? value || localDateKey(new Date()) : value;
     }
   } else {
-    tasks.push({ id: generateTaskId(), title, category, completed: false, date: date || localDateKey(new Date()), time, priority, repeat, note, source: 'manual', completedDate: '' });
+    addedTask = { id:generateTaskId(), title, category, completed:false, date:date || localDateKey(new Date()),
+      time, priority, repeat, note, source:'manual', completedDate:'' };
+    tasks.push(addedTask);
   }
   if (saveTasks() === false) {
     loadTasks();
@@ -543,12 +748,7 @@ function saveTask() {
     return;
   }
   showToast(t('Úloha uložená v zariadení.', 'Task saved on this device.'), 'success');
-  // Notify family
-  if (typeof sendPushToFamily === 'function' && typeof taskTitle !== 'undefined' && taskTitle) {
-    var pushAuthor = authUser ? (authUser.displayName || authUser.email || '👤') : t('Hosť','Guest');
-    var pushText = taskTitle.length > 80 ? taskTitle.slice(0, 80) + '...' : taskTitle;
-    sendPushToFamily('✅ ' + t('Nová úloha','New task'), pushAuthor + ': ' + pushText, 'tasks');
-  }
+  if (addedTask) notifyNewFamilyTask(addedTask);
   closeTaskSheet();
   renderTasks();
   renderTaskWidget();

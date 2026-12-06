@@ -296,6 +296,7 @@ function renderMobileDinnerRecommendation() {
   const pool = dashboardDinnerPool();
   const recipe = pickDashboardDinnerRecipe(pool);
   const title = recipe && (usesRecipeCatalog(lang) ? localizedRecipeField(recipe, 'name') : lang === 'en' ? recipe.nameEn || recipe.name : recipe.name);
+  const dinnerFilled = !!getDashboardDayPlan().dayPlan['večera'];
   const image = recipe && getRecipeImageSource(recipe);
   return `<section class="today-card today-dinner">
     <div class="today-card-heading"><h2>${t('Tip na večeru','Dinner idea')}</h2>
@@ -306,7 +307,7 @@ function renderMobileDinnerRecommendation() {
       <strong>${esc(title)}</strong>
       ${renderRecipeAIBadge(recipe, image)}
     </button>
-    <div class="today-dinner-actions"><button type="button" class="today-plan-action" onclick="addDashboardRecommendationToPlan(${recipe.id})">${t('Pridať do plánu','Add to plan')}</button></div>` : `<p class="today-empty">${t('Pridaj recept a zobrazí sa tu návrh.','Add a recipe to see a suggestion.')}</p>`}
+    <div class="today-dinner-actions">${dinnerFilled ? `<span class="today-empty">${esc(plannerRetestText('dinnerFilled'))}</span>` : `<button type="button" class="today-plan-action" onclick="addDashboardRecommendationToPlan(${recipe.id})">${esc(plannerRetestText('dinnerAdd'))}</button>`}</div>` : `<p class="today-empty">${t('Pridaj recept a zobrazí sa tu návrh.','Add a recipe to see a suggestion.')}</p>`}
   </section>`;
 }
 
@@ -319,10 +320,8 @@ function cycleDinnerSuggestion() {
 
 function addDashboardRecommendationToPlan(recipeId) {
   const ctx = getDashboardDayPlan();
-  const preferred = ['večera', 'obed', 'raňajky', 'desiata', 'olovrant'];
-  const slot = preferred.find(id => !ctx.dayPlan[id]);
-  if (!slot) return showToast(t('Dnešný plán je už plný.', 'Today’s plan is full.'), 'info');
-  selectRecipe(ctx.todayName, slot, recipeId, ctx.weekKey);
+  if (ctx.dayPlan['večera']) return showToast(plannerRetestText('dinnerFilled'), 'info');
+  selectRecipe(ctx.todayName, 'večera', recipeId, ctx.weekKey);
   renderDashboard();
 }
 

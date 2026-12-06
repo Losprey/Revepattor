@@ -2,22 +2,28 @@
 // ==========================================
 
 // Web build version, independent of optional features.
-const APP_VERSION = '1.0.65';
+const APP_VERSION = '1.0.66';
 
 // ======================== AUTH + DATA NAMESPACE ========================
 let authUser = null;      // Firebase user object
 let authIsGuest = false;  // true = guest mode, false = logged in
 let authLoading = true;   // waiting for Firebase Auth init
 let storeNs = 'guest_';   // default: guest namespace
+let legacyStartupFamilyScope = null;
 // Restore correct namespace BEFORE data loads
 try {
   const savedAuth = JSON.parse(localStorage.getItem('authUser') || 'null');
-  if (savedAuth && savedAuth.uid) { storeNs = 'user_' + savedAuth.uid + '_'; }
-  else if (localStorage.getItem('authGuest') === '1') { storeNs = 'guest_'; }
+  const savedGuest = localStorage.getItem('authGuest') === '1';
+  if (savedAuth?.uid) {
+    storeNs = 'user_' + savedAuth.uid + '_';
+    if (!savedGuest) legacyStartupFamilyScope = storeNs;
+  } else if (savedGuest) {
+    legacyStartupFamilyScope = 'guest_';
+  }
 } catch(e) { storeNs = 'guest_'; }
 
 // Shared keys that are NOT user-scoped
-const GLOBAL_KEYS = new Set(['lang','dark','accent','appSettings','notifFired','notifFiredToday','familyCode','deviceId','tipDismissed','authUser','authGuest','authMigrateFromGuest','_appVersion','_migrated_v2','_imgcache_cleared_v4','onboardingCompleted','childAge']);
+const GLOBAL_KEYS = new Set(['lang','dark','accent','appSettings','notifFired','notifFiredToday','deviceId','tipDismissed','authUser','authGuest','authMigrateFromGuest','_appVersion','_migrated_v2','_imgcache_cleared_v4','onboardingCompleted','childAge']);
 
 // Patch localStorage to auto-namespace data keys
 (function patchLocalStorage() {
@@ -42,7 +48,10 @@ const GLOBAL_KEYS = new Set(['lang','dark','accent','appSettings','notifFired','
   window._lsRemove = _remove;
 })();
 
-function setStoreNamespace(ns) { storeNs = ns; }
+function setStoreNamespace(ns) {
+  if (ns !== storeNs) detachFamilyConnection();
+  storeNs = ns;
+}
 
 // Firebase Auth functions
 const GUEST_TRANSFER_KEYS = ['recipes', 'mealPlan', 'mealPlanKids', 'planType', 'shoppingItems', 'tasks', 'cookingHistory'];
@@ -85,6 +94,8 @@ function reloadAccountLocalData() {
 function initFirebaseAuth() {
   if (!firebaseReady || typeof firebase.auth !== 'function') return;
   firebase.auth().onAuthStateChanged(user => {
+    const startupScope = legacyStartupFamilyScope;
+    legacyStartupFamilyScope = null;
     if (user) {
       authUser = user;
       authIsGuest = false;
@@ -96,6 +107,7 @@ function initFirebaseAuth() {
       localStorage.setItem('authUser', JSON.stringify({ uid: user.uid, name: user.displayName, email: user.email, photo: user.photoURL }));
       localStorage.removeItem('authGuest');
       document.getElementById('login-overlay').style.display = 'none';
+      restoreAccountFamily(startupScope);
       offerGuestTransfer();
       updateAuthUI();
       initNotifications();
@@ -109,12 +121,15 @@ function initFirebaseAuth() {
         reloadAccountLocalData();
         if (!recipes.length) loadDefaultRecipes();
         document.getElementById('login-overlay').style.display = 'none';
+        restoreAccountFamily(startupScope);
         updateAuthUI();
         renderDashboard();
       } else {
         authUser = null;
         authIsGuest = false;
+        detachFamilyConnection();
         setStoreNamespace('guest_');
+        migrateLegacyFamilyLink(null);
         document.getElementById('login-overlay').style.display = 'flex';
         updateAuthUI();
       }
@@ -163,23 +178,27 @@ function signInWithGoogle() {
 }
 
 function signOutUser() {
+  const account = authUser;
   showConfirmModal(localizedPhrase('Odhlásiť sa z Mealnestu?', 'Sign out from Mealnest?'), '👋', localizedPhrase('Odhlásiť', 'Sign out'), function() {
-    
-  if (!firebase.auth) return;
-  firebase.auth().signOut().then(() => {
-    authUser = null;
-    authIsGuest = false;
-    guestTransferUid = null;
-    setStoreNamespace('guest_');
-    localStorage.removeItem('authUser');
-    localStorage.removeItem('authGuest');
-    document.getElementById('login-overlay').style.display = 'flex';
-    updateAuthUI();
-  }).catch(() => {});
+    if (!account || authUser?.uid !== account.uid || !firebase.auth) return;
+    const auth = firebase.auth();
+    detachFamilyConnection();
+    auth.signOut().then(() => {
+      if (auth.currentUser || (authUser && authUser.uid !== account.uid)) return;
+      authUser = null;
+      authIsGuest = false;
+      guestTransferUid = null;
+      setStoreNamespace('guest_');
+      localStorage.removeItem('authUser');
+      localStorage.removeItem('authGuest');
+      document.getElementById('login-overlay').style.display = 'flex';
+      updateAuthUI();
+    }).catch(() => { if (authUser?.uid === account.uid) restoreAccountFamily(); });
   });
 }
 
 function continueAsGuest() {
+  legacyStartupFamilyScope = null;
   authLoading = false;
   authIsGuest = true;
   authUser = null;
@@ -189,6 +208,7 @@ function continueAsGuest() {
   localStorage.setItem('authGuest', '1');
   localStorage.removeItem('authUser');
   document.getElementById('login-overlay').style.display = 'none';
+  restoreAccountFamily();
   updateAuthUI();
   // Ak Firebase nie je ready, onAuthStateChanged sa nespustí —
   // zavoláme renderDashboard() a initFirebaseAuth() manuálne
@@ -307,6 +327,50 @@ let familyMembers = {};
 const familyWrites = new Map();
 let firebaseListeners = []; // track active listeners for cleanup
 let _syncing = {}; // Track which keys are being pushed to Firebase
+let familySessionEpoch = 0;
+
+function isFamilyCode(code) { return /^[A-Z2-9]{6,8}$/.test(code || ''); }
+
+function detachFamilyConnection() {
+  familySessionEpoch++;
+  familyCode = '';
+  familyDbRef = null;
+  familyPullFailed = false;
+  familyMembers = {};
+  familyWrites.clear();
+  const previous = firebaseListeners;
+  firebaseListeners = [];
+  previous.forEach(ref => { try { ref.off(); } catch (_) {} });
+  _isSyncing = false;
+  updateFamilyWriteStatus();
+}
+
+function migrateLegacyFamilyLink(startupScope) {
+  // The old key was global. Move it only once and only when the restored
+  // startup identity agrees with the previous app session, not on account changes.
+  const fence = '_familyLinkLegacyChecked';
+  try {
+    const legacyCode = window._lsGet.call(localStorage, 'familyCode');
+    if (!isFamilyCode(legacyCode) || window._lsGet.call(localStorage, fence)) return;
+    window._lsSet.call(localStorage, fence, '1');
+    if (startupScope !== storeNs || (!authUser && !authIsGuest)) return;
+    const scoped = localStorage.getItem('familyCode');
+    if (scoped && scoped !== legacyCode) return;
+    if (!scoped) localStorage.setItem('familyCode', legacyCode);
+    window._lsRemove.call(localStorage, 'familyCode');
+  } catch (_) { /* Keep the legacy entry if local storage cannot be updated. */ }
+}
+
+function restoreAccountFamily(startupScope = null) {
+  if (authLoading || (!authUser && !authIsGuest)) return;
+  migrateLegacyFamilyLink(startupScope);
+  const code = localStorage.getItem('familyCode') || '';
+  if (!isFamilyCode(code)) return;
+  if (familyCode === code && familyDbRef) return;
+  familyCode = code;
+  if (firebaseReady) connectToFamily(code);
+  else updateFamilyWriteStatus();
+}
 
 function initFirebase() {
   if (firebaseReady || typeof firebase === 'undefined') return;
@@ -342,9 +406,10 @@ function createFamily() {
   familyCode = code;
   localStorage.setItem('familyCode', code);
   connectToFamily(code);
+  const createdFamily = familyDbRef;
   // Only push if user confirms (creator is first, so safe to push)
   showConfirmModal(t('Vytvorená nová rodina. Synchronizovať aktuálne dáta?','New family created. Sync your current data?'), '👨‍👩‍👧‍👦', localizedPhrase('Syncovať', 'Sync'), function() {
-    pushAllLocalData();
+    if (familyDbRef === createdFamily) void pushAllLocalData();
   });
   showToast(t('Rodinný kód: ','Family code: ') + code, 'success', 5000);
   setTimeout(function() { navigator.clipboard.writeText(code).catch(function(){}); }, 100);
@@ -356,26 +421,29 @@ async function joinFamily(code) {
   initFirebase();
   if (!firebaseReady) { showToast(t('Firebase nie je nastavený.','Firebase not configured.'),'error'); return; }
   code = code.toUpperCase().trim();
-  if (!/^[A-Z2-9]{6,8}$/.test(code)) {
+  if (!isFamilyCode(code)) {
     showToast(t('Neplatný rodinný kód.','Invalid family code.'), 'error');
     return;
   }
 
   const previousCode = familyCode;
+  const expectedScope = storeNs;
+  const expectedEpoch = familySessionEpoch;
+  const current = () => familyCode === previousCode && storeNs === expectedScope && familySessionEpoch === expectedEpoch;
   let snapshot;
   try {
     snapshot = await firebase.database().ref('families/' + code).once('value');
   } catch (error) {
-    showToast(t('Rodinu sa nepodarilo načítať.','Could not load the family.'), 'error');
+    if (current()) showToast(t('Rodinu sa nepodarilo načítať.','Could not load the family.'), 'error');
     return;
   }
-  if (familyCode !== previousCode) return;
+  if (!current()) return;
   if (!snapshot.exists()) {
     showToast(t('Rodina sa nenašla.','Family not found.'), 'error');
     return;
   }
   const connect = () => {
-    if (familyCode !== previousCode) return;
+    if (!current()) return;
     localStorage.setItem('familyCode', code);
     familyCode = code;
     connectToFamily(code);
@@ -389,7 +457,9 @@ async function joinFamily(code) {
 
 function showFamilyMembers() {
   if (!familyDbRef) { showToast(t('Nie si v rodine.','Not in a family.'),'warning'); return; }
-  familyDbRef.child('members').once('value', function(snap) {
+  const expectedFamily = familyDbRef;
+  expectedFamily.child('members').once('value', function(snap) {
+    if (familyDbRef !== expectedFamily) return;
     var members = snap.val();
     if (!members) { showToast(t('Žiadni členovia.','No members.'),'info'); return; }
     var list = Object.keys(members).map(function(id) {
@@ -404,25 +474,18 @@ function showFamilyMembers() {
 }
 
 function leaveFamily() {
+  const expectedScope = storeNs;
+  const expectedEpoch = familySessionEpoch;
   showConfirmModal(t('Naozaj opustiť rodinu? Lokálne dáta ostanú.','Really leave family? Local data stays.'), '💪', localizedPhrase('Opustiť', 'Leave'), function() {
-    
-  // Remove all Firebase listeners
-  firebaseListeners.forEach(ref => { try { ref.off(); } catch(e) {} });
-  firebaseListeners = [];
-  familyCode = '';
-  familyDbRef = null;
-  familyPullFailed = false;
-  familyMembers = {};
-  familyWrites.clear();
-  updateFamilyWriteStatus();
-  localStorage.removeItem('familyCode');
-  updateSyncIndicator();
-  openMorePageFromAnywhere('family');
+    if (storeNs !== expectedScope || familySessionEpoch !== expectedEpoch) return;
+    localStorage.removeItem('familyCode');
+    detachFamilyConnection();
+    openMorePageFromAnywhere('family');
   });
 }
 
 // RTDB represents an empty collection as null, just like a path never set.
-const FAMILY_COLLECTION_EMPTY = { tasks: () => [], mealPlan: () => ({}), mealPlanKids: () => ({}) };
+const FAMILY_COLLECTION_EMPTY = { mealPlan: () => ({}), mealPlanKids: () => ({}) };
 
 function familyCollectionBaseline(path, value) {
   function stable(entry, trimEmpty = false) {
@@ -434,14 +497,13 @@ function familyCollectionBaseline(path, value) {
     ) : pairs);
   }
   // Planner allocates blank days/weeks locally. They are not pending edits.
-  return JSON.stringify(stable(value, path !== 'tasks'));
+  return JSON.stringify(stable(value, true));
 }
 
 function resolveFamilyCollection(path, family, remoteData, storage = localStorage) {
   if (!Object.hasOwn(FAMILY_COLLECTION_EMPTY, path)) return remoteData;
   const marker = 'remoteCollectionBaseline:' + path;
-  const valid = value => path === 'tasks' ? Array.isArray(value) :
-    !!value && typeof value === 'object' && !Array.isArray(value);
+  const valid = value => !!value && typeof value === 'object' && !Array.isArray(value);
   if (remoteData !== null) return valid(remoteData) ? remoteData : undefined;
   try {
     const known = JSON.parse(storage.getItem(marker) || 'null');
@@ -468,30 +530,35 @@ function rememberFamilyCollection(path, family, value, storage = localStorage) {
 
 function connectToFamily(code) {
   if (!firebaseReady || !code) return;
+  if (familyDbRef && familyCode === code && familyDbRef.key === code) return;
   const db = firebase.database();
+  detachFamilyConnection();
+  familyCode = code;
   familyDbRef = db.ref('families/' + code);
   familyPullFailed = false;
   familyMembers = {};
   familyWrites.clear();
   updateFamilyWriteStatus();
-  // Clean up old listeners
-  firebaseListeners.forEach(ref => { try { ref.off(); } catch(e) {} });
-  firebaseListeners = [];
-
   // Listen for remote changes on each data set
   const boundFamily = familyDbRef;
+  const boundNamespace = storeNs;
+  const active = () => familyDbRef === boundFamily && storeNs === boundNamespace;
   const bindPath = (path, localKey, mergeFn) => {
     const ref = boundFamily.child(path);
     ref.on('value', snap => {
-      if (familyDbRef !== boundFamily) return;
+      if (!active()) return;
       const remoteData = resolveFamilyCollection(path, code, snap.val());
       if (remoteData === undefined) return;
-      if (remoteData === null && path !== 'shoppingItems') return;
+      if (remoteData === null && path !== 'shoppingItems' && path !== 'tasks') return;
       if (mergeFn) {
         var localRaw = localStorage.getItem(localKey);
         var localData = localRaw ? JSON.parse(localRaw) : null;
         var merged = mergeFn(localData, remoteData);
-        localStorage.setItem(localKey, JSON.stringify(merged));
+        const mergedRaw = JSON.stringify(merged);
+        // The journal still sees every snapshot, but task echoes must not rerender
+        // a completed mutation or recursively process the same recurrence.
+        if (path === 'tasks' && (localRaw || '[]') === mergedRaw) return;
+        localStorage.setItem(localKey, mergedRaw);
         reloadFromLocalStorage(localKey, merged);
       } else {
         localStorage.setItem(localKey, JSON.stringify(remoteData));
@@ -513,15 +580,19 @@ function connectToFamily(code) {
     latestFamilyShoppingSnapshot = {scope:shoppingScope, data:remote};
     return mergeFamilyShoppingSnapshot(code, local, remote);
   });
-  const shoppingConnection = db.ref('.info/connected');
-  shoppingConnection.on('value', snapshot => {
-    if (snapshot.val() === true && familyCode === code) void flushFamilyShoppingChanges();
+  bindPath('tasks', 'tasks', (local, remote) => acceptFamilyTaskSnapshot(code, local, remote));
+  const connection = db.ref('.info/connected');
+  connection.on('value', snapshot => {
+    if (snapshot.val() === true && active()) {
+      void flushFamilyShoppingChanges();
+      void flushFamilyTaskChanges();
+    }
   });
-  firebaseListeners.push(shoppingConnection);
+  firebaseListeners.push(connection);
   void flushFamilyShoppingChanges();
+  void flushFamilyTaskChanges();
   bindPath('mealPlan', 'mealPlan');
   bindPath('mealPlanKids', 'mealPlanKids');
-  bindPath('tasks', 'tasks');
   bindPath('planType', 'planType');
   bindPath('childAge', 'childAge');
 
@@ -530,6 +601,7 @@ function connectToFamily(code) {
 
   const membersRef = familyDbRef.child('members');
   membersRef.on('value', snapshot => {
+    if (!active()) return;
     familyMembers = snapshot.val() || {};
     const memberList = document.getElementById('family-member-list');
     if (memberList) memberList.innerHTML = renderFamilyMemberList();
@@ -555,14 +627,16 @@ async function pushAllLocalData() {
   familyUpload = ref;
   showToast(t('Čakám na potvrdenie synchronizácie…', 'Waiting for sync confirmation…'), 'info');
   try {
-    const data = { mealPlan, mealPlanKids, tasks, recipes, planType };
+    const data = { mealPlan, mealPlanKids, recipes, planType };
     const childAge = JSON.parse(localStorage.getItem('childAge') || 'null');
     if (childAge !== null) data.childAge = childAge;
     const knownShoppingIds = knownFamilyShoppingIds(familyCode);
     const seeds = shoppingRows(shopItems).filter(row => !knownShoppingIds.has(String(row.id)))
       .map(row => ({id:String(row.id), kind:'create', row}));
-    const [shoppingShared] = await Promise.all([queueFamilyShoppingChanges(seeds), ref.update(data)]);
-    if (!shoppingShared) throw new Error('Shopping sync pending');
+    const [shoppingShared, tasksShared] = await Promise.all([
+      queueFamilyShoppingChanges(seeds), seedFamilyTasks(), ref.update(data),
+    ]);
+    if (!shoppingShared || !tasksShared) throw new Error('Family sync pending');
     if (familyDbRef === ref) showToast(t('Dáta boli synchronizované.', 'Data synced.'), 'success');
   } catch (error) {
     if (familyDbRef === ref) showToast(t('Synchronizácia zlyhala.', 'Sync failed.'), 'error');
@@ -616,20 +690,21 @@ function debugFirebaseWrite() {
 
 function debugFirebasePull() {
   if (!familyDbRef) { showToast('familyDbRef is null','error'); return; }
-  familyDbRef.once('value', function(snap) {
+  const requestedFamily = familyDbRef;
+  requestedFamily.once('value', function(snap) {
+    if (familyDbRef !== requestedFamily) return;
     var val = snap.val();
     if (!val) { showToast('No data at families/'+familyCode,'info'); return; }
     var keys = Object.keys(val);
     // Directly set JS variables
     if (val.mealPlan) { mealPlan = migrateFlatMealPlan(val.mealPlan); }
     if (val.mealPlanKids) { mealPlanKids = migrateFlatMealPlan(val.mealPlanKids); }
-    // Shopping has its own live merge and must not be written back by a read.
-    if (val.tasks) { tasks = Array.isArray(val.tasks) ? val.tasks : []; }
+    // Shopping and tasks have their own journal-aware live merges.
     if (val.recipes) { recipes = Array.isArray(val.recipes) ? val.recipes.map(correctCatalogWording) : []; saveToLS(); }
     if (val.planType) { planType = val.planType; localStorage.setItem('planType', planType); }
     // Also save to localStorage
     keys.forEach(function(k) {
-      if (k !== 'shoppingItems' && val[k] !== null && val[k] !== undefined) {
+      if (['mealPlan', 'mealPlanKids', 'recipes', 'childAge'].includes(k) && val[k] !== null && val[k] !== undefined) {
         try { localStorage.setItem(k, JSON.stringify(val[k])); } catch(e) {}
       }
     });
@@ -639,7 +714,7 @@ function debugFirebasePull() {
     try { renderShoppingList(); } catch(e) {}
     try { renderDashboard(); } catch(e) {}
     showToast('Načítané: ' + keys.length + ' kľúčov','success',3000);
-  }, function(err) { showToast('READ FAILED: ' + err.message,'error'); });
+  }, function(err) { if (familyDbRef === requestedFamily) showToast('READ FAILED: ' + err.message,'error'); });
 }
 
 function testFirebaseSync() {
@@ -764,13 +839,12 @@ function flushFamilyShoppingChanges() {
 }
 
 function pushToFirebase(path, localKey) {
-  if (path === 'shoppingItems' || localKey === 'shoppingItems') return;
+  if (['shoppingItems', 'tasks'].includes(path) || ['shoppingItems', 'tasks'].includes(localKey)) return;
   if (!familyDbRef) { console.log('Firebase push SKIP: no familyDbRef'); return; }
   try {
     var data = null;
     if (localKey === 'mealPlan') data = mealPlan;
     else if (localKey === 'mealPlanKids') data = mealPlanKids;
-    else if (localKey === 'tasks') data = tasks;
     else if (localKey === 'recipes') data = recipes;
     else if (localKey === 'planType') data = planType;
     else { data = JSON.parse(localStorage.getItem(localKey) || 'null'); }
@@ -862,12 +936,21 @@ window.addEventListener('online', function() {
   }
   // Reconnect to Firebase
   if (familyCode && firebaseReady) {
+    const code = familyCode, scope = storeNs, epoch = familySessionEpoch;
     _isSyncing = true;
     updateSyncIndicator();
     setTimeout(function() {
-      connectToFamily(familyCode);
+      if (familyCode !== code || storeNs !== scope || familySessionEpoch !== epoch) return;
+      connectToFamily(code);
+      void flushFamilyShoppingChanges();
+      void flushFamilyTaskChanges();
       autoPullFromFirebase();
-      setTimeout(function() { _isSyncing = false; updateSyncIndicator(); }, 1500);
+      const currentEpoch = familySessionEpoch;
+      setTimeout(function() {
+        if (familySessionEpoch !== currentEpoch) return;
+        _isSyncing = false;
+        updateSyncIndicator();
+      }, 1500);
     }, 500);
   }
 });
@@ -914,13 +997,8 @@ function updateSeason() {
   document.body.dataset.season = seasons[new Date().getMonth()];
 }
 
-// Load family code from localStorage on init
-try { familyCode = localStorage.getItem('familyCode') || ''; } catch(e) { familyCode = ''; }
-if (familyCode) { setTimeout(function() { initFirebase(); if (firebaseReady) { connectToFamily(familyCode); setTimeout(function() { autoPullFromFirebase(); }, 2500); } }, 1500); }
-
 function autoPullFromFirebase() {
-  // A timed startup pull can run after a family change or before a reference exists.
-  // Never cover the app with boot/debug output for an optional family sync.
+  // Never apply a read that finishes after the account/family connection changes.
   if (!familyCode) return;
   const requestedFamily = familyDbRef;
   if (!requestedFamily) {

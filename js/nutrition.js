@@ -189,8 +189,33 @@ function readIngredientAmount(text) {
   return Number.isFinite(value) ? { value, length: match[0].length } : null;
 }
 
+// Only known equivalents. Match complete words so eggs are not eggplant
+// and plain rice is not automatically assumed for rice flour or noodles.
+const NUTRITION_ENGLISH_ALIASES = [
+  [/\b(rice flour|rice noodles|rice milk|rice vinegar|rice syrup|rice bran|rice pudding|rice cakes?)\b/i, null],
+  [/\b(almond|oat|soy|soya|coconut|plant(?:-based)?|condensed|evaporated) milk\b/i, null],
+  [/\b(cooked|prepared|brown|wild) (?:white |brown )?rice\b/i, null],
+  [/\b(?:white|dark) chocolate\b/i, null],
+  [/\b(?:egg whites?|egg yolks?|nut butter|peanut butter|almond butter|coconut flour|almond flour|whole wheat flour)\b/i, null],
+  [/\b(?:skinless |boneless )?chicken breasts?\b/i, 'kuracie prsia'],
+  [/\bchicken thighs?\b/i, 'kuracie stehno'],
+  [/\bbasmati rice\b/i, 'ryža basmati'],
+  [/\b(?:white |long[- ]grain )?rice\b/i, 'ryža'],
+  [/\beggs?\b/i, 'vajce'],
+  [/\bchocolate(?: chips?)?\b/i, 'čokoláda'],
+  [/\b(?:all[- ]purpose |plain )?flour\b/i, 'múka'],
+  [/\bbutter\b/i, 'maslo'],
+  [/\bmilk\b/i, 'mlieko'],
+];
+
+function knownEnglishNutritionIngredient(ingredient) {
+  return NUTRITION_ENGLISH_ALIASES.find(([pattern]) => pattern.test(ingredient))?.[1] || null;
+}
+
 function parseQuantity(raw) {
   const text = raw.trim().toLowerCase();
+  // Invalid negative amounts must not re-enter as positive trailing quantities.
+  if (/(?:^|[^\p{L}\d])[-−]\s*(?:\d|[.,]\d|[½¼¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])/u.test(text)) return { grams: 0, isPiece: false, val: 0 };
   const amount = readIngredientAmount(text);
   if (amount && amount.value > 0) {
     const rest = text.slice(amount.length).trimStart();
@@ -232,6 +257,13 @@ function estimateNutrition(ingredients, portions) {
     }
     let usedFallback = false;
     if (!best) {
+      const englishKey = knownEnglishNutritionIngredient(ingLookup);
+      if (englishKey && NUTRITION_DB[englishKey]) {
+        best = NUTRITION_DB[englishKey];
+        bestKey = englishKey;
+      }
+    }
+    if (!best) {
       usedFallback = true;
       if (ingLookup.includes('olej') || ingLookup.includes('masť') || ingLookup.includes('maslo')) best = {kcal:700, protein:0, fat:78, carbs:0};
       else if (ingLookup.includes('mäso') || ingLookup.includes('mäsa')) best = {kcal:220, protein:25, fat:12, carbs:0};
@@ -245,9 +277,11 @@ function estimateNutrition(ingredients, portions) {
     if (best) {
       let gramsUsed = grams;
       if (isPiece) {
-        let pw = 50;
-        for (const [k, w] of Object.entries(PIECE_WEIGHT)) {
-          if (ingLookup.includes(k)) { pw = w; break; }
+        let pw = PIECE_WEIGHT[bestKey] || 50;
+        if (!PIECE_WEIGHT[bestKey]) {
+          for (const [k, w] of Object.entries(PIECE_WEIGHT)) {
+            if (ingLookup.includes(k)) { pw = w; break; }
+          }
         }
         gramsUsed = val * pw;
       }
@@ -326,6 +360,6 @@ function autoFillNutrition() {
   // Portion info
   const info = document.getElementById('nutrition-portion-info');
   if (info) {
-    info.textContent = lang === 'es' ? `Por porción · porciones: ${result.portions} · receta completa: ${result.total.kcal} kcal` : lang === 'de' ? `Pro Portion · Portionen: ${result.portions} · ganzes Rezept: ${result.total.kcal} kcal` : lang === 'pl' ? `Na porcję · liczba porcji: ${result.portions} · cały przepis: ${result.total.kcal} kcal` : lang === 'cs' ? `Na jednu porci · počet porcí: ${result.portions} · celý recept: ${result.total.kcal} kcal` : t(`Na 1 porciu z ${result.portions} (celý recept: ${result.total.kcal} kcal)`, `Per serving (out of ${result.portions}; whole recipe: ${result.total.kcal} kcal)`);
+    info.textContent = lang === 'es' ? `Por porción · porciones: ${result.portions} · receta completa: ${result.total.kcal} kcal` : lang === 'de' ? `Pro Portion · Portionen: ${result.portions} · ganzes Rezept: ${result.total.kcal} kcal` : lang === 'pl' ? `Na porcję · liczba porcji: ${result.portions} · cały przepis: ${result.total.kcal} kcal` : lang === 'cs' ? `Na jednu porci · počet porcí: ${result.portions} · celý recept: ${result.total.kcal} kcal` : lang === 'fr' ? `Par portion · portions : ${result.portions} · recette entière : ${result.total.kcal} kcal` : t(`Na 1 porciu z ${result.portions} (celý recept: ${result.total.kcal} kcal)`, `Per serving (out of ${result.portions}; whole recipe: ${result.total.kcal} kcal)`);
   }
 }

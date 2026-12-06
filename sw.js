@@ -2,6 +2,9 @@
 const localePrefsCache = 'mealnest-local-preferences';
 const localePrefsUrl = new URL('.mealnest-locale', self.registration.scope).href;
 const familyPushLocale = {
+  en: { board: '📌 New card', tasks: '✅ New task' },
+  sk: { board: '📌 Nová karta', tasks: '✅ Nová úloha' },
+  fr: { board: '📌 Nouvelle carte', tasks: '✅ Nouvelle tâche' },
   cs: { board: '📌 Nová karta', tasks: '✅ Nový úkol' },
   pl: { board: '📌 Nowa karta', tasks: '✅ Nowe zadanie' },
   de: { board: '📌 Neuer Eintrag', tasks: '✅ Neue Aufgabe' },
@@ -21,18 +24,36 @@ async function localizedPushTitle(data) {
   }
 }
 
+const notificationTabs = new Set(['dashboard', 'planner', 'home', 'shopping', 'tasks', 'board', 'family']);
+function getNotificationTab(tab) {
+  return notificationTabs.has(tab) ? tab : 'dashboard';
+}
+function getNotificationTarget(tab) {
+  const target = new URL(self.registration.scope);
+  target.hash = 'tab-' + getNotificationTab(tab);
+  return target.href;
+}
+function isMealnestWindow(client) {
+  try {
+    const url = new URL(client.url);
+    const scope = new URL(self.registration.scope);
+    return url.origin === scope.origin && url.pathname.startsWith(scope.pathname);
+  } catch (_) { return false; }
+}
+
 // ======================== PUSH NOTIFICATIONS ========================
 self.addEventListener('push', function(e) {
   if (!e.data) return;
   var data;
   try { data = JSON.parse(e.data.text()); } catch(ex) { data = { title: 'Mealnest', body: e.data.text() }; }
+  if (!data || typeof data !== 'object') data = {};
+  const tab = getNotificationTab(data.tab);
   var opts = {
-    title: data.title || 'Mealnest',
     body: data.body || '',
-    icon: '/icon-192.png',
-    badge: '/icon-48.png',
+    icon: new URL('icon-192.png', self.registration.scope).href,
+    badge: new URL('icon-48.png', self.registration.scope).href,
     vibrate: [200, 100, 200],
-    data: { url: data.url || '/', tab: data.tab || 'dashboard' },
+    data: { url: getNotificationTarget(tab), tab },
     tag: data.tag || 'mealnest-default',
     renotify: true,
     requireInteraction: true
@@ -42,18 +63,17 @@ self.addEventListener('push', function(e) {
 
 self.addEventListener('notificationclick', function(e) {
   e.notification.close();
-  var target = e.notification.data && e.notification.data.url ? e.notification.data.url : '/';
-  var tab = e.notification.data && e.notification.data.tab ? e.notification.data.tab : 'dashboard';
+  const tab = getNotificationTab(e.notification.data?.tab);
   e.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(clientList) {
       for (var i = 0; i < clientList.length; i++) {
         var client = clientList[i];
-        if (client.url.indexOf(self.location.origin) === 0 && 'focus' in client) {
+        if (isMealnestWindow(client) && 'focus' in client) {
           client.postMessage({ action: 'switchTab', tab: tab });
           return client.focus();
         }
       }
-      if (clients.openWindow) return clients.openWindow(target + '#' + tab);
+      if (clients.openWindow) return clients.openWindow(getNotificationTarget(tab));
     })
   );
 });
@@ -71,21 +91,20 @@ self.addEventListener('message', function(e) {
     return;
   }
 
-  if (e.data && e.data.action === 'switchTab' && e.data.tab) {
-    clients.matchAll({ type: 'window' }).then(function(clients) {
-      clients.forEach(function(client) {
-        client.postMessage({ action: 'switchTab', tab: e.data.tab });
-      });
-    });
+  if (e.data?.action === 'switchTab' && notificationTabs.has(e.data.tab)) {
+    e.waitUntil(clients.matchAll({type:'window'}).then(windows => {
+      windows.filter(isMealnestWindow).forEach(client =>
+        client.postMessage({action:'switchTab', tab:e.data.tab}));
+    }));
   }
 });
 
-var CACHE = 'mealnest-v111';
+var CACHE = 'mealnest-v112';
 const appShell = new URL('index.html', self.registration.scope).href;
 const PRECACHE = [
   appShell,
-  'dist/app.min.js?v=47',
-  'dist/styles.min.css?v=27',
+  'dist/app.min.js?v=48',
+  'dist/styles.min.css?v=28',
   'recipes-default.json',
   'locales/fr/recipes.json',
   'locales/cs/recipes.json',

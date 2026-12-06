@@ -3,7 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const source = fs.readFileSync('js/core.js', 'utf8').split('// Wait for Firebase SDK')[0];
+const core = fs.readFileSync('js/core.js', 'utf8');
+const source = core.split('// Wait for Firebase SDK')[0] +
+  core.slice(core.indexOf('let familySessionEpoch'), core.indexOf('function initFirebase()'));
 const account = { uid: 'alpha', email: 'alpha@example.invalid' };
 const other = { uid: 'other', email: 'other@example.invalid' };
 const savedGuest = {
@@ -26,7 +28,7 @@ function harness(seed = {}, session = {}) {
   const browser = new Storage({ ...savedGuest, ...seed });
   const redirects = new Storage(session);
   const values = redirects.data;
-  const prompts = [], toasts = [];
+  const prompts = [], toasts = [], links = [], detached = [];
   let activeAuth, popupAccept, popupReject, redirected, reloads = 0;
   let redirectResult = null;
   let modalExists = true;
@@ -35,12 +37,21 @@ function harness(seed = {}, session = {}) {
     signInWithPopup: () => new Promise((ok, err) => { popupAccept = ok; popupReject = err; }),
     signInWithRedirect: () => { redirected = true; return Promise.resolve(); },
     getRedirectResult: () => Promise.resolve({user: redirectResult}),
+    signOut: async () => { auth.currentUser = null; activeAuth(null); },
   };
   const makeAuth = () => auth;
   makeAuth.GoogleAuthProvider = function() {};
   const c = vm.createContext({
     Storage, localStorage: browser, sessionStorage: redirects, window: {},
     firebaseReady: true, firebase: { auth: makeAuth }, activeAuth,
+    familyCode: '', familyDbRef: null, familyPullFailed: false, familyMembers: {},
+    familyWrites: new Map(), firebaseListeners: [], _isSyncing: false,
+    updateFamilyWriteStatus() {},
+    connectToFamily(code) {
+      links.push(code);
+      c.familyDbRef = {key:code};
+      c.firebaseListeners.push({off: () => detached.push(code)});
+    },
     recipes: [], mealPlan: {}, mealPlanKids: {}, tasks: [], planType: '', cookingHistory: [],
     lang: 'en', document: { getElementById: id => id === 'confirm-modal' && !modalExists ? null : {style:{}} },
     correctCatalogWording: x => x, loadShopItems() {}, loadDefaultRecipes() {},
@@ -52,7 +63,7 @@ function harness(seed = {}, session = {}) {
   });
   vm.runInContext(source, c);
   return {
-    browser, values, prompts, toasts, c,
+    browser, values, prompts, toasts, c, links, detached,
     init: () => vm.runInContext('initFirebaseAuth()', c),
     authState: user => { auth.currentUser = user; activeAuth(user); },
     popup: () => vm.runInContext('signInWithGoogle()', c),
@@ -60,6 +71,8 @@ function harness(seed = {}, session = {}) {
     rejectPopup: code => popupReject({ code }),
     result: user => { redirectResult = user; },
     absentModal: () => { modalExists = false; },
+    signOut: () => vm.runInContext('signOutUser()', c),
+    enterGuest: () => vm.runInContext('continueAsGuest()', c),
     reloads: () => reloads,
     redirected: () => redirected,
     confirm: () => prompts.at(-1)?.[3](),
@@ -153,4 +166,48 @@ test('redirect needs the selected result and a fresh same-tab intent, then still
   y.result(null); y.init(); y.authState(account); await tick();
   assert.equal(y.prompts.length, 0);
   y.assertTargetEmpty(account.uid);
+});
+
+test('family link belongs to the selected account and logout preserves each scope', async () => {
+  const x = harness({guest_familyCode:'GUEST2', user_alpha_familyCode:'ALPHA2', user_other_familyCode:'OTHER2'});
+  x.init(); x.authState(null); assert.deepEqual(x.links, ['GUEST2']);
+  x.authState(account); assert.deepEqual(x.links, ['GUEST2','ALPHA2']);
+  assert.deepEqual(x.detached, ['GUEST2']);
+  x.authState(other); assert.deepEqual(x.links, ['GUEST2','ALPHA2','OTHER2']);
+  assert.deepEqual(x.detached, ['GUEST2','ALPHA2']);
+  x.signOut(); x.confirm(); await tick();
+  assert.equal(x.c.familyDbRef, null);
+  assert.deepEqual(x.detached, ['GUEST2','ALPHA2','OTHER2']);
+  assert.equal(x.browser.data.get('user_other_familyCode'), 'OTHER2');
+  x.enterGuest();
+  assert.deepEqual(x.links, ['GUEST2','ALPHA2','OTHER2','GUEST2']);
+  assert.equal(x.browser.data.get('guest_tasks'), savedGuest.guest_tasks);
+});
+
+test('startup migration only uses a matching cached identity and claims once', () => {
+  const matching = harness({authGuest:null, authUser:JSON.stringify(account), familyCode:'LEGACY2'});
+  matching.init(); matching.authState(account);
+  assert.deepEqual(matching.links, ['LEGACY2']);
+  assert.equal(matching.browser.data.get('user_alpha_familyCode'), 'LEGACY2');
+  assert.equal(matching.browser.data.has('familyCode'), false);
+
+  const mismatch = harness({authGuest:null, authUser:JSON.stringify(account), familyCode:'LEGACY2'});
+  mismatch.init(); mismatch.authState(other);
+  assert.deepEqual(mismatch.links, []);
+  assert.equal(mismatch.browser.data.get('familyCode'), 'LEGACY2');
+  const restart = harness(Object.fromEntries(mismatch.browser.data));
+  restart.init(); restart.authState(other);
+  assert.deepEqual(restart.links, []);
+  assert.equal(restart.browser.data.get('familyCode'), 'LEGACY2');
+});
+
+test('already scoped family keeps its link and fences a differing raw legacy link', () => {
+  const x = harness({authGuest:null, authUser:JSON.stringify(account), familyCode:'LEGACY2', user_alpha_familyCode:'ALPHA2'});
+  x.init(); x.authState(account);
+  assert.deepEqual(x.links, ['ALPHA2']);
+  x.authState(other);
+  const restart = harness(Object.fromEntries(x.browser.data));
+  restart.init(); restart.authState(other);
+  assert.deepEqual(restart.links, []);
+  assert.equal(restart.browser.data.get('familyCode'), 'LEGACY2');
 });

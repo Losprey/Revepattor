@@ -3,7 +3,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const core = fs.readFileSync(require('node:path').join(__dirname, '../js/core.js'), 'utf8');
-const receiver = core.slice(core.indexOf('const FAMILY_COLLECTION_EMPTY'), core.indexOf('let familyUpload'));
+const taskSource = fs.readFileSync(require('node:path').join(__dirname, '../js/tasks.js'), 'utf8');
+const receiver = core.slice(core.indexOf('function detachFamilyConnection'), core.indexOf('function migrateLegacyFamilyLink')) +
+  core.slice(core.indexOf('const FAMILY_COLLECTION_EMPTY'), core.indexOf('let familyUpload')) +
+  taskSource.slice(taskSource.indexOf('const familyTaskRuns'), taskSource.indexOf('function enqueueFamilyTaskOperations'));
 
 const task = { id: 'synthetic-task', title: 'Family task' };
 const dinner = { '2026-12-07': {monday: {dinner: 'Family meal'}} };
@@ -20,6 +23,7 @@ function harness(data = new Map()) {
   let online = true, renders = 0;
   function makeRef(path) {
     return {
+      key: path.split('/').at(-1),
       child: fragment => makeRef(path + '/' + fragment),
       on: (_, cb) => handlers.set(path, cb),
       off() {handlers.delete(path);},
@@ -31,6 +35,7 @@ function harness(data = new Map()) {
   const scope = vm.createContext({
     firebaseReady: true, firebase: { database }, familyDbRef: null, familyPullFailed: false,
     familyCode: '', storeNs: 'guest_', latestFamilyShoppingSnapshot: null,
+    familySessionEpoch: 0, _isSyncing: false,
     familyMembers: {}, familyWrites: new Map(), firebaseListeners: [], localStorage: values,
     updateFamilyWriteStatus() {}, showSyncToast() {}, renderTasks() {}, renderPlanner() {}, renderShoppingList() {},
     refreshActiveTab() {renders++;}, document: {getElementById() {return null;}}, window: {},
@@ -38,6 +43,7 @@ function harness(data = new Map()) {
     reloadFromLocalStorage(key, value) {shown.set(key, JSON.stringify(value));},
     mergeFamilyShoppingSnapshot: (_, local, remote) => remote ?? local ?? [],
     flushFamilyShoppingChanges() {},
+    flushFamilyTaskChanges() {},
     mergeRecipes: (local, remote) => remote,
   });
   vm.runInContext(receiver, scope);
@@ -100,16 +106,17 @@ test('a disconnected client clears unchanged rows when the remote absence is obs
   assert.equal(x.saved('tasks'), '[]');
 });
 
-test('a distinct unsent local edit survives, but automatic empty planner filler cannot resurrect meals', () => {
+test('a distinct local-only task survives while the deleted shared task and blank plan filler do not', () => {
   const x = harness(); x.connect('fake-A');
   x.emit('fake-A','tasks',[task]);
   x.emit('fake-A','mealPlan',dinner);
-  const localTasks = [task,{id:'local-only',title:'Unsent local task'}];
+  const unsent = {id:'local-only',title:'Unsent local task'};
+  const localTasks = [task,unsent];
   x.local('tasks', localTasks);
   x.local('mealPlan', {...dinner,'2026-12-14':{monday:{},tuesday:{}}});
   x.emit('fake-A','tasks',null);
   x.emit('fake-A','mealPlan',null);
-  assert.equal(x.saved('tasks'), JSON.stringify(localTasks));
+  assert.equal(x.saved('tasks'), JSON.stringify([unsent]));
   assert.equal(x.saved('mealPlan'), '{}');
 });
 
@@ -121,5 +128,12 @@ test('switching families cannot clear data based on the previous family or a sta
   stale({val:()=>null});
   x.emit('fake-B','tasks',null);
   assert.equal(x.saved('tasks'), JSON.stringify([task]));
+  assert.equal(x.renders(), 1);
+});
+
+test('a same-value journal echo neither reloads nor rerenders tasks', () => {
+  const x = harness(); x.connect('fake-A');
+  x.emit('fake-A','tasks',[task]);
+  x.emit('fake-A','tasks',[task]);
   assert.equal(x.renders(), 1);
 });
