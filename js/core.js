@@ -2,7 +2,7 @@
 // ==========================================
 
 // Web build version, independent of optional features.
-const APP_VERSION = '1.0.63';
+const APP_VERSION = '1.0.64';
 
 // ======================== AUTH + DATA NAMESPACE ========================
 let authUser = null;      // Firebase user object
@@ -462,14 +462,14 @@ function connectToFamily(code) {
   const shoppingIdsKey = 'remoteShoppingIds:' + code;
   let previousShoppingIds = new Set();
   try {
-    previousShoppingIds = new Set(JSON.parse(localStorage.getItem(shoppingIdsKey) || '[]'));
+    previousShoppingIds = new Set(JSON.parse(localStorage.getItem(shoppingIdsKey) || '[]').map(String));
   } catch (error) {}
   bindPath('shoppingItems', 'shoppingItems', (localItems, remoteItems) => {
-    const currentItems = Array.isArray(remoteItems) ? remoteItems : [];
-    const currentIds = new Set(currentItems.filter(Boolean).map(item => item.id));
-    const retainedItems = Array.isArray(localItems) ? localItems.filter(item =>
-      item && (!previousShoppingIds.has(item.id) || currentIds.has(item.id))
-    ) : [];
+    const currentItems = shoppingRows(remoteItems);
+    const currentIds = new Set(currentItems.map(item => String(item.id)));
+    const retainedItems = shoppingRows(localItems).filter(item =>
+      !previousShoppingIds.has(String(item.id)) || currentIds.has(String(item.id))
+    );
     previousShoppingIds = currentIds;
     localStorage.setItem(shoppingIdsKey, JSON.stringify([...currentIds]));
     return mergeShoppingItems(retainedItems, currentItems);
@@ -625,6 +625,36 @@ function updateFamilyWriteStatus() {
     element.textContent = familyWriteStatus();
   });
   updateSyncIndicator();
+}
+
+function pushFamilyShoppingCheck(id, checked, updatedAt) {
+  const family = familyDbRef;
+  if (!family) return;
+  const path = 'shoppingItems:' + id;
+  const write = { state: 'pending' };
+  const time = Number(updatedAt) || Date.now(), device = getDeviceId();
+  familyWrites.set(path, write);
+  updateFamilyWriteStatus();
+  const finish = error => {
+    if (familyDbRef !== family || familyWrites.get(path) !== write) return;
+    write.state = error ? 'error' : 'shared';
+    updateFamilyWriteStatus();
+    // Bound per-row status storage once the server has acknowledged the operation.
+    if (!error) for (const [key, state] of familyWrites) {
+      if (key !== path && key.startsWith('shoppingItems:') && state.state === 'shared') familyWrites.delete(key);
+    }
+  };
+  (async () => {
+    const list = family.child('shoppingItems');
+    // Warm the SDK cache so a first transaction does not abort on an unknown list.
+    await list.once('value');
+    if (familyDbRef !== family || familyWrites.get(path) !== write) return;
+    const result = await list.transaction(data => {
+      if (familyDbRef !== family || familyWrites.get(path) !== write) return undefined;
+      return updateRemoteShoppingCheck(data, id, checked, time, device);
+    }, undefined, false);
+    finish(!result.committed);
+  })().catch(() => finish(true));
 }
 
 function pushToFirebase(path, localKey) {

@@ -69,13 +69,21 @@ function loadShopItems() {
   shopItems = shopItems.filter(function(it) { return it && (it.source === 'manual' || it.source === 'recipe-detail'); });
 }
 function saveShopItems() {
-  if (!Array.isArray(shopItems)) { shopItems = []; }
-  var now = Date.now(), dev = getDeviceId();
-  shopItems.forEach(function(it) {
-    if (!it.createdAt) it.createdAt = now;
-    it.updatedAt = now;
-    it.updatedBy = dev;
-  });
+  if (!Array.isArray(shopItems)) shopItems = [];
+  let previous = [];
+  try { previous = JSON.parse(localStorage.getItem('shoppingItems') || '[]'); } catch (_) {}
+  const before = new Map((Array.isArray(previous) ? previous : []).filter(Boolean).map(item => [String(item.id), item]));
+  const now = Date.now(), device = getDeviceId();
+  for (const item of shopItems) {
+    const old = before.get(String(item.id));
+    if (!item.createdAt) item.createdAt = old?.createdAt || now;
+    const fields = new Set([...Object.keys(item), ...Object.keys(old || {})]);
+    fields.delete('updatedAt'); fields.delete('updatedBy'); fields.delete('createdAt');
+    if (!old || [...fields].some(key => item[key] !== old[key])) {
+      item.updatedAt = Math.max(now, (Number(old?.updatedAt) || 0) + 1);
+      item.updatedBy = device;
+    }
+  }
   localStorage.setItem('shoppingItems', JSON.stringify(shopItems));
 }
 
@@ -134,21 +142,27 @@ function autoMergeShopItems() {
   shopItems = output;
 }
 
-function mergeShoppingItems(localArr, remoteArr) {
-  if (!Array.isArray(localArr)) localArr = [];
-  if (!Array.isArray(remoteArr)) remoteArr = [];
-  var map = {};
-  localArr.forEach(function(r) { if (r && r.id != null) map[r.id] = r; });
-  remoteArr.forEach(function(r) {
-    if (!r || r.id == null) return;
-    var local = map[r.id];
-    if (!local) { map[r.id] = r; }
-    else if ((r.updatedAt||0) >= (local.updatedAt||0)) {
-      if ((local.updatedAt||0) > (r.updatedAt||0)) r.checked = local.checked;
-      map[r.id] = r;
-    }
-  });
-  return Object.values(map);
+function shoppingRows(data) {
+  return (data && typeof data === 'object' ? Object.values(data) : [])
+    .filter(row => row && typeof row === 'object' && row.id != null);
+}
+
+function mergeShoppingItems(local, remote) {
+  const rows = new Map(shoppingRows(local).map(item => [String(item.id), item]));
+  for (const item of shoppingRows(remote)) {
+    const id = String(item.id), old = rows.get(id);
+    if (!old || (Number(item.updatedAt)||0) >= (Number(old.updatedAt)||0)) rows.set(id, item);
+  }
+  return [...rows.values()];
+}
+
+function updateRemoteShoppingCheck(data, id, checked, timestamp, device) {
+  if (!data || typeof data !== 'object') return undefined;
+  const key = Object.keys(data).find(key => data[key]?.id != null && String(data[key].id) === String(id));
+  if (key === undefined) return undefined;
+  const row = data[key], next = Array.isArray(data) ? data.slice() : { ...data };
+  next[key] = { ...row, checked: !!checked, updatedAt: Math.max(timestamp, (Number(row.updatedAt) || 0) + 1), updatedBy: device };
+  return next;
 }
 function generateShopId() {
   return 'si_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
@@ -435,9 +449,11 @@ function onSwipeEnd(e) {
 function toggleShopItem(id) {
   const it = shopItems.find(i => i.id === id);
   if (!it) return;
+  const oldChecked = it.checked;
   it.checked = !it.checked;
   haptic(10);
-  saveShopItems();
+  if (saveShopItems(false) === false) { it.checked = oldChecked; return; }
+  if (familyCode) pushFamilyShoppingCheck(it.id, it.checked, it.updatedAt);
   var checkEl = document.querySelector('.shop-item[data-id="' + id + '"] .si-check');
   if (checkEl) microCheckmark(checkEl);
   var itemEl = document.querySelector('.shop-item[data-id="' + id + '"]');
@@ -453,7 +469,8 @@ function toggleShopItem(id) {
       const current = shopItems.find(item => item.id === id);
       if (!current || current.checked !== checked || current.updatedAt !== updatedAt) return;
       current.checked = !checked;
-      saveShopItems();
+      if (saveShopItems(false) === false) { current.checked = checked; return; }
+      if (familyCode) pushFamilyShoppingCheck(current.id, current.checked, current.updatedAt);
       renderShoppingList();
     });
   }

@@ -80,11 +80,11 @@ self.addEventListener('message', function(e) {
   }
 });
 
-var CACHE = 'mealnest-v109';
+var CACHE = 'mealnest-v110';
 const appShell = new URL('index.html', self.registration.scope).href;
 const PRECACHE = [
   appShell,
-  'dist/app.min.js?v=45',
+  'dist/app.min.js?v=46',
   'dist/styles.min.css?v=27',
   'recipes-default.json',
   'locales/fr/recipes.json',
