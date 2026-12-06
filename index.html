@@ -6,8 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="Meal planner with shopping list, tasks, notifications and real-time family sharing.">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#10231a" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#faf5e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#faf5e9">
+<script>
+(() => {
+  let theme;
+  try { theme = JSON.parse(localStorage.getItem('appSettings') || '{}')?.theme; } catch (_) {}
+  const light = theme === 'light' || (theme !== 'dark' && window.matchMedia('(prefers-color-scheme: light)').matches);
+  document.documentElement.classList.toggle('light', light);
+  document.querySelector('meta[name="theme-color"]').content = light ? '#faf5e9' : '#10231a';
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mealnest">
@@ -15,7 +23,7 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Mealnest</title>
-  <link rel="stylesheet" href="dist/styles.min.css?v=29">
+  <link rel="stylesheet" href="dist/styles.min.css?v=30">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -541,7 +549,7 @@
 
 
 <!-- Bundled via esbuild (was 16 JS + 4 CSS files) -->
-<script src="dist/app.min.js?v=50" defer></script>
+<script src="dist/app.min.js?v=51" defer></script>
 
 <!-- Quick add FAB -->
 <div id="fab-quick-add" style="display:none">

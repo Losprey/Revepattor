@@ -704,8 +704,10 @@ html:has(#onboarding-overlay.active) {
   }
 }
 
-/* Shared Mealnest palette. */
+/* Shared Mealnest palette, including the root canvas behind transparent system bars. */
 :root {
+  background-color: var(--today-bg);
+  color-scheme: dark;
   --today-bg: #10231a;
   --today-card: #23392e;
   --today-row: #293f33;
@@ -717,6 +719,7 @@ html:has(#onboarding-overlay.active) {
 }
 
 html.light {
+  color-scheme: light;
   --today-bg: #faf5e9;
   --today-card: #eeebdc;
   --today-row: #f8f3e9;

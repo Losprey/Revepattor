@@ -1149,7 +1149,7 @@ function cleanHtml(text) {
   // Normalize
   t = t.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   t = t.split('\n').map(l => l.trim()).filter(Boolean).join('\n');
-  t = t.replace(/[ \t]{2,}/g, ' ').replace(/^\d+\.\s*/, ''); // Remove leading step numbers
+  t = t.replace(/[ \t]{2,}/g, ' ').replace(/^\d+\.\s+/, ''); // Strip "1. " but not ingredient amounts like "1.5".
   return t.trim();
 }
 
@@ -1180,6 +1180,41 @@ function extractImportedRecipeSteps(instructions) {
   }
   walk(instructions, 0);
   return steps;
+}
+
+function extractImportedRecipeIngredients(ingredients) {
+  return [ingredients].flat().flatMap(line => cleanHtml(line).split('\n')).filter(Boolean);
+}
+
+// Lidl's older template copies DOM text into JSON-LD without list/block
+// separators. Read the actual recipe markup, not numbers guessed from prose.
+function readLidlRecipeMarkup(page, url) {
+  if (!/^(?:www\.)?kuchynalidla\.sk$/i.test(url.hostname) || !url.pathname.startsWith('/recepty/')) return null;
+  const article = page.querySelector('.article-content');
+  if (!article) return null;
+  const ingredients = [...article.querySelectorAll('.ing li')].map(li => cleanHtml(li.textContent)).filter(Boolean);
+  const headers = [...article.querySelectorAll('h2, h3, h4')];
+  const label = node => norm(node.textContent.trim()).replace(/\s*:\s*$/, '');
+  const start = headers.find(node => /^(?:postup(?: pripravy)?|priprava)$/.test(label(node)));
+  const steps = [];
+  for (let node = start?.nextElementSibling; node; node = node.nextElementSibling) {
+    if (/^H[1-6]$/.test(node.tagName)) {
+      if (/^(?:servirovanie|podavanie)$/.test(label(node))) continue;
+      break;
+    }
+    if (!/^(?:P|UL|OL)$/.test(node.tagName)) break;
+    const blocks = node.tagName === 'P' ? [node] : [...node.children].filter(child => child.tagName === 'LI');
+    for (const block of blocks) {
+      for (const line of cleanHtml(block.innerHTML).split('\n').filter(Boolean)) {
+        // Long, unnumbered paragraphs are one block in the source but make
+        // unwieldy cooking steps. Use locale-aware sentence boundaries only.
+        if (line.length >= 250 && typeof Intl.Segmenter === 'function') {
+          steps.push(...Array.from(new Intl.Segmenter('sk', {granularity:'sentence'}).segment(line), item => item.segment.trim()).filter(Boolean));
+        } else steps.push(line);
+      }
+    }
+  }
+  return {ingredients, steps};
 }
 
 function parseRecipeSourceUrl(value) {
@@ -1265,7 +1300,7 @@ async function fillMissingRecipePhoto(id, button) {
 }
 
 const IMPORT_URL_HISTORY_KEY = 'importUrlHistory';
-const SUPPORTED_SITES = ['varecha.pravda.sk', 'mnamky.sk', 'recepty.sk', 'allrecipes.com', 'bbcgoodfood.com', 'foodnetwork.com'];
+const SUPPORTED_SITES = ['varecha.pravda.sk', 'mnamky.sk', 'recepty.sk', 'kuchynalidla.sk', 'allrecipes.com', 'bbcgoodfood.com', 'foodnetwork.com'];
 
 function showImportUrlModal(focusInput = true) {
   importRequestVersion++;
@@ -1462,8 +1497,8 @@ async function showImportReview(data) {
       </div>
     </div>
     <div class="import-review-columns">
-      <div><strong>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiIngredients') : lang === 'fr' ? 'Ingrédients' : lang === 'en' ? 'Ingredients' : 'Suroviny'}</strong><pre>${esc((data.ingredients || '').slice(0, 700))}</pre></div>
-      <div><strong>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiSteps') : lang === 'fr' ? 'Étapes' : lang === 'en' ? 'Steps' : 'Postup'}</strong><pre>${esc((data.steps || '').slice(0, 700))}</pre></div>
+      <div><strong>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiIngredients') : lang === 'fr' ? 'Ingrédients' : lang === 'en' ? 'Ingredients' : 'Suroviny'}</strong><pre>${esc(data.ingredients || '')}</pre></div>
+      <div><strong>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiSteps') : lang === 'fr' ? 'Étapes' : lang === 'en' ? 'Steps' : 'Postup'}</strong><pre>${esc(data.steps || '')}</pre></div>
     </div>
     ${!stepsCount ? `<p class="form-hint" role="status">${recipeImportCopy('noSteps')}</p>` : ''}
     <div class="modal-footer">
@@ -1501,14 +1536,46 @@ function acceptImportedRecipe() {
 }
 
 function importedRecipeTimeMinutes(value) {
-  if (typeof value !== 'string') return 30;
-  const iso = value.trim().match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i);
-  if (iso) return Math.ceil(Number(iso[1] || 0) * 60 + Number(iso[2] || 0) + Number(iso[3] || 0) / 60) || 30;
-  return Math.ceil(cookingStepDurationSeconds(value) / 60) || (/^\d+$/.test(value.trim()) ? Number(value) : 0) || 30;
+  if (typeof value !== 'string') return null;
+  const iso = value.trim().match(/^PT(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?$/i);
+  if (iso && iso.slice(1).some(Boolean)) return Number(iso[1] || 0) * 60 + Number(iso[2] || 0) + Number(iso[3] || 0) / 60;
+  if (/^\d+$/.test(value.trim())) return Number(value);
+  return cookingStepDurationSeconds(value) / 60 || null;
+}
+
+function importedRecipeDuration(recipe) {
+  const total = importedRecipeTimeMinutes(recipe.totalTime);
+  const preparation = importedRecipeTimeMinutes(recipe.prepTime);
+  const cooking = importedRecipeTimeMinutes(recipe.cookTime);
+  const minutes = total > 0 ? total : (preparation || 0) + (cooking || 0);
+  return Number.isFinite(minutes) && minutes > 0 ? Math.ceil(minutes) : 30;
 }
 
 function importedCategory(value) {
   return [value].flat().map(canonicalRecipeCategory).find(key => Object.hasOwn(recipeCategoryLabels, key)) || '';
+}
+
+function buildImportedRecipeData(recipe, page, url) {
+  const portions = parseImportedServings(recipe.recipeYield);
+  const tags = [recipe.recipeCuisine,recipe.keywords].flat().filter(value => typeof value === 'string')
+    .flatMap(value => value.split(',')).map(value => value.trim().toLowerCase()).filter(Boolean);
+  let ingredients = extractImportedRecipeIngredients(recipe.recipeIngredient);
+  let steps = extractImportedRecipeSteps(recipe.recipeInstructions);
+  const lidl = readLidlRecipeMarkup(page, url);
+  if (lidl && ingredients.length < 2 && lidl.ingredients.length > ingredients.length) ingredients = lidl.ingredients;
+  if (lidl?.steps.length && (!steps.length || typeof recipe.recipeInstructions === 'string')) steps = lidl.steps;
+  return {
+    name: cleanHtml(recipe.name),
+    photoCandidates: importPhotoCandidates(recipe, page, url.href),
+    ingredients: ingredients.join('\n'),
+    steps: steps.join('\n'),
+    time: importedRecipeDuration(recipe),
+    category: importedCategory(recipe.recipeCategory),
+    tags: [...new Set(tags)],
+    nutrition: parseImportedNutrition(recipe.nutrition, portions),
+    portions,
+    source: url.href
+  };
 }
 
 let importRequestVersion = 0;
@@ -1538,21 +1605,7 @@ async function importFromUrl() {
       setImportStatus(html.length < 200 ? t('importUrlFail') + ' ' + t('(prázdna odpoveď)', '(empty response)') : t('importUrlBad'));
       return;
     }
-    const portions = parseImportedServings(recipe.recipeYield);
-    const tags = [recipe.recipeCuisine,recipe.keywords].flat().filter(value => typeof value === 'string')
-      .flatMap(value => value.split(',')).map(value => value.trim().toLowerCase()).filter(Boolean);
-    const data = {
-      name: cleanHtml(recipe.name),
-      photoCandidates: importPhotoCandidates(recipe, page, url.href),
-      ingredients: [recipe.recipeIngredient].flat().map(cleanHtml).filter(Boolean).join('\n'),
-      steps: extractImportedRecipeSteps(recipe.recipeInstructions).join('\n'),
-      time: importedRecipeTimeMinutes(recipe.totalTime || recipe.cookTime),
-      category: importedCategory(recipe.recipeCategory),
-      tags: [...new Set(tags)],
-      nutrition: parseImportedNutrition(recipe.nutrition, portions),
-      portions,
-      source: url.href
-    };
+    const data = buildImportedRecipeData(recipe, page, url);
     setImportStatus(t('importUrlOk'));
     await showImportReview(data);
   } catch (err) {
