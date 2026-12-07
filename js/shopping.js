@@ -354,7 +354,7 @@ function renderShopCategoryCards(groups, opts) {
       <div class="shop-cat-header" onclick="toggleShopCategory(this)">
         <span class="shop-cat-icon">${shopCatIcon(catId)}</span>
         <span class="shop-cat-name">${shopCatLabel(catId)}</span>
-        <span class="shop-cat-count">${opts.bought ? total : checked + '/' + total}</span>
+        <span class="shop-cat-count">${opts.bought ? total : (total - checked) + ' ' + (({sk:'zostáva',en:'left',fr:'restant(s)',cs:'zbývá',de:'offen',pl:'do kupienia',es:'por comprar'})[lang] || 'left')}</span>
         <div class="shop-cat-progress-wrap"><div class="shop-cat-progress-bar" style="width:${opts.bought ? 100 : pct}%"></div></div>
         <span class="shop-cat-arrow">▼</span>
       </div>
@@ -553,15 +553,21 @@ function mergeDuplicateShopItems() {
   else showToast(t('Žiadne duplicity.', 'No duplicates.'),'info');
 }
 
-function copyShopList() {
+async function copyShopList() {
   const unchecked = shopItems.filter(i => !i.checked);
   if (!unchecked.length) return;
   const text = unchecked.map(i => {
     const amount = i.amount ? (i.unit ? `${i.amount} ${i.unit}` : i.amount) : '';
     return `${shoppingItemName(i)}${amount ? ' ' + amount : ''}${i.note ? ' — ' + i.note : ''}`;
   }).join('\n');
-  navigator.clipboard.writeText(text).catch(() => {});
-  showToast(lang==='es'?'Copiado: ' : lang==='de'?'Kopiert: ' : lang==='pl'?'Skopiowano: ' : lang==='cs'?'Zkopírováno: '+unchecked.length:lang==='en'?'Copied ' + unchecked.length + ' items.':'Skopírovaných ' + unchecked.length + ' položiek.','success');
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(t('Skopírované!', 'Copied!'),'success');
+  } catch (_) {
+    const label = {sk:'Skopíruj zoznam ručne:',en:'Copy this list manually:',cs:'Zkopíruj seznam ručně:',
+      fr:'Copiez la liste manuellement :',de:'Kopiere die Liste manuell:',pl:'Skopiuj listę ręcznie:',es:'Copia la lista manualmente:'};
+    prompt(label[lang] || label.en,text);
+  }
 }
 
 let shopCategoryIsManual = false;

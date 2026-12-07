@@ -60,7 +60,7 @@ test('cooking history uses local dates, leaving legacy rows and their counts int
 test('search finds a third or fourth tag from the actual recipe catalog', () => {
   const recipes = JSON.parse(read('recipes-default.json'));
   const elements = {'recipe-grid':{}, search:{value:'spring'}, 'filter-category':{value:''}, 'filter-fav':{checked:false}};
-  const box = vm.createContext({recipes, document:{getElementById:id=>elements[id], body:{dataset:{tab:'home'}}},
+  const box = vm.createContext({recipeLocaleReady:()=>true,recipes, document:{getElementById:id=>elements[id], body:{dataset:{tab:'home'}}},
     lang:'en', appSettings:{}, usesRecipeCatalog:()=>false, matchingRecipeCategory:()=>true, matchesAgeFilter:()=>true,
     norm:s=>(s||'').toLowerCase(), t:s=>s, updateMainHeader(){}, updateFavFilter(){}, renderRecipeCard:r=>`[${r.id}]`,
     emptyStateHTML:()=>'none'

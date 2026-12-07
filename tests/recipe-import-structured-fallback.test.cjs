@@ -64,5 +64,5 @@ test('other recipe sources keep multiline lists and use prep plus cook only when
   assert.equal(box.importedRecipeDuration({totalTime:'PT40M',prepTime:'PT10M',cookTime:'PT20M'}),40);
   assert.equal(box.importedRecipeDuration({cookTime:'PT15M'}),15);
   assert.equal(box.importedRecipeDuration({prepTime:'PT60M',cookTime:'PT0M'}),60);
-  assert.equal(box.importedRecipeDuration({}),30);
+  assert.equal(box.importedRecipeDuration({}),0);
 });

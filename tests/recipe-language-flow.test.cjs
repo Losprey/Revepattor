@@ -56,7 +56,7 @@ test('refresh indicators use the same SK/EN key and Today opens the existing gui
 test('exiting cooking reopens the existing detail without rebuilding its checked rows or portions', () => {
   const active = new Set(['detail-modal']);
   let focused = false;
-  const box = vm.createContext({
+  const box = vm.createContext({cookingTimerRunning:false,
     viewingId:53, recipes:[pork], currentPortion:5, cookingRecipeId:null,
     location:{hash:'#recipe-53'}, renderCookingStep(){}, stopTimer(){}, stopVoice(){},
     openModal:id=>active.add(id),

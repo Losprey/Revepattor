@@ -42,6 +42,7 @@ function harness(seed = {}, session = {}) {
   const makeAuth = () => auth;
   makeAuth.GoogleAuthProvider = function() {};
   const c = vm.createContext({
+    ensureStrictRecipeLocale(){},familyPresenceRef:null,
     Storage, localStorage: browser, sessionStorage: redirects, window: {},
     firebaseReady: true, firebase: { auth: makeAuth }, activeAuth,
     familyCode: '', familyDbRef: null, familyPullFailed: false, familyMembers: {},

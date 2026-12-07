@@ -102,7 +102,7 @@ function cookingNext() {
   const r = recipes.find(rec => rec.id === cookingRecipeId);
   if (!r) return;
   if (cookingStep < r.steps.length - 1) { cookingStep++; renderCookingStep(); }
-  else { logCooking(cookingRecipeId); closeCookingMode(); showToast(t('cookingDone'),'success'); }
+  else if (closeCookingMode()) { logCooking(cookingRecipeId); showToast(t('cookingDone'),'success'); }
 }
 function cookingPrev() { if (cookingStep > 0) { cookingStep--; renderCookingStep(); } }
 
@@ -115,6 +115,15 @@ document.addEventListener('keydown', function(e) {
 });
 
 function closeCookingMode() {
+  if (cookingTimerRunning) {
+    const message = ({
+      sk:'Zavretím varenia zastavíš časovač. Pokračovať?',en:'Closing cooking mode stops the timer. Continue?',
+      fr:'Quitter le mode cuisine arrête le minuteur. Continuer ?',cs:'Zavřením vaření zastavíš časovač. Pokračovat?',
+      de:'Beim Schließen des Kochmodus stoppt der Timer. Fortfahren?',pl:'Zamknięcie trybu gotowania zatrzyma minutnik. Kontynuować?',
+      es:'Al cerrar el modo de cocina se detendrá el temporizador. ¿Continuar?'
+    })[lang];
+    if (!confirm(message)) return false;
+  }
   document.getElementById('cooking-mode').classList.remove('active');
   const photo = document.getElementById('cooking-img');
   photo.outerHTML = '<div id="cooking-img" class="cooking-img"></div>';
@@ -125,6 +134,7 @@ function closeCookingMode() {
     openModal('detail-modal');
     document.querySelector('#detail-modal [onclick="openCookingMode()"]')?.focus({ preventScroll: true });
   }
+  return true;
 }
 
 // ======================== TIMER ========================

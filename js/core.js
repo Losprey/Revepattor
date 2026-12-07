@@ -2,7 +2,7 @@
 // ==========================================
 
 // Web build version, independent of optional features.
-const APP_VERSION = '1.0.70';
+const APP_VERSION = '1.0.71';
 
 // ======================== AUTH + DATA NAMESPACE ========================
 let authUser = null;      // Firebase user object
@@ -23,7 +23,7 @@ try {
 } catch(e) { storeNs = 'guest_'; }
 
 // Shared keys that are NOT user-scoped
-const GLOBAL_KEYS = new Set(['lang','dark','accent','appSettings','notifFired','notifFiredToday','deviceId','tipDismissed','authUser','authGuest','authMigrateFromGuest','_appVersion','_migrated_v2','_imgcache_cleared_v4','onboardingCompleted','childAge']);
+const GLOBAL_KEYS = new Set(['lang','dark','accent','appSettings','notifFired','notifFiredToday','deviceId','tipDismissed','authUser','authGuest','authMigrateFromGuest','_appVersion','_migrated_v2','_imgcache_cleared_v4','onboardingCompleted']);
 
 // Patch localStorage to auto-namespace data keys
 (function patchLocalStorage() {
@@ -119,7 +119,7 @@ function initFirebaseAuth() {
         authIsGuest = true;
         setStoreNamespace('guest_');
         reloadAccountLocalData();
-        if (!recipes.length) loadDefaultRecipes();
+        if (!recipes.length) ensureStrictRecipeLocale(lang);
         document.getElementById('login-overlay').style.display = 'none';
         restoreAccountFamily(startupScope);
         updateAuthUI();
@@ -152,8 +152,19 @@ function showDefaultRecipesForAccount(uid) {
   }).catch(() => {});
 }
 
+const AUTH_FAILURE = {
+  sk:['Prihlásenie teraz nie je dostupné.','Skontroluj internetové pripojenie a skús znova.','Účet je zablokovaný.','Prihlásenie sa nepodarilo. Skús znova.'],
+  en:['Sign-in is unavailable right now.','Check your connection and try again.','The account is disabled.','Could not sign in. Try again.'],
+  fr:['La connexion est momentanément indisponible.','Vérifiez votre connexion et réessayez.','Le compte est désactivé.','Échec de la connexion. Réessayez.'],
+  cs:['Přihlášení teď není dostupné.','Zkontroluj připojení a zkus to znovu.','Účet je zablokovaný.','Přihlášení se nezdařilo. Zkus to znovu.'],
+  de:['Die Anmeldung ist gerade nicht verfügbar.','Prüfe deine Verbindung und versuche es erneut.','Das Konto ist gesperrt.','Anmeldung fehlgeschlagen. Versuche es erneut.'],
+  pl:['Logowanie jest teraz niedostępne.','Sprawdź połączenie i spróbuj ponownie.','Konto jest zablokowane.','Nie udało się zalogować. Spróbuj ponownie.'],
+  es:['El inicio de sesión no está disponible.','Revisa la conexión y vuelve a intentarlo.','La cuenta está bloqueada.','No se pudo iniciar sesión. Vuelve a intentarlo.']
+};
+function showAuthFailure(index) { showToast((AUTH_FAILURE[lang] || AUTH_FAILURE.en)[index],'error',4000); }
+
 function signInWithGoogle() {
-  if (!firebaseReady || !firebase.auth) { showToast(lang === 'es' ? 'No se puede iniciar sesión en este momento.' : lang === 'de' ? 'Die Anmeldung ist gerade nicht verfügbar.' : lang === 'pl' ? 'Logowanie jest teraz niedostępne.' : lang === 'cs' ? 'Přihlášení teď není dostupné.' : 'Firebase Auth nie je dostupná.','error'); return; }
+  if (!firebaseReady || !firebase.auth) { showAuthFailure(0); return; }
   const provider = new firebase.auth.GoogleAuthProvider();
   const fromGuest = authIsGuest;
   return firebase.auth().signInWithPopup(provider).then(result => {
@@ -166,11 +177,11 @@ function signInWithGoogle() {
         showToast(guestTransferMessage('signInFailed'), 'error');
       });
     } else if (err.code === 'auth/network-request-failed') {
-      showToast(lang === 'es' ? '❌ Error de conexión. Revisa la conexión y vuelve a intentarlo.' : lang === 'de' ? '❌ Netzwerkfehler. Prüfe deine Verbindung und versuche es erneut.' : lang === 'pl' ? '❌ Błąd sieci. Sprawdź połączenie i spróbuj ponownie.' : lang === 'cs' ? '❌ Chyba sítě. Zkontroluj připojení a zkus to znovu.' : '❌ Sieťová chyba — skontroluj pripojenie a skús znova.','error',4000);
+      showAuthFailure(1);
     } else if (err.code === 'auth/user-disabled') {
-      showToast(lang === 'es' ? '❌ La cuenta está bloqueada. Contacta con el soporte.' : lang === 'de' ? '❌ Das Konto ist gesperrt. Wende dich an den Support.' : lang === 'pl' ? '❌ Konto jest zablokowane. Skontaktuj się z pomocą techniczną.' : lang === 'cs' ? '❌ Účet je zablokovaný. Kontaktuj podporu.' : '❌ Účet bol zablokovaný. Kontaktuj podporu.','error',5000);
+      showAuthFailure(2);
     } else {
-      showToast(lang === 'es' ? '❌ No se pudo iniciar sesión. Vuelve a intentarlo.' : lang === 'de' ? '❌ Anmeldung fehlgeschlagen. Versuche es erneut.' : lang === 'pl' ? '❌ Nie udało się zalogować. Spróbuj ponownie.' : lang === 'cs' ? '❌ Přihlášení se nezdařilo. Zkus to znovu.' : '❌ Prihlásenie zlyhalo: ' + (err.message || err.code),'error',4000);
+      showAuthFailure(3);
       console.error('Google Sign-In error:', err);
     }
   });
@@ -204,7 +215,7 @@ function continueAsGuest() {
   authUser = null;
   setStoreNamespace('guest_');
   reloadAccountLocalData();
-  if (!recipes.length) loadDefaultRecipes();
+  if (!recipes.length) ensureStrictRecipeLocale(lang);
   localStorage.setItem('authGuest', '1');
   localStorage.removeItem('authUser');
   document.getElementById('login-overlay').style.display = 'none';
@@ -328,11 +339,22 @@ const familyWrites = new Map();
 let firebaseListeners = []; // track active listeners for cleanup
 let _syncing = {}; // Track which keys are being pushed to Firebase
 let familySessionEpoch = 0;
+let familyPresenceRef = null;
 
 function isFamilyCode(code) { return /^[A-Z2-9]{6,8}$/.test(code || ''); }
 
 function detachFamilyConnection() {
   familySessionEpoch++;
+  const presence = familyPresenceRef;
+  familyPresenceRef = null;
+  if (presence) {
+    // When offline, preserve the disconnect handler as a safety net.
+    try {
+      presence.update({online:false,lastSeen:firebase.database.ServerValue.TIMESTAMP})
+        .then(() => { if (!familyPresenceRef || familyPresenceRef.toString() !== presence.toString()) return presence.onDisconnect().cancel(); })
+        .catch(() => {});
+    } catch (_) {}
+  }
   familyCode = '';
   familyDbRef = null;
   familyPullFailed = false;
@@ -528,6 +550,115 @@ function rememberFamilyCollection(path, family, value, storage = localStorage) {
   }
 }
 
+const familyPlanRuns = new Map();
+
+function readFamilyPlan(key) {
+  try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) { return null; }
+}
+
+function planSlotChanges(before, after, seedOnly = false) {
+  const slots = plan => {
+    const result = new Map();
+    for (const [week, days] of Object.entries(migrateFlatMealPlan(plan))) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(week)) continue;
+      for (const day of DAYS) {
+        for (const {id:slot} of MEALS) {
+          const value = days?.[day]?.[slot];
+          if (value != null && value !== '') result.set([week,day,slot].join('/'), value);
+        }
+      }
+    }
+    return result;
+  };
+  const old = slots(before), next = slots(after);
+  return [...new Set([...old.keys(), ...next.keys()])].filter(key =>
+    seedOnly ? next.has(key) : JSON.stringify(old.get(key)) !== JSON.stringify(next.get(key))
+  ).map(key => {
+    const [week,day,slot] = key.split('/');
+    return {week,day,slot,value:next.get(key) ?? null,seedOnly};
+  });
+}
+
+function applyFamilyPlanChanges(data, changes) {
+  const plan = JSON.parse(JSON.stringify(migrateFlatMealPlan(data)));
+  for (const {week,day,slot,value,seedOnly} of changes) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(week) || !DAYS.includes(day) || !MEALS.some(entry => entry.id === slot)) continue;
+    if (value == null) {
+      if (plan[week]?.[day]) delete plan[week][day][slot];
+    } else {
+      if (seedOnly && plan[week]?.[day]?.[slot] != null) continue;
+      (plan[week] ||= {})[day] ||= {};
+      plan[week][day][slot] = value;
+    }
+  }
+  return plan;
+}
+
+function familyPlanJournalKey(code, path) { return 'familyPlanJournal:' + code + ':' + path; }
+function familyPlanJournal(code, path) {
+  const data = readFamilyPlan(familyPlanJournalKey(code, path));
+  return Array.isArray(data) ? data : [];
+}
+function queueFamilyPlanChanges(path, changes) {
+  const code = familyCode;
+  if (!code) return Promise.resolve(true);
+  if (changes.length) {
+    const journal = [...familyPlanJournal(code,path), ...changes.map(change => ({...change, token:generateShopId()}))];
+    localStorage.setItem(familyPlanJournalKey(code,path), JSON.stringify(journal));
+    familyWrites.set(path,{state:'pending'});
+    updateFamilyWriteStatus();
+  }
+  return flushFamilyPlanChanges(path);
+}
+
+function flushFamilyPlanChanges(path) {
+  const family = familyDbRef, code = familyCode, namespace = storeNs;
+  if (!code || !familyPlanJournal(code,path).length) return Promise.resolve(true);
+  if (!family || !_isOnline) return Promise.resolve(false);
+  const scope = namespace + ':' + code + ':' + path;
+  if (familyPlanRuns.has(scope)) return familyPlanRuns.get(scope);
+  const active = () => familyDbRef === family && storeNs === namespace;
+  const status = state => {
+    if (!active()) return;
+    familyWrites.set(path,{state});
+    updateFamilyWriteStatus();
+  };
+  const run = Promise.resolve().then(async () => {
+    status('pending');
+    const remote = family.child(path);
+    await remote.once('value');
+    while (active()) {
+      const queued = familyPlanJournal(code,path);
+      if (!queued.length) { status('shared'); return true; }
+      const result = await remote.transaction(data => active() ? applyFamilyPlanChanges(data,queued) : undefined, undefined, false);
+      if (!active()) return false;
+      if (!result.committed) { status('error'); return false; }
+      const acknowledged = new Set(queued.map(change => change.token));
+      const remaining = familyPlanJournal(code,path).filter(change => !acknowledged.has(change.token));
+      localStorage.setItem(familyPlanJournalKey(code,path),JSON.stringify(remaining));
+      // Re-read the current snapshot; it can include a concurrent edit that arrived after this transaction.
+      const current = await remote.once('value');
+      if (!active()) return false;
+      const merged = applyFamilyPlanChanges(current.val(),familyPlanJournal(code,path));
+      rememberFamilyCollection(path,code,current.val() || {});
+      localStorage.setItem(path,JSON.stringify(merged));
+      reloadFromLocalStorage(path,merged);
+      refreshActiveTab();
+    }
+    return false;
+  }).catch(() => { status('error'); return false; }).finally(() => familyPlanRuns.delete(scope));
+  familyPlanRuns.set(scope,run);
+  return run;
+}
+
+function flushFamilyPlans() {
+  for (const path of Object.keys(FAMILY_COLLECTION_EMPTY)) {
+    if (familyCode && familyPlanJournal(familyCode,path).length) familyWrites.set(path,{state:'pending'});
+    void flushFamilyPlanChanges(path);
+  }
+  updateFamilyWriteStatus();
+}
+
 function connectToFamily(code) {
   if (!firebaseReady || !code) return;
   if (familyDbRef && familyCode === code && familyDbRef.key === code) return;
@@ -547,7 +678,20 @@ function connectToFamily(code) {
     const ref = boundFamily.child(path);
     ref.on('value', snap => {
       if (!active()) return;
-      const remoteData = resolveFamilyCollection(path, code, snap.val());
+      if (Object.hasOwn(FAMILY_COLLECTION_EMPTY,path)) {
+        const value = snap.val();
+        const pending = familyPlanJournal(code,path);
+        const remote = resolveFamilyCollection(path,code,value);
+        const known = readFamilyPlan('remoteCollectionBaseline:' + path);
+        if (remote === undefined && !pending.length) return;
+        const merged = applyFamilyPlanChanges(remote ?? (known?.family === code ? {} : readFamilyPlan(path)),pending);
+        localStorage.setItem(path,JSON.stringify(merged));
+        rememberFamilyCollection(path,code,value || {});
+        reloadFromLocalStorage(path,merged);
+        refreshActiveTab();
+        return;
+      }
+      const remoteData = snap.val();
       if (remoteData === undefined) return;
       if (remoteData === null && path !== 'shoppingItems' && path !== 'tasks') return;
       if (mergeFn) {
@@ -586,6 +730,7 @@ function connectToFamily(code) {
     if (snapshot.val() === true && active()) {
       void flushFamilyShoppingChanges();
       void flushFamilyTaskChanges();
+      flushFamilyPlans();
     }
   });
   firebaseListeners.push(connection);
@@ -594,7 +739,7 @@ function connectToFamily(code) {
   bindPath('mealPlan', 'mealPlan');
   bindPath('mealPlanKids', 'mealPlanKids');
   bindPath('planType', 'planType');
-  bindPath('childAge', 'childAge');
+  flushFamilyPlans();
 
   // Listen for recipe changes (merge by id, keep local-only recipes)
   bindPath('recipes', 'recipes', mergeRecipes);
@@ -611,6 +756,7 @@ function connectToFamily(code) {
   if (typeof window.bindFamilyBoard === 'function') window.bindFamilyBoard(familyDbRef);
 
   const presenceRef = membersRef.child(getDeviceId());
+  familyPresenceRef = presenceRef;
   presenceRef.set({ name: localStorage.getItem('deviceName') || (localizedPhrase('Zariadenie', 'Device')), lastSeen: firebase.database.ServerValue.TIMESTAMP, online: true });
   presenceRef.onDisconnect().update({ online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP });
 }
@@ -627,16 +773,17 @@ async function pushAllLocalData() {
   familyUpload = ref;
   showToast(t('Čakám na potvrdenie synchronizácie…', 'Waiting for sync confirmation…'), 'info');
   try {
-    const data = { mealPlan, mealPlanKids, recipes, planType };
-    const childAge = JSON.parse(localStorage.getItem('childAge') || 'null');
-    if (childAge !== null) data.childAge = childAge;
+    const data = { recipes, planType };
     const knownShoppingIds = knownFamilyShoppingIds(familyCode);
     const seeds = shoppingRows(shopItems).filter(row => !knownShoppingIds.has(String(row.id)))
       .map(row => ({id:String(row.id), kind:'create', row}));
-    const [shoppingShared, tasksShared] = await Promise.all([
-      queueFamilyShoppingChanges(seeds), seedFamilyTasks(), ref.update(data),
+    const [shoppingShared, tasksShared, adultsShared, kidsShared] = await Promise.all([
+      queueFamilyShoppingChanges(seeds), seedFamilyTasks(),
+      queueFamilyPlanChanges('mealPlan',planSlotChanges({},mealPlan,true)),
+      queueFamilyPlanChanges('mealPlanKids',planSlotChanges({},mealPlanKids,true)),
+      ref.update(data),
     ]);
-    if (!shoppingShared || !tasksShared) throw new Error('Family sync pending');
+    if (!shoppingShared || !tasksShared || !adultsShared || !kidsShared) throw new Error('Family sync pending');
     if (familyDbRef === ref) showToast(t('Dáta boli synchronizované.', 'Data synced.'), 'success');
   } catch (error) {
     if (familyDbRef === ref) showToast(t('Synchronizácia zlyhala.', 'Sync failed.'), 'error');
@@ -697,14 +844,12 @@ function debugFirebasePull() {
     if (!val) { showToast('No data at families/'+familyCode,'info'); return; }
     var keys = Object.keys(val);
     // Directly set JS variables
-    if (val.mealPlan) { mealPlan = migrateFlatMealPlan(val.mealPlan); }
-    if (val.mealPlanKids) { mealPlanKids = migrateFlatMealPlan(val.mealPlanKids); }
     // Shopping and tasks have their own journal-aware live merges.
     if (val.recipes) { recipes = Array.isArray(val.recipes) ? val.recipes.map(correctCatalogWording) : []; saveToLS(); }
     if (val.planType) { planType = val.planType; localStorage.setItem('planType', planType); }
     // Also save to localStorage
     keys.forEach(function(k) {
-      if (['mealPlan', 'mealPlanKids', 'recipes', 'childAge'].includes(k) && val[k] !== null && val[k] !== undefined) {
+      if (['recipes'].includes(k) && val[k] !== null && val[k] !== undefined) {
         try { localStorage.setItem(k, JSON.stringify(val[k])); } catch(e) {}
       }
     });
@@ -839,13 +984,11 @@ function flushFamilyShoppingChanges() {
 }
 
 function pushToFirebase(path, localKey) {
-  if (['shoppingItems', 'tasks'].includes(path) || ['shoppingItems', 'tasks'].includes(localKey)) return;
+  if (['shoppingItems', 'tasks','mealPlan','mealPlanKids','childAge'].includes(path) || ['shoppingItems', 'tasks','mealPlan','mealPlanKids','childAge'].includes(localKey)) return;
   if (!familyDbRef) { console.log('Firebase push SKIP: no familyDbRef'); return; }
   try {
     var data = null;
-    if (localKey === 'mealPlan') data = mealPlan;
-    else if (localKey === 'mealPlanKids') data = mealPlanKids;
-    else if (localKey === 'recipes') data = recipes;
+    if (localKey === 'recipes') data = recipes;
     else if (localKey === 'planType') data = planType;
     else { data = JSON.parse(localStorage.getItem(localKey) || 'null'); }
     if (data !== null) {
@@ -928,6 +1071,7 @@ function setSyncing(syncing) {
 window.addEventListener('online', function() {
   _isOnline = true;
   updateSyncIndicator();
+  ensureStrictRecipeLocale(lang);
   var bar = document.getElementById('network-status');
   if (bar) {
     bar.className = 'online show';
@@ -944,6 +1088,7 @@ window.addEventListener('online', function() {
       connectToFamily(code);
       void flushFamilyShoppingChanges();
       void flushFamilyTaskChanges();
+      flushFamilyPlans();
       autoPullFromFirebase();
       const currentEpoch = familySessionEpoch;
       setTimeout(function() {
@@ -1018,7 +1163,6 @@ function autoPullFromFirebase() {
     }
     // Task and plan listeners own their collections, including empty snapshots.
     if (val.planType && !planType) { planType = val.planType; }
-    if (val.childAge) { localStorage.setItem('childAge', val.childAge); }
     try { render(); } catch(e) {}
     try { renderPlanner(); } catch(e) {}
     try { renderShoppingList(); } catch(e) {}

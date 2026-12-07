@@ -101,7 +101,7 @@ test('targeted photo repair preserves existing photos and a concurrently added p
   const button = {isConnected:true, disabled:false, setAttribute(){},removeAttribute(){}};
   let saved = 0, loads = 0, onLoad = () => {};
   const box = vm.createContext({
-    URL, recipes:[old], document:{createElement:()=>({})}, getRecipeImageSource:r=>r.imageData || r.image,
+    URL, failedDetailPhotos:new Map(), recipes:[old], document:{createElement:()=>({})}, getRecipeImageSource:r=>r.imageData || r.image,
     fetchRecipeSource:async()=>{loads++; onLoad(); return '<html/>'; },
     parseImportedRecipePage:()=>({recipe:{},page:{}}), importPhotoCandidates:()=>['https://food.test/soup.jpg'],
     selectImportPhoto:async urls=>urls[0], saveToLS:()=>saved++, viewRecipe(){},render(){},showToast(){},recipeImportCopy:key=>key
@@ -119,4 +119,11 @@ test('targeted photo repair preserves existing photos and a concurrently added p
   assert.equal(old.image,'');
   assert.equal(old.imageData,'data:image/png;base64,user-photo');
   assert.equal(saved,1);
+  old.imageData = '';
+  old.image = 'https://food.test/old-broken.jpg';
+  box.failedDetailPhotos.set(old.id,old.image);
+  onLoad = () => {};
+  await box.fillMissingRecipePhoto(123,button);
+  assert.equal(old.image,'https://food.test/soup.jpg');
+  assert.equal(saved,2);
 });

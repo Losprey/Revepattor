@@ -2257,3 +2257,9 @@ html body[data-tab] #planner-container .planner-week-total span {
 #clear-week-dialog form {
   padding: 1rem;
 }
+
+/* Keep all five meal columns and the day visible on narrow screens. */
+@media (max-width: 420px) {
+  .weekly-overview thead th { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
+}
+#locale-catalog-dialog[hidden], #locale-catalog-retry[hidden], #recipe-retry-photo[hidden] { display: none !important; }

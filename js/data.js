@@ -3,10 +3,6 @@
 
 // ======================== DATA ========================
 // Default recipes loaded from external JSON to save 74KB
-var FALLBACK_RECIPES = [
-  {id:1,name:'Nový recept',nameEn:'New recipe',category:'Hlavné jedlá',time:30,image:'',imageData:'',ingredients:['Surovina 1','Surovina 2'],ingredientsEn:['Ingredient 1','Ingredient 2'],steps:['Krok 1','Krok 2'],stepsEn:['Step 1','Step 2'],tags:[],tagsEn:[],rating:0,notes:'',notesEn:'',favorite:false,nutrition:{kcal:0,protein:0,fat:0,carbs:0}}
-];
-
 // Only correct the shipped wording on the original catalog entry.
 function correctCatalogWording(recipe) {
   if (String(recipe?.id) !== '53' || recipe.source || recipe.name !== 'Bravčové riadky') return recipe;
@@ -20,7 +16,7 @@ function correctCatalogWording(recipe) {
 let bundledRecipeRequest;
 function bundledRecipes() {
   if (!bundledRecipeRequest) {
-    bundledRecipeRequest = fetch('recipes-default.json').then(response => {
+    bundledRecipeRequest = fetch('recipes-default.json', {signal: globalThis.AbortSignal?.timeout?.(9000)}).then(response => {
       if (!response.ok) throw new Error('HTTP ' + response.status);
       return response.json();
     }).then(data => Array.isArray(data) ? data.map(correctCatalogWording) : data)
@@ -37,6 +33,7 @@ function usesRecipeCatalog(code) {
   return code === 'fr' || Object.hasOwn(strictRecipeLocaleCopy, code);
 }
 const strictRecipeLocaleCopy = {
+  fr: { loading:'Chargement du livre de recettes…', failed:'Le livre de recettes est indisponible. Vos recettes et le reste de l’application restent accessibles.', retry:'Réessayer' },
   es: {
     loading: 'Cargando las recetas en español…',
     failed: 'No se pudieron cargar las recetas en español. Revisa la conexión y vuelve a intentarlo.',
@@ -72,7 +69,7 @@ function hasCompleteRecipeCatalog(originals, translations) {
 function loadRecipeCatalog(code) {
   if (!usesRecipeCatalog(code)) return Promise.resolve();
   if (!recipeCatalogRequests.has(code)) {
-    const request = Promise.all([bundledRecipes(), fetch(`locales/${code}/recipes.json`).then(response => {
+    const request = Promise.all([bundledRecipes(), fetch(`locales/${code}/recipes.json`, {signal: globalThis.AbortSignal?.timeout?.(9000)}).then(response => {
       if (!response.ok) throw new Error('HTTP ' + response.status);
       return response.json();
     })]).then(([originals, translations]) => {
@@ -105,30 +102,29 @@ function localizedRecipeField(recipe, field, code = lang) {
   return entry.translation[field] ?? value;
 }
 
+function isOldUnavailableRecipe(row) {
+  return row && row.id === 1 && row.name === 'Nový recept' && row.nameEn === 'New recipe' &&
+    row.ingredients?.length === 2 && row.ingredients[0] === 'Surovina 1' && row.steps?.[0] === 'Krok 1';
+}
+
 async function loadDefaultRecipes() {
-  if (recipes && recipes.length > 0) return;
   const namespace = storeNs;
-  try {
-    var data = await bundledRecipes();
-    if (namespace !== storeNs) return;
-    if (data && data.length > 5) {
-      if (recipes.length) return;
-      recipes = structuredClone(data);
-      saveToLS();
-      refreshActiveTab();
-      showTipOfDay();
-      return;
-    }
-  } catch(e) {
-    // Silent fail - use minimal fallback
-  }
-  // A login can switch the profile while the catalog was loading.
+  const remembered = localStorage.getItem('recipes');
+  if (remembered === null || recipes.some(isOldUnavailableRecipe)) localStorage.setItem('recipeCatalogSeedPending','1');
+  // Do not display a pre-upgrade placeholder copied into local storage on a failed fetch.
+  recipes = recipes.filter(row => !isOldUnavailableRecipe(row));
+  const data = await bundledRecipes();
   if (namespace !== storeNs) return;
-  // If fetch failed, use minimal fallback
-  if (!recipes || recipes.length === 0) {
-    recipes = JSON.parse(JSON.stringify(FALLBACK_RECIPES));
-    saveToLS();
+  if (!Array.isArray(data) || data.length < 6) { bundledRecipeRequest = null; throw new Error('Invalid recipe book'); }
+  if (localStorage.getItem('recipeCatalogSeedPending') !== '1') return;
+  // Do not write to Firebase here or replace any existing custom/imported recipe.
+  const realRecipes = recipes.filter(row => !isOldUnavailableRecipe(row));
+  const present = new Set(realRecipes.map(row => String(row.id)));
+  recipes = [...realRecipes, ...structuredClone(data.filter(row => !present.has(String(row.id))))];
+  if (!authUser || localStorage.getItem('recipes') !== null) {
+    localStorage.setItem('recipes',JSON.stringify(recipes));
   }
+  localStorage.removeItem('recipeCatalogSeedPending');
 }
 
 // Migrate old raw localStorage data to namespaced keys BEFORE loading data
@@ -142,7 +138,7 @@ async function loadDefaultRecipes() {
   window._lsSet.call(localStorage, '_migrated_v2', '1');
 })();
 
-let recipes = (function() { var parsed = JSON.parse(localStorage.getItem('recipes') || 'null'); if (!parsed || !Array.isArray(parsed) || parsed.length === 0) { setTimeout(loadDefaultRecipes, 200); return []; } return parsed.filter(function(r) { return r != null && typeof r === 'object'; }); })();
+let recipes = (function() { var parsed = JSON.parse(localStorage.getItem('recipes') || 'null'); if (!parsed || !Array.isArray(parsed) || parsed.length === 0) {  return []; } return parsed.filter(function(r) { return r != null && typeof r === 'object'; }); })();
 // Migrate: add allergens/difficulty if missing
 recipes = recipes.filter(function(r) { return r != null && typeof r === 'object'; }).map(r => ({
   ...correctCatalogWording(r),
@@ -252,39 +248,43 @@ function t(key, enFallback) {
   return (LANG[lang] && LANG[lang][key]) || LANG.sk[key] || key;
 }
 
-function closeRecipeLocaleDialog() {
+function setRecipeCatalogNotice(code, state) {
+  if (lang !== code) return;
   const panel = document.getElementById('locale-catalog-dialog');
-  if (panel?.open) panel.close();
-}
-
-function ensureStrictRecipeLocale(code) {
-  const panel = document.getElementById('locale-catalog-dialog');
-  const copy = strictRecipeLocaleCopy[code];
-  if (!copy || recipeCatalogs.has(code)) { closeRecipeLocaleDialog(); return; }
   const status = document.getElementById('locale-catalog-status');
   const retry = document.getElementById('locale-catalog-retry');
   if (!panel || !status || !retry) return;
-  panel.oncancel = event => event.preventDefault();
-  retry.onclick = () => ensureStrictRecipeLocale(code);
+  const copy = strictRecipeLocaleCopy[code] || ({
+    sk:{loading:'Načítavam receptár…',failed:'Receptár sa nenačítal. Vlastné recepty a zvyšok aplikácie fungujú.',retry:'Skúsiť znova'},
+    en:{loading:'Loading recipe book…',failed:'The recipe book could not load. Your recipes and the rest of the app still work.',retry:'Try again'}
+  })[code];
+  panel.hidden = !state;
+  if (!state) return;
+  status.textContent = copy[state];
   retry.textContent = copy.retry;
-  retry.hidden = true;
-  status.textContent = copy.loading;
-  if (!panel.open) panel.showModal();
-  loadRecipeCatalog(code).then(() => {
-    if (lang !== code) return;
+  retry.hidden = state !== 'failed';
+  retry.onclick = () => ensureStrictRecipeLocale(code);
+}
+
+function ensureStrictRecipeLocale(code) {
+  const scope = storeNs;
+  setRecipeCatalogNotice(code, 'loading');
+  Promise.all([loadDefaultRecipes(), loadRecipeCatalog(code)]).then(() => {
+    if (lang !== code || storeNs !== scope) return;
+    setRecipeCatalogNotice(code, '');
     refreshActiveTab();
-    if (document.body.dataset.tab === 'board') {
-      const currentPage = document.getElementById('board-container-view')?.dataset.morePage;
-      if (currentPage) openMorePage(currentPage); else renderMoreHome();
-    }
     showTipOfDay();
-    closeRecipeLocaleDialog();
   }).catch(() => {
-    if (lang !== code) return;
-    status.textContent = copy.failed;
-    retry.hidden = false;
-    retry.focus();
+    if (lang !== code || storeNs !== scope) return;
+    setRecipeCatalogNotice(code, 'failed');
+    refreshActiveTab();
+    showTipOfDay();
   });
+}
+
+function recipeLocaleReady(recipe) {
+  if (!usesRecipeCatalog(lang) || recipe.source || !Number.isInteger(recipe.id) || recipe.id < 1 || recipe.id > 102) return true;
+  return recipeCatalogs.has(lang);
 }
 
 function applyLang() {
@@ -292,11 +292,6 @@ function applyLang() {
   if (typeof syncPushDisplayLocale === 'function') syncPushDisplayLocale();
   const catalogCode = lang;
   ensureStrictRecipeLocale(catalogCode);
-  if (catalogCode === 'fr' && !recipeCatalogs.has(catalogCode)) {
-    loadRecipeCatalog(catalogCode).then(() => {
-      if (lang === catalogCode) { refreshActiveTab(); showTipOfDay(); }
-    }).catch(() => {});
-  }
   const loginSub = document.getElementById('login-sub');
   if (loginSub) loginSub.textContent = lang === 'es' ? 'Consulta el plan de comidas, la lista de compras y las tareas en todos tus dispositivos.' : lang === 'de' ? 'Nutze Essensplan, Einkaufsliste und Aufgaben auf mehreren Geräten.' : lang === 'pl' ? 'Korzystaj z planu posiłków, listy zakupów i zadań na różnych urządzeniach.' : lang === 'cs' ? 'Měj jídelníček, nákupní seznam a úkoly na všech zařízeních.' : lang === 'fr' ? 'Retrouvez votre planning, vos courses et vos tâches sur tous vos appareils.' : lang === 'en'
     ? 'Save your meal plan, shopping list and tasks across devices.'
@@ -406,20 +401,6 @@ function matchesAgeFilter(recipe) {
 }
 
 // ======================== EXPORT/IMPORT ========================
-function resetRecipes() {
-  localStorage.removeItem('recipes');
-  localStorage.removeItem('mealPlan');
-  localStorage.removeItem('mealPlanKids');
-  localStorage.removeItem('cookingHistory');
-  localStorage.removeItem('shoppingItems');
-  localStorage.removeItem('tasks');
-  location.reload();
-}
-function deleteAllData() {
-  localStorage.clear();
-  location.reload();
-}
-
 function importRecipes(e) {
   const file = e.target.files[0];
   if (!file) return;

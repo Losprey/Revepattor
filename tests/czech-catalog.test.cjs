@@ -32,14 +32,14 @@ test('Strict recipe locale rejects missing and structurally incomplete catalog e
   assert.equal(box.hasCompleteRecipeCatalog([recipe], {77: translation}), true);
 });
 
-test('Failed strict catalog loads block other language render and retry in-language', async () => {
+test('Failed catalog stays non-modal, leaves navigation usable and offers in-language retry', async () => {
   const data = fs.readFileSync(require.resolve('../js/data.js'), 'utf8');
-  const panel = { open:false, showModal(){ this.open = true; }, close(){ this.open = false; } };
+  const panel = {hidden:true};
   const status = {}, retry = {focus(){}};
   const catalogs = new Map(), pending = [];
   let renders = 0;
   const box = vm.createContext({
-    lang:'cs', strictRecipeLocaleCopy:{ cs:{loading:'Načítám', failed:'Nepodařilo se načíst', retry:'Zkusit znovu'} },
+    lang:'cs', storeNs:'guest_', loadDefaultRecipes:async()=>{}, strictRecipeLocaleCopy:{ cs:{loading:'Načítám', failed:'Nepodařilo se načíst', retry:'Zkusit znovu'} },
     recipeCatalogs:catalogs,
     loadRecipeCatalog:() => new Promise((resolve,reject) => pending.push({resolve,reject})),
     refreshActiveTab:() => renders++,
@@ -48,24 +48,24 @@ test('Failed strict catalog loads block other language render and retry in-langu
       'locale-catalog-dialog':panel, 'locale-catalog-status':status, 'locale-catalog-retry':retry
     }[id]}}
   });
-  vm.runInContext(data.slice(data.indexOf('function closeRecipeLocaleDialog'), data.indexOf('function applyLang()')), box);
+  vm.runInContext(data.slice(data.indexOf('function setRecipeCatalogNotice'), data.indexOf('function applyLang()')), box);
   box.ensureStrictRecipeLocale('cs');
-  assert.equal(panel.open,true);
+  assert.equal(panel.hidden,false);
   assert.equal(status.textContent,'Načítám');
   assert.equal(retry.hidden,true);
   pending.shift().reject(new Error('offline'));
   await new Promise(setImmediate);
-  assert.equal(panel.open,true);
+  assert.equal(panel.hidden,false);
   assert.equal(status.textContent,'Nepodařilo se načíst');
   assert.equal(retry.textContent,'Zkusit znovu');
   assert.equal(retry.hidden,false);
-  assert.equal(renders,0);
+  assert.equal(renders,1);
   retry.onclick();
   catalogs.set('cs', new Map());
   pending.shift().resolve();
   await new Promise(setImmediate);
-  assert.equal(renders,1);
-  assert.equal(panel.open,false);
+  assert.equal(renders,2);
+  assert.equal(panel.hidden,true);
 });
 
 test('Saving a Czech recipe edit does not write unchanged translations over originals', () => {
@@ -83,12 +83,12 @@ test('Saving a Czech recipe edit does not write unchanged translations over orig
 });
 
 test('Czech translates every data-driven shopping category', () => {
-  const box = vm.createContext({lang:'cs'});
+  const box = vm.createContext({setTimeout(){},lang:'cs'});
   const data = fs.readFileSync(require.resolve('../js/data.js'), 'utf8');
   const shopping = fs.readFileSync(require.resolve('../js/shopping.js'), 'utf8');
   const i18n = fs.readFileSync(require.resolve('../js/i18n.js'), 'utf8');
   vm.runInContext(i18n + '\n' +
-    data.slice(data.indexOf('function localizedPhrase'),data.indexOf('function closeRecipeLocaleDialog')) +
+    data.slice(data.indexOf('function localizedPhrase'),data.indexOf('function setRecipeCatalogNotice')) +
     shopping.slice(shopping.indexOf('const SHOP_CATEGORIES'),shopping.indexOf('function loadShopItems')),box);
   for (const [id,label,en] of vm.runInContext('SHOP_CATEGORIES.map(c=>[c.id,shopCatLabel(c.id),c.nameEn])',box)) {
     assert.ok(label && label !== en,id);

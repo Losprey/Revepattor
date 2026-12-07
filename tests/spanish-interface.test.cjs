@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const source = name => fs.readFileSync(require.resolve('../js/'+name), 'utf8');
 test('Spanish registers all keyed labels and uses Spanish count forms', () => {
-  const box=vm.createContext({lang:'es'});
+  const box=vm.createContext({setTimeout(){},lang:'es'});
   const languages=vm.runInNewContext(source('i18n.js')+'; LANG',box);
   assert.deepEqual(Object.keys(languages.es).sort(),Object.keys(languages.en).sort());
   assert.equal(languages.es.uiCloseCookingMode,'Cerrar el modo cocina');
@@ -12,7 +12,7 @@ test('Spanish registers all keyed labels and uses Spanish count forms', () => {
   assert.equal(box.countLabel(2,'recipes','fallback'),'recetas');
 });
 test('Spanish translates all shopping categories including data-driven labels', () => {
-  const box=vm.createContext({lang:'es'});
+  const box=vm.createContext({setTimeout(){},lang:'es'});
   const data=source('data.js'), shop=source('shopping.js');
   vm.runInContext(source('i18n.js')+'\n'+
     data.slice(data.indexOf('function localizedPhrase'),data.indexOf('function closeRecipeLocaleDialog'))+

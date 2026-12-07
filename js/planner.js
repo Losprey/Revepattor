@@ -18,7 +18,7 @@ function mealLabel(id) {
 }
 
 function mealShortLabel(id) {
-  const map = { 'raňajky':{sk:'Raň',en:'Brk',fr:'Matin',cs:'Sníd.',pl:'Śniad.',de:'Frühst.',es:'Desay.'}, 'desiata':{sk:'Des',en:'Snk',fr:'Coll.',cs:'Sv.',pl:'II śn.',de:'Snack',es:'M. mañ.'}, 'obed':{sk:'Obed',en:'Lunch',fr:'Déjeuner',cs:'oběd',pl:'obiad',de:'Mittagessen',es:'almuerzo'}, 'olovrant':{sk:'Olov',en:'Aft',fr:'Goûter',cs:'odpolední svačina',pl:'podwieczorek',de:'Nachmittagssnack',es:'merienda'}, 'večera':{sk:'Več',en:'Din',fr:'Dîner',cs:'večeře',pl:'kolacja',de:'Abendessen',es:'cena'} };
+  const map = { 'raňajky':{sk:'Raň',en:'Brk',fr:'Matin',cs:'Sníd.',pl:'Śniad.',de:'Frühst.',es:'Desay.'}, 'desiata':{sk:'Des',en:'Snk',fr:'Coll.',cs:'Sv.',pl:'II śn.',de:'Snack',es:'M. mañ.'}, 'obed':{sk:'Obed',en:'Lunch',fr:'Déjeuner',cs:'Oběd',pl:'Obiad',de:'Mittag',es:'Alm.'}, 'olovrant':{sk:'Olov',en:'Aft',fr:'Goûter',cs:'odpolední svačina',pl:'podwieczorek',de:'Nachmittagssnack',es:'merienda'}, 'večera':{sk:'Več',en:'Din',fr:'Dîner',cs:'Več.',pl:'Kol.',de:'Abend',es:'Cena'} };
   return map[id] ? map[id][lang] || map[id].sk : id;
 }
 
@@ -203,8 +203,6 @@ function clearDay(dayKey, weekKey) {
   showConfirmModal(t('Vymazať tento deň?', 'Clear this day?'), '🗑️', localizedPhrase('Vymazať', 'Clear'), function() {
     plan[dayKey] = {};
     saveWeekPlan();
-    try { localStorage.setItem('mealPlan', JSON.stringify(mealPlan)); } catch(e) {}
-    try { localStorage.setItem('mealPlanKids', JSON.stringify(mealPlanKids)); } catch(e) {}
     renderPlanner();
     renderDashboard();
   });
@@ -293,7 +291,8 @@ function getSlotName(entry) {
   if (!entry) return '';
   if (entry.type === 'custom') return entry.text;
   const r = typeof entry === 'number' ? recipes.find(rr => rr.id === entry) : recipes.find(rr => rr.id === entry.id);
-  if (!r) return '';
+  if (!r) return entry.label || '';
+  if (!recipeLocaleReady(r)) return t('Uložené jedlo', 'Saved meal');
   return usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
 }
 function selectCustomMeal(day, slot, text, weekKey) {
@@ -302,8 +301,6 @@ function selectCustomMeal(day, slot, text, weekKey) {
   if (!plan[day]) plan[day] = {};
   plan[day][slot] = { type: 'custom', text };
   saveWeekPlan();
-  localStorage.setItem('mealPlan', JSON.stringify(mealPlan));
-  localStorage.setItem('mealPlanKids', JSON.stringify(mealPlanKids));
   renderPlanner();
   showToast(t('Jedlo uložené v zariadení.', 'Meal saved on this device.'), 'success');
 }
@@ -374,6 +371,14 @@ function createPickerModal() {
   div.lang = lang;
   div.className = '';
   div.onclick = function(e) { if (e.target === div) closePickerModal(); };
+  div.onkeydown = function(e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePickerModal(); return; }
+    if (e.key !== 'Tab') return;
+    const items = [...div.querySelectorAll('button, input, [tabindex="0"]')].filter(el => !el.disabled && el.getClientRects().length);
+    if (!items.length) return;
+    if (e.shiftKey && document.activeElement === items[0]) { e.preventDefault(); items.at(-1).focus(); }
+    else if (!e.shiftKey && document.activeElement === items.at(-1)) { e.preventDefault(); items[0].focus(); }
+  };
   div.innerHTML = `<div class="picker-sheet entry-sheet" role="dialog" aria-modal="true" aria-labelledby="picker-title">
     <div class="picker-header sheet-header">
       <h2 class="picker-title" id="picker-title">${localizedPhrase('Vybrať recept', 'Pick a recipe')}</h2>
@@ -384,13 +389,13 @@ function createPickerModal() {
     </div>
     <div class="picker-chips" id="picker-chips">
       <button type="button" class="picker-chip" data-cat="suggested" onclick="setPickerFilter(this,'suggested')">${t('Odporúčané','Suggested')}</button>
-      <span class="picker-chip" data-cat="" onclick="setPickerFilter(this,'')">${t('Všetky', 'All')}</span>
-      <span class="picker-chip" data-cat="Raňajky" onclick="setPickerFilter(this,'Raňajky')">🌅 ${t('Raňajky', 'Breakfast')}</span>
-      <span class="picker-chip" data-cat="Polievky" onclick="setPickerFilter(this,'Polievky')">🥣 ${t('Polievky', 'Soups')}</span>
-      <span class="picker-chip" data-cat="Hlavné jedlá" onclick="setPickerFilter(this,'Hlavné jedlá')">🍽️ ${t('Hlavné', 'Mains')}</span>
-      <span class="picker-chip" data-cat="Šaláty" onclick="setPickerFilter(this,'Šaláty')">🥗 ${t('Šaláty', 'Salads')}</span>
-      <span class="picker-chip" data-cat="Dezerty" onclick="setPickerFilter(this,'Dezerty')">🍰 ${t('Dezerty', 'Desserts')}</span>
-      <span class="picker-chip" data-cat="__favs__" onclick="setPickerFilter(this,'__favs__')">❤️ ${localizedPhrase('Obľúbené', 'Favorites')}</span>
+      <button type="button" class="picker-chip" data-cat="" onclick="setPickerFilter(this,'')">${t('Všetky', 'All')}</button>
+      <button type="button" class="picker-chip" data-cat="Raňajky" onclick="setPickerFilter(this,'Raňajky')">🌅 ${t('Raňajky', 'Breakfast')}</button>
+      <button type="button" class="picker-chip" data-cat="Polievky" onclick="setPickerFilter(this,'Polievky')">🥣 ${t('Polievky', 'Soups')}</button>
+      <button type="button" class="picker-chip" data-cat="Hlavné jedlá" onclick="setPickerFilter(this,'Hlavné jedlá')">🍽️ ${t('Hlavné', 'Mains')}</button>
+      <button type="button" class="picker-chip" data-cat="Šaláty" onclick="setPickerFilter(this,'Šaláty')">🥗 ${t('Šaláty', 'Salads')}</button>
+      <button type="button" class="picker-chip" data-cat="Dezerty" onclick="setPickerFilter(this,'Dezerty')">🍰 ${t('Dezerty', 'Desserts')}</button>
+      <button type="button" class="picker-chip" data-cat="__favs__" onclick="setPickerFilter(this,'__favs__')">❤️ ${localizedPhrase('Obľúbené', 'Favorites')}</button>
     </div>
     <div class="picker-list" id="picker-recipes"></div>
     <div class="picker-custom-row entry-footer" id="picker-custom-row">
@@ -402,8 +407,9 @@ function createPickerModal() {
   return div;
 }
 
-let _pickerDay, _pickerSlot, _pickerWk, _pickerCat = '';
+let _pickerDay, _pickerSlot, _pickerWk, _pickerCat = '', _pickerCaller;
 function openPickerModal(day, slot, wk) {
+  _pickerCaller = document.activeElement;
   _pickerDay = day; _pickerSlot = slot; _pickerWk = wk || currentWeekKey(); _pickerCat = 'suggested';
   const previous = document.getElementById('planner-picker');
   if (previous && previous.lang !== lang) previous.remove();
@@ -417,6 +423,7 @@ function openPickerModal(day, slot, wk) {
   customInput.value = (cur && cur.type === 'custom') ? cur.text : '';
   customInput.onkeydown = function(e) {
     if (e.key === 'Enter' && this.value.trim()) {
+      e.preventDefault();
       submitCustomMeal();
     }
   };
@@ -426,6 +433,9 @@ function openPickerModal(day, slot, wk) {
 
 function closePickerModal() {
   document.getElementById('planner-picker')?.classList.remove('active');
+  if (_pickerCaller?.isConnected) _pickerCaller.focus();
+  else document.querySelector('#planner-container button')?.focus();
+  _pickerCaller = null;
 }
 
 function submitCustomMeal() {
@@ -447,10 +457,10 @@ function renderPickerRecipes() {
   const list = document.getElementById('picker-recipes');
   if (!list) return;
   const search = norm(document.getElementById('picker-search')?.value || '');
-  let filtered = recipes;
-  if (_pickerCat === 'suggested') filtered = preferredMealRecipes(filtered, _pickerSlot, planType);
+  let filtered = recipes.filter(recipeLocaleReady);
+  if (_pickerCat === 'suggested' && !search) filtered = preferredMealRecipes(filtered, _pickerSlot, planType);
   else if (_pickerCat === '__favs__') filtered = filtered.filter(r => r.favorite);
-  else if (_pickerCat) filtered = filtered.filter(r => matchingRecipeCategory(r.category, _pickerCat));
+  else if (_pickerCat && _pickerCat !== 'suggested') filtered = filtered.filter(r => matchingRecipeCategory(r.category, _pickerCat));
   if (search) filtered = filtered.filter(r => {
     const name = norm(r.name + ' ' + (r.nameEn||'') + (usesRecipeCatalog(lang) ? ' ' + localizedRecipeField(r, 'name') : ''));
     const tags = norm([...(r.tags||[]), ...(r.tagsEn||[])].join(' '));
@@ -491,11 +501,10 @@ function selectRecipe(day, slot, id, wk) {
   const weekKey = wk || currentWeekKey();
   const weekPlan = getWeekPlan(weekKey);
   if (!weekPlan[day]) weekPlan[day] = {};
-  weekPlan[day][slot] = { type: 'recipe', id };
+  const recipe = recipes.find(r => r.id === id);
+  const label = recipe && getSlotName({id});
+  weekPlan[day][slot] = label ? {type:'recipe',id,label} : {type:'recipe',id};
   saveWeekPlan();
-  // Double-save all plan data to ensure persistence
-  localStorage.setItem('mealPlan', JSON.stringify(mealPlan));
-  localStorage.setItem('mealPlanKids', JSON.stringify(mealPlanKids));
   renderPlanner();
   // Confetti if day is fully filled
   var filled = Object.values(weekPlan[day]).filter(Boolean).length;
@@ -514,8 +523,6 @@ function removeSlot(day, slot, wk) {
   showConfirmModal((t('Odstrániť ', 'Remove ')) + name + '?', '🗑️', t('Odstrániť', 'Remove'), function() {
     delete weekPlan[day][slot];
     saveWeekPlan();
-    try { localStorage.setItem('mealPlan', JSON.stringify(mealPlan)); } catch(e) {}
-    try { localStorage.setItem('mealPlanKids', JSON.stringify(mealPlanKids)); } catch(e) {}
     loadTasks();
     renderPlanner();
     showToast('🗑️ ' + (t('Odstránené', 'Removed')), 'info', 1200);

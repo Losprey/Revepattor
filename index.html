@@ -23,7 +23,7 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Mealnest</title>
-  <link rel="stylesheet" href="dist/styles.min.css?v=31">
+  <link rel="stylesheet" href="dist/styles.min.css?v=32">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -94,13 +94,6 @@
     setTimeout(window._hideSplash, 3000);
   });
 </script>
-
-<!-- Prevent the selected locale from showing another language during catalog loading. -->
-<dialog id="locale-catalog-dialog" aria-labelledby="locale-catalog-status" style="border:1px solid var(--border);border-radius:1rem;background:var(--surface);color:var(--text);padding:1.5rem;margin:auto;width:min(24rem,calc(100% - 2rem));text-align:center;">
-  <p id="locale-catalog-status" role="status"></p>
-  <button type="button" class="btn btn-primary" id="locale-catalog-retry" hidden></button>
-</dialog>
-<style>#locale-catalog-dialog::backdrop {background:var(--bg);}</style>
 
 <!-- LOGIN OVERLAY -->
 <div id="login-overlay" style="display:none;">
@@ -202,6 +195,10 @@
       <button class="hero-btn" aria-label="Zobraziť recept" data-lang-aria-label="uiViewRecipe"><span data-lang="heroCta">Zobraziť recept</span></button>
     </div>
   </div>
+  <section id="locale-catalog-dialog" hidden style="padding:1rem;text-align:center;">
+    <p id="locale-catalog-status" role="status"></p>
+    <button type="button" class="btn btn-primary" id="locale-catalog-retry" hidden></button>
+  </section>
   <div class="recipe-grid" id="recipe-grid"></div>
 </div>
 
@@ -549,7 +546,31 @@
 
 
 <!-- Bundled via esbuild (was 16 JS + 4 CSS files) -->
-<script src="dist/app.min.js?v=52" defer></script>
+<section id="mealnest-startup-error" role="alert" hidden style="position:fixed;inset:0;z-index:100000;background:var(--bg,#faf5e9);color:var(--text,#10231a);text-align:center;padding:30vh 1rem 1rem;">
+  <p></p><button class="btn btn-primary" type="button" onclick="location.reload()"></button>
+</section>
+<script>
+  function showMealnestStartupError() {
+    window._hideSplash();
+    var labels = {
+      en:['Mealnest did not load. Check your connection.','Try again'],
+      sk:['Mealnest sa nenačítal. Skontroluj pripojenie.','Skúsiť znova'],
+      cs:['Mealnest se nenačetl. Zkontroluj připojení.','Zkusit znovu'],
+      fr:['Mealnest n’a pas pu démarrer. Vérifiez votre connexion.','Réessayer'],
+      de:['Mealnest konnte nicht starten. Prüfe deine Verbindung.','Erneut versuchen'],
+      pl:['Nie udało się uruchomić Mealnest. Sprawdź połączenie.','Spróbuj ponownie'],
+      es:['Mealnest no se ha cargado. Revisa tu conexión.','Volver a intentar']
+    };
+    var copy=labels[document.documentElement.lang]||labels.en;
+    var box=document.getElementById('mealnest-startup-error');
+    box.querySelector('p').textContent=copy[0];
+    var retry=box.querySelector('button');
+    retry.textContent=copy[1];
+    box.hidden=false;
+    retry.focus();
+  }
+</script>
+<script src="dist/app.min.js?v=53" defer onerror="showMealnestStartupError()"></script>
 
 <!-- Quick add FAB -->
 <div id="fab-quick-add" style="display:none">

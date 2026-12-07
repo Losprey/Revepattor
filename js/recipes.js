@@ -45,7 +45,7 @@ function render() {
   const normalizedSearch = norm(search);
   const cat = document.getElementById('filter-category').value;
   const showFav = document.getElementById('filter-fav')?.checked;
-  let filtered = recipes.filter(r => {
+  let filtered = recipes.filter(recipeLocaleReady).filter(r => {
     const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
     const tags = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'tags') : lang === 'en' && r.tagsEn ? r.tagsEn : r.tags) || [];
     const tagMatch = tags.some(tag => typeof tag === 'string' && norm(tag).includes(normalizedSearch));
@@ -337,8 +337,9 @@ function setValueSafe(id, value) {
 
 // ======================== RANDOM ========================
 function randomRecipe() {
-  if (!recipes.length) return;
-  const r = recipes[Math.floor(Math.random() * recipes.length)];
+  const available = recipes.filter(recipeLocaleReady);
+  if (!available.length) return;
+  const r = available[Math.floor(Math.random() * available.length)];
   viewRecipe(r.id);
 }
 
@@ -647,13 +648,25 @@ function clearRecipeFilters() {
   render();
 }
 
+const failedDetailPhotos = new Map();
+
+function markDetailPhotoFailed(img) {
+  if (!img.isConnected) return;
+  const id = Number(img.dataset.recipeId);
+  failedDetailPhotos.set(id, img.dataset.recipeImage);
+  document.getElementById('recipe-image-credit')?.replaceChildren();
+  const retry = document.getElementById('recipe-retry-photo');
+  if (retry && retry.dataset.recipeId === String(id)) retry.hidden = false;
+  img.remove();
+}
+
 function viewRecipe(id, restoringHistory = false) {
   const pageScrollY = window.scrollY || window.pageYOffset || 0;
   const detailWasOpen = !!document.querySelector('#detail-modal.active');
   const sameRecipeOpen = detailWasOpen && viewingId === id;
   viewingId = id;
   const r = recipes.find(rec => rec.id === id);
-  if (!r) return;
+  if (!r || !recipeLocaleReady(r)) return;
   basePortion = recipeServingCount(r);
   if (!sameRecipeOpen) { currentPortion = basePortion; window._showTotalNutri = false; }
   const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
@@ -662,15 +675,15 @@ function viewRecipe(id, restoringHistory = false) {
   const tgs = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'tags') : lang === 'en' && r.tagsEn ? r.tagsEn : r.tags) || [];
   const n = r.nutrition;
   const el = document.getElementById('recipe-detail'); el.dataset.rid = id;
-  const san = esc(name), sanCat = esc(catLabel(r.category)), sanTime = esc(r.time);
+  const san = esc(name), sanCat = esc(catLabel(r.category)), sanTime = recipeDurationLabel(r.time);
   const image = getRecipeImageSource(r);
   el.innerHTML = `
     <div class="recipe-detail-shell">
     <div id="detail-img-wrap" class="detail-img recipe-detail-hero">
-      ${image ? `<img src="${escAttr(image)}" alt="" decoding="async" onerror="document.getElementById('recipe-image-credit')?.replaceChildren();this.remove()" onload="this.classList.add('loaded')">` : ''}
+      ${image ? `<img src="${escAttr(image)}" alt="" decoding="async" data-recipe-id="${id}" data-recipe-image="${escAttr(image)}" onerror="markDetailPhotoFailed(this)" onload="this.classList.add('loaded');failedDetailPhotos.delete(Number(this.dataset.recipeId))">` : ''}
     </div>
     <div id="recipe-image-credit" class="recipe-image-credit">${renderRecipeImageCredit(r, image)}</div>
-    ${!image && parseRecipeSourceUrl(r.source) ? `<button type="button" class="btn btn-secondary" onclick="fillMissingRecipePhoto(${id}, this)">${recipeImportCopy('photo')}</button>` : ''}
+    ${parseRecipeSourceUrl(r.source) && !r.imageData ? `<button type="button" id="recipe-retry-photo" data-recipe-id="${id}" class="btn btn-secondary" ${image ? 'hidden' : ''} onclick="fillMissingRecipePhoto(${id}, this)">${recipeImportCopy('photo')}</button>` : ''}
     <div class="recipe-detail-head">
       <div class="recipe-detail-title">
         <span>${sanCat}</span>
@@ -686,7 +699,7 @@ function viewRecipe(id, restoringHistory = false) {
       </div>
     </div>
     <div class="detail-meta recipe-detail-meta">
-      <span>⏱ ${sanTime} min</span>
+      <span>⏱ ${sanTime}</span>
       <span>${'●'.repeat(r.difficulty||1)}${Math.max(0,3-(r.difficulty||1)) > 0 ? '○'.repeat(Math.max(0,3-(r.difficulty||1))) : ''}</span>
       ${tgs.length ? `<span>🏷 ${tgs.slice(0, 3).map(esc).join(', ')}</span>` : ''}
       ${(r.allergens||[]).length ? `<span>⚠️ ${r.allergens.map(esc).join(', ')}</span>` : ''}
@@ -705,7 +718,7 @@ function viewRecipe(id, restoringHistory = false) {
     </div>
     <div class="detail-section">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <h3>⭐ ${lang === 'es' ? 'Valoración' : lang === 'de' ? 'Bewertung' : lang === 'pl' ? 'Ocena' : lang === 'cs' ? 'Hodnocení' : lang === 'en' ? 'Rating' : 'Hodnotenie'}</h3>
+        <h3>⭐ ${lang === 'es' ? 'Valoración' : lang === 'de' ? 'Bewertung' : lang === 'pl' ? 'Ocena' : lang === 'cs' ? 'Hodnocení' : lang === 'fr' ? 'Évaluation' : lang === 'en' ? 'Rating' : 'Hodnotenie'}</h3>
         <div class="star-rating">${[1,2,3,4,5].map(i => `<span class="star ${i<=Math.round(r.rating)?'active':''}" tabindex="0" role="button" onclick="setRating(${id},${i})" onkeydown="if(event.key==='Enter'||event.key===' ')event.preventDefault(),setRating(${id},${i})">★</span>`).join('')}</div>
       </div>
     </div>
@@ -766,6 +779,19 @@ function deleteCurrent() {
   showConfirmModal(t('Naozaj chceš vymazať tento recept?','Delete this recipe?'), '🗑️', t('Áno, vymazať','Yes, delete'), function() {
     const deletedRecipe = recipes.find(r => r.id === viewingId);
     const deletedIndex = recipes.findIndex(r => r.id === viewingId);
+    if (deletedRecipe) {
+      const label = getSlotName({id:deletedRecipe.id});
+      for (const plan of [mealPlan, mealPlanKids]) {
+        for (const week of Object.values(plan)) for (const day of Object.values(week)) {
+          for (const [slot,value] of Object.entries(day)) {
+            if (value === deletedRecipe.id || (value?.type === 'recipe' && value.id === deletedRecipe.id && !value.label)) {
+              day[slot] = {type:'recipe',id:deletedRecipe.id,label};
+            }
+          }
+        }
+      }
+      saveWeekPlan();
+    }
     recipes = recipes.filter(r => r.id !== viewingId);
     saveToLS();
     closeModal('detail-modal');
@@ -787,7 +813,7 @@ function printRecipe() {
   const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
   const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
   const stps = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'steps') : lang === "en" && r.stepsEn ? r.stepsEn : r.steps) || [];
-  const san = esc(name), sanCat = esc(catLabel(r.category)), sanTime = esc(r.time);
+  const san = esc(name), sanCat = esc(catLabel(r.category)), sanTime = recipeDurationLabel(r.time);
   const kcalHtml = r.nutrition && r.nutrition.kcal ? ` | 🔥 ${esc(r.nutrition.kcal)} kcal` : '';
   const win = window.open('', '_blank');
   win.document.write(`<!DOCTYPE html><html><head><title>${san}</title><style>
@@ -808,7 +834,7 @@ function printRecipe() {
 @keyframes toastOut { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-10px) scale(.95); } }
 </style></head><body>
     <h1>🍽️ ${san}</h1>
-    <p class="meta">⏱ ${sanTime} min | 📂 ${sanCat}${kcalHtml}</p>
+    <p class="meta">⏱ ${sanTime} | 📂 ${sanCat}${kcalHtml}</p>
     <h2>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? '🥕 ' + t('uiIngredients') : '🥕 Ingredients / Suroviny'}</h2><ul>${ingr.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
     <h2>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? '📝 ' + t('uiSteps') : '📝 Steps / Postup'}</h2><ol>${stps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
     <script>window.print();window.close();<\/script>
@@ -891,11 +917,11 @@ function renderIngredientSearch() {
   if (ingredientSearchSelected.size === 0) { matchEl.innerHTML = ''; return; }
   const sel = [...ingredientSearchSelected];
   const cat = document.getElementById('ingr-category').value;
-  const fullMatch = recipes.filter(r => {
+  const fullMatch = recipes.filter(recipeLocaleReady).filter(r => {
     const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
     return matchingRecipeCategory(r.category, cat) && sel.every(s => ingr.some(i => norm(i).includes(norm(s))));
   });
-  const partialMatch = recipes.filter(r => {
+  const partialMatch = recipes.filter(recipeLocaleReady).filter(r => {
     const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
     return matchingRecipeCategory(r.category, cat) && !fullMatch.includes(r) && sel.some(s => ingr.some(i => norm(i).includes(norm(s))));
   });
@@ -930,14 +956,18 @@ document.getElementById('ingr-list').addEventListener('click', function(e) {
 // ======================== TIP OF THE DAY ========================
 function showTipOfDay() {
   if (localStorage.getItem('tipDismissed') === new Date().toISOString().slice(0,10)) return;
-  if (!recipes.length) return;
+  const available = recipes.filter(recipeLocaleReady);
+  if (!available.length) {
+    document.getElementById('hero-card')?.classList.remove('show');
+    return;
+  }
   const daySeed = new Date().toISOString().slice(0,10).split('-').reduce((a,b) => a + parseInt(b), 0);
-  const r = recipes[daySeed % recipes.length];
+  const r = available[daySeed % available.length];
   const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
   const card = document.getElementById('hero-card');
   const bg = document.getElementById('hero-bg');
   document.getElementById('hero-title').textContent = name;
-  document.getElementById('hero-time').textContent = r.time + ' min';
+  document.getElementById('hero-time').textContent = recipeDurationLabel(r.time);
   document.getElementById('hero-kcal').textContent = (r.nutrition&&r.nutrition.kcal)||'?';
   const image = getRecipeImageSource(r);
   if (image) {
@@ -990,7 +1020,7 @@ function getSeasonalRecipes() {
   var seasonMap = {0:'zima',1:'zima',2:'jar',3:'jar',4:'jar',5:'leto',6:'leto',7:'leto',8:'leto',9:'jesen',10:'jesen',11:'zima'};
   var season = seasonMap[new Date().getMonth()] || 'leto';
   var seasonEn = {zima:'winter',jar:'spring',leto:'summer',jesen:'autumn'}[season];
-  return recipes.filter(function(r) {
+  return recipes.filter(recipeLocaleReady).filter(function(r) {
     var tags = (lang==='en' && r.tagsEn ? r.tagsEn : r.tags) || [];
     return tags.some(function(t) { return t === season || t === seasonEn; });
   }).slice(0, 3);
@@ -1272,18 +1302,21 @@ function recipeImportCopy(key) {
 async function fillMissingRecipePhoto(id, button) {
   const initial = recipes.find(recipe => recipe.id === id);
   const url = parseRecipeSourceUrl(initial?.source);
-  if (!url || !button?.isConnected || button.disabled || getRecipeImageSource(initial)) return;
+  const currentImage = getRecipeImageSource(initial);
+  const knownBroken = failedDetailPhotos.get(id);
+  if (!url || !button?.isConnected || button.disabled || (currentImage && (currentImage !== knownBroken || initial.imageData))) return;
   button.disabled = true;
   button.setAttribute('aria-busy', 'true');
   try {
     const {recipe,page} = parseImportedRecipePage(await fetchRecipeSource(url));
     const img = document.createElement('img');
-    const candidate = recipe && await selectImportPhoto(importPhotoCandidates(recipe, page, url.href), button, img);
+    const candidate = recipe && await selectImportPhoto(importPhotoCandidates(recipe, page, url.href).filter(src => src !== knownBroken), button, img);
     if (!button.isConnected) return;
     if (!candidate) { showToast(recipeImportCopy('noPhoto'), 'warning'); return; }
     // If the user navigated away or another device added a photo, don't replace it.
     const latest = recipes.find(recipe => recipe.id === id);
-    if (!latest || latest.source !== initial.source || getRecipeImageSource(latest)) return;
+    if (!latest || latest.source !== initial.source || (getRecipeImageSource(latest) && (getRecipeImageSource(latest) !== knownBroken || latest.imageData))) return;
+    failedDetailPhotos.delete(id);
     latest.image = candidate;
     saveToLS();
     viewRecipe(id, true);
@@ -1415,7 +1448,7 @@ function fillImportedRecipe(data) {
   setValueSafe('r-image', data.image || '');
   setValueSafe('r-ingredients', data.ingredients || '');
   setValueSafe('r-steps', data.steps || '');
-  setValueSafe('r-time', data.time || 30);
+  setValueSafe('r-time', data.time || '');
   if (data.category) setValueSafe('r-category', data.category);
   setValueSafe('r-tags', (data.tags || []).join(', '));
   for (const key of ['kcal', 'protein', 'fat', 'carbs']) setValueSafe('r-' + key, data.nutrition?.[key] ?? '');
@@ -1487,7 +1520,7 @@ async function showImportReview(data) {
       <div class="import-review-info">
         <div class="import-review-title">${esc(data.name || (t('Recept bez názvu', 'Untitled recipe')))}</div>
         <div class="import-review-meta">
-          <span>⏱ ${esc(String(data.time || 30))} min</span>
+          <span>⏱ ${recipeDurationLabel(data.time)}</span>
           <span>🍽️ ${esc(String(data.portions ?? '—'))}</span>
           <span>🥣 ${ingredientsCount}</span>
           <span>📝 ${stepsCount}</span>
@@ -1543,12 +1576,19 @@ function importedRecipeTimeMinutes(value) {
   return cookingStepDurationSeconds(value) / 60 || null;
 }
 
+function recipeDurationLabel(value) {
+  return Number(value) > 0 ? esc(String(value)) + ' min' : ({
+    sk:'Čas neuvedený', en:'Time not specified', fr:'Durée non indiquée', cs:'Čas neuvedený',
+    de:'Zeit nicht angegeben', pl:'Nie podano czasu', es:'Tiempo no indicado'
+  })[lang] || 'Time not specified';
+}
+
 function importedRecipeDuration(recipe) {
   const total = importedRecipeTimeMinutes(recipe.totalTime);
   const preparation = importedRecipeTimeMinutes(recipe.prepTime);
   const cooking = importedRecipeTimeMinutes(recipe.cookTime);
   const minutes = total > 0 ? total : (preparation || 0) + (cooking || 0);
-  return Number.isFinite(minutes) && minutes > 0 ? Math.ceil(minutes) : 30;
+  return Number.isFinite(minutes) && minutes > 0 ? Math.ceil(minutes) : 0;
 }
 
 function importedCategory(value) {

@@ -537,7 +537,7 @@ function getTodayRecipes() {
     let r = null;
     if (typeof entry === 'number') r = recipes.find(rec => rec.id === entry);
     else if (entry.type === 'recipe') r = recipes.find(rec => rec.id === entry.id);
-    if (r) result.push(r);
+    if (r && recipeLocaleReady(r)) result.push(r);
   });
   return result;
 }
@@ -547,10 +547,10 @@ function renderSuggestions() {
   const isCold = (new Date().getMonth() <= 2 || new Date().getMonth() >= 10);
 
   // Quick recipes (≤20 min)
-  const quick = recipes.filter(r => r.time <= 20).sort(() => Math.random() - .5).slice(0, 4);
+  const quick = recipes.filter(r => recipeLocaleReady(r) && r.time > 0 && r.time <= 20).sort(() => Math.random() - .5).slice(0, 4);
 
   // Weather-inspired
-  const weatherRecipes = recipes.filter(r => {
+  const weatherRecipes = recipes.filter(recipeLocaleReady).filter(r => {
     const t = [...(r.tags||[]), ...(r.tagsEn||[])];
     if (isHot) return t.some(tag => ['šalát','salad','studené','cold','gril','grill','osviežujúce','refreshing','letné','summer'].includes(tag));
     if (isCold) return t.some(tag => ['polievka','soup','teplý','warm','sýta','hearty','pečené','baked','zima','winter'].includes(tag));
@@ -558,7 +558,7 @@ function renderSuggestions() {
   }).sort(() => Math.random() - .5).slice(0, 4);
 
   // Favorite dinners
-  const dinners = recipes.filter(r => {
+  const dinners = recipes.filter(recipeLocaleReady).filter(r => {
     const t = [...(r.tags||[]), ...(r.tagsEn||[])];
     return t.some(tag => ['večera','dinner','hlavné','main'].includes(tag)) || canonicalRecipeCategory(r.category) === 'Hlavné jedlá';
   }).sort((a,b) => (b.rating||0) - (a.rating||0)).slice(0, 4);

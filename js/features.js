@@ -245,7 +245,20 @@ try { initNotifications(); } catch(e) {}
     catch (error) { return false; }
     return true;
   };
-  saveWeekPlan = function() { try { _origSWP(); } catch(e) {}; if (familyCode) try { pushToFirebase('mealPlan','mealPlan'); pushToFirebase('mealPlanKids','mealPlanKids'); } catch(e) {} };
+  saveWeekPlan = function() {
+    try {
+      if (familyCode) {
+        const changes = [['mealPlan',mealPlan], ['mealPlanKids',mealPlanKids]].map(([path,plan]) =>
+          [path,planSlotChanges(readFamilyPlan(path),plan)]);
+        for (const [path,edits] of changes) if (edits.length) void queueFamilyPlanChanges(path,edits);
+      }
+      _origSWP();
+      return true;
+    } catch (error) {
+      if (familyCode) { familyWrites.set('mealPlan',{state:'error'}); updateFamilyWriteStatus(); }
+      return false;
+    }
+  };
   saveTasks = function() {
     const code = familyCode, namespace = storeNs;
     let previous = [];

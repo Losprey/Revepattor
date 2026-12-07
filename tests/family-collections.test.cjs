@@ -33,6 +33,7 @@ function harness(data = new Map()) {
   }
   const database = Object.assign(() => ({ ref: makeRef }), {ServerValue: {TIMESTAMP: 0}});
   const scope = vm.createContext({
+    familyPresenceRef:null,_isOnline:true,migrateFlatMealPlan:value=>value||{},
     firebaseReady: true, firebase: { database }, familyDbRef: null, familyPullFailed: false,
     familyCode: '', storeNs: 'guest_', latestFamilyShoppingSnapshot: null,
     familySessionEpoch: 0, _isSyncing: false,
