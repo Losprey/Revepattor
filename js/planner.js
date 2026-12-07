@@ -407,7 +407,48 @@ function createPickerModal() {
   return div;
 }
 
-let _pickerDay, _pickerSlot, _pickerWk, _pickerCat = '', _pickerCaller;
+let _pickerDay, _pickerSlot, _pickerWk, _pickerCat = '', _pickerCaller, _stopPickerViewport;
+
+function trackPickerViewport(picker) {
+  _stopPickerViewport?.();
+  const viewport = window.visualViewport;
+  const sync = () => {
+    const layoutHeight = document.documentElement.clientHeight;
+    const unzoomed = viewport && Math.abs(viewport.scale - 1) < .02;
+    const height = unzoomed ? viewport.height : layoutHeight;
+    // Android may shrink only the visual viewport, leaving the fixed sheet
+    // anchored to the bottom of the larger layout viewport.
+    const inset = unzoomed && layoutHeight - height >= 80;
+    const editing = picker.contains(document.activeElement) &&
+      document.activeElement.matches('input[type="text"]');
+    const compact = inset || (height <= 430 &&
+      (editing || picker.classList.contains('picker-keyboard')));
+    picker.classList.toggle('picker-keyboard', compact);
+    picker.classList.toggle('picker-visual-inset', Boolean(inset));
+    if (inset) {
+      picker.style.setProperty('--picker-visible-top', viewport.offsetTop + 'px');
+      picker.style.setProperty('--picker-visible-height', height + 'px');
+    } else {
+      picker.style.removeProperty('--picker-visible-top');
+      picker.style.removeProperty('--picker-visible-height');
+    }
+  };
+  viewport?.addEventListener('resize', sync);
+  viewport?.addEventListener('scroll', sync);
+  window.addEventListener('resize', sync);
+  picker.addEventListener('focusin', sync);
+  _stopPickerViewport = () => {
+    viewport?.removeEventListener('resize', sync);
+    viewport?.removeEventListener('scroll', sync);
+    window.removeEventListener('resize', sync);
+    picker.removeEventListener('focusin', sync);
+    picker.classList.remove('picker-keyboard', 'picker-visual-inset');
+    picker.style.removeProperty('--picker-visible-top');
+    picker.style.removeProperty('--picker-visible-height');
+    _stopPickerViewport = null;
+  };
+  sync();
+}
 function openPickerModal(day, slot, wk) {
   _pickerCaller = document.activeElement;
   _pickerDay = day; _pickerSlot = slot; _pickerWk = wk || currentWeekKey(); _pickerCat = 'suggested';
@@ -415,6 +456,7 @@ function openPickerModal(day, slot, wk) {
   if (previous && previous.lang !== lang) previous.remove();
   const el = document.getElementById('planner-picker') || createPickerModal();
   el.classList.add('active');
+  trackPickerViewport(el);
   document.getElementById('picker-chips')?.querySelectorAll('.picker-chip').forEach(c => c.classList.toggle('active', c.dataset.cat === _pickerCat));
   document.getElementById('picker-search').value = '';
   const customInput = document.getElementById('picker-custom');
@@ -432,6 +474,7 @@ function openPickerModal(day, slot, wk) {
 }
 
 function closePickerModal() {
+  _stopPickerViewport?.();
   document.getElementById('planner-picker')?.classList.remove('active');
   if (_pickerCaller?.isConnected) _pickerCaller.focus();
   else document.querySelector('#planner-container button')?.focus();

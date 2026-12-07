@@ -1751,6 +1751,31 @@ body[data-tab] :is(.sheet.entry-sheet, .picker-sheet.entry-sheet) {
   min-height: 0;
 }
 
+#planner-picker.picker-visual-inset {
+  top: var(--picker-visible-top);
+  bottom: auto;
+  height: var(--picker-visible-height);
+}
+
+#planner-picker.picker-keyboard .picker-sheet {
+  max-height: 100%;
+}
+
+#planner-picker.picker-keyboard .picker-chips {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+#planner-picker.picker-keyboard .picker-chip,
+#planner-picker.picker-keyboard .picker-card {
+  flex-shrink: 0;
+}
+
+#planner-picker.picker-keyboard .picker-list {
+  padding-bottom: .5rem;
+  overscroll-behavior: contain;
+}
+
 .entry-sheet .picker-custom-row {
   display: flex;
   gap: 8px;
