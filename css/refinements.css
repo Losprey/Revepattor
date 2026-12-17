@@ -2287,4 +2287,42 @@ html body[data-tab] #planner-container .planner-week-total span {
 @media (max-width: 420px) {
   .weekly-overview thead th { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
 }
+
+/* Explicit pairs keep labels readable across accent and theme changes. */
+html .picker-card-tag, html #login-overlay .login-btn-guest {
+  background: #e0f3db !important;
+  color: #134827 !important;
+  font-size: .82rem;
+}
+html .picker-card-btn {
+  background: #145633 !important;
+  color: #fff !important;
+  font-size: .82rem;
+}
+html.dark .picker-card-tag, html.dark #login-overlay .login-btn-guest {
+  background: #204532 !important;
+  color: #dcffd6 !important;
+}
+html.dark .picker-card-btn { background: #b6efaa !important; color: #123722 !important; }
+#login-overlay { background: var(--bg); overflow-y: auto; align-items: safe center; }
+#login-overlay .login-card { background: var(--card-bg, var(--bg)); }
+#login-overlay .login-btn-guest { min-height: 46px; font-weight: 700; }
+#login-overlay button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+
+#board-container-view:is([data-more-page="backup-sync"],[data-more-page="sync"]) {
+  & :is(.more-board-row, .more-feed > div) {
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--bg) !important;
+  }
+  & :is(.more-board-row, .more-feed) :is(strong,small), & .more-muted {
+    color: var(--text) !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    opacity: 1;
+    font-size: .88rem;
+  }
+  & :is(.more-board-row, .more-feed) small { flex: 1 0 100%; }
+}
+#shopping-container .si-amount { font-size: .94rem; font-weight: 700; color: var(--text); }
 #locale-catalog-dialog[hidden], #locale-catalog-retry[hidden], #recipe-retry-photo[hidden] { display: none !important; }

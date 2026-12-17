@@ -470,6 +470,8 @@ function createBackup() {
     history.push(data.exportedAt);
     localStorage.setItem('_backupHistoryLocal', JSON.stringify(history.slice(-5)));
   } catch(e) {}
+  const panel = typeof document !== 'undefined' && document.getElementById?.('board-container-view');
+  if (['sync', 'backup-sync'].includes(panel?.dataset?.morePage)) panel.innerHTML = renderMoreBackupSyncPage();
   return data;
 }
 

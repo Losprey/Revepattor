@@ -325,7 +325,7 @@ function openMealSlotActions(day, slot, weekKey) {
     <button type="button" class="btn btn-secondary meal-remove" data-meal-action="remove">${t('Odstrániť','Remove')}</button>
   </div>`;
   const actions = {
-    view: () => { if (recipe) viewRecipe(recipe.id); },
+    view: () => { if (recipe) viewRecipe(recipe.id, false, [planType, weekKey, day, slot]); },
     replace: () => pickRecipe(day, slot, weekKey),
     remove: () => removeSlot(day, slot, weekKey)
   };

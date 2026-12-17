@@ -660,13 +660,14 @@ function markDetailPhotoFailed(img) {
   img.remove();
 }
 
-function viewRecipe(id, restoringHistory = false) {
+function viewRecipe(id, restoringHistory = false, plannedMeal = null) {
   const pageScrollY = window.scrollY || window.pageYOffset || 0;
   const detailWasOpen = !!document.querySelector('#detail-modal.active');
   const sameRecipeOpen = detailWasOpen && viewingId === id;
   viewingId = id;
   const r = recipes.find(rec => rec.id === id);
   if (!r || !recipeLocaleReady(r)) return;
+  if (!sameRecipeOpen || plannedMeal) shoppingMeal = plannedMeal;
   basePortion = recipeServingCount(r);
   if (!sameRecipeOpen) { currentPortion = basePortion; window._showTotalNutri = false; }
   const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;

@@ -35,3 +35,60 @@ test('recipe transfers preserve displayed units, existing rows and repeat semant
   assert.equal(items()[1].checked, true);
   assert.equal(items().at(-1).name, ingredients[0]);
 });
+
+function auditShop() {
+  const storage = new Map();
+  const context = vm.createContext({
+    document:{addEventListener(){}},
+    localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},
+    getCurrentRecipe:()=>({id:2,ingredients:['500g mrkvy','1 cibuľa']}),
+    getDeviceId:()=> 'guest',
+    scaleIngredients:(_,base,count)=>[count*500/base+'g mrkvy',count/base+' cibuľa'],
+    currentPortion:4,basePortion:4,lang:'sk',usesRecipeCatalog:()=>false,
+    t:sk=>sk, showToast(){},norm:v=>v
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/shopping.js'),'utf8'),context);
+  return {context, storage, items:()=>JSON.parse(storage.get('shoppingItems'))};
+}
+
+test('two planned meals get separate rows, rescaling only updates the selected meal', () => {
+  const {context,storage,items}=auditShop();
+  const add=day=>{
+    context.day=day;
+    vm.runInContext("shoppingMeal=['adults','2026-12-14',day,'obed']",context);
+    context.addRecipeIngredientsToShop(new Set([0,1]));
+  };
+  add('tuesday'); add('sunday'); add('sunday');
+  const before=items();
+  assert.equal(before.length,4);
+  before[3].customName=true;
+  before[3].name='Moja cibuľa';
+  storage.set('shoppingItems',JSON.stringify(before));
+  context.currentPortion=6;
+  add('sunday');
+  assert.deepEqual(items().map(i=>i.name),['500g mrkvy','1 cibuľa','750g mrkvy','Moja cibuľa']);
+  assert.deepEqual(items().map(i=>i.id),before.map(i=>i.id));
+});
+
+test('one metric quantity is shown, manual wording and ranges stay intact',()=>{
+  const {context}=auditShop();
+  const row={source:'recipe-detail',name:'500g mrkvy'};
+  const edit=context.shopQuantityFields(row,true);
+  assert.deepEqual([edit.name,edit.amount,edit.unit],['mrkvy','500','g']);
+  assert.equal(context.shopQuantityFields({...row,amount:'750',unit:'g'}).name,'mrkvy');
+  for(const name of ['½ lyžice cukru','1–2 kg zemiakov','soľ podľa chuti']){
+    assert.equal(context.shopQuantityFields({...row,name},true).name,name);
+  }
+  assert.equal(context.shopQuantityFields({...row,source:'manual'},true).name,row.name);
+});
+
+test('category progress counts bought rows, even in a filtered view', () => {
+  const {context}=auditShop();
+  vm.runInContext("renderShopItem=()=>'';shopCatLabel=id=>id;shopCatIcon=()=>'';",context);
+  const groups={veg:[{checked:false}],meat:[{checked:false}]};
+  const allGroups={...groups,meat:[{checked:true},...groups.meat]};
+  const html=context.renderShopCategoryCards(groups,{allGroups});
+  assert.ok(html.indexOf('data-cat="meat"') < html.indexOf('data-cat="veg"'));
+  assert.match(html,/width:50%/);
+  assert.match(context.renderShopCategoryCards({meat:[{checked:true}]},{}),/width:100%/);
+});

@@ -203,6 +203,8 @@ function generateShopId() {
   return 'si_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
 }
 
+// Only planner navigation supplies an occurrence. Older list entries have no date.
+let shoppingMeal = null;
 function confirmShoppingIngredientChoices() {
   const selected = new Set(Array.from(document.querySelectorAll('#ingredient-list input:checked'), input => Number(input.value)));
   if (!selected.size) return showToast(t('Vyber aspoň jednu surovinu.', 'Select at least one ingredient.'), 'info');
@@ -214,23 +216,46 @@ function addRecipeIngredientsToShop(selected) {
   if (!recipe) return;
   const ingredients = lang === 'en' && recipe.ingredientsEn ? recipe.ingredientsEn : recipe.ingredients;
   loadShopItems();
-  let added = 0;
+  let added = 0, updated = 0;
   scaleIngredients(ingredients, basePortion, currentPortion, usesRecipeCatalog(lang) ? 'sk' : lang).forEach((line, index) => {
     if (!selected.has(index)) return;
     // Keep the displayed quantity and unit together, including fractions, ranges and free text.
-    const key = JSON.stringify([recipe.id, currentPortion, index, recipe.ingredients?.[index] || line]);
-    if (!line.trim() || shopItems.some(item => !item.checked && item.ingredientKey === key)) return;
+    if (!line.trim()) return;
+    const original = recipe.ingredients?.[index] || line;
+    const parts = [recipe.id, currentPortion, index, original];
+    if (shoppingMeal) parts.push(shoppingMeal);
+    const key = JSON.stringify(parts);
+    const prior = shopItems.find(item => {
+      if (item.checked || item.source !== 'recipe-detail' || item.recipeId !== recipe.id) return false;
+      if (item.ingredientKey === key) return true;
+      if (!shoppingMeal) return false;
+      // For the same planned serving, compare everything except portion count.
+      try {
+        const saved = JSON.parse(item.ingredientKey);
+        return Array.isArray(saved) && saved.length === 5 &&
+          JSON.stringify([recipe.id, saved[1], index, original, shoppingMeal]) === item.ingredientKey;
+      } catch { return false; }
+    });
+    if (prior) {
+      if (prior.ingredientKey === key || prior.customName || prior.amount || prior.unit || prior.quantityEdited) return;
+      prior.name = line;
+      prior.ingredientKey = key;
+      updated++;
+      return;
+    }
     shopItems.push({ id: generateShopId(), source: 'recipe-detail', recipeId: recipe.id,
       ingredientKey: key, name: line, amount: '', unit: '', category: guessFoodCategory(line),
       note: '', checked: false });
     added++;
   });
-  if (!added) return showToast(t('Suroviny už sú v nákupe.', 'Ingredients are already on the list.'), 'info');
+  if (!added && !updated) return showToast(t('Suroviny už sú v nákupe.', 'Ingredients are already on the list.'), 'info');
   if (saveShopItems() === false) {
     loadShopItems();
     return showToast(t('Nákup sa nepodarilo uložiť.', 'Could not save the shopping list.'), 'error');
   }
-  showToast(t('Pridané do nákupu', 'Added to shopping list') + ': ' + added, 'success');
+  const changedLabel = {sk:'Upravené',en:'Updated',fr:'Mis à jour',de:'Aktualisiert',es:'Actualizados',pl:'Zaktualizowano',cs:'Upraveno'};
+  showToast([added && t('Pridané do nákupu', 'Added to shopping list') + ': ' + added,
+    updated && (changedLabel[lang] || changedLabel.en) + ': ' + updated].filter(Boolean).join(' · '), 'success');
 }
 
 function toggleStoreMode() {
@@ -257,6 +282,19 @@ function shoppingItemName(item) {
   if (item.name !== skLine && item.name !== enLine) return item.name;
   if (usesRecipeCatalog(lang)) return scaleAmount(localizedRecipeField(recipe, 'ingredients')[index], factor, lang);
   return lang === 'en' ? enLine : skLine;
+}
+
+// Keep original recipe text for language switches. Keep ranges and fractions in the original free text.
+function shopQuantityFields(item, editing = false) {
+  const name = shoppingItemName(item);
+  const fields = {name, amount:item.amount || '', unit:item.unit || ''};
+  if (item.source !== 'recipe-detail' || item.customName || (!editing && !fields.amount && !item.quantityEdited)) return fields;
+  const match = /^(\d+(?:[.,]\d+)?)(?:\s*(kg|mg|g|ml|cl|dl|l|ks|tsp|tbsp|ČL|PL))?\s+(?!až\s|to\s|bis\s|à\s|a\s|do\s)(\p{L}.*)$/iu.exec(name);
+  if (!match) return fields;
+  fields.name = match[3];
+  if (!fields.amount && !item.quantityEdited) fields.amount = match[1].replace(',', '.');
+  if (!fields.unit && !item.quantityEdited) fields.unit = match[2] || '';
+  return fields;
 }
 
 function renderShoppingList() {
@@ -288,6 +326,7 @@ function renderShoppingList() {
 
   const openItems = shopItems.filter(i => !i.checked);
   const boughtItems = shopItems.filter(i => i.checked);
+  const allGroups = buildShopGroups(shopItems);
   const openGroups = buildShopGroups(openItems);
   const boughtGroups = buildShopGroups(boughtItems);
 
@@ -309,8 +348,8 @@ function renderShoppingList() {
     </div>
   </details>`;
 
-  html += renderShopCategoryCards(openGroups, { bought: false });
-  if (boughtItems.length) {
+  html += renderShopCategoryCards(storeMode ? allGroups : openGroups, { bought: false, allGroups });
+  if (!storeMode && boughtItems.length) {
     html += `<details class="shop-bought-section"${boughtWasOpen && !storeMode ? ' open' : ''}>
       <summary class="shop-bought-head">
         <span>✅ ${t('Kúpené', 'Bought')}</span>
@@ -321,7 +360,11 @@ function renderShoppingList() {
     </details>`;
   }
 
+  const folded = new Set(Array.from(container.querySelectorAll('.shop-cat-card.collapsed:not(.bought)'), card => card.dataset.cat));
   container.innerHTML = html;
+  for (const card of container.querySelectorAll('.shop-cat-card:not(.bought)')) {
+    if (folded.has(card.dataset.cat)) card.classList.add('collapsed');
+  }
   container.classList.add('shop-animate-stagger');
   initShopSwipe();
 }
@@ -341,14 +384,14 @@ function buildShopGroups(items) {
 
 function renderShopCategoryCards(groups, opts) {
   opts = opts || {};
-  const catOrder = SHOP_CATEGORIES.map(c => c.id);
-  const catIds = [...new Set([...Object.keys(groups).filter(g => catOrder.includes(g)), ...catOrder])];
+  const catIds = SHOP_CATEGORIES.map(c => c.id);
   let html = '';
   catIds.forEach(catId => {
     const items = groups[catId];
     if (!items || !items.length) return;
-    const total = items.length;
-    const checked = items.filter(i => i.checked).length;
+    const categoryItems = opts.allGroups?.[catId] || items;
+    const total = categoryItems.length;
+    const checked = categoryItems.filter(i => i.checked).length;
     const pct = Math.round(checked / total * 100);
     html += `<div class="shop-cat-card${opts.bought ? ' bought' : ''}" data-cat="${catId}">
       <div class="shop-cat-header" onclick="toggleShopCategory(this)">
@@ -365,10 +408,10 @@ function renderShopCategoryCards(groups, opts) {
 }
 
 function renderShopItem(it) {
-  const name = shoppingItemName(it);
+  const {name, amount: quantity, unit} = shopQuantityFields(it);
   const ch = it.checked ? 'checked' : '';
   const catLabel = shopCatLabel(it.category);
-  const amount = it.amount ? (it.unit ? `${it.amount} ${it.unit}` : it.amount) : '';
+  const amount = quantity ? (unit ? `${quantity} ${unit}` : quantity) : '';
   return `<div class="shop-item ${ch}" data-id="${it.id}">
     <button type="button" class="si-check ${ch}" aria-pressed="${!!it.checked}"
       aria-label="${escAttr(t('Kúpené', 'Bought') + ': ' + name)}" onclick="toggleShopItem('${it.id}')">
@@ -377,7 +420,7 @@ function renderShopItem(it) {
     <div class="si-info" onclick="openAddItemSheet('${it.id}')">
       <div class="si-name">${esc(name)}</div>
       <div class="si-meta">
-        ${amount ? `<span>${esc(amount)}</span>` : ''}
+        ${amount ? `<span class="si-amount">${esc(amount)}</span>` : ''}
         <span class="si-cat-chip">${esc(catLabel)}</span>
         ${it.note ? `<span>📝 ${esc(it.note)}</span>` : ''}
       </div>
@@ -557,8 +600,9 @@ async function copyShopList() {
   const unchecked = shopItems.filter(i => !i.checked);
   if (!unchecked.length) return;
   const text = unchecked.map(i => {
-    const amount = i.amount ? (i.unit ? `${i.amount} ${i.unit}` : i.amount) : '';
-    return `${shoppingItemName(i)}${amount ? ' ' + amount : ''}${i.note ? ' — ' + i.note : ''}`;
+    const {name, amount: quantity, unit} = shopQuantityFields(i);
+    const amount = quantity ? (unit ? `${quantity} ${unit}` : quantity) : '';
+    return `${name}${amount ? ' ' + amount : ''}${i.note ? ' — ' + i.note : ''}`;
   }).join('\n');
   try {
     await navigator.clipboard.writeText(text);
@@ -589,9 +633,10 @@ function openAddItemSheet(editId) {
     const it = shopItems.find(i => i.id === editId);
     if (!it) return;
     title.textContent = t('Upraviť položku', 'Edit item');
-    nameEl.value = shoppingItemName(it);
-    amountEl.value = it.amount || '';
-    unitEl.value = it.unit || '';
+    const values = shopQuantityFields(it, true);
+    nameEl.value = values.name;
+    amountEl.value = values.amount;
+    unitEl.value = values.unit;
     noteEl.value = it.note || '';
     editIdEl.value = editId;
     shopEditDraft = {
@@ -682,6 +727,13 @@ function saveShopItem(addAnother = false) {
       return;
     }
     const fields = {name, amount, unit:unitEl.value.trim(), category, note:noteEl.value.trim()};
+    const draft = shopEditDraft.fields;
+    if (it.source === 'recipe-detail' && (amount !== draft.amount || fields.unit !== draft.unit ||
+        (name !== draft.name && draft.amount && !it.amount))) {
+      it.amount = amount;
+      it.unit = fields.unit;
+      it.quantityEdited = true;
+    }
     for (const [field, value] of Object.entries(fields)) {
       if (value === shopEditDraft.fields[field]) continue;
       it[field] = value;

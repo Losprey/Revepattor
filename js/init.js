@@ -98,6 +98,20 @@ render();
 showTipOfDay();
 setTimeout(openPendingSharedRecipe, 350);
 
+// The sign-in card can appear after the planner has already received focus.
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Tab') return;
+  const login = document.getElementById('login-overlay');
+  if (!login?.getClientRects().length || document.querySelector('dialog[open], #onboarding-overlay')) return;
+  const buttons = [...login.querySelectorAll('button:enabled')].filter(el => el.getClientRects().length);
+  if (!buttons.length) return;
+  const index = buttons.indexOf(document.activeElement);
+  event.preventDefault();
+  const next = index < 0 ? (event.shiftKey ? buttons.length - 1 : 0)
+    : (index + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
+  buttons[next].focus();
+});
+
 // Register service worker for PWA — user-controlled update handoff
 let _refreshingForUpdate = false;
 
@@ -152,4 +166,3 @@ if ('serviceWorker' in navigator) {
     });
   }).catch(() => {});
 }
-
