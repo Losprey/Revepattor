@@ -289,7 +289,7 @@ function renderMoreHome() {
       ${renderMoreTile('settings', '⚙️', t("Nastavenia", "Settings"), t("Účet, jazyk, dáta", "Account, language and data"), t("Moderné nastavenia", "App preferences"))}
     </div>
     <div class="more-list">
-      ${renderMoreRow('family', '👨‍👩‍👧‍👦', familyState, familyCode ? t("Členovia, zdieľanie a aktivita", "Members, sharing and activity") : t("Pozvánky a spoločné plánovanie", "Invites and shared planning"))}
+      ${renderMoreRow('family', '👥', familyState, familyCode ? t("Členovia, zdieľanie a aktivita", "Members, sharing and activity") : t("Pozvánky a spoločné plánovanie", "Invites and shared planning"))}
       ${renderMoreRow('language', '🌐', t("Jazyk", "Language"), settingsCopy('language'))}
       ${renderMoreRow('notifications', '🔔', t("Oznámenia", "Notifications"), t("Pripomienky a push povolenia", "Reminders and push permissions"))}
       ${renderMoreRow('backup-sync', '☁️', settingsCopy('backups'), t("Zálohy, obnovenie a história", "Backups, restore and history"))}
@@ -393,7 +393,7 @@ function renderFamilyMemberList() {
 function renderMoreFamilyPage() {
   const memberContent = familyCode
     ? `<div id="family-member-list" class="more-member-list hub-family-members">${renderFamilyMemberList()}</div>`
-    : moreEmptyState('👨‍👩‍👧‍👦', t("Rodina zatiaľ nie je pripojená", "No family is connected yet"), t("Vytvor rodinu alebo sa pripoj k existujúcemu kódu.", "Create a family or join one using a code."), t("Vytvoriť rodinu", "Create a family"), 'createFamily()');
+    : moreEmptyState('👥', t("Rodina zatiaľ nie je pripojená", "No family is connected yet"), t("Vytvor rodinu alebo sa pripoj k existujúcemu kódu.", "Create a family or join one using a code."), t("Vytvoriť rodinu", "Create a family"), 'createFamily()');
   const body = `
     ${moreCard('', `${memberContent}${familyCode ? `<button class="more-primary family-invite" onclick="copyFamilyInvite()">${esc(t("＋ Pridať člena", "＋ Add member"))}</button>` : ''}`)}
     ${moreCard(t("Zdieľané", "Shared"), `<div class="family-shared-grid">
@@ -451,7 +451,7 @@ function renderMoreSettingsHub() {
     ['notifications','🔔',t("Oznámenia", "Notifications"),t("Pripomienky a push nastavenia", "Reminders and push settings")],
     ['account','👤',t("Účet", "Account"),t("Profil, prihlásenie a odhlásenie", "Profile, sign in and sign out")],
     ['language','🌐',t("Jazyk", "Language"),settingsCopy('language')],
-    ['family','👨‍👩‍👧‍👦',t("Rodina", "Family"),t("Kód, členovia a synchronizácia", "Code, members and sync")],
+    ['family','👥',t("Rodina", "Family"),t("Kód, členovia a synchronizácia", "Code, members and sync")],
     ['privacy-security','🔒',t("Súkromie", "Privacy"),t("Oprávnenia a export dát", "Permissions and data export")],
     ['backup-sync','☁️',settingsCopy('backups'),t("Zálohy, obnovenie a história", "Backups, restore and history")],
     ['data-settings','🧰',t("Dáta", "Data"),t("Import, export a údržba", "Import, export and maintenance")]
@@ -587,7 +587,7 @@ function renderMoreShoppingSettingsPage() {
     `)}
     ${moreCard(t("Prepojenia", "Shortcuts"), `
       ${moreActionRow('🛒',t("Aktuálny nákup", "Current shopping list"),t("Otvoriť nákupný zoznam", "Open shopping list"),"switchTab('shopping')")}
-      ${moreActionRow('👨‍👩‍👧‍👦',t("Zdieľané položky", "Shared items"), familyCode ? t("Aktívne s rodinou", "Active with family") : t("Rodina nepripojená", "Family not connected"),"openMorePage('family')")}
+      ${moreActionRow('👥',t("Zdieľané položky", "Shared items"), familyCode ? t("Aktívne s rodinou", "Active with family") : t("Rodina nepripojená", "Family not connected"),"openMorePage('family')")}
     `)}
   `;
   return renderMoreShell(t("Nákup nastavenia", "Shopping settings"), t("Režim obchodu a kategórie", "Store mode and categories"), body);

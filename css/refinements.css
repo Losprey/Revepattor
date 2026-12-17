@@ -2326,3 +2326,55 @@ html.dark .picker-card-btn { background: #b6efaa !important; color: #123722 !imp
 }
 #shopping-container .si-amount { font-size: .94rem; font-weight: 700; color: var(--text); }
 #locale-catalog-dialog[hidden], #locale-catalog-retry[hidden], #recipe-retry-photo[hidden] { display: none !important; }
+
+/* Lucide 1.94.0 subset, mapped only to interface symbols. The existing labels
+   remain usable without the font. See assets/Lucide-LICENSE.txt. */
+@font-face {
+  font-family: MealnestIcons;
+  src: url("../assets/mealnest-icons.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+}
+html body :is(
+  #main-title,.login-logo,.onboard-illustration,.topbar-btn,.btn,.fab-item>span:first-child,
+  .today-profile>span,.more-avatar>span,.more-empty-state>span,.planner-week-total strong,
+  .task-primary-add,.tc-meta .task-symbol,.toast-icon,#confirm-icon,.empty-orb,.picker-empty-icon,.picker-card-meta>span,
+  .cat-chip,.shop-cat-icon,.si-btn,.shop-add-btn,.si-swipe-delete,
+  .task-section-title,.task-filter-chip,.tc-flag,.tw-title,.tw-cat-icon,
+  .age-btn,.longpress-menu button,.fav-filter-label,.rc-time,.recipe-detail-meta>span,.detail-section h3,
+  .hero-badge,.hero-meta>span,.import-review-meta>span,
+  .modal h2[data-lang],.sheet-header h2,.cooking-timer,
+  .more-action-row>span:first-child,.more-list button>span:first-child,
+  .more-setting-row>span:first-child,.more-tile>span:first-child,
+  .more-feed>div>span:first-child,.more-board-row>span:first-child
+) {
+  font-family: MealnestIcons, "Instrument Sans", var(--font) !important;
+  font-variant-emoji: text;
+}
+html body :is(.shop-cat-icon,.tw-cat-icon,.picker-empty-icon,.empty-orb,.login-logo) { color:var(--primary); }
+#app-header .topbar-btn:not(#lang-toggle) { font-size: 1.18rem; }
+#app-header #lang-toggle { font-size:.8rem; font-weight:750; }
+#app-header #lang-toggle::before { content:"🌐"; font-size:1.04rem; margin-inline-end:.28rem; vertical-align:-.09em; }
+#home .recipe-card .fav-btn svg { width:21px;height:21px;pointer-events:none; }
+#home .recipe-card .fav-btn { background:rgba(12,31,24,.82);color:white; }
+#home .recipe-card .fav-btn[aria-pressed=true] svg { fill:#ff8787;stroke:#ff8787; }
+html body .empty-state-v2 .empty-orb,
+html body #board-container-view :is(.more-tile,.more-list button,.more-action-row,.more-setting-row,.more-empty-state,.more-board-row)>span:first-child {
+  color: #155936 !important;
+  background: #e0f1df !important;
+}
+html.dark body .empty-state-v2 .empty-orb,
+html.dark body #board-container-view :is(.more-tile,.more-list button,.more-action-row,.more-setting-row,.more-empty-state,.more-board-row)>span:first-child {
+  color: #c1f3a5 !important;
+  background: #244732 !important;
+}
+html body :is(.more-avatar,.today-profile)>span { font-size:1.28rem; line-height:1; }
+html body #board-container-view .more-avatar { background:#155936!important;color:#fff!important; }
+html body :is(#voice-search-btn,.si-btn) { font-size:1.05rem; }
+html body #board-container-view .more-avatar>span { color: white !important; }
+#app-header #sync-indicator.error { color:var(--danger); }
+#app-header #sync-indicator.connected { color:var(--primary); }
+html body :is(#r-time,#r-kcal,#r-fat,#r-carbs,#r-protein,#task-note)::placeholder,
+html body #sort-by, html body #sort-by option {
+  font-family: MealnestIcons, "Instrument Sans", var(--font);
+}

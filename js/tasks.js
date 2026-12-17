@@ -562,8 +562,8 @@ function renderTaskCard(task) {
         <div class="tc-title">${esc(task.title)}</div>
         <div class="tc-meta">
           <span class="tc-time">${esc(deadline)}</span>
-          ${task.note ? `<span>📝 ${esc(task.note)}</span>` : ''}
-          ${task.repeat !== 'none' ? `<span>🔄 ${task.repeat === 'daily' ? (t('denne', 'daily')) : (localizedPhrase('týždenne', 'weekly'))}</span>` : ''}
+          ${task.note ? `<span><span class="task-symbol" aria-hidden="true">📝</span> ${esc(task.note)}</span>` : ''}
+          ${task.repeat !== 'none' ? `<span><span class="task-symbol" aria-hidden="true">🔄</span> ${task.repeat === 'daily' ? (t('denne', 'daily')) : (localizedPhrase('týždenne', 'weekly'))}</span>` : ''}
         </div>
       </div>
       <div class="tc-actions">

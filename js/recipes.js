@@ -91,7 +91,7 @@ function renderRecipeCard(recipe, index) {
   const favoriteLabel = t('Obľúbené', 'Favorites') + ': ' + name;
   return `<div class="recipe-card" style="animation-delay:${Math.min(index, 8) * .035}s" data-id="${recipe.id}">
     <button type="button" class="fav-btn${recipe.favorite ? ' fav-active' : ''}" aria-label="${escAttr(favoriteLabel)}"
-      aria-pressed="${!!recipe.favorite}" onclick="event.stopPropagation();toggleFav(${recipe.id})">${recipe.favorite ? '❤️' : '🤍'}</button>
+      aria-pressed="${!!recipe.favorite}" onclick="event.stopPropagation();toggleFav(${recipe.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3.8 13A5.8 5.8 0 0 1 12 4.8 5.8 5.8 0 0 1 20.2 13Z"/></svg></button>
     <div class="recipe-card-img" id="rcimg-${recipe.id}">
       ${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="this.remove()" onload="this.classList.add('loaded')">` : ''}
     </div>
@@ -303,7 +303,6 @@ function toggleFav(id) {
     const btn = card.querySelector('.fav-btn');
     if (btn) {
       btn.classList.toggle('fav-active', r.favorite);
-      btn.textContent = r.favorite ? '❤️' : '🤍';
       btn.setAttribute('aria-pressed', String(r.favorite));
       springBounce(btn);
     }
