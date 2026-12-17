@@ -374,27 +374,24 @@ function renderTasks() {
   const tomTasks = getDateTasks(tomStr);
   const completedList = getCompletedTasks();
 
-  const sections = [
-    { title: localizedPhrase('Dnes', 'Today'), icon: '📅', tasks: todayTasks },
-    { title: localizedPhrase('Zajtra', 'Tomorrow'), icon: '🌟', tasks: tomTasks },
-    { title: localizedPhrase('Tento týždeň', 'This Week'), icon: '📆', tasks: weekTasks.filter(t => t.date !== today && t.date !== tomStr) },
+  const filters = [
+    ['all', t('Všetky','All')], ['today', localizedPhrase('Dnes', 'Today')],
+    ['tomorrow', localizedPhrase('Zajtra', 'Tomorrow')], ['week', t('Týždeň', 'Week')],
+    ['done', localizedPhrase('Hotové', 'Done')]
   ];
+  let html = `<div class="task-filters">${filters.map(([id, label]) =>
+    `<button type="button" class="task-filter-chip${id === _taskFilter ? ' active' : ''}" aria-pressed="${id === _taskFilter}" onclick="filterTasksTab(this,'${id}')">${label}</button>`
+  ).join('')}</div>`;
 
-  let html = '';
-
-  const openTasks = tasks.filter(t => !t.completed).length;
-  const doneTasks = tasks.filter(t => t.completed).length;
-  const restWeekTasks = weekTasks.filter(t => t.date !== today && t.date !== tomStr);
-  const activeTaskFilterClass = filter => _taskFilter === filter ? ' active' : '';
-
-  html += `<div class="task-filters">
-    <button class="task-filter-chip${activeTaskFilterClass('all')}" onclick="filterTasksTab(this,'all')">${t('Všetky','All')}</button>
-    <button class="task-filter-chip${activeTaskFilterClass('today')}" onclick="filterTasksTab(this,'today')">📅 ${localizedPhrase('Dnes', 'Today')}</button>
-    <button class="task-filter-chip${activeTaskFilterClass('tomorrow')}" onclick="filterTasksTab(this,'tomorrow')">🌟 ${localizedPhrase('Zajtra', 'Tomorrow')}</button>
-    <button class="task-filter-chip${activeTaskFilterClass('week')}" onclick="filterTasksTab(this,'week')">📆 ${t('Týždeň', 'Week')}</button>
-    <button class="task-filter-chip${activeTaskFilterClass('done')}" onclick="filterTasksTab(this,'done')">✅ ${localizedPhrase('Hotové', 'Done')}</button>
-  </div>`;
-
+  const weekStart = getWeekKey(new Date());
+  const weekEnd = shiftTaskDay(weekStart, 6);
+  const scope = tasks.filter(task => {
+    if (_taskFilter === 'today') return task.date === today;
+    if (_taskFilter === 'tomorrow') return task.date === tomStr;
+    if (_taskFilter === 'week') return task.date >= weekStart && task.date <= weekEnd;
+    return true;
+  });
+  html += checklistProgress(localizedPhrase('Hotové', 'Done'), scope.filter(task => task.completed).length, scope.length);
   const headerLen = html.length; // track header length for empty state check
   const renderPriorityGroups = function(list) {
     const groups = [
@@ -447,9 +444,6 @@ function renderTasks() {
   }
 
   const hasRenderedTasks = html.length !== headerLen;
-  if (hasRenderedTasks) {
-    html = html.slice(0, headerLen) + html.slice(headerLen);
-  }
   if (!hasRenderedTasks) {
     const emptyCopy = {
       today: [t('Dnes voľno', 'Free day'), t('Na dnes nemáš žiadne úlohy. Pridaj si niečo, ak treba.', 'No tasks for today. Add one if something comes up.')],
@@ -478,7 +472,7 @@ function renderTasks() {
 }
 
 function renderTaskProductivityCard() {
-  const labels = lang === 'es' ? ['Lu','Ma','Mi','Ju','Vi','Sá','Do'] : lang === 'de' ? ['Mo','Di','Mi','Do','Fr','Sa','So'] : lang === 'pl' ? ['Pn','Wt','Śr','Cz','Pt','So','Nd'] : lang === 'cs' ? ['Po','Út','St','Čt','Pá','So','Ne'] : lang === 'fr' ? ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'] : ['Po','Ut','St','Št','Pi','So','Ne'];
+  const labels = lang === 'es' ? ['Lu','Ma','Mi','Ju','Vi','Sá','Do'] : lang === 'de' ? ['Mo','Di','Mi','Do','Fr','Sa','So'] : lang === 'pl' ? ['Pn','Wt','Śr','Cz','Pt','So','Nd'] : lang === 'cs' ? ['Po','Út','St','Čt','Pá','So','Ne'] : lang === 'fr' ? ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'] : lang === 'en' ? ['Mo','Tu','We','Th','Fr','Sa','Su'] : ['Po','Ut','St','Št','Pi','So','Ne'];
   const start = getWeekKey(new Date());
   const counts = labels.map((_, index) => {
     const key = shiftTaskDay(start, index);
@@ -490,7 +484,7 @@ function renderTaskProductivityCard() {
     <h2>${t('Tvoja produktivita', 'Your productivity')}</h2>
     <div class="task-productivity-grid">
       <div><strong>${total}</strong><small>${t('dokončené úlohy tento týždeň', 'tasks completed this week')}</small></div>
-      <div class="task-bars">${counts.map((count, index) => `<span><b style="height:${Math.max(12, Math.round((count / max) * 64))}px"></b><em>${labels[index]}</em></span>`).join('')}</div>
+      <div class="task-bars">${counts.map((count, index) => `<span><b style="height:${count ? Math.max(6, Math.round((count / max) * 64)) : 0}px"></b><em>${labels[index]}</em></span>`).join('')}</div>
     </div>
   </section>`;
 }
@@ -547,9 +541,7 @@ function getTaskHeroCopy(data) {
 }
 
 function renderTaskCard(task) {
-  const ci = taskCatInfo(task.category);
   const done = task.completed;
-  const prioLabel = task.priority === 'high' ? '🔴' : task.priority === 'medium' ? '🟡' : '🟢';
   const dateLabel = formatTaskDate(task.date);
   const deadline = [dateLabel, task.time].filter(Boolean).join(' · ');
   return `<div class="task-card${done?' done':''} prio-${task.priority}">
@@ -558,14 +550,14 @@ function renderTaskCard(task) {
         aria-label="${escAttr((t('Hotovo: ', 'Completed: ')) + task.title)}" onclick="toggleTask('${task.id}')">
         <span class="list-check-mark" aria-hidden="true">${done ? '✓' : ''}</span>
       </button>
-      <div class="tc-info" onclick="openTaskSheet('${task.id}')">
-        <div class="tc-title">${esc(task.title)}</div>
-        <div class="tc-meta">
+      <button type="button" class="tc-info" onclick="openTaskSheet('${task.id}')">
+        <span class="tc-title">${esc(task.title)}</span>
+        <span class="tc-meta">
           <span class="tc-time">${esc(deadline)}</span>
           ${task.note ? `<span><span class="task-symbol" aria-hidden="true">📝</span> ${esc(task.note)}</span>` : ''}
           ${task.repeat !== 'none' ? `<span><span class="task-symbol" aria-hidden="true">🔄</span> ${task.repeat === 'daily' ? (t('denne', 'daily')) : (localizedPhrase('týždenne', 'weekly'))}</span>` : ''}
-        </div>
-      </div>
+        </span>
+      </button>
       <div class="tc-actions">
         ${task.priority === 'high' ? '<span class="tc-flag">⚑</span>' : ''}
       </div>
@@ -653,7 +645,7 @@ function openTaskSheet(editId) {
   // Render category chips
   const chips = document.getElementById('task-cat-chips');
   chips.innerHTML = TASK_CATEGORIES.map(c =>
-    `<button class="cat-chip${c.id === 'custom' ? ' active' : ''}" data-cat="${c.id}" onclick="selectTaskCat(this)">${c.icon} ${taskCatLabel(c.id)}</button>`
+    `<button class="cat-chip${c.id === 'custom' ? ' active' : ''}" aria-pressed="${c.id === 'custom'}" data-cat="${c.id}" onclick="selectTaskCat(this)">${c.icon} ${taskCatLabel(c.id)}</button>`
   ).join('');
 
   if (editId) {
@@ -671,7 +663,7 @@ function openTaskSheet(editId) {
       title:t.title, category, date:t.date || '', time:t.time || '',
       priority:t.priority || 'medium', repeat:t.repeat || 'none', note:t.note || ''
     }};
-    document.querySelectorAll('#task-cat-chips .cat-chip').forEach(b => b.classList.toggle('active', b.dataset.cat === category));
+    setTaskCategoryChip(category);
   }
 
   sheet.classList.add('active');
@@ -679,8 +671,15 @@ function openTaskSheet(editId) {
 }
 
 function selectTaskCat(el) {
-  document.querySelectorAll('#task-cat-chips .cat-chip').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
+  setTaskCategoryChip(el.dataset.cat);
+}
+
+function setTaskCategoryChip(cat) {
+  document.querySelectorAll('#task-cat-chips .cat-chip').forEach(b => {
+    const selected = b.dataset.cat === cat;
+    b.classList.toggle('active', selected);
+    b.setAttribute('aria-pressed', String(selected));
+  });
 }
 
 function closeTaskSheet() {

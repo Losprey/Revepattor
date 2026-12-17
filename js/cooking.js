@@ -69,7 +69,9 @@ function renderCookingStep() {
   const total = r.steps.length;
   const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
   const stps = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'steps') : lang === "en" && r.stepsEn ? r.stepsEn : r.steps) || [];
-  document.getElementById('cooking-title').textContent = name;
+  document.getElementById('cooking-title').innerHTML = dishHeading(name);
+  document.getElementById('cooking-duration').innerHTML = r.time ? dishTime(r.time) : '';
+  document.getElementById('cooking-mode').style.setProperty('--step-count', total);
   const imgEl = document.getElementById('cooking-img');
   if (imgEl.dataset.recipeId !== String(r.id)) {
     imgEl.outerHTML = `<div id="cooking-img" class="cooking-img" data-recipe-id="${escAttr(String(r.id))}"></div>`;
@@ -82,6 +84,7 @@ function renderCookingStep() {
   }
   document.getElementById('cooking-step-indicator').textContent = `${lang==='es'?'Paso':lang==='de'?'Schritt':lang==='pl'?'Krok':lang==='fr'?'Étape':lang==='en'?'Step':'Krok'} ${cookingStep+1}/${total}`;
   document.getElementById('cooking-step-text').textContent = stps[cookingStep];
+  document.getElementById('cooking-step-text').scrollTop = 0;
   document.getElementById('cooking-step-count').textContent = `${cookingStep+1}/${total}`;
   document.getElementById('cooking-progress-bar').style.width = `${((cookingStep+1)/total)*100}%`;
   document.getElementById('cooking-prev').disabled = cookingStep === 0;

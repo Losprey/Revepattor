@@ -57,6 +57,30 @@ function selectPlannerDay(idx) {
 function nextPlannerDay() { selectPlannerDay(_selectedPlannerDay + 1); }
 function prevPlannerDay() { selectPlannerDay(_selectedPlannerDay - 1); }
 
+// The overview prioritises lunch and dinner. Other meals are always available
+// via the day button and the full week option. Neither view changes the plan.
+let showAllPlannerMeals;
+function allPlannerMealsVisible() {
+  if (showAllPlannerMeals === undefined) {
+    try { showAllPlannerMeals = localStorage.getItem('mealnestPlannerColumns') === 'all'; }
+    catch (_) { showAllPlannerMeals = false; }
+  }
+  return showAllPlannerMeals;
+}
+function togglePlannerColumns() {
+  showAllPlannerMeals = !allPlannerMealsVisible();
+  try { localStorage.setItem('mealnestPlannerColumns', showAllPlannerMeals ? 'all' : 'main'); } catch (_) {}
+  setPlannerView('week');
+}
+function openPlannedRecipe(button) {
+  const { day, meal, week } = button.dataset;
+  const recipe = getSlotRecipe(getWeekPlan(week)[day]?.[meal]);
+  if (!recipe || !recipeLocaleReady(recipe)) return openMealSlotActions(day, meal, week);
+  document.querySelectorAll('.weekly-slot.selected').forEach(slot => slot.classList.remove('selected'));
+  button.classList.add('selected');
+  viewRecipe(recipe.id, false, [planType, week, day, meal]);
+}
+
 function renderPlanner() {
   const weekKey = currentWeekKey();
   const weekPlan = getWeekPlan(weekKey);
@@ -91,6 +115,23 @@ function renderPlanner() {
   document.getElementById('planner-view-week').setAttribute('aria-pressed', String(!dayMode));
   const dayPanel = document.getElementById('planner-day-panel');
   const weeklyGrid = document.getElementById('planner-week-grid');
+  const showAll = allPlannerMealsVisible();
+  // A plan change in the left pane must not leave the previous meal selected.
+  const selectedSlot = weeklyGrid.querySelector('.weekly-slot.selected');
+  if (selectedSlot && document.querySelector('#detail-modal.active') &&
+      (showAll || dayMode || selectedSlot.dataset.week !== weekKey ||
+       selectedSlot.dataset.plan !== planType ||
+       String(getSlotRecipe(weekPlan[selectedSlot.dataset.day]?.[selectedSlot.dataset.meal])?.id) !== selectedSlot.dataset.recipeId)) {
+    closeModal('detail-modal');
+  }
+  const columns = MEALS.filter(meal => showAll || meal.id === 'obed' || meal.id === 'večera');
+  const switchColumns = document.getElementById('weekly-columns');
+  const viewLabel = { sk: 'Všetky jedlá', en: 'All meals', fr: 'Tous les repas', cs: 'Všechna jídla', pl: 'Wszystkie posiłki', de: 'Alle Mahlzeiten', es: 'Todas las comidas' };
+  switchColumns.textContent = showAll
+    ? [mealLabel('obed'), mealLabel('večera')].map(word => word[0].toLocaleUpperCase(lang) + word.slice(1)).join(' + ')
+    : viewLabel[lang] || viewLabel.en;
+  switchColumns.hidden = dayMode;
+  weeklyGrid.classList.toggle('all-meals', showAll);
   dayPanel.hidden = !dayMode;
   weeklyGrid.hidden = dayMode;
   if (dayMode) {
@@ -121,6 +162,7 @@ function renderPlanner() {
     date.setDate(start.getDate() + index);
     const isToday = localDateKey(date) === today;
     const dayShort = dayNames[index].slice(0, lang === 'en' ? 3 : 2);
+    const additionalMeals = [];
     const slots = MEALS.map(meal => {
       const entry = weekPlan[day]?.[meal.id];
       const recipe = getSlotRecipe(entry);
@@ -131,27 +173,41 @@ function renderPlanner() {
         totalTime += Number(recipe.time) || 0;
       }
       if (dayMode) return '';
-      const pick = `pickRecipe('${day}','${meal.id}','${weekKey}')`;
+      if (!columns.includes(meal)) {
+        if (entry) additionalMeals.push(mealLabel(meal.id));
+        return '';
+      }
       const label = mealLabel(meal.id);
-      const action = entry ? `openMealSlotActions('${day}','${meal.id}','${weekKey}')` : pick;
-      return `<td><button type="button" class="weekly-slot ${entry ? 'filled' : 'empty'}" onclick="${action}"
-          title="${escAttr(name || label)}" aria-label="${escAttr(label + ': ' + (name || t('uiAddMeal')))}">
-          <span>${entry?.type === 'custom' ? '<span class="weekly-custom-mark" aria-hidden="true">✎</span> ' : ''}${entry ? esc(name || t('Uložené jedlo','Saved meal')) : '+'}</span>
-        </button></td>`;
+      const fullName = name || t('Uložené jedlo', 'Saved meal');
+      const actions = `openMealSlotActions('${day}','${meal.id}','${weekKey}')`;
+      const canView = recipe && recipeLocaleReady(recipe) && !showAll;
+      const action = canView ? 'openPlannedRecipe(this)' : entry ? actions : `pickRecipe('${day}','${meal.id}','${weekKey}')`;
+      const image = canView && getRecipeImageSource(recipe);
+      const thumbnail = image && !renderRecipeAIBadge(recipe, image)
+        ? `<img alt="" decoding="async" src="${escAttr(image)}" referrerpolicy="no-referrer" onerror="this.remove()">`
+        : '';
+      const buttonLabel = dayNames[index] + ' · ' + label + ': ' + (entry ? fullName : t('uiAddMeal'));
+      const slotLabel = entry ? esc(fullName) : '+';
+      return `<td><div class="weekly-cell"><button type="button" class="weekly-slot ${entry ? 'filled' : 'empty'}${name.length > 19 ? ' long' : ''}"
+          data-day="${day}" data-meal="${meal.id}" data-week="${weekKey}" data-plan="${planType}" data-recipe-id="${escAttr(recipe?.id ?? '')}"
+          onclick="${action}" title="${escAttr(name || label)}" aria-label="${escAttr(buttonLabel)}">
+          ${thumbnail}<span>${entry?.type === 'custom' ? '<span class="weekly-custom-mark" aria-hidden="true">✎</span> ' : ''}${slotLabel}</span>
+        </button>${canView ? `<button class="weekly-edit" type="button" aria-haspopup="dialog" aria-label="${escAttr(t('plannerEditMeal') + ' · ' + buttonLabel)}" onclick="${actions}">⋯</button>` : ''}</div></td>`;
     }).join('');
     if (dayMode) return '';
+    const dayLabel = [dayNames[index] + ' ' + date.getDate(), isToday && t('plannerToday'), ...additionalMeals].filter(Boolean).join(' · ');
     return `<tr${isToday ? ' class="weekly-today"' : ''}>
-      <th scope="row"><button type="button" class="weekly-day" onclick="showDayDetail('${day}')"
-        title="${escAttr(dayNames[index])}" ${isToday ? 'aria-current="date"' : ''}>${esc(dayShort)}
-        ${isToday ? `<small>${t('plannerToday')}</small>` : ''}</button></th>
+      <th scope="row"><button type="button" class="weekly-day" onclick="showDayDetail('${day}')" aria-haspopup="dialog"
+        title="${escAttr(dayLabel)}" aria-label="${escAttr(dayLabel)}" ${isToday ? 'aria-current="date"' : ''}>
+        <span>${esc(dayShort)}<br>${date.getDate()}</span>${additionalMeals.length ? `<small>+${additionalMeals.length}</small>` : ''}</button></th>
       ${slots}</tr>`;
   }).join('');
 
-  const headers = MEALS.map(meal => `<th scope="col" title="${escAttr(mealLabel(meal.id))}">
+  const headers = columns.map(meal => `<th scope="col" title="${escAttr(mealLabel(meal.id))}">
     <span class="weekly-short" aria-hidden="true">${esc(mealShortLabel(meal.id))}</span>
     <span class="weekly-full">${esc(mealLabel(meal.id))}</span></th>`).join('');
   weeklyGrid.innerHTML = dayMode ? '' : `<table aria-label="${escAttr(range)}">
-    <colgroup><col class="weekly-day-column"><col span="${MEALS.length}"></colgroup>
+    <colgroup><col class="weekly-day-column"><col span="${columns.length}"></colgroup>
     <thead><tr><th scope="col" aria-label="${t('plannerDayView')}"></th>${headers}</tr></thead>
     <tbody>${rows}</tbody></table>`;
 
@@ -162,6 +218,10 @@ function renderPlanner() {
   copy.disabled = clear.disabled = totalMeals === 0;
   const maxMeals = DAYS.length * MEALS.length;
   const mealPct = Math.round(totalMeals / maxMeals * 100);
+  if (selectedSlot && document.querySelector('#detail-modal.active')) {
+    const {day, meal} = selectedSlot.dataset;
+    weeklyGrid.querySelector(`.weekly-slot[data-day="${day}"][data-meal="${meal}"]`)?.classList.add('selected');
+  }
   document.getElementById('planner-summary').innerHTML = `<div class="planner-week-total">
     <div class="planner-week-total-ring" style="--pct:${mealPct}"><strong>${totalMeals}/${maxMeals}</strong><span>${t('naplánované','planned')}</span></div>
     <div><strong>🔥 ${totalKcal} kcal</strong><span>${t('týždeň spolu','week total')}</span></div>

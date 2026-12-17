@@ -2,7 +2,7 @@
 // ==========================================
 
 // Web build version, independent of optional features.
-const APP_VERSION = '1.0.75';
+const APP_VERSION = '1.0.76';
 
 // ======================== AUTH + DATA NAMESPACE ========================
 let authUser = null;      // Firebase user object
@@ -291,15 +291,12 @@ function offerGuestTransfer() {
 function updateAuthUI() {
   const el = document.getElementById('header-auth-area');
   if (!el) return;
-  if (authUser && authUser.photoURL) {
-    el.innerHTML = `<img class="user-avatar" src="${authUser.photoURL}" alt="${authUser.displayName||''}" title="${authUser.displayName||''} — ${t("účet", "account")}" onclick="openMorePageFromAnywhere('account')">`;
-  } else if (authUser) {
-    el.innerHTML = `<span class="topbar-btn" onclick="openMorePageFromAnywhere('account')" title="${t('Účet', 'Account')}">👤</span>`;
-  } else if (authIsGuest) {
-    el.innerHTML = `<span class="guest-badge" onclick="openMorePageFromAnywhere('account')">${t('Hosť', 'Guest')}</span>`;
-  } else {
-    el.innerHTML = '';
-  }
+  if (!authUser && !authIsGuest) { el.innerHTML = ''; return; }
+  const label = authUser ? t('Účet', 'Account') : t('Hosť', 'Guest');
+  const avatar = authUser?.photoURL
+    ? `<img class="user-avatar" src="${escAttr(authUser.photoURL)}" alt="">`
+    : '<span aria-hidden="true">👤</span>';
+  el.innerHTML = `<button type="button" class="guest-badge" title="${label}" aria-label="${label}" onclick="openMorePageFromAnywhere('account')">${avatar}</button>`;
 }
 
 // Wait for Firebase SDK to load (max 5s), then init with small delay to let app.js finish parsing

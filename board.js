@@ -282,7 +282,7 @@
     var diff = Date.now() - ts;
     var mins = Math.floor(diff / 60000);
     if (mins < 1) return t('práve teraz','just now');
-    if (Object.hasOwn(strictRecipeLocaleCopy, lang)) {
+    if (lang === 'fr' || Object.hasOwn(strictRecipeLocaleCopy, lang)) {
       const format = new Intl.RelativeTimeFormat(lang);
       if (mins < 60) return format.format(-mins, 'minute');
       if (mins < 1440) return format.format(-Math.floor(mins / 60), 'hour');

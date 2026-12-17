@@ -297,6 +297,16 @@ function shopQuantityFields(item, editing = false) {
   return fields;
 }
 
+// Shared by Tasks and Shopping. The displayed fraction always refers to the current list.
+function checklistProgress(label, done, total, secondary = '') {
+  if (!total) return '';
+  const percent = Math.round(done / total * 100);
+  return `<div class="list-progress">
+    <div><span>${label} · ${done} / ${total}</span><span>${secondary || percent + ' %'}</span></div>
+    <progress aria-label="${escAttr(label)}" value="${done}" max="${total}"></progress>
+  </div>`;
+}
+
 function renderShoppingList() {
   const container = document.getElementById('shopping-list-view');
   const modeButton = document.getElementById('shop-store-mode');
@@ -312,6 +322,7 @@ function renderShoppingList() {
     }).catch(() => {}); // Offline without the catalog: keep the saved wording.
   }
   if (!shopItems.length) {
+    container.before(modeButton);
     container.innerHTML = emptyStateHTML({
       icon: '🛒',
       title: t('Nákupný zoznam je prázdny', 'Shopping list is empty'),
@@ -332,13 +343,12 @@ function renderShoppingList() {
 
   const storeMode = appSettings.shopping.storeMode;
   const remaining = openItems.length;
-  let html = `<section class="shop-hero">
-    <h2>${t('Zostáva', 'Remaining')} · ${remaining}</h2>
-    <button class="shop-hero-add" onclick="openAddItemSheet()">+ ${t('Pridať položku','Add item')}</button>
-  </section>`;
-
-  html += `<details class="shop-more">
-    <summary>${t('Viac','More')}</summary>
+  let html = checklistProgress(t('Kúpené', 'Bought'), boughtItems.length, shopItems.length,
+    t('Zostáva', 'Remaining') + ' · ' + remaining);
+  html += `<div class="list-toolbar">
+    <button type="button" class="shop-hero-add" onclick="openAddItemSheet()"><span aria-hidden="true">+</span> ${t('Pridať položku','Add item')}</button>
+    <details class="shop-more">
+      <summary aria-label="${escAttr(t('Viac','More'))}" title="${escAttr(t('Viac','More'))}"><span aria-hidden="true">•••</span></summary>
     <div class="shop-more-actions" onclick="this.parentElement.open = false">
 
       <button type="button" class="sa-btn" onclick="copyShopList()">${t('Kopírovať zoznam','Copy list')}</button>
@@ -346,7 +356,7 @@ function renderShoppingList() {
       <button type="button" class="sa-btn" onclick="clearCheckedShopItems()">${t('Odstrániť kúpené','Clear bought items')}</button>
       <button type="button" class="sa-btn danger" onclick="clearAllShopItems()">${t('Vymazať celý zoznam','Clear entire list')}</button>
     </div>
-  </details>`;
+  </details></div>`;
 
   html += renderShopCategoryCards(storeMode ? allGroups : openGroups, { bought: false, allGroups });
   if (!storeMode && boughtItems.length) {
@@ -362,8 +372,9 @@ function renderShoppingList() {
 
   const folded = new Set(Array.from(container.querySelectorAll('.shop-cat-card.collapsed:not(.bought)'), card => card.dataset.cat));
   container.innerHTML = html;
+  container.querySelector('.list-toolbar').prepend(modeButton);
   for (const card of container.querySelectorAll('.shop-cat-card:not(.bought)')) {
-    if (folded.has(card.dataset.cat)) card.classList.add('collapsed');
+    if (folded.has(card.dataset.cat)) toggleShopCategory(card.querySelector('.shop-cat-header'));
   }
   container.classList.add('shop-animate-stagger');
   initShopSwipe();
@@ -394,13 +405,13 @@ function renderShopCategoryCards(groups, opts) {
     const checked = categoryItems.filter(i => i.checked).length;
     const pct = Math.round(checked / total * 100);
     html += `<div class="shop-cat-card${opts.bought ? ' bought' : ''}" data-cat="${catId}">
-      <div class="shop-cat-header" onclick="toggleShopCategory(this)">
-        <span class="shop-cat-icon">${shopCatIcon(catId)}</span>
+      <button type="button" class="shop-cat-header" aria-expanded="true" onclick="toggleShopCategory(this)">
+        <span class="shop-cat-icon" aria-hidden="true">${shopCatIcon(catId)}</span>
         <span class="shop-cat-name">${shopCatLabel(catId)}</span>
         <span class="shop-cat-count">${opts.bought ? total : (total - checked) + ' ' + (({sk:'zostáva',en:'left',fr:'restant(s)',cs:'zbývá',de:'offen',pl:'do kupienia',es:'por comprar'})[lang] || 'left')}</span>
-        <div class="shop-cat-progress-wrap"><div class="shop-cat-progress-bar" style="width:${opts.bought ? 100 : pct}%"></div></div>
-        <span class="shop-cat-arrow">▼</span>
-      </div>
+        <span class="shop-cat-progress-wrap"><span class="shop-cat-progress-bar" style="width:${opts.bought ? 100 : pct}%"></span></span>
+        <span class="shop-cat-arrow" aria-hidden="true"></span>
+      </button>
       <div class="shop-cat-body">${items.map(renderShopItem).join('')}</div>
     </div>`;
   });
@@ -410,7 +421,6 @@ function renderShopCategoryCards(groups, opts) {
 function renderShopItem(it) {
   const {name, amount: quantity, unit} = shopQuantityFields(it);
   const ch = it.checked ? 'checked' : '';
-  const catLabel = shopCatLabel(it.category);
   const amount = quantity ? (unit ? `${quantity} ${unit}` : quantity) : '';
   return `<div class="shop-item ${ch}" data-id="${it.id}">
     <button type="button" class="si-check ${ch}" aria-pressed="${!!it.checked}"
@@ -421,8 +431,7 @@ function renderShopItem(it) {
       <div class="si-name">${esc(name)}</div>
       <div class="si-meta">
         ${amount ? `<span class="si-amount">${esc(amount)}</span>` : ''}
-        <span class="si-cat-chip">${esc(catLabel)}</span>
-        ${it.note ? `<span>📝 ${esc(it.note)}</span>` : ''}
+        ${it.note ? `<span>${esc(it.note)}</span>` : ''}
       </div>
     </div>
     <div class="si-actions">
@@ -665,14 +674,13 @@ function openAddItemSheet(editId) {
 function renderCategoryChips(selected) {
   const chips = document.getElementById('shop-cat-chips');
   chips.innerHTML = SHOP_CATEGORIES.map(c =>
-    `<button class="cat-chip${c.id === selected ? ' active' : ''}" data-cat="${c.id}" onclick="selectCatChip(this)">${c.icon} ${shopCatLabel(c.id)}</button>`
+    `<button class="cat-chip${c.id === selected ? ' active' : ''}" aria-pressed="${c.id === selected}" data-cat="${c.id}" onclick="selectCatChip(this)">${c.icon} ${shopCatLabel(c.id)}</button>`
   ).join('');
 }
 
 function selectCatChip(el) {
   shopCategoryIsManual = true;
-  document.querySelectorAll('#shop-cat-chips .cat-chip').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
+  setShopCategoryChip(el.dataset.cat);
 }
 
 function closeShopSheet() {
@@ -789,16 +797,21 @@ function deleteShopItem(id) {
 
 function toggleShopCategory(headerEl) {
   const card = headerEl.closest('.shop-cat-card');
-  card.classList.toggle('collapsed');
+  headerEl.setAttribute('aria-expanded', String(!card.classList.toggle('collapsed')));
 }
 
 function guessShopCategory() {
   if (shopCategoryIsManual || !appSettings.shopping.autoCategories) return;
   const name = document.getElementById('shop-item-name').value.trim();
   if (!name) return;
-  const cat = guessFoodCategory(name);
+  setShopCategoryChip(guessFoodCategory(name));
+}
+
+function setShopCategoryChip(cat) {
   document.querySelectorAll('#shop-cat-chips .cat-chip').forEach(b => {
-    b.classList.toggle('active', b.dataset.cat === cat);
+    const selected = b.dataset.cat === cat;
+    b.classList.toggle('active', selected);
+    b.setAttribute('aria-pressed', String(selected));
   });
 }
 

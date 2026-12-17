@@ -146,9 +146,16 @@ function switchTab(tab, historyMode = 'push') {
   if (tab === 'family') tab = 'board';
   haptic(8);
   try { localStorage.setItem('lastTab', requestedTab); } catch(e) {}
-  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  // On large screens the tabs remain usable alongside a planned recipe.
+  if (document.body.dataset.tab === 'planner' && document.querySelector('#detail-modal.active')) {
+    closeModal('detail-modal');
+  }
+  document.querySelectorAll('.nav-item').forEach(b => {
+    b.classList.remove('active');
+    b.removeAttribute('aria-current');
+  });
   const btn = document.querySelector(`.nav-item[data-tab="${requestedTab}"]`) || document.querySelector(`.nav-item[data-tab="${tab}"]`);
-  if (btn) { btn.classList.add('active'); springBounce(btn); }
+  if (btn) { btn.classList.add('active'); btn.setAttribute('aria-current', 'page'); springBounce(btn); }
   document.body.dataset.tab = tab;
   const hash = '#tab-' + requestedTab;
   if (historyMode === 'replace' || location.hash === hash) history.replaceState({ tab: requestedTab }, '', hash);
@@ -269,6 +276,7 @@ function renderMoreHome() {
   const view = document.getElementById('board-container-view');
   if (!view) return;
   delete view.dataset.morePage;
+  delete view.dataset.fromSettings;
   const openTasks = Array.isArray(tasks) ? tasks.filter(t => !t.completed).length : 0;
   const shoppingCount = Array.isArray(shopItems) ? shopItems.filter(i => i && !i.checked).length : 0;
   const familyState = familyCode ? t("Rodina pripojená", "Family connected") : t("Pripojiť rodinu", "Connect family");
@@ -279,7 +287,7 @@ function renderMoreHome() {
         <h1>${esc(t("Viac", "More"))}</h1>
         <p>${esc(t("Všetko dôležité na jednom mieste", "Everything important in one place"))}</p>
       </div>
-      <button class="more-avatar" onclick="openMorePage('account')">${getDashboardAvatar()}</button>
+      <button class="more-avatar" aria-label="${escAttr(t('Účet', 'Account'))}" onclick="openMorePage('account')">${getDashboardAvatar()}</button>
     </div>
     <div class="more-grid">
       ${renderMoreTile('recipes-shortcut', '📖', t("Recepty", "Recipes"), `${recipes.length} ${esc(countLabel(recipes.length, "recipes", t("receptov", "recipes")))}`, t("Receptár a import", "Recipe book and import"))}
@@ -301,16 +309,18 @@ function renderMoreHome() {
 
 function renderMoreTile(page, icon, title, desc, detail, action) {
   const clickAction = action || `openMorePage('${page}')`;
-  return `<button class="more-tile" onclick="${clickAction}"><span>${icon}</span><strong>${esc(title)}</strong><small>${esc(desc)}</small><em>${esc(detail)}</em><b>›</b></button>`;
+  return `<button class="more-tile" onclick="${clickAction}"><span>${icon}</span><strong>${esc(title)}</strong><small>${esc(desc)}</small><em>${esc(detail)}</em><b class="more-arrow" aria-hidden="true"></b></button>`;
 }
 
 function renderMoreRow(page, icon, title, desc) {
-  return `<button onclick="openMorePage('${page}')"><span>${icon}</span><div><strong>${esc(title)}</strong><small>${esc(desc)}</small></div><em>›</em></button>`;
+  return `<button onclick="openMorePage('${page}')"><span>${icon}</span><div><strong>${esc(title)}</strong><small>${esc(desc)}</small></div><em class="more-arrow" aria-hidden="true"></em></button>`;
 }
 
 function openMorePage(page) {
   const view = document.getElementById('board-container-view');
   if (!view) return;
+  if (page === 'settings') delete view.dataset.fromSettings;
+  else if (view.dataset.morePage === 'settings') view.dataset.fromSettings = '1';
   view.dataset.morePage = page;
   const renderers = {
     family: renderMoreFamilyPage,
@@ -344,7 +354,7 @@ function openMorePage(page) {
 function renderMoreShell(title, subtitle, body, action) {
   return `<section class="more-screen more-subpage">
     <div class="more-subhead">
-      <button class="more-back" onclick="renderMoreHome()" aria-label="${escAttr(t("Späť", "Back"))}">‹</button>
+      <button class="more-back" onclick="this.closest('[data-from-settings]') ? openMorePage('settings') : renderMoreHome()" aria-label="${escAttr(t("Späť", "Back"))}"><i class="more-arrow" aria-hidden="true"></i></button>
       <div><h1>${title}</h1>${subtitle ? `<p>${subtitle}</p>` : ''}</div>
       ${action || '<span class="more-head-spacer"></span>'}
     </div>
@@ -357,7 +367,7 @@ function moreCard(title, content, cls) {
 }
 
 function moreActionRow(icon, title, desc, action, meta) {
-  return `<button class="more-action-row" onclick="${action || ''}"><span>${icon}</span><div><strong>${esc(title)}</strong>${desc ? `<small>${esc(desc)}</small>` : ''}</div>${meta ? `<em>${meta}</em>` : '<em>›</em>'}</button>`;
+  return `<button class="more-action-row" onclick="${action || ''}"><span>${icon}</span><div><strong>${esc(title)}</strong>${desc ? `<small>${esc(desc)}</small>` : ''}</div>${meta ? `<em>${meta}</em>` : '<em class="more-arrow" aria-hidden="true"></em>'}</button>`;
 }
 
 function moreInfoRow(icon, title, desc, meta) {
@@ -365,7 +375,7 @@ function moreInfoRow(icon, title, desc, meta) {
 }
 
 function morePill(label, active, action) {
-  return `<button class="more-pill ${active ? 'active' : ''}" onclick="${action || ''}">${label}</button>`;
+  return `<button class="more-pill ${active ? 'active' : ''}" ${action?.startsWith('setMore') ? `aria-pressed="${active}"` : ''} onclick="${action || ''}">${label}</button>`;
 }
 
 function moreEmptyState(icon, title, desc, actionLabel, action) {
@@ -463,9 +473,20 @@ function renderMoreSettingsHub() {
 function renderMoreAppearancePage() {
   loadSettings();
   const s = appSettings;
-  const colors = ['#22C55E','#3B82F6','#F59E0B','#EC4899','#8B5CF6','#06B6D4'];
+  const themeLabels = {
+    sk: ['Téma', 'Systém', 'Svetlá', 'Tmavá'],
+    en: ['Theme', 'System', 'Light', 'Dark'],
+    fr: ['Thème', 'Système', 'Clair', 'Sombre'],
+    cs: ['Motiv', 'Systém', 'Světlý', 'Tmavý'],
+    pl: ['Motyw', 'Systemowy', 'Jasny', 'Ciemny'],
+    de: ['Design', 'System', 'Hell', 'Dunkel'],
+    es: ['Tema', 'Sistema', 'Claro', 'Oscuro']
+  };
+  const labels = themeLabels[lang] || themeLabels.en;
+  const colors = ['#d9ff63','#22C55E','#3B82F6','#F59E0B','#EC4899','#8B5CF6','#06B6D4'];
   const body = `
-    ${moreCard(t("Farba zvýraznenia", "Accent color"), `<div class="more-color-grid">${colors.map(c => `<button class="more-color ${s.accentColor === c ? 'active' : ''}" style="--swatch:${c}" onclick="setMoreAccent('${c}')"><span></span></button>`).join('')}</div>`)}
+    ${moreCard(labels[0], `<div class="more-option-grid">${['system','light','dark'].map((mode, i) => morePill(labels[i + 1], s.theme === mode, `setMoreTheme('${mode}')`)).join('')}</div>`)}
+    ${moreCard(t("Farba zvýraznenia", "Accent color"), `<div class="more-color-grid">${colors.map(c => `<button class="more-color ${s.accentColor === c ? 'active' : ''}" aria-label="${escAttr(t('Farba zvýraznenia', 'Accent color'))} ${c}" aria-pressed="${s.accentColor === c}" style="--swatch:${c}" onclick="setMoreAccent('${c}')"><span></span></button>`).join('')}</div>`)}
     ${moreCard(t("Ukážkové karty", "Preview cards"), (function() { const tp = getTodayRecipes(); return `<div class="more-preview"><div><strong>${esc(t("Dnešný plán", "Today's plan"))}</strong><small>${tp.length} / 5 ${esc(t('jedál naplánovaných','meals planned'))}</small></div><button onclick="switchTab('planner')">${esc(t("Naplánovať deň", "Plan the day"))}</button></div>`; })())}
     ${moreCard(t("Veľkosť písma", "Text size"), `<div class="more-option-grid">${['compact','normal','large'].map(v => morePill(v === 'compact' ? t("Kompaktné", "Compact") : v === 'normal' ? t("Bežné", "Normal") : t("Veľké", "Large"), s.textSize === v, `setMoreTextSize('${v}')`)).join('')}</div>`)}
     ${moreCard(t("Hustota rozhrania", "UI density"), `<div class="more-option-grid">${['compact','normal'].map(v => morePill(v === 'compact' ? t("Kompaktné", "Compact") : t("Pohodlné", "Comfortable"), (s.uiDensity === v || (v === 'normal' && s.uiDensity === 'large')), `setMoreDensity('${v}')`)).join('')}</div>`)}
@@ -480,7 +501,7 @@ function setMoreTextSize(value) { appSettings.textSize = value; saveSettings(); 
 function setMoreDensity(value) { appSettings.uiDensity = value; saveSettings(); applySettings(); openMorePage('appearance'); }
 
 function moreToggleRow(icon, title, desc, checked, action) {
-  return `<div class="more-setting-row"><span>${icon}</span><div><strong>${title}</strong>${desc ? `<small>${desc}</small>` : ''}</div><label class="toggle-switch"><input type="checkbox" ${checked ? 'checked' : ''} onchange="${action}"><span class="toggle-slider"></span></label></div>`;
+  return `<div class="more-setting-row"><span>${icon}</span><div><strong>${title}</strong>${desc ? `<small>${desc}</small>` : ''}</div><label class="toggle-switch"><input type="checkbox" aria-label="${escAttr(title)}" ${checked ? 'checked' : ''} onchange="${action}"><span class="toggle-slider"></span></label></div>`;
 }
 
 function moreInputRow(icon, title, desc, value, action, type) {
@@ -650,14 +671,14 @@ function renderMoreBoardPage() {
 function renderMoreLanguagePage() {
   const current = appSettings.lang || lang || 'sk';
   const body = `
-    ${moreCard(t("Výber jazyka", "Language cards"), `<div class="more-language-grid">
-      <button class="${current === 'sk' ? 'active' : ''}" onclick="setMoreLanguage('sk')"><span>🇸🇰</span><strong>Slovenčina</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
-      <button class="${current === 'en' ? 'active' : ''}" onclick="setMoreLanguage('en')"><span>🇬🇧</span><strong>English</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
-      <button class="${current === 'fr' ? 'active' : ''}" onclick="setMoreLanguage('fr')"><span>🇫🇷</span><strong>Français</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
-      <button class="${current === 'cs' ? 'active' : ''}" onclick="setMoreLanguage('cs')"><span>🇨🇿</span><strong>Čeština</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
-      <button class="${current === 'pl' ? 'active' : ''}" onclick="setMoreLanguage('pl')"><span>🇵🇱</span><strong>Polski</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
-      <button class="${current === 'de' ? 'active' : ''}" onclick="setMoreLanguage('de')"><span>🇩🇪</span><strong>Deutsch</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
-      <button class="${current === 'es' ? 'active' : ''}" onclick="setMoreLanguage('es')"><span>🇪🇸</span><strong>Español</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
+    ${moreCard('', `<div class="more-language-grid">
+      <button class="${current === 'sk' ? 'active' : ''}" aria-pressed="${current === 'sk'}" onclick="setMoreLanguage('sk')"><span>🇸🇰</span><strong>Slovenčina</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
+      <button class="${current === 'en' ? 'active' : ''}" aria-pressed="${current === 'en'}" onclick="setMoreLanguage('en')"><span>🇬🇧</span><strong>English</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
+      <button class="${current === 'fr' ? 'active' : ''}" aria-pressed="${current === 'fr'}" onclick="setMoreLanguage('fr')"><span>🇫🇷</span><strong>Français</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
+      <button class="${current === 'cs' ? 'active' : ''}" aria-pressed="${current === 'cs'}" onclick="setMoreLanguage('cs')"><span>🇨🇿</span><strong>Čeština</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
+      <button class="${current === 'pl' ? 'active' : ''}" aria-pressed="${current === 'pl'}" onclick="setMoreLanguage('pl')"><span>🇵🇱</span><strong>Polski</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
+      <button class="${current === 'de' ? 'active' : ''}" aria-pressed="${current === 'de'}" onclick="setMoreLanguage('de')"><span>🇩🇪</span><strong>Deutsch</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
+      <button class="${current === 'es' ? 'active' : ''}" aria-pressed="${current === 'es'}" onclick="setMoreLanguage('es')"><span>🇪🇸</span><strong>Español</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
     </div>`)}
     ${moreCard(t("Živý náhľad", "Instant preview"), `<div class="more-live-preview"><span>🌐</span><div><strong>${t("Dnešné jedlá", "Today's meals")}</strong><small>${current === 'es' ? 'Recetas, compras, tareas y planificación en español' : current === 'de' ? 'Rezepte, Einkauf, Aufgaben und Essensplaner auf Deutsch' : current === 'pl' ? 'Przepisy, zakupy, zadania i plan posiłków po polsku' : current === 'cs' ? 'Recepty, nákup, úkoly a plánovač v češtině' : current === 'fr' ? 'Recettes, courses, tâches et planning en français' : current === 'sk' ? 'Recepty, nákup, úlohy a plánovač v slovenčine' : 'Recipes, shopping, tasks and planner in English'}</small></div><button onclick="setMoreLanguage('${current === 'sk' ? 'en' : 'sk'}')">↻</button></div>`)}
   `;
@@ -707,7 +728,7 @@ function renderMoreNotificationsPage() {
     ['eveningPlanningReminder','evening','🌙',t("Večerné plánovanie", "Evening planning")]
   ];
   const body = `
-    ${moreCard(t("Oznámenia", "Notifications"), `<p class="more-muted">${esc(settingsCopy("reminders"))}</p>` + rows.map(([key, timeKey, icon, title]) => `<div class="more-setting-row"><span>${icon}</span><div><strong>${title}</strong><small>${times[timeKey] || '--:--'} · ${notifications[key] ? t("Zapnuté", "On") : t("Vypnuté", "Off")}</small></div><input class="more-time-input" type="time" aria-label="${escAttr(title)}" value="${escAttr(times[timeKey] || '')}" onchange="setNestedSetting('notifTimes.${timeKey}', this.value, 'notifications')"><label class="toggle-switch"><input type="checkbox" aria-label="${escAttr(title)}" ${notifications[key] ? 'checked' : ''} onchange="setMoreCheckbox('notifications.${key}', this.checked, 'notifications')"><span class="toggle-slider"></span></label></div>`).join(''))}
+    ${moreCard('', `<p class="more-muted">${esc(settingsCopy("reminders"))}</p>` + rows.map(([key, timeKey, icon, title]) => `<div class="more-setting-row"><span>${icon}</span><div><strong>${title}</strong><small>${times[timeKey] || '--:--'} · ${notifications[key] ? t("Zapnuté", "On") : t("Vypnuté", "Off")}</small></div><input class="more-time-input" type="time" aria-label="${escAttr(title)}" value="${escAttr(times[timeKey] || '')}" onchange="setNestedSetting('notifTimes.${timeKey}', this.value, 'notifications')"><label class="toggle-switch"><input type="checkbox" aria-label="${escAttr(title)}" ${notifications[key] ? 'checked' : ''} onchange="setMoreCheckbox('notifications.${key}', this.checked, 'notifications')"><span class="toggle-slider"></span></label></div>`).join(''))}
     ${moreCard(t("Oprávnenia", "Permissions"), `${moreActionRow('🔔',settingsCopy('permission'), typeof Notification === 'undefined' ? t('Nedostupné', 'Unavailable') : ({granted:t('Povolené', 'Allowed'),denied:t('Zablokované', 'Blocked'),default:t('Nenastavené', 'Not set')}[Notification.permission] || t('Nenastavené', 'Not set')), 'pushNotifSetup()')}`)}
   `;
   return renderMoreShell(t("Oznámenia", "Notifications"), t("Pripomienky a povolenia", "Reminders and permissions"), body);
@@ -719,8 +740,8 @@ function renderMoreAccountPage() {
     ? `<button class="more-danger" onclick="signOutUser()">${esc(t("Odhlásiť", "Sign out"))}</button>`
     : `<button class="more-primary" onclick="signInWithGoogle()">${esc(t("Prihlásiť cez Google", "Sign in with Google"))}</button>`;
   const body = `
-    ${moreCard(t("Účet", "Account"), `<div class="more-account-card"><button class="more-avatar">${getDashboardAvatar()}</button><div><strong>${esc(user)}</strong><small>${authUser ? t("Prihlásený účet", "Signed-in account") : t("Režim hosťa", "Guest mode")}</small></div></div>`)}
-    ${moreCard(t("E-mail", "Email"), `${moreInfoRow('✉️',t("E-mail", "Email"), authUser && authUser.email ? authUser.email : t("Nepripojený", "Not connected"), authUser ? 'Google' : '')}`)}
+    ${moreCard('', `<div class="more-account-card"><div class="more-avatar" aria-hidden="true">${getDashboardAvatar()}</div><div><strong>${esc(user)}</strong><small>${authUser ? t("Prihlásený účet", "Signed-in account") : t("Režim hosťa", "Guest mode")}</small></div></div>`)}
+    ${moreCard('', `${moreInfoRow('✉️',t("E-mail", "Email"), authUser && authUser.email ? authUser.email : t("Nepripojený", "Not connected"), authUser ? 'Google' : '')}`)}
     ${moreCard(authUser ? t("Odhlásenie", "Logout") : t("Prihlásenie", "Login"), authAction)}
   `;
   return renderMoreShell(t("Účet", "Account"), t("Profil a prihlásenie", "Profile and sign-in"), body);

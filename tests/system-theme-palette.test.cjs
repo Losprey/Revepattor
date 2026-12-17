@@ -16,7 +16,7 @@ test('first paint has one system color and respects Mealnest theme choice', () =
       document:{documentElement:{classList:{toggle:(name,on)=>{assert.equal(name,'light');light=on;}}},querySelector:()=>meta}
     });
     assert.equal(light,expected);
-    assert.equal(meta.content,expected ? '#faf5e9' : '#10231a');
+    assert.equal(meta.content,expected ? '#fbfaf1' : '#06170f');
   }
   assert.match(fs.readFileSync(require.resolve('../css/refinements.css'),'utf8'), /:root\s*\{\s*background-color: var\(--today-bg\);/);
 });

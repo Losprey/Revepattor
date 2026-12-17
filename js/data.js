@@ -362,21 +362,12 @@ function applyLang() {
 function updateMainHeader(tab, count) {
   const title = document.getElementById('main-title');
   if (!title) return;
-  const titles = {
-    dashboard: '',
-    home: Object.hasOwn(strictRecipeLocaleCopy, lang) ? '📖 ' + t('navRecipes') : lang === 'fr' ? '📖 Recettes' : lang === 'en' ? '📖 Recipes' : '📖 Recepty',
-    planner: Object.hasOwn(strictRecipeLocaleCopy, lang) ? '🍽️ ' + t('appTitle') : lang === 'fr' ? '🍽️ Planning des repas' : lang === 'en' ? '🍽️ Meal Planner' : '🍽️ Plánovač jedál',
-    shopping: Object.hasOwn(strictRecipeLocaleCopy, lang) ? '🛒 ' + t('navShopping') : lang === 'fr' ? '🛒 Courses' : lang === 'en' ? '🛒 Shopping' : '🛒 Nákup',
-    tasks: Object.hasOwn(strictRecipeLocaleCopy, lang) ? '✅ ' + t('navTasks') : lang === 'fr' ? '✅ Tâches' : lang === 'en' ? '✅ Tasks' : '✅ Úlohy',
-    board: Object.hasOwn(strictRecipeLocaleCopy, lang) ? '📌 ' + t('navBoard') : lang === 'fr' ? '📌 Tableau' : lang === 'en' ? '📌 Board' : '📌 Nástenka'
-  };
-  const label = titles[tab] || titles.home;
-  title.innerHTML = esc(label) + ' <span id="recipe-count" style="font-size:.75rem;opacity:.7;font-weight:400;"></span>';
+  const keys = { home:'uiRecipes', planner:'uiMealPlanner', shopping:'uiShopping', tasks:'uiTasks', board:'navBoard' };
+  const label = tab === 'dashboard' ? '' : t(keys[tab] || keys.home);
+  title.innerHTML = esc(label) + ' <span id="recipe-count"></span>';
   const countEl = document.getElementById('recipe-count');
   if (countEl) countEl.textContent = count != null ? '(' + count + ')' : '';
 }
-
-// Dark mode is always on — toggle was removed
 
 function switchLang() {
   appSettings.lang = lang === 'en' ? 'sk' : 'en';

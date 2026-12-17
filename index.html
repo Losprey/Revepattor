@@ -6,14 +6,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="Meal planner with shopping list, tasks, notifications and real-time family sharing.">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#faf5e9">
+<meta name="theme-color" content="#fbfaf1">
 <script>
 (() => {
   let theme;
   try { theme = JSON.parse(localStorage.getItem('appSettings') || '{}')?.theme; } catch (_) {}
   const light = theme === 'light' || (theme !== 'dark' && window.matchMedia('(prefers-color-scheme: light)').matches);
   document.documentElement.classList.toggle('light', light);
-  document.querySelector('meta[name="theme-color"]').content = light ? '#faf5e9' : '#10231a';
+  document.querySelector('meta[name="theme-color"]').content = light ? '#fbfaf1' : '#06170f';
 })();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,7 +24,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Mealnest</title>
   <link rel="preload" href="assets/mealnest-icons.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="dist/styles.min.css?v=36">
+  <link rel="stylesheet" href="dist/styles.min.css?v=37">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -33,33 +33,13 @@
 <body>
 
 <!-- SPLASH SCREEN -->
-<div id="splash" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease, transform .5s cubic-bezier(.4,0,.2,1), filter .5s ease;background:radial-gradient(ellipse at 50% 30%, rgba(16,185,129,.08) 0%, transparent 70%), var(--bg);" role="progressbar" aria-label="Načítavam Mealnest" data-lang-aria-label="uiLoadingMealnest">
-  <div style="width:96px;height:96px;margin-bottom:.7rem;animation:splashIcon 2s var(--ease-spring) infinite alternate;position:relative;z-index:1;will-change:transform,opacity;">
-    <svg viewBox="0 0 512 512" width="96" height="96">
-      <defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#10b981"/><stop offset="100%" style="stop-color:#06b6d4"/></linearGradient></defs>
-      <rect width="512" height="512" rx="96" fill="none" stroke="url(#sg)" stroke-width="6" opacity=".3"/>
-      <g transform="translate(156, 120)" fill="#10b981">
-        <rect x="12" y="0" width="12" height="160" rx="6"/><rect x="0" y="0" width="12" height="50" rx="6"/><rect x="24" y="0" width="12" height="50" rx="6"/>
-        <rect x="12" y="140" width="12" height="40" rx="6" transform="rotate(10, 18, 160)" fill="#06b6d4"/>
-      </g>
-      <g transform="translate(300, 120)" fill="#10b981">
-        <rect x="12" y="0" width="12" height="130" rx="6"/><path d="M18 0 Q0 20 0 50 L18 50 Z"/>
-        <rect x="12" y="110" width="12" height="70" rx="6" transform="rotate(-10, 18, 145)" fill="#06b6d4"/>
-      </g>
-    </svg>
-  </div>
-  <div style="font-size:1.4rem;font-weight:800;letter-spacing:-.03em;position:relative;z-index:1;background:linear-gradient(135deg,#10b981,#34d399,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200% 100%;animation:splashText 2s ease infinite;">Mealnest</div>
-  <div style="font-size:.78rem;color:var(--text3);margin-top:.25rem;position:relative;z-index:1;opacity:0;animation:splashFadeIn 1s ease .5s forwards;" data-lang="uiMealPlannerRecipesShopping">Meal planner · Recipes · Shopping</div>
-  <div id="splash-progress" style="margin-top:1.4rem;width:160px;height:3px;background:var(--border);border-radius:3px;overflow:hidden;position:relative;z-index:1;" role="progressbar" aria-label="Načítavanie" data-lang-aria-label="uiLoading">
-    <div style="width:30%;height:100%;background:linear-gradient(90deg,#10b981,#06b6d4);border-radius:3px;animation:splashLoad 1.8s var(--ease-smooth) infinite;"></div>
-  </div>
-  <div style="font-size:.6rem;color:var(--text3);margin-top:.8rem;opacity:.3;position:relative;z-index:1;">v1.8 · 🍽️ Mealnest</div>
-  <style>
-    @keyframes splashIcon { 0% { transform: scale(.95) rotate(-3deg); opacity:.8; } 100% { transform: scale(1.05) rotate(3deg); opacity:1; } }
-    @keyframes splashText { 0% { background-position:0% 50%; } 50% { background-position:100% 50%; } 100% { background-position:0% 50%; } }
-    @keyframes splashFadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
-    @keyframes splashLoad { 0% { width:10%;margin-left:0; } 50% { width:60%;margin-left:20%; } 100% { width:10%;margin-left:90%; } }
-  </style>
+<div id="splash" role="progressbar" aria-label="Načítavam Mealnest" data-lang-aria-label="uiLoadingMealnest">
+  <svg width="72" height="66" viewBox="0 0 40 36" fill="currentColor" aria-hidden="true">
+    <path d="M1 18h38a19 19 0 0 1-13.2 17H14.2A19 19 0 0 1 1 18ZM18.5 15C9 15 7 9 8 2q11 1 10.5 13ZM21 14Q21 2 35 1q-1 13-14 13Z"/>
+  </svg>
+  <strong>Mealnest</strong>
+  <span data-lang="uiMealPlannerRecipesShopping">Meal planner · Recipes · Shopping</span>
+  <div id="splash-progress" role="progressbar" aria-label="Načítavanie" data-lang-aria-label="uiLoading"></div>
 </div>
 <script>
   try {
@@ -99,7 +79,9 @@
 <!-- LOGIN OVERLAY -->
 <div id="login-overlay" role="dialog" aria-modal="true" aria-labelledby="login-title" style="display:none;">
   <div class="login-card">
-    <div class="login-logo">🍽️</div>
+    <div class="login-logo"><svg width="72" height="66" viewBox="0 0 40 36" fill="currentColor" aria-hidden="true">
+    <path d="M1 18h38a19 19 0 0 1-13.2 17H14.2A19 19 0 0 1 1 18ZM18.5 15C9 15 7 9 8 2q11 1 10.5 13ZM21 14Q21 2 35 1q-1 13-14 13Z"/>
+  </svg></div>
     <div id="login-title" class="login-title">Mealnest</div>
     <div class="login-sub" id="login-sub">Ulož si jedálniček, nákupný zoznam a úlohy naprieč zariadeniami.</div>
     <button class="login-btn-google" onclick="signInWithGoogle()">
@@ -113,7 +95,7 @@
 </div>
 
 <header id="app-header">
-  <h1 id="main-title">🍽️ <span data-lang="appTitle">Mealnest</span> <span id="recipe-count" style="font-size:.75rem;opacity:.7;font-weight:400;"></span></h1>
+  <h1 id="main-title">Mealnest <span id="recipe-count"></span></h1>
   <div class="header-actions">
     <button class="topbar-btn" onclick="openSettings()" title="Nastavenia" aria-label="Nastavenia" data-lang-title="uiSettings" data-lang-aria-label="uiSettings">⚙️</button>
     <button class="topbar-btn" onclick="openMorePageFromAnywhere('language')" id="lang-toggle">EN</button>
@@ -148,25 +130,26 @@
   <div class="controls-bar" id="controls-bar">
     <div class="controls">
       <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg>
         <input type="text" id="search" data-lang="searchPlaceholder" placeholder="" aria-label="Hľadať recepty" data-lang-aria-label="uiSearchRecipes">
         <button class="search-clear" id="search-clear" onclick="clearSearch()" aria-label="Vymazať vyhľadávanie" data-lang-aria-label="uiClearSearch">✕</button>
         <button class="btn btn-secondary voice-btn" id="voice-search-btn" onclick="toggleVoiceSearch()" title="Hlasové vyhľadávanie" data-lang-title="uiVoiceSearch">🎤</button>
       </div>
+      <button class="btn btn-primary" onclick="openFormModal()" aria-label="Pridať nový recept" title="Pridať nový" data-lang-title="uiAddNew" data-lang-aria-label="uiAddNewRecipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" width="23" height="23" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button class="btn btn-secondary recipe-tools-toggle" onclick="toggleRecipeToolsPanel()" aria-expanded="false" aria-controls="recipe-tools-panel" aria-label="Ďalšie možnosti" data-lang-aria-label="uiMoreOptions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" width="22" height="22" aria-hidden="true"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg><span id="recipe-tools-label" data-lang="uiMore">Viac</span></button>
+    </div>
+    <div class="recipe-tools-panel" id="recipe-tools-panel">
       <select id="filter-category" aria-label="Filtrovať podľa kategórie" data-lang-aria-label="uiFilterByCategory">
         <option value="" data-lang="allCategories">Všetky</option>
         <option>Hlavné jedlá</option><option>Polievky</option><option>Šaláty</option><option>Dezerty</option><option>Pečivo</option><option>Nápoje</option><option>Predjedlá</option><option>Raňajky</option><option>Prílohy</option><option>Detské</option>
       </select>
-      <button class="btn btn-primary" onclick="openFormModal()" data-lang="btnAdd" aria-label="Pridať nový recept" title="Pridať nový" data-lang-title="uiAddNew" data-lang-aria-label="uiAddNewRecipe">➕</button>
-      <button class="btn btn-secondary recipe-tools-toggle" onclick="toggleRecipeToolsPanel()" aria-label="Ďalšie možnosti" data-lang-aria-label="uiMoreOptions">☰ <span id="recipe-tools-label" data-lang="uiMore">Viac</span></button>
-    </div>
-    <div class="recipe-tools-panel" id="recipe-tools-panel">
       <button class="btn btn-primary" onclick="showImportUrlModal()" title="Import receptu z URL" data-lang-title="uiImportRecipeFromUrl" data-lang="uiImport">🌐 Import</button>
       <select id="sort-by" aria-label="Zoradiť podľa" onchange="render()" style="padding:.3rem .5rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.72rem;background:var(--input-bg);color:var(--text);" data-lang-aria-label="uiSortBy">
         <option value="name" data-lang="sortName">📋 Názov</option>
         <option value="time" data-lang="sortTime">⏱ Čas</option>
         <option value="rating" data-lang="sortRating">⭐ Hodnotenie</option>
       </select>
-      <label class="fav-filter-label"><input type="checkbox" id="filter-fav" onchange="render()"> ❤️</label>
+
       <button class="btn btn-secondary" onclick="randomRecipe()" style="font-size:.68rem;padding:.22rem .45rem;" aria-label="Náhodný recept" title="Náhodný recept" data-lang-title="uiRandomRecipe" data-lang-aria-label="uiRandomRecipe">🎲</button>
       <div class="age-filter-wrap">
         <p id="age-filter-hint" data-lang="recipeAgeLabelHint">Filtruje podľa štítku, nie podľa vhodnosti pre konkrétne dieťa.</p>
@@ -181,6 +164,11 @@
       </div>
     </div>
     </div>
+  <div class="recipe-tabs">
+    <input type="checkbox" id="filter-fav" hidden onchange="render()">
+    <button type="button" aria-pressed="true" onclick="setRecipeFavorites(false)"></button>
+    <button type="button" aria-pressed="false" onclick="setRecipeFavorites(true)" data-lang="navFavs"></button>
+  </div>
   <div class="hero-card" id="hero-card" onclick="viewRecipe(parseInt(this.dataset.id))">
     <div class="hero-bg" id="hero-bg"></div>
     <div class="hero-overlay"></div>
@@ -205,21 +193,33 @@
 
 <div class="container planner-container" id="planner-container" style="display:none;">
   <div class="weekly-brand">
-    <span class="today-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11h20a10 10 0 0 1-20 0Z" fill="currentColor"/><path d="M12 10c0-6 4-8 9-8-1 4-4 7-9 8ZM12 10C10 6 7 5 4 6c1 3 4 5 8 4Z"/></svg> Mealnest</span>
-    <div class="planner-view-switch" role="group" data-lang-aria-label="plannerView" aria-label="Zobrazenie plánu">
-      <button type="button" id="planner-view-day" onclick="setPlannerView('day')" aria-controls="planner-day-panel" data-lang="plannerDayView">Deň</button>
-      <button type="button" id="planner-view-week" onclick="setPlannerView('week')" aria-controls="planner-week-grid" data-lang="plannerWeekView">Týždeň</button>
-    </div>
-    <button type="button" class="weekly-search" onclick="switchTab('home');document.getElementById('search').focus()" data-lang-title="searchPlaceholder" aria-label="Hľadať recepty" data-lang-aria-label="uiSearchRecipes">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+    <h1 id="weekly-title" tabindex="-1" data-lang="uiMealPlanner">Jedálniček</h1>
+    <button id="weekly-settings" type="button" aria-haspopup="dialog" aria-controls="planner-options" aria-label="Zobrazenie plánu" data-lang-aria-label="plannerView" onclick="document.getElementById('planner-options').showModal()">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5h4m4 0h10M3 12h10m4 0h4M3 19h2m4 0h12"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="19" r="2"/></svg>
     </button>
   </div>
-  <h1 id="weekly-title" tabindex="-1" data-lang="uiMealPlanner">Jedálniček</h1>
+  <dialog id="planner-options" class="entry-sheet meal-slot-dialog" aria-labelledby="planner-options-title" onclick="if(event.target===this)this.close()">
+    <div class="sheet-header">
+      <h2 id="planner-options-title" data-lang="plannerView">Zobrazenie plánu</h2>
+      <button type="button" class="sheet-close" aria-label="Zavrieť" data-lang-aria-label="uiClose" onclick="this.closest('dialog').close()">✕</button>
+    </div>
+    <div class="meal-slot-buttons">
+      <div class="planner-view-switch" role="group" data-lang-aria-label="plannerView" aria-label="Zobrazenie plánu">
+        <button type="button" id="planner-view-day" onclick="setPlannerView('day');this.closest('dialog').close()" aria-controls="planner-day-panel" data-lang="plannerDayView">Deň</button>
+        <button type="button" id="planner-view-week" onclick="setPlannerView('week');this.closest('dialog').close()" aria-controls="planner-week-grid" data-lang="plannerWeekView">Týždeň</button>
+      </div>
+      <button type="button" class="btn btn-secondary" id="weekly-columns" aria-controls="planner-week-grid" onclick="togglePlannerColumns();this.closest('dialog').close()"></button>
+      <button type="button" class="weekly-search btn btn-secondary" onclick="this.closest('dialog').close();switchTab('home');document.getElementById('search').focus()" data-lang-title="searchPlaceholder" aria-label="Hľadať recepty" data-lang-aria-label="uiSearchRecipes">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+        <span data-lang="uiSearchRecipes">Hľadať recepty</span>
+      </button>
+    </div>
+  </dialog>
   <div class="weekly-controls">
     <div class="weekly-nav">
-      <button type="button" id="week-previous" onclick="goToWeek(plannerWeekOffset - 1)" aria-label="Predchádzajúci týždeň" data-lang-aria-label="uiPreviousWeek">‹</button>
+      <button type="button" id="week-previous" onclick="goToWeek(plannerWeekOffset - 1)" aria-label="Predchádzajúci týždeň" data-lang-aria-label="uiPreviousWeek"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
       <button type="button" class="weekly-range-button" id="weekly-reset" onclick="resetWeek()"><span id="weekly-range" aria-live="polite"></span></button>
-      <button type="button" id="week-next" onclick="goToWeek(plannerWeekOffset + 1)" aria-label="Nasledujúci týždeň" data-lang-aria-label="uiNextWeek">›</button>
+      <button type="button" id="week-next" onclick="goToWeek(plannerWeekOffset + 1)" aria-label="Nasledujúci týždeň" data-lang-aria-label="uiNextWeek"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
     <div class="weekly-types" id="plan-type-switch">
       <button type="button" class="plan-type-btn active" data-pt="adults" onclick="setPlanType('adults')" aria-pressed="true"><span id="pt-adults-label" data-lang="uiAdults">Dospelí</span></button>
@@ -342,11 +342,16 @@
   </div>
 </div><!-- FORM MODAL -->
 <div class="modal-overlay" id="form-modal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="form-title">
+    <button class="modal-close" type="button" onclick="closeModal('form-modal')" data-lang-aria-label="uiClose" aria-label="Zavrieť">✕</button>
+    <h2 id="form-title"></h2>
+    <button type="button" id="form-import-card" onclick="closeModal('form-modal');showImportUrlModal()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+      <span><strong data-lang="btnImportUrl"></strong><small data-lang="importUrlHint"></small></span><span aria-hidden="true">›</span>
+    </button>
     <div class="form-section">
-    <div id="form-import-card"></div>
       <div class="form-section-title" data-lang="formName">Základné info</div>
-      <div class="form-group"><input id="r-name" data-lang="formNamePlace" placeholder="Názov"></div>
+      <div class="form-group"><input id="r-name" data-lang-aria-label="formName" data-lang="formNamePlace" placeholder="Názov"></div>
       <div class="form-group" id="name-en-group" style="display:none;"><input id="r-nameEn" placeholder="Recipe name (English)"></div>
       <div class="form-row">
         <div class="form-group">
@@ -354,7 +359,7 @@
             <option>Hlavné jedlá</option><option>Polievky</option><option>Šaláty</option><option>Dezerty</option><option>Pečivo</option><option>Nápoje</option><option>Predjedlá</option><option>Raňajky</option><option>Prílohy</option><option>Detské</option>
           </select>
         </div>
-        <div class="form-group"><input id="r-time" type="number" placeholder="⏱ min" min="1"></div>
+        <div class="form-group"><input id="r-time" type="number" placeholder="⏱ min" data-lang="formTime" data-lang-aria-label="formTime" min="1"></div>
         <div class="form-group">
           <select id="r-difficulty" aria-label="Náročnosť receptu" data-lang-aria-label="uiRecipeDifficulty">
             <option value="1" data-lang="diffEasy">Ľahké</option>
@@ -368,7 +373,7 @@
       <div class="form-section-title" data-lang="formImage">Obrázok</div>
       <p class="form-hint" data-lang="formOnlinePhotoHint">Fotka je voliteľná. Pridaj vlastnú alebo vlož odkaz. Pri importe receptu sa Mealnest pokúsi načítať fotku z pôvodnej stránky.</p>
       <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
-        <input id="r-image" data-lang="formImagePlace" placeholder="URL" style="flex:1;">
+        <input id="r-image" data-lang-aria-label="formImagePlace" data-lang="formImagePlace" placeholder="URL" style="flex:1;">
         <input type="file" id="r-image-file" accept="image/*" style="display:none">
         <button class="btn btn-secondary" onclick="document.getElementById('r-image-file').click()" data-lang="formUpload">Nahrať</button>
       </div>
@@ -378,7 +383,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:.3rem;flex-wrap:wrap;">
         <div class="form-section-title" data-lang="formNutrition">Nutričné hodnoty</div>
         <div style="display:flex;align-items:center;gap:.3rem;">
-          <label style="font-size:.7rem;color:var(--text2);white-space:nowrap;" data-lang="nutritionPortions">Porcie:</label>
+          <label for="r-portions" data-lang="nutritionPortions">Porcie:</label>
           <input id="r-portions" type="number" value="4" min="1" max="50" style="width:3rem;padding:.25rem;font-size:.8rem;">
         </div>
       </div>
@@ -435,20 +440,25 @@
 
 <!-- COOKING -->
 <div class="cooking-overlay" id="cooking-mode">
+  <div class="cooking-cover">
   <div class="cooking-header">
     <div class="cooking-top-actions">
       <button class="btn btn-secondary" onclick="closeCookingMode()" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06);color:#fff;padding:.28rem .55rem;font-size:.72rem;" aria-label="Zavrieť režim varenia" data-lang-aria-label="uiCloseCookingMode">✕ <span data-lang="cookingClose">Zavrieť</span></button>
       <button class="btn btn-secondary" id="voice-btn" onclick="toggleVoice()" aria-label="Hlasové ovládanie" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06);color:#fff;padding:.28rem .55rem;font-size:.72rem;" title="Hlasové ovládanie" data-lang-title="uiVoiceControl" data-lang-aria-label="uiVoiceControl">🎤</button>
       <button class="btn btn-secondary" id="cooking-timer-btn" aria-label="Časovač" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06);color:#fff;padding:.28rem .55rem;font-size:.72rem;display:none;" title="Časovač" data-lang-title="uiTimer" data-lang-aria-label="uiTimer">⏱</button>
     </div>
-    <h2 id="cooking-title"></h2>
-    <div class="cooking-timer" id="cooking-timer" onclick="toggleTimer()">⏱️ 00:00</div>
+    <button type="button" class="cooking-timer" id="cooking-timer" onclick="toggleTimer()" data-lang-title="uiTimer">⏱️ 00:00</button>
   </div>
+  <h2 id="cooking-title" class="dish-name"></h2>
   <div id="cooking-img" class="cooking-img"></div>
   <div id="cooking-image-credit" class="recipe-image-credit"></div>
-  <div class="cooking-step-indicator" id="cooking-step-indicator"></div>
-  <div class="cooking-step-text" id="cooking-step-text" onclick="cookingNext()"></div>
+  </div>
+  <div class="cooking-step-head">
+    <div class="cooking-step-indicator" id="cooking-step-indicator"></div>
+    <span id="cooking-duration" class="dish-time"></span>
+  </div>
   <div class="cooking-progress"><div class="cooking-progress-bar" id="cooking-progress-bar"></div></div>
+  <div class="cooking-step-text" id="cooking-step-text" aria-live="polite" onclick="cookingNext()"></div>
   <div class="cooking-nav">
     <button id="cooking-prev" onclick="cookingPrev()" aria-label="Predošlý krok" data-lang-aria-label="uiPreviousStep">← <span data-lang="cookingPrev">Predošlý</span></button>
     <span id="cooking-step-count"></span>
@@ -527,7 +537,7 @@
     <span class="nav-label" data-lang="uiPlan">Plán</span>
   </button>
   <button class="nav-item" data-tab="tasks" onclick="switchTab('tasks')">
-    <span class="nav-icon" aria-hidden="true"><svg class="lucide lucide-list-checks" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" > <path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /> </svg></span>
+    <span class="nav-icon" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /> </svg></span>
     <span class="nav-label" data-lang="uiTasks">Úlohy</span>
   </button>
   <button class="nav-item" data-tab="shopping" onclick="switchTab('shopping')">
@@ -535,19 +545,19 @@
     <span class="nav-label" data-lang="uiShopping">Nákup</span>
   </button>
   <button class="nav-item" data-tab="home" onclick="switchTab('home')">
-    <span class="nav-icon" aria-hidden="true"><svg class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /> </svg></span>
+    <span class="nav-icon" aria-hidden="true"><svg class="lucide lucide-chef-hat" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M10 11v5" /> <path d="M14 11v5" /> <path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 0 1 7.52 4.034a1.53 1.53 0 0 0 1.367-.547 4 4 0 0 1 6.225 0 1.53 1.53 0 0 0 1.367.547 4 4 0 0 1 2.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" /> <path d="M6 16h12" /> </svg></span>
     <span class="nav-label" data-lang="uiRecipes">Recepty</span>
   </button>
 </nav>
 
 <!-- Floating FAB — Quick add -->
-<div id="floating-fab" onclick="toggleQuickAddSheet()" aria-label="Rýchlo pridať" role="button" tabindex="0" data-lang-aria-label="uiQuickAdd">
+<button type="button" id="floating-fab" hidden onclick="toggleQuickAddSheet()" aria-label="Rýchlo pridať" data-lang-aria-label="uiQuickAdd">
   <span>+</span>
-</div>
+</button>
 
 
 <!-- Bundled via esbuild (was 16 JS + 4 CSS files) -->
-<section id="mealnest-startup-error" role="alert" hidden style="position:fixed;inset:0;z-index:100000;background:var(--bg,#faf5e9);color:var(--text,#10231a);text-align:center;padding:30vh 1rem 1rem;">
+<section id="mealnest-startup-error" role="alert" hidden style="position:fixed;inset:0;z-index:100000;background:var(--bg,#fbfaf1);color:var(--text,#06170f);text-align:center;padding:30vh 1rem 1rem;">
   <p></p><button class="btn btn-primary" type="button" onclick="location.reload()"></button>
 </section>
 <script>
@@ -571,7 +581,7 @@
     retry.focus();
   }
 </script>
-<script src="dist/app.min.js?v=57" defer onerror="showMealnestStartupError()"></script>
+<script src="dist/app.min.js?v=58" defer onerror="showMealnestStartupError()"></script>
 
 <!-- Quick add FAB -->
 <div id="fab-quick-add" style="display:none">

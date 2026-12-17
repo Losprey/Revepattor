@@ -14,30 +14,27 @@ function renderDashboard() {
   const openShoppingItems = shopItems.filter(item => item && !item.checked).length;
   const dark = getResolvedTheme() === 'dark';
 
+  const ctx = getDashboardDayPlan();
+  // Prefer the actual plan. An idea for an empty day must never look like a scheduled dinner.
+  const slot = ['večera', 'obed', 'raňajky', 'desiata', 'olovrant']
+    .find(key => getSlotRecipe(ctx.dayPlan[key]));
+  const pool = dashboardDinnerPool().filter(recipeLocaleReady);
+  const suggestion = pickDashboardDinnerRecipe(pool);
+  const featured = slot ? getSlotRecipe(ctx.dayPlan[slot]) : suggestion;
+
   root.innerHTML = `<div class="mealnest-today">
-    <header class="today-bar">
-      <span class="today-brand">${todayIcon('brand')} Mealnest</span>
-      <div class="today-controls">
-        <button type="button" id="today-theme" class="today-icon-button" aria-label="${t('Tmavý režim','Dark mode')}" aria-pressed="${dark}" onclick="appSettings.theme = getResolvedTheme() === 'dark' ? 'light' : 'dark'; saveSettings()">
-          <span class="today-sun">${todayIcon('sun')}</span><span class="today-moon">${todayIcon('moon')}</span>
-        </button>
-        <button type="button" class="today-icon-button today-profile" aria-label="${t('Profil a nastavenia','Profile and settings')}" onclick="switchTab('board')">${getDashboardAvatar()}</button>
-      </div>
-    </header>
-    <h1>${t('Dnes', 'Today')}</h1>
-    <button type="button" class="today-link" onclick="showOnboarding(true)">${t('Sprievodca aplikáciou', 'App guide')}</button>
-    <p class="today-date">${esc(formatDashboardDate(now))}</p>
-    <p class="family-write-status" role="status" data-family-write-status ${familyCode ? '' : 'hidden'}>${esc(familyWriteStatus())}</p>
-    <div class="today-columns">
-      <div class="today-primary">
-        <div class="today-shortcuts">
-          <button type="button" onclick="switchTab('shopping')">${todayIcon('cart')} <span>${t('Nákup','Shopping')}</span><b>${openShoppingItems}</b></button>
-          <button type="button" onclick="switchTab('tasks')">${todayIcon('tasks')} <span>${t('Úlohy','Tasks')}</span><b>${due.length}</b></button>
-        </div>
-        ${renderMobileMealsCard()}
+    <div class="today-feature">
+      ${dashboardHero(featured, slot, ctx, dark, pool.length)}
+    </div>
+    <div class="today-overview">
+      <p class="family-write-status" role="status" data-family-write-status ${familyCode ? '' : 'hidden'}>${esc(familyWriteStatus())}</p>
+      ${renderMobileMealsCard(ctx, slot, now)}
+      <div class="today-shortcuts">
+        <button type="button" onclick="switchTab('shopping')">${todayIcon('cart')} <span>${t('Nákup','Shopping')}</span><b>${openShoppingItems}</b></button>
+        <button type="button" onclick="switchTab('tasks')">${todayIcon('tasks')} <span>${t('Úlohy','Tasks')}</span><b>${due.length}</b></button>
       </div>
       <div class="today-secondary">
-        ${renderMobileDinnerRecommendation()}
+        ${slot ? renderMobileDinnerRecommendation(pool, suggestion) : ''}
         <section class="today-card">
           <div class="today-card-heading">
             <h2>${t('Rodinné úlohy','Family tasks')}</h2>
@@ -48,14 +45,87 @@ function renderDashboard() {
               <span class="today-checkbox" aria-hidden="true"></span><span>${esc(task.title)}</span>${todayIcon('chevron')}
             </button>`).join('')}</div>` : `<p class="today-empty">${t('Na dnes nemáš otvorené úlohy.','No open tasks for today.')}</p>`}
         </section>
+        <button type="button" class="today-link today-guide" onclick="showOnboarding(true)">${t('Sprievodca aplikáciou', 'App guide')}</button>
       </div>
     </div>
   </div>`;
 }
 
+function dashboardServings(recipe) {
+  const count = recipeServingCount(recipe);
+  return count + ' ' + portionLabel(count);
+}
+
+function dashboardHeadline(title) {
+  // Keep the text intact, using the last short phrase for the italic accent.
+  const words = title.trim().split(/\s+/);
+  if (words.length < 2) return esc(title);
+  const end = [words.pop()];
+  while (words.length > 1 && end.join(' ').length + words.at(-1).length < 13) end.unshift(words.pop());
+  return esc(words.join(' ')) + ' <i>' + esc(end.join(' ')) +
+    '<svg class="today-stroke" aria-hidden="true" viewBox="0 0 130 14" preserveAspectRatio="none"><path fill="currentColor" d="M1 12Q58 -4 126 2L128 4Q68 1 20 11L24 9L1 14ZM15 13Q69 -2 130 6L129 9Q80 2 18 14Z"/></svg></i>';
+}
+
+function dashboardHero(recipe, slot, ctx, dark, poolSize) {
+  const image = recipe && getRecipeImageSource(recipe);
+  const credit = image && renderRecipeImageCredit(recipe, image);
+  const title = recipe ? getSlotName(recipe) : t('uiRecipes');
+  const ready = recipe && recipeLocaleReady(recipe);
+  const canCook = ready && recipe.steps?.length;
+  const action = ready ? `openDashboardMeal(${Number(recipe.id)}, '${slot || ''}')` : "switchTab('home')";
+  return `<div class="today-cover">
+      ${image ? `<img class="today-photo" src="${escAttr(image)}" alt="" fetchpriority="high" onerror="this.remove()">` : ''}
+      <header class="today-bar">
+        <span class="today-brand">${todayIcon('brand')} Mealnest</span>
+        <div class="today-controls">
+          <button type="button" id="today-theme" class="today-icon-button" aria-label="${t('Tmavý režim','Dark mode')}" aria-pressed="${dark}" onclick="appSettings.theme = getResolvedTheme() === 'dark' ? 'light' : 'dark'; saveSettings()">
+            <span class="today-sun">${todayIcon('sun')}</span><span class="today-moon">${todayIcon('moon')}</span>
+          </button>
+          <button type="button" class="today-icon-button today-profile" aria-label="${t('Profil a nastavenia','Profile and settings')}" onclick="switchTab('board')">${getDashboardAvatar()}</button>
+        </div>
+      </header>
+      <div class="today-caption">
+        ${!slot && recipe ? `<div class="today-idea">${t('Tip na večeru','Dinner idea')}
+          ${poolSize > 1 ? `<button type="button" onclick="cycleDinnerSuggestion()">${t('Ďalší','Next')} ${todayIcon('chevron')}</button>` : ''}</div>` : ''}
+        <div class="today-headline">
+          <h1 class="${title.length > 33 ? 'compact' : title.length > 22 ? 'medium' : ''}"><button type="button" onclick="${action}">${dashboardHeadline(title)}</button></h1>
+          ${ready ? `<button type="button" class="today-icon-button today-fav" data-fav-id="${Number(recipe.id)}" aria-label="${escAttr(t('navFavs') + ' · ' + title)}" aria-pressed="${!!recipe.favorite}" onclick="toggleFav(${Number(recipe.id)})">${todayIcon('heart')}</button>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="today-summary">
+      ${ready ? `<div class="today-facts">
+        <span>${todayIcon('clock')} ${recipeDurationLabel(recipe.time)}</span>
+        <span>${todayIcon('people')} ${dashboardServings(recipe)}</span>
+        ${credit ? `<details class="today-source"><summary aria-label="${escAttr(t('formImage'))}">${todayIcon('info')}</summary><div>${credit}</div></details>` : ''}
+      </div>` : ''}
+      <button type="button" class="today-cook" onclick="${canCook ? `openDashboardMeal(${Number(recipe.id)}, '${slot || ''}', true)` : action}">
+        ${todayIcon('chef')} ${canCook ? t('Začať variť', 'Start cooking') : ready ? t('uiViewRecipe') : t('uiRecipes')} ${todayIcon('arrow')}
+      </button>
+      ${!slot && recipe ? dashboardDinnerAction(recipe, !!ctx.dayPlan['večera']) : ''}
+    </div>`;
+}
+
+function openDashboardMeal(id, slot, cook = false) {
+  const ctx = getDashboardDayPlan();
+  const meal = slot && getSlotRecipe(ctx.dayPlan[slot])?.id === id
+    ? [planType, ctx.weekKey, ctx.todayName, slot] : null;
+  viewRecipe(id, false, meal);
+  if (cook && document.getElementById('detail-modal').classList.contains('active')) openCookingMode();
+}
+
 function todayIcon(name) {
   const paths = {
-    brand: '<path d="M2 11h20a10 10 0 0 1-20 0Z" fill="currentColor"/><path d="M12 10c0-6 4-8 9-8-1 4-4 7-9 8ZM12 10C10 6 7 5 4 6c1 3 4 5 8 4Z"/>',
+    brand: '<path fill="currentColor" stroke="none" d="M0 12h24a12 12 0 0 1-8 11H8A12 12 0 0 1 0 12ZM11 10C5 10 4 6 4 2Q11 2 11 10ZM13 10Q13 2 22 1Q21 10 13 10Z"/>',
+    // Lucide icons, see assets/Lucide-LICENSE.txt.
+    chef: '<path d="M10 11v5" /><path d="M14 11v5" /><path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 0 1 7.52 4.034a1.53 1.53 0 0 0 1.367-.547 4 4 0 0 1 6.225 0 1.53 1.53 0 0 0 1.367.547 4 4 0 0 1 2.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" /><path d="M6 16h12" />',
+    people: '<path d="M18 21a8 8 0 0 0-16 0" /><circle cx="10" cy="8" r="5" /><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />',
+    clock: '<circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />',
+    arrow: '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />',
+    heart: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />',
+    info: '<circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" />',
+    edit: '<circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" />',
+    user: '<circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" />',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
     moon: '<path d="M20 16a9 9 0 0 1-12-12 9 9 0 1 0 12 12Z"/>',
     cart: '<path d="M2 4h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',
@@ -79,8 +149,8 @@ function getDashboardUserName() {
 
 function getDashboardAvatar() {
   if (authUser && authUser.photoURL) return `<img src="${escAttr(authUser.photoURL)}" alt="">`;
-  const initial = getDashboardUserName().slice(0, 1).toUpperCase() || '👤';
-  return `<span>${esc(initial)}</span>`;
+  const initial = getDashboardUserName().slice(0, 1).toUpperCase();
+  return initial ? `<span>${esc(initial)}</span>` : todayIcon('user');
 }
 function recipeCountBadge() {
   var rc = Array.isArray(window.recipes) ? window.recipes.length : 0;
@@ -241,35 +311,43 @@ function resolveMealEntry(entry) {
   return null;
 }
 
-function renderMobileMealsCard() {
-  const ctx = getDashboardDayPlan();
+function renderMobileMealsCard(ctx, slot, now) {
+  // Show other planned meals first and keep all five slots directly editable.
+  const other = MEALS.filter(meal => meal.id !== slot && ctx.dayPlan[meal.id]);
+  const remaining = MEALS.filter(meal => !other.includes(meal));
   return `<section class="today-card today-meals">
-    <div class="today-card-heading"><h2>${t('Dnešné jedlá','Today’s meals')}</h2>
-      <button type="button" class="today-link" onclick="switchTab('planner')">${t('Plán','Plan')}</button>
+    <div class="today-card-heading"><h2>${t('Dnes', 'Today')}</h2>
+      <time datetime="${localDateKey(now)}">${esc(now.toLocaleDateString(lang, { weekday:'long', day:'numeric', month:'numeric' }))}</time>
     </div>
+    ${other.length ? `<div class="today-list">${other.map(meal => renderMobileMealRow(meal, ctx)).join('')}</div>` : ''}
     <div class="weekly-types today-plan-types" role="group" aria-label="${t('Typ plánu','Meal plan type')}">
       <button type="button" class="plan-type-btn${planType !== 'kids' ? ' active' : ''}" data-pt="adults" aria-pressed="${planType !== 'kids'}" onclick="setPlanType('adults')">${t('Dospelí','Adults')}</button>
       <button type="button" class="plan-type-btn${planType === 'kids' ? ' active' : ''}" data-pt="kids" aria-pressed="${planType === 'kids'}" onclick="setPlanType('kids')">${t('Deti','Kids')}</button>
     </div>
-    <div class="today-list">${MEALS.map(meal => renderMobileMealRow(meal, ctx)).join('')}</div>
+    <div class="today-list">${remaining.map(meal => renderMobileMealRow(meal, ctx)).join('')}</div>
+    <button type="button" class="today-link" onclick="switchTab('planner')">${t('Plán','Plan')} ${todayIcon('chevron')}</button>
   </section>`;
 }
 
 function renderMobileMealRow(meal, ctx) {
-  const resolved = resolveMealEntry(ctx.dayPlan[meal.id]);
-  const recipe = resolved?.recipe;
-  const title = recipe ? (usesRecipeCatalog(lang) ? localizedRecipeField(recipe, 'name') : lang === 'en' ? recipe.nameEn || recipe.name : recipe.name) : resolved?.title;
+  const entry = ctx.dayPlan[meal.id];
+  const recipe = getSlotRecipe(entry);
+  const title = getSlotName(entry);
   const label = lang === 'sk' ? dashboardMealLabel(meal.id) : mealLabel(meal.id);
   const image = recipe && getRecipeImageSource(recipe);
   const edit = `pickRecipe('${ctx.todayName}','${meal.id}','${ctx.weekKey}')`;
-  return `<button type="button" class="today-meal" onclick="${edit}">
-    <span class="today-meal-icon">${todayIcon(meal.id)}${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>
-    <span class="today-meal-copy"><strong>${esc(label)}</strong>
-      <span class="${title ? 'today-meal-planned' : ''}">${esc(title || t('Pridať jedlo','Add meal'))}</span>
-      ${renderRecipeAIBadge(recipe, image)}
-    </span>
-    ${todayIcon('chevron')}
-  </button>`;
+  const view = recipe && recipeLocaleReady(recipe);
+  return `<div class="today-meal-row">
+    <button type="button" class="today-meal" onclick="${view ? `openDashboardMeal(${Number(recipe.id)}, '${meal.id}')` : edit}">
+      <span class="today-meal-icon">${todayIcon(meal.id)}${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>
+      <span class="today-meal-copy"><strong>${esc(label)}</strong>
+        <span class="${title ? 'today-meal-planned' : ''}">${esc(title || t('Pridať jedlo','Add meal'))}</span>
+        ${renderRecipeAIBadge(recipe, image)}
+      </span>
+      ${view ? '' : todayIcon('chevron')}
+    </button>
+    ${view ? `<button type="button" class="today-icon-button today-edit" aria-label="${escAttr(t('Vymeniť jedlo','Replace meal') + ' · ' + label)}" onclick="${edit}">${todayIcon('edit')}</button>` : ''}
+  </div>`;
 }
 
 function dashboardMealLabel(id) {
@@ -281,7 +359,9 @@ function dashboardDinnerPool() {
   const preferred = preferredMealRecipes(recipes, 'večera', planType);
   const planned = new Set(getTodayRecipes().map(recipe => recipe.id));
   const unplanned = preferred.filter(recipe => !planned.has(recipe.id));
-  return unplanned.length ? unplanned : preferred;
+  const pool = unplanned.length ? unplanned : preferred;
+  // Keep every recommendation reachable. Start with a real photo when available.
+  return pool.filter(getRecipeImageSource).concat(pool.filter(recipe => !getRecipeImageSource(recipe)));
 }
 
 function pickDashboardDinnerRecipe(pool = dashboardDinnerPool()) {
@@ -289,12 +369,16 @@ function pickDashboardDinnerRecipe(pool = dashboardDinnerPool()) {
   const dayKey = localDateKey(new Date());
   const seed = dayKey.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const preferenceSeed = (appSettings.dietPrefs || []).join('|').split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
-  return pool[(seed + preferenceSeed + _dinnerSuggestionIndex) % pool.length];
+  const photos = pool.filter(getRecipeImageSource).length;
+  const start = (seed + preferenceSeed) % (photos || pool.length);
+  return pool[(start + _dinnerSuggestionIndex) % pool.length];
 }
 
-function renderMobileDinnerRecommendation() {
-  const pool = dashboardDinnerPool();
-  const recipe = pickDashboardDinnerRecipe(pool);
+function dashboardDinnerAction(recipe, filled) {
+  return `<div class="today-dinner-actions">${filled ? `<span class="today-empty">${esc(plannerRetestText('dinnerFilled'))}</span>` : `<button type="button" class="today-plan-action" onclick="addDashboardRecommendationToPlan(${Number(recipe.id)})">${esc(plannerRetestText('dinnerAdd'))}</button>`}</div>`;
+}
+
+function renderMobileDinnerRecommendation(pool, recipe) {
   const title = recipe && (usesRecipeCatalog(lang) ? localizedRecipeField(recipe, 'name') : lang === 'en' ? recipe.nameEn || recipe.name : recipe.name);
   const dinnerFilled = !!getDashboardDayPlan().dayPlan['večera'];
   const image = recipe && getRecipeImageSource(recipe);
@@ -307,7 +391,7 @@ function renderMobileDinnerRecommendation() {
       <strong>${esc(title)}</strong>
       ${renderRecipeAIBadge(recipe, image)}
     </button>
-    <div class="today-dinner-actions">${dinnerFilled ? `<span class="today-empty">${esc(plannerRetestText('dinnerFilled'))}</span>` : `<button type="button" class="today-plan-action" onclick="addDashboardRecommendationToPlan(${recipe.id})">${esc(plannerRetestText('dinnerAdd'))}</button>`}</div>` : `<p class="today-empty">${t('Pridaj recept a zobrazí sa tu návrh.','Add a recipe to see a suggestion.')}</p>`}
+    ${dashboardDinnerAction(recipe, dinnerFilled)}` : `<p class="today-empty">${t('Pridaj recept a zobrazí sa tu návrh.','Add a recipe to see a suggestion.')}</p>`}
   </section>`;
 }
 

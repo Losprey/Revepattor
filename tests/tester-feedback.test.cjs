@@ -45,11 +45,28 @@ test('weekly grid names wrap rather than being clipped after two lines', () => {
   assert.doesNotMatch(block, /line-clamp|overflow:\s*hidden/);
 });
 
-test('cooking steps use the overlay text color, not the general app theme', () => {
+test('cooking steps keep an explicit, high contrast foreground in both themes', () => {
   const layout = read('css/components.css');
   const step = layout.match(/^\.cooking-step-text\s*\{([^}]+)\}/m)[1];
   assert.match(step, /color:\s*var\(--cooking-text\)/);
   assert.match(layout, /\.cooking-step-indicator\s*\{[^}]*color:\s*#C4BFB9/i);
   assert.doesNotMatch(read('css/sections.css'), /\.cooking-step-text\s*\{[^}]*\bcolor\s*:/);
-  assert.match(read('css/base.css'), /--cooking-bg:\s*#0B0B0B;\s*--cooking-text:\s*#FFFFFF/i);
+  const palette = read('css/base.css');
+  const overlay = read('css/forest-recipes.css');
+  assert.match(overlay, /#cooking-mode #cooking-step-text\s*\{[^}]*color:\s*var\(--cooking-text\)/);
+  assert.match(overlay, /#cooking-mode\s*\{[^}]*background:\s*var\(--cooking-bg\)/);
+  assert.match(palette, /--cooking-bg:\s*var\(--bg\);\s*--cooking-text:\s*var\(--text\)/);
+  function luminance(hex) {
+    return hex.match(/../g).reduce((sum, channel, i) => {
+      const c = parseInt(channel, 16) / 255;
+      const linear = c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+      return sum + linear * [.2126, .7152, .0722][i];
+    }, 0);
+  }
+  for (const theme of [':root', 'html.light']) {
+    const tokens = palette.split(theme + ' {')[1].split('}')[0];
+    const bg = luminance(tokens.match(/--bg: #([a-f0-9]{6});/i)[1]);
+    const fg = luminance(tokens.match(/--text: #([a-f0-9]{6});/i)[1]);
+    assert.ok((Math.max(bg,fg) + .05) / (Math.min(bg,fg) + .05) >= 7, theme);
+  }
 });

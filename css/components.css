@@ -1153,36 +1153,6 @@ html.light .ai-source-note {
   }
 }
 
-html.light {
-  color-scheme: light;
-  --bg: #FAF7F5;
-  --bg-gradient: linear-gradient(180deg, #fff9f6 0%, #faf7f5 45%, #f5efeb 100%);
-  --surface: #FFFFFF;
-  --surface-raised: #FFFFFF;
-  --surface-overlay: #FFFFFF;
-  --surface-solid: #FFFFFF;
-  --card-bg: #FFFFFF;
-  --card-gradient: rgba(255,255,255,.94);
-  --text: #211815;
-  --text2: #5F514B;
-  --text3: #84736A;
-  --border: rgba(62,39,31,.14);
-  --border-light: rgba(62,39,31,.08);
-  --glass-border: rgba(62,39,31,.1);
-  --input-bg: #FFFDFC;
-  --hover-bg: rgba(62,39,31,.06);
-  --modal-overlay: rgba(33,24,21,.36);
-  --card-shadow: 0 2px 12px rgba(48,31,23,.08);
-  --card-shadow-hover: 0 8px 24px rgba(48,31,23,.12);
-  --section-bg: #FFFFFF;
-  --hero-gradient: linear-gradient(0deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,.28) 45%, rgba(0,0,0,.08) 100%);
-  --inner-shadow: inset 0 1px 1px rgba(48,31,23,.06);
-}
-
-html.dark {
-  color-scheme: dark;
-}
-
 /* ===== BODY GLASS BG ===== */
 body { background: var(--bg-gradient); color: var(--text); }
 
@@ -1630,7 +1600,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: rgba(22
 /* ======== PLANNER WEEK NAV ======== */
 .planner-week-nav { display: flex; gap: .5rem; margin-bottom: .5rem; }
 .pln-btn { flex: 1; padding: .45rem; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text2); font-size: .68rem; font-weight: 700; cursor: pointer; text-align: center; }
-.pln-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.pln-btn.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
 
 /* ======== PLANNER — Vertical Day Cards (Redesigned) ======== */
 .pvc-day {
@@ -1736,7 +1706,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: rgba(22
   transition: all .3s var(--ease-spring);
 }
 .pvc-progress-ring.has-meals { border-color: var(--primary); color: var(--primary); }
-.pvc-progress-ring.full { border-color: var(--primary); background: var(--primary); color: #fff; }
+.pvc-progress-ring.full { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
 
 /* ===== MEAL GRID — 2 columns inside day card ===== */
 .pvc-meals-grid {
@@ -1953,14 +1923,14 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: rgba(22
   transition: all .2s var(--ease-spring);
   flex-shrink: 0;
 }
-.pvc-meal.empty:hover .pvc-meal-add-icon { background: var(--primary); color: #fff; transform: rotate(90deg); }
+.pvc-meal.empty:hover .pvc-meal-add-icon { background: var(--primary); color: var(--on-primary); transform: rotate(90deg); }
 
 /* Custom meal special styling */
 .pvc-meal.custom::before { opacity: .5; }
 .pvc-meal.custom .pvc-meal-label { background: var(--border) !important; color: var(--text3) !important; font-style: italic; }
 .planner-bar { display: flex; gap: .5rem; margin-bottom: .5rem; }
 .planner-bar .pb-btn { flex: 1; padding: .5rem; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text2); font-size: .65rem; font-weight: 700; cursor: pointer; text-align: center; }
-.planner-bar .pb-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.planner-bar .pb-btn.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
 .planner-summary-row {
   display: flex;
   align-items: center;
@@ -2046,8 +2016,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: rgba(22
 .picker-search-wrap input { width: 100%; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: 12px; font-size: .82rem; background: var(--bg); color: var(--text); box-sizing: border-box; }
 .picker-search-wrap input:focus { outline: none; border-color: var(--primary); }
 .picker-chips { display: flex; gap: .35rem; padding: 0 1.2rem .5rem; flex-shrink: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: wrap; }
-.picker-chip { padding: .3rem .55rem; border-radius: 99px; border: 1px solid var(--border); font-size: .65rem; cursor: pointer; white-space: nowrap; transition: all .15s; background: var(--bg); color: var(--text2); }
-.picker-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.picker-chip { min-height: 34px; padding: .38rem .7rem; border-radius: 99px; border: 1px solid var(--border); font-size: .78rem; cursor: pointer; white-space: nowrap; transition: all .15s; background: var(--bg); color: var(--text2); }
+.picker-chip.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
 .picker-list { flex: 1; overflow-y: auto; padding: 0 1.2rem .5rem; display: flex; flex-direction: column; gap: .5rem; padding-bottom: calc(.5rem + env(safe-area-inset-bottom, 0px) + 4rem); }
 .picker-card { display: flex; gap: .6rem; padding: .5rem; border-radius: 12px; border: 1px solid var(--border); cursor: pointer; transition: all .15s; background: var(--bg); align-items: center; }
 .picker-card:hover { border-color: var(--primary-light); box-shadow: 0 1px 8px rgba(220,38,38,.1); }
@@ -2057,13 +2027,13 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: rgba(22
 .picker-card-meta { font-size: .62rem; color: var(--text2); display: flex; gap: .4rem; flex-wrap: wrap; }
 .picker-card-tags { display: flex; gap: .2rem; margin-top: .2rem; flex-wrap: wrap; }
 .picker-card-tag { font-size: .55rem; padding: .08rem .3rem; border-radius: 99px; background: var(--primary-light); color: var(--primary); }
-.picker-card-btn { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: .35rem .6rem; font-size: .65rem; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.picker-card-btn { background: var(--primary); color: var(--on-primary); border: none; border-radius: 8px; padding: .35rem .6rem; font-size: .65rem; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
 .picker-card-btn:hover { background: var(--primary-light); }
 .picker-empty { text-align: center; padding: 2rem 1rem; color: var(--text2); font-size: .82rem; }
 .picker-empty-icon { font-size: 2.5rem; margin-bottom: .5rem; }
 .picker-custom-row { display: flex; gap: .3rem; padding: .5rem 1.2rem calc(.5rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border); flex-shrink: 0; background: var(--card-bg); }
 .picker-custom-row input { flex: 1; padding: .5rem .6rem; border: 1px solid var(--border); border-radius: 10px; font-size: .78rem; background: var(--bg); color: var(--text); }
-.picker-custom-row button { background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: .5rem .8rem; font-size: .75rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.picker-custom-row button { background: var(--primary); color: var(--on-primary); border: none; border-radius: 10px; padding: .5rem .8rem; font-size: .75rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
 
 /* ===== SEASONAL COLOR VARIATIONS ===== */
 body[data-season="jar"] { --season-tint: rgba(16,185,129,.04); }

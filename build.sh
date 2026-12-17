@@ -29,9 +29,9 @@ echo ""
 
 mkdir -p dist
 
-# 2. Bundle CSS (4 files → 1)
+# 2. Bundle shared styles before page-specific layouts
 echo "📄 Bundling CSS..."
-cat css/base.css css/components.css css/sections.css css/refinements.css > dist/styles.concat.css
+cat css/fonts.css css/base.css css/components.css css/sections.css css/refinements.css css/forest.css css/forest-home.css css/forest-plan.css css/forest-recipes.css css/forest-lists.css css/forest-settings.css > dist/styles.concat.css
 CSS_RAW=$(wc -c < dist/styles.concat.css)
 
 if [ "$MODE" = "release" ]; then

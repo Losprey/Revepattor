@@ -1,0 +1,269 @@
+/* Shared chrome, navigation, controls and overlay surfaces. */
+#splash {
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  padding:1rem;
+  text-align:center;
+  background:var(--bg);
+  color:var(--text2);
+  font:500 .92rem/1.4 var(--font);
+  transition:opacity .32s ease, transform .32s ease;
+}
+#splash svg {color:var(--primary)}
+#splash strong {font:840 2.25rem/1.2 var(--font);letter-spacing:-.05em;color:var(--text)}
+#splash-progress {width:10rem;height:3px;margin-top:1rem;overflow:hidden;border-radius:4px;background:var(--border)}
+#splash-progress::before {content:"";display:block;width:55%;height:100%;background:var(--primary);animation:load-shell 1.2s ease-in-out infinite alternate}
+@keyframes load-shell {to {transform:translateX(82%)}}
+
+html[data-text-size="compact"] {font-size:14px}
+html body {font-family:var(--font);font-weight:500}
+html body :where(input,textarea,select,button) {font-family:var(--font)}
+html body :where(input,textarea,select) {caret-color:var(--primary);accent-color:var(--primary)}
+html body :where(button,select,a,summary) {touch-action:manipulation}
+html body :is(button,input,select,textarea,a,summary,[tabindex]):focus-visible {
+  outline:3px solid var(--primary);
+  outline-offset:2px;
+}
+html body ::selection {background:var(--primary);color:var(--on-primary)}
+
+/* Real page headings stay legible in all supported languages and text sizes. */
+html body[data-tab] #app-header {
+  width:min(100%,1040px);
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:4px;
+  padding:calc(clamp(10px,2.7dvh,26px) + env(safe-area-inset-top)) clamp(15px,4.6vw,32px) 12px;
+  border:0;
+}
+html body[data-tab] #app-header #main-title {
+  color:var(--text);
+  font:770 clamp(2rem,10.6vw,3.25rem)/1.07 var(--ser) !important;
+  letter-spacing:-.043em;
+  margin:0;
+  overflow-wrap:anywhere;
+  min-width:0;
+  white-space:normal;
+}
+#main-title #recipe-count {font:600 .94rem var(--font);letter-spacing:0;color:var(--text2);opacity:1;vertical-align:middle}
+#app-header .header-actions {align-items:center;margin-inline-start:auto;gap:4px}
+html body[data-tab] #app-header .topbar-btn,
+html body[data-tab] #app-header .guest-badge {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:42px;
+  min-height:42px;
+  padding:.25rem;
+  border:0;
+  border-radius:50%;
+  color:var(--text) !important;
+  background:transparent !important;
+  cursor:pointer;
+}
+html body[data-tab] #app-header .topbar-btn:hover {background:var(--hover-bg) !important}
+html body[data-tab] #app-header #sync-indicator.error {color:var(--danger)!important}
+html body[data-tab] #app-header #sync-indicator.connected {color:var(--primary)!important}
+#app-header #lang-toggle::before {display:none}
+#app-header .header-actions #lang-toggle {font:750 .88rem var(--font)!important}
+#header-auth-area:empty {display:none}
+#header-auth-area .user-avatar {border:1px solid var(--border);width:38px;height:38px;border-radius:50%}
+html body[data-tab] #app-header .guest-badge {font:500 1.3rem MealnestIcons,var(--font)!important}
+@media (max-width:470px) {
+  #main-title #recipe-count {display:none}
+  #app-header .header-actions {gap:0}
+  html body[data-tab] #app-header #main-title {font-size:clamp(1.7rem,8.9vw,2.65rem)!important}
+  html body[data-tab] #app-header :is(.topbar-btn,.guest-badge) {min-width:37px}
+}
+
+@media screen {
+  html body[data-tab] .bottom-nav {
+    display:flex;
+    justify-content:space-between;
+    align-items:stretch;
+    height:var(--dock) !important;
+    padding:4px 1.5% calc(4px + env(safe-area-inset-bottom)) !important;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+  }
+  html body[data-tab] .bottom-nav .nav-item {
+    flex:1 1 0;
+    height:auto;
+    padding:0;
+    gap:4px;
+    color:var(--text)!important;
+  }
+  html body[data-tab] .bottom-nav .nav-item.active {color:var(--primary)!important}
+  html body[data-tab] .bottom-nav .nav-item::before {content:none}
+  html body[data-tab] .bottom-nav .nav-item .nav-icon {
+    display:grid;
+    place-items:center;
+    transform:none;
+    color:inherit!important;
+  }
+  html body[data-tab] .bottom-nav .nav-icon svg {
+    display:block;
+    width:clamp(21px,6.4vw,27px);
+    height:auto;
+    stroke-width:1.85;
+  }
+  html body[data-tab] .bottom-nav .nav-label {
+    color:inherit !important;
+    font:550 clamp(.68rem,3.4vw,.95rem)/1.12 var(--font);
+    letter-spacing:-.025em;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    max-width:100%;
+  }
+  html body[data-tab] .bottom-nav .active .nav-label {font-weight:810}
+  html body[data-tab] .bottom-nav .nav-item:focus-visible {outline-offset:-3px}
+  html[lang="fr"] .bottom-nav, html[lang="de"] .bottom-nav {hyphens:auto}
+}
+
+/* Dialogs use the same type scale, hairlines and controls as the main tabs. */
+html body[data-tab] :is(.modal-overlay,.sheet-overlay) {
+  background:var(--modal-overlay);
+  backdrop-filter:blur(7px);
+}
+html body[data-tab] :is(.modal,.sheet,.picker-sheet) {
+  background:var(--surface) !important;
+  color:var(--text);
+  scrollbar-color:var(--border) transparent;
+  overscroll-behavior:contain;
+}
+html body[data-tab] .modal-overlay:not(#detail-modal) > .modal {
+  border-radius:24px;
+  padding:clamp(16px,5vw,27px);
+  max-height:calc(100dvh - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 24px);
+}
+html body[data-tab] .modal-overlay:not(#detail-modal) .modal h2,
+html body[data-tab] .sheet .sheet-header h2 {
+  font:750 clamp(1.45rem,6.3vw,2rem)/1.12 MealnestIcons,var(--ser) !important;
+  letter-spacing:-.035em;
+  overflow-wrap:anywhere;
+  color:var(--text);
+}
+html body[data-tab] .modal-overlay:not(#detail-modal) .modal h2 {padding-inline-end:2.1rem}
+html body[data-tab] :is(.modal,.sheet) .btn {
+  min-height:44px;
+  height:auto;
+  padding:.69rem 1rem;
+  border-radius:40px;
+  font-size:.94rem;
+  line-height:1.2;
+  letter-spacing:0;
+  box-shadow:none;
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+html body[data-tab] :is(.modal,.sheet) :is(.btn-secondary,.btn:not(.btn-primary,.primary,.btn-danger)) {
+  color:var(--text);
+  background:transparent;
+  border:1px solid var(--border);
+}
+html body[data-tab] .modal-overlay:not(#detail-modal) .modal-close {
+  width:40px;height:40px;
+  top:12px;right:12px;
+  border-radius:50%;border:1px solid var(--border);
+  color:var(--text);
+  background:var(--surface);
+  z-index:3;
+}
+html body[data-tab] :is(.modal,.sheet,.picker-sheet) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"]),select,textarea) {
+  color:var(--text);
+  background:var(--input-bg);
+  border:1px solid var(--border);
+  border-radius:13px;
+  min-height:44px;
+  font-size:1rem;
+}
+html body[data-tab] :is(input,textarea)::placeholder {color:var(--text3);opacity:1}
+html body[data-tab] :is(.modal,.sheet) :is(label,.form-section-title) {color:var(--text2);font-weight:650;font-size:.92rem}
+html body[data-tab] .modal-overlay:not(#detail-modal) .modal-footer {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  border-top:1px solid var(--border);
+  background:var(--surface);
+}
+html body[data-tab] .modal-footer > button {flex:1 1 110px}
+html body[data-tab] #confirm-modal #confirm-text {font:700 1.2rem/1.35 var(--font) !important}
+html body[data-tab] #confirm-modal #confirm-icon {font-family:MealnestIcons,var(--font);color:var(--danger)}
+html body[data-tab] #confirm-modal #confirm-ok-btn {color:var(--on-primary);border:none}
+#floating-fab {bottom:calc(var(--dock) + 1rem);background:var(--primary);color:var(--on-primary)}
+#fab-quick-add .fab-menu {background:var(--surface);color:var(--text);border:1px solid var(--border)}
+#fab-quick-add .fab-item {color:var(--text)}
+@media (prefers-reduced-motion:reduce) {
+  #splash,#splash-progress::before,html body[data-tab] .bottom-nav * {animation:none!important;transition:none!important}
+}
+
+/* Split the same live recipe and plan, without rebuilding the form on resize. */
+@media screen and (min-width:710px) {
+  body[data-tab="planner"] {
+    --plan-half: min(50%, 520px);
+  }
+  html body[data-tab="planner"]:has(#detail-modal.active) #planner-container.container {
+    width:var(--plan-half);
+    margin-inline:calc(50% - var(--plan-half)) 0;
+  }
+  html body[data-tab="planner"] #detail-modal.active {
+    inset:0 auto var(--dock) 50%;
+    width:var(--plan-half);
+    padding:0;
+    background:var(--bg);
+    backdrop-filter:none;
+    border-inline-start:1px solid var(--border);
+    animation:none;
+  }
+  html body[data-tab="planner"] #detail-modal.active > .modal {
+    border-radius:0;
+    animation:none;
+  }
+}
+
+#toast-container {bottom:calc(var(--dock) + .75rem)}
+#toast-container .toast {background:var(--surface-raised);color:var(--text);font-size:.92rem;line-height:1.35}
+#toast-container .toast-icon {font-family:MealnestIcons,var(--font);color:var(--primary)}
+#toast-container .toast-error .toast-icon {color:var(--danger)}
+html body #floating-fab[hidden] {display:none!important}
+#fab-quick-add.open .fab-menu {pointer-events:auto}
+
+/* Quiet empty screens keep actions visible without adding a nested card. */
+html body[data-tab] .empty-state-v2.action-empty {
+  background:transparent!important;
+  border:none;
+  box-shadow:none;
+  padding:clamp(1.6rem,6dvh,4rem) 4%;
+  gap:.85rem;
+}
+html body[data-tab] .empty-state-v2.action-empty .empty-orb {
+  width:4.7rem;
+  height:4.7rem;
+  background:var(--surface-raised)!important;
+  color:var(--primary)!important;
+  border:1px solid var(--border);
+  border-radius:50%;
+  box-shadow:none;
+}
+html body[data-tab] .empty-state-v2 .empty-title {font:750 1.8rem/1.1 var(--ser);color:var(--text)}
+html body[data-tab] .empty-state-v2 .empty-desc {font-size:1rem;color:var(--text2)}
+html body[data-tab] .empty-actions .btn {
+  text-align:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:46px;
+  color:var(--text);
+  background:var(--surface-raised);
+  border:1px solid var(--border);
+  border-radius:26px;
+  font-size:.94rem;
+  white-space:normal;
+}

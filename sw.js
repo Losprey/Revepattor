@@ -99,13 +99,22 @@ self.addEventListener('message', function(e) {
   }
 });
 
-var CACHE = 'mealnest-v121';
+var CACHE = 'mealnest-v122';
 const appShell = new URL('index.html', self.registration.scope).href;
 const PRECACHE = [
   'assets/mealnest-icons.woff2',
+  'assets/fonts/dm-sans-latin-ext-wght-normal.woff2',
+  'assets/fonts/dm-sans-latin-wght-normal.woff2',
+  'assets/fonts/source-serif-4-latin-ext-standard-normal.woff2',
+  'assets/fonts/source-serif-4-latin-standard-normal.woff2',
+  'assets/fonts/source-serif-4-latin-ext-standard-italic.woff2',
+  'assets/fonts/source-serif-4-latin-standard-italic.woff2',
+  'css/fonts.css',
+  'css/privacy.css',
+  'js/privacy-theme.js',
   appShell,
-  'dist/app.min.js?v=57',
-  'dist/styles.min.css?v=36',
+  'dist/app.min.js?v=58',
+  'dist/styles.min.css?v=37',
   'recipes-default.json',
   'locales/fr/recipes.json',
   'locales/cs/recipes.json',

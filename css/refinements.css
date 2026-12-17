@@ -707,27 +707,14 @@ html:has(#onboarding-overlay.active) {
 /* Shared Mealnest palette, including the root canvas behind transparent system bars. */
 :root {
   background-color: var(--today-bg);
-  color-scheme: dark;
-  --today-bg: #10231a;
-  --today-card: #23392e;
-  --today-row: #293f33;
-  --today-text: #fbf5e6;
-  --today-muted: #d0dcd0;
-  --today-line: #4b6254;
-  --today-accent: #a5ee9f;
-  --today-action-text: #102b1b;
-}
-
-html.light {
-  color-scheme: light;
-  --today-bg: #faf5e9;
-  --today-card: #eeebdc;
-  --today-row: #f8f3e9;
-  --today-text: #11351f;
-  --today-muted: #4a5145;
-  --today-line: #dad7c9;
-  --today-accent: #07552e;
-  --today-action-text: #fff9eb;
+  --today-bg: var(--bg);
+  --today-card: var(--surface);
+  --today-row: var(--surface-raised);
+  --today-text: var(--text);
+  --today-muted: var(--text2);
+  --today-line: var(--border);
+  --today-accent: var(--primary);
+  --today-action-text: var(--on-primary);
 }
 
 html body[data-tab] {
@@ -747,7 +734,7 @@ body[data-tab="dashboard"] #dashboard.container {
 
 .mealnest-today {
   color: var(--today-text);
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: var(--font);
   line-height: 1.25;
 }
 
@@ -1077,18 +1064,8 @@ body[data-tab="dashboard"] #floating-fab {
 /* The existing tools, lists and sheets use the same surfaces as Today. */
 html body[data-tab] :is(#app-header, #planner-container, #tasks-container, #shopping-container, #home, #board-container,
   .sheet, .modal, .picker-sheet) {
-  --bg: var(--today-bg);
-  --surface: var(--today-card);
-  --surface-solid: var(--today-card);
-  --text: var(--today-text);
-  --text2: var(--today-muted);
-  --text3: var(--today-muted);
-  --border: var(--today-line);
-  --glass-border: var(--today-line);
-  --primary: var(--today-accent);
-  --primary-light: var(--today-accent);
   color: var(--today-text);
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: var(--font);
 }
 
 html body[data-tab] #app-header {
@@ -2295,15 +2272,16 @@ html .picker-card-tag, html #login-overlay .login-btn-guest {
   font-size: .82rem;
 }
 html .picker-card-btn {
-  background: #145633 !important;
-  color: #fff !important;
+  background: var(--primary) !important;
+  color: var(--on-primary) !important;
+  min-height: 40px;
+  border-radius: 22px;
   font-size: .82rem;
 }
 html.dark .picker-card-tag, html.dark #login-overlay .login-btn-guest {
   background: #204532 !important;
   color: #dcffd6 !important;
 }
-html.dark .picker-card-btn { background: #b6efaa !important; color: #123722 !important; }
 #login-overlay { background: var(--bg); overflow-y: auto; align-items: safe center; }
 #login-overlay .login-card { background: var(--card-bg, var(--bg)); }
 #login-overlay .login-btn-guest { min-height: 46px; font-weight: 700; }
@@ -2348,7 +2326,7 @@ html body :is(
   .more-setting-row>span:first-child,.more-tile>span:first-child,
   .more-feed>div>span:first-child,.more-board-row>span:first-child
 ) {
-  font-family: MealnestIcons, "Instrument Sans", var(--font) !important;
+  font-family: MealnestIcons, var(--font) !important;
   font-variant-emoji: text;
 }
 html body :is(.shop-cat-icon,.tw-cat-icon,.picker-empty-icon,.empty-orb,.login-logo) { color:var(--primary); }
@@ -2376,5 +2354,5 @@ html body #board-container-view .more-avatar>span { color: white !important; }
 #app-header #sync-indicator.connected { color:var(--primary); }
 html body :is(#r-time,#r-kcal,#r-fat,#r-carbs,#r-protein,#task-note)::placeholder,
 html body #sort-by, html body #sort-by option {
-  font-family: MealnestIcons, "Instrument Sans", var(--font);
+  font-family: MealnestIcons, var(--font);
 }
