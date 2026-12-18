@@ -283,3 +283,14 @@ html body #login-overlay button.login-btn-guest, html.dark body #login-overlay .
   #onboarding-overlay .onboard-title { font-size: 1.9rem !important; }
   #onboard-slides .onboard-language-grid button { min-height: 44px; padding-block: .6rem; }
 }
+
+#board-container-view .more-screen { --setting-gap: 12px; --setting-height: 46px; }
+#board-container-view .more-screen :is(.more-option-grid, .more-card) { gap: var(--setting-gap); }
+#board-container-view .more-screen :is(.more-pill,.more-primary,.more-danger,.more-secondary,.more-live-preview button,
+  .more-back,.more-setting-row input:not([type="checkbox"])) {
+  min-height: var(--setting-height);
+  border-radius: calc(var(--setting-height) / 2);
+}
+#board-container-view .more-screen :is(.more-setting-row,.more-action-row,.more-list button) { padding-block: var(--setting-gap); }
+#board-container-view .more-screen :is(.more-live-preview, .more-board-row, .more-empty-state) { border-radius: 16px; }
+html[data-ui-density="compact"] #board-container-view .more-screen { --setting-gap: 8px; --setting-height: 44px; }

@@ -92,3 +92,34 @@ test('category progress counts bought rows, even in a filtered view', () => {
   assert.match(html,/width:50%/);
   assert.match(context.renderShopCategoryCards({meat:[{checked:true}]},{}),/width:100%/);
 });
+
+test('revising a planned meal removes only its confirmed, unedited unchecked rows', () => {
+  const {context, storage, items} = auditShop();
+  context.recipes = [context.getCurrentRecipe()];
+  const add = (day, indices) => {
+    context.day = day;
+    vm.runInContext("shoppingMeal=['adults','2026-12-14',day,'obed']", context);
+    context.addRecipeIngredientsToShop(new Set(indices));
+  };
+  add('tuesday',[0,1]);
+  add('sunday',[0,1]);
+  const before = items();
+  let asked = '';
+  context.confirm = text => { asked = text; return false; };
+  context.currentPortion = 6;
+  add('sunday',[0]);
+  assert.match(asked, /cibuľa/);
+  assert.deepEqual(items(), before);
+  context.confirm = () => true;
+  add('sunday',[0]);
+  assert.deepEqual(items().map(i => i.name), ['500g mrkvy','1 cibuľa','750g mrkvy']);
+  for (const protection of [{customName:true}, {note:'family'}, {unit:'kg'}, {amount:'2'}, {checked:true},
+    {category:'custom'}, {quantityEdited:true}, {source:'manual'}, {ingredientKey:'invalid'}]) {
+    const rows = structuredClone(before);
+    Object.assign(rows[3], protection);
+    storage.set('shoppingItems', JSON.stringify(rows));
+    context.confirm = () => assert.fail('protected item was offered for removal');
+    add('sunday',[0]);
+    assert.deepEqual(items().at(-1),rows[3]);
+  }
+});

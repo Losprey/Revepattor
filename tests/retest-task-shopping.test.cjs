@@ -24,7 +24,7 @@ function setup(source, values = new Map(), familyCode = 'SYNTHETIC') {
     familyWrites:writes, familyCode, familyDbRef:null, storeNs:'guest_', authUser:null,
     lang:'en', t:(_,en)=>en, localizedPhrase:(_,en)=>en,
     haptic(){}, showToast:(...args)=>messages.push(args), getDeviceId:()=> 'synthetic-device',
-    sendPushToFamily:(...args)=>pushes.push(args), updateFamilyWriteStatus(){}, setTimeout(){},
+    sendPushToFamily:(...args)=>pushes.push(args), updateFamilyWriteStatus(){}, setTimeout(){}, clearTimeout(){},
     reloadFromLocalStorage:(key, array)=>{ if (key === 'tasks') vm.runInContext('loadTasks()', ctx); }
   });
   vm.runInContext(source,ctx);
@@ -122,7 +122,8 @@ test('shopping edit changes only fields touched after open and reports a remote 
   a.element('shop-item-amount').value='2';a.run('saveShopItem()');
   assert.equal(a.run('shopItems.length'),0);
   assert.match(a.element('shop-entry-status').textContent,/Changes were not saved/);
-  assert.equal(a.messages.length,1);
+  assert.equal(a.element('shop-item-status').textContent, 'Item saved on this device.');
+  assert.equal(a.messages.length,0, 'success is announced inline, without a second toast');
 });
 
 test('new task announces title once after the family write; edits and local drafts do not notify',async()=>{

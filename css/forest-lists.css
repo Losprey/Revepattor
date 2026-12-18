@@ -257,3 +257,8 @@ html body[data-tab] :is(#shopping-container, #tasks-container).container {
   #shopping-list-view .shop-cat-progress-wrap { width: 25px; }
   #shopping-list-view .si-btn { width: 38px; }
 }
+
+#shopping-list-view .shop-cat-name { font: 760 clamp(1.02rem,4.35vw,1.22rem)/1.2 var(--font) !important; letter-spacing: -.015em; }
+#shopping-list-view .shop-cat-header { padding-block: .5rem; gap: .42rem; }
+#shopping-list-view .si-check .list-check-mark { width: 30px; height: 30px; border-radius: 9px; font-size: 1.15rem; }
+#shop-item-status:not(:empty) { padding: .5rem 0; font-size: .9rem; font-weight: 680; color: var(--primary); }

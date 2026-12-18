@@ -271,3 +271,22 @@ html.light #dashboard .today-cover { border-radius: 0 0 26px 26px; }
 @media (min-width: 710px) and (min-height: 670px) {
   #dashboard .today-feature { position: sticky; top: 0; }
 }
+
+#dashboard .today-slot-label {
+  display: inline-flex;
+  margin-bottom: .65rem;
+  padding: .3rem .78rem;
+  border-radius: 2rem;
+  background: #06170fe0;
+  color: var(--lime);
+  font-size: .88rem;
+  font-weight: 730;
+}
+#dashboard .today-controls { gap: 2px; }
+#dashboard .today-controls button { min-width: 40px; min-height: 40px; }
+#dashboard .today-controls .today-settings svg { width: 23px; height: 23px; }
+#dashboard .today-plan-types { scroll-margin-block: 4rem calc(var(--dock) + .5rem); }
+@container (width < 359px) {
+  #dashboard .today-brand { font-size: 1.12rem; }
+  #dashboard .today-controls { gap: 0; }
+}

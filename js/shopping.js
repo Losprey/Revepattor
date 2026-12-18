@@ -207,8 +207,43 @@ function generateShopId() {
 let shoppingMeal = null;
 function confirmShoppingIngredientChoices() {
   const selected = new Set(Array.from(document.querySelectorAll('#ingredient-list input:checked'), input => Number(input.value)));
-  if (!selected.size) return showToast(t('Vyber aspoň jednu surovinu.', 'Select at least one ingredient.'), 'info');
   addRecipeIngredientsToShop(selected);
+}
+
+function shopTransferFeedback(message, id = 'dish-shop-status') {
+  const status = document.getElementById?.(id);
+  if (!status) return showToast(message, 'info');
+  status.textContent = message;
+  if (id === 'dish-shop-status') status.scrollIntoView?.({block:'nearest'});
+  clearTimeout(status.feedbackTimer);
+  status.feedbackTimer = setTimeout(() => { status.textContent = ''; }, 4000);
+}
+
+// A shopping row belongs to one planned meal, never to the recipe as a whole.
+function plannedIngredientIndex(item, recipe) {
+  if (!shoppingMeal || item.source !== 'recipe-detail' || item.checked || item.recipeId !== recipe.id) return -1;
+  try {
+    const key = JSON.parse(item.ingredientKey);
+    if (!Array.isArray(key) || key.length !== 5) return -1;
+    const [id, servings, index, original, meal] = key;
+    if (id !== recipe.id || !Number.isInteger(servings) || servings <= 0 ||
+        !Number.isInteger(index) || index < 0 || !original || recipe.ingredients?.[index] !== original ||
+        JSON.stringify(meal) !== JSON.stringify(shoppingMeal)) return -1;
+    return index;
+  } catch { return -1; }
+}
+
+function confirmIngredientRemoval(rows) {
+  const question = {
+    sk:'Odstrániť odškrtnuté suroviny tohto jedla z nákupu?',
+    en:'Remove the unchecked ingredients for this meal from the shopping list?',
+    cs:'Odebrat nezaškrtnuté suroviny tohoto jídla z nákupu?',
+    fr:'Retirer de la liste de courses les ingrédients décochés de ce repas ?',
+    de:'Abgewählte Zutaten dieser Mahlzeit von der Einkaufsliste entfernen?',
+    es:'¿Quitar de la lista de compras los ingredientes desmarcados de esta comida?',
+    pl:'Usunąć odznaczone składniki tego posiłku z listy zakupów?'
+  };
+  return confirm((question[lang] || question.en) + '\n\n' + rows.map(row => '• ' + shoppingItemName(row)).join('\n'));
 }
 
 function addRecipeIngredientsToShop(selected) {
@@ -216,6 +251,17 @@ function addRecipeIngredientsToShop(selected) {
   if (!recipe) return;
   const ingredients = lang === 'en' && recipe.ingredientsEn ? recipe.ingredientsEn : recipe.ingredients;
   loadShopItems();
+  const remove = new Set(shopItems.filter(item => {
+    const index = plannedIngredientIndex(item, recipe);
+    return index >= 0 && !selected.has(index) && !item.customName && !item.quantityEdited &&
+      !item.amount && !item.unit && !item.note && item.category === guessFoodCategory(item.name);
+  }));
+  if (remove.size) {
+    if (!confirmIngredientRemoval([...remove])) return;
+    shopItems = shopItems.filter(row => !remove.has(row));
+  } else if (!selected.size) {
+    return shopTransferFeedback(t('Vyber aspoň jednu surovinu.', 'Select at least one ingredient.'));
+  }
   let added = 0, updated = 0;
   scaleIngredients(ingredients, basePortion, currentPortion, usesRecipeCatalog(lang) ? 'sk' : lang).forEach((line, index) => {
     if (!selected.has(index)) return;
@@ -228,13 +274,7 @@ function addRecipeIngredientsToShop(selected) {
     const prior = shopItems.find(item => {
       if (item.checked || item.source !== 'recipe-detail' || item.recipeId !== recipe.id) return false;
       if (item.ingredientKey === key) return true;
-      if (!shoppingMeal) return false;
-      // For the same planned serving, compare everything except portion count.
-      try {
-        const saved = JSON.parse(item.ingredientKey);
-        return Array.isArray(saved) && saved.length === 5 &&
-          JSON.stringify([recipe.id, saved[1], index, original, shoppingMeal]) === item.ingredientKey;
-      } catch { return false; }
+      return plannedIngredientIndex(item, recipe) === index;
     });
     if (prior) {
       if (prior.ingredientKey === key || prior.customName || prior.amount || prior.unit || prior.quantityEdited) return;
@@ -248,14 +288,16 @@ function addRecipeIngredientsToShop(selected) {
       note: '', checked: false });
     added++;
   });
-  if (!added && !updated) return showToast(t('Suroviny už sú v nákupe.', 'Ingredients are already on the list.'), 'info');
+  if (!added && !updated && !remove.size) return shopTransferFeedback(t('Suroviny už sú v nákupe.', 'Ingredients are already on the list.'));
   if (saveShopItems() === false) {
     loadShopItems();
     return showToast(t('Nákup sa nepodarilo uložiť.', 'Could not save the shopping list.'), 'error');
   }
   const changedLabel = {sk:'Upravené',en:'Updated',fr:'Mis à jour',de:'Aktualisiert',es:'Actualizados',pl:'Zaktualizowano',cs:'Upraveno'};
-  showToast([added && t('Pridané do nákupu', 'Added to shopping list') + ': ' + added,
-    updated && (changedLabel[lang] || changedLabel.en) + ': ' + updated].filter(Boolean).join(' · '), 'success');
+  const removed = {sk:'Odstránené', cs:'Odebráno', en:'Removed', fr:'Retirés', de:'Entfernt', pl:'Usunięto', es:'Eliminados'};
+  shopTransferFeedback([added && t('Pridané do nákupu', 'Added to shopping list') + ': ' + added,
+    updated && (changedLabel[lang] || changedLabel.en) + ': ' + updated,
+    remove.size && (removed[lang] || removed.en) + ': ' + remove.size].filter(Boolean).join(' · '));
 }
 
 function toggleStoreMode() {
@@ -356,7 +398,8 @@ function renderShoppingList() {
       <button type="button" class="sa-btn" onclick="clearCheckedShopItems()">${t('Odstrániť kúpené','Clear bought items')}</button>
       <button type="button" class="sa-btn danger" onclick="clearAllShopItems()">${t('Vymazať celý zoznam','Clear entire list')}</button>
     </div>
-  </details></div>`;
+  </details></div>
+  <div id="shop-item-status" role="status" aria-live="polite"></div>`;
 
   html += renderShopCategoryCards(storeMode ? allGroups : openGroups, { bought: false, allGroups });
   if (!storeMode && boughtItems.length) {
@@ -773,7 +816,7 @@ function saveShopItem(addAnother = false) {
     status.textContent = t('Položka uložená v zariadení.', 'Item saved on this device.');
   } else {
     closeShopSheet();
-    showToast(t('Položka uložená v zariadení.', 'Item saved on this device.'), 'success');
+    shopTransferFeedback(t('Položka uložená v zariadení.', 'Item saved on this device.'), 'shop-item-status');
   }
 }
 

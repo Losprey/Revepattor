@@ -2,7 +2,7 @@
 // ==========================================
 
 // Web build version, independent of optional features.
-const APP_VERSION = '1.0.76';
+const APP_VERSION = '1.0.77';
 
 // ======================== AUTH + DATA NAMESPACE ========================
 let authUser = null;      // Firebase user object
@@ -1247,7 +1247,19 @@ function closeTopModal() {
 }
 
 window.addEventListener('popstate', function(e) {
-  if (document.getElementById('cooking-mode')?.classList.contains('active')) closeCookingMode();
+  // Back first dismisses the active layer. Restore its parent history entry
+  // before asking about drafts or timers so cancelling leaves the URL intact.
+  if (document.getElementById('cooking-mode')?.classList.contains('active')) {
+    history.pushState({modal:'detail', id:viewingId, meal:shoppingMeal}, '', '#recipe-' + viewingId);
+    closeCookingMode();
+    return;
+  }
+  if (document.querySelector('#form-modal.active, #import-url-modal.active')) {
+    const currentTab = document.body.dataset.tab;
+    history.pushState({tab:currentTab}, '', '#tab-' + currentTab);
+    closeTopModal();
+    return;
+  }
   if (e.state?.entryGuard) {
     const tab = e.state.tab;
     if (closeTopModal() || Date.now() - _backPressTimer >= 2000) {
@@ -1261,13 +1273,13 @@ window.addEventListener('popstate', function(e) {
     return;
   }
   const tab = location.hash.slice(5);
-  if (location.hash.startsWith('#tab-') && validInitialTabs.has(tab)) {
+  if (location.hash.startsWith('#tab-') && resolveInitialTab(location.hash, '', null) === tab) {
     closeTopModal();
     switchTab(tab, 'replace');
     return;
   }
   if (e.state?.modal === 'detail') {
-    viewRecipe(e.state.id, true);
+    viewRecipe(e.state.id, true, e.state.meal || null);
     return;
   }
   if (closeTopModal()) return;

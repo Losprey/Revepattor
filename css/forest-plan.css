@@ -4,7 +4,7 @@ html body[data-tab="planner"] #planner-container.container {
   --plan-heading: clamp(54px, 9.2dvh, 85px);
   --plan-controls: clamp(84px, 11.6dvh, 100px);
   --plan-gap: clamp(4px, 1.8dvh, 20px);
-  --plan-today: color-mix(in srgb, var(--primary) 14%, var(--bg));
+  --plan-today: color-mix(in srgb, var(--primary) 10%, var(--bg));
   padding-top: env(safe-area-inset-top);
   padding-inline: clamp(13px, 4.3vw, 22px);
   padding-bottom: calc(var(--dock) + 10px);
@@ -266,3 +266,31 @@ body:has(#detail-modal.active) #planner-week-grid .weekly-slot.selected:not(:has
 #planner-container .planner-days-nav { margin-block: 1rem; }
 #planner-container .planner-day-view .planner-day-card { border-radius: 14px; }
 #planner-container .planner-day-view .planner-day-card small { line-height: 1.3; }
+
+/* Never split the middle of a word in the five-column overview. The complete
+   name stays in the cell's accessible name and its meal dialog. */
+#planner-week-grid.all-meals .weekly-slot.filled > span {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  line-height: 1.18;
+  max-height: 3.54em;
+  text-wrap: wrap;
+}
+#planner-week-grid .weekly-word {
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+#planner-week-grid.all-meals .weekly-today .filled {
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+}
+#planner-week-grid.all-meals .weekly-slot { min-height: max(38px, var(--row-height) - 6px); }
+#planner-week-grid.all-meals .weekly-cell { min-height: 38px; }
+#day-detail-modal svg { width: 22px; height: 22px; color: var(--primary); }
+@media (max-height: 650px) {
+  #planner-week-grid.all-meals .weekly-slot.filled > span { max-height: 2.36em; }
+}

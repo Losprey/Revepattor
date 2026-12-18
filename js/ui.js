@@ -7,12 +7,14 @@ function openModal(id) {
   if (el) el.classList.add('active');
 }
 function closeModal(id) {
+  if (id === 'form-modal' && !canLeaveRecipeForm()) return false;
   const el = document.getElementById(id);
   if (el) el.classList.remove('active');
   if (id === 'detail-modal' && location.hash.startsWith('#recipe-')) {
     const tab = localStorage.getItem('lastTab') || 'home';
     history.replaceState({ tab }, '', '#tab-' + tab);
   }
+  return true;
 }
 function toggleRecipeMoreTools() {
   const tools = document.getElementById('recipe-more-tools');

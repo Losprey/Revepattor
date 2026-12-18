@@ -24,7 +24,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Mealnest</title>
   <link rel="preload" href="assets/mealnest-icons.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="dist/styles.min.css?v=37">
+  <link rel="stylesheet" href="dist/styles.min.css?v=38">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -345,7 +345,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="form-title">
     <button class="modal-close" type="button" onclick="closeModal('form-modal')" data-lang-aria-label="uiClose" aria-label="Zavrieť">✕</button>
     <h2 id="form-title"></h2>
-    <button type="button" id="form-import-card" onclick="closeModal('form-modal');showImportUrlModal()">
+    <button type="button" id="form-import-card" onclick="if (closeModal('form-modal')) showImportUrlModal()">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
       <span><strong data-lang="btnImportUrl"></strong><small data-lang="importUrlHint"></small></span><span aria-hidden="true">›</span>
     </button>
@@ -379,23 +379,10 @@
       </div>
       <img id="r-image-preview" style="max-width:80px;max-height:60px;margin-top:.3rem;border-radius:6px;display:none;object-fit:cover;">
     </div>
-    <div class="form-section">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:.3rem;flex-wrap:wrap;">
-        <div class="form-section-title" data-lang="formNutrition">Nutričné hodnoty</div>
-        <div style="display:flex;align-items:center;gap:.3rem;">
-          <label for="r-portions" data-lang="nutritionPortions">Porcie:</label>
-          <input id="r-portions" type="number" value="4" min="1" max="50" style="width:3rem;padding:.25rem;font-size:.8rem;">
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group"><input id="r-kcal" type="number" min="0" step="0.1" placeholder="🔥 kcal / porcia"></div>
-        <div class="form-group"><input id="r-protein" type="number" min="0" step="0.1" placeholder="💪 bielkoviny g"></div>
-        <div class="form-group"><input id="r-fat" type="number" min="0" step="0.1" placeholder="🧈 tuky g"></div>
-        <div class="form-group"><input id="r-carbs" type="number" min="0" step="0.1" placeholder="🍚 sacharidy g"></div>
-      </div>
-      <button type="button" class="btn btn-sm" onclick="autoFillNutrition()" style="margin-top:.3rem;width:100%;">🔮 <span data-lang="autoFill">Auto-odhadnúť zo surovín</span></button>
-      <div id="nutrition-status" style="font-size:.75rem;margin-top:.2rem;color:var(--text2);"></div>
-      <div id="nutrition-portion-info" style="font-size:.7rem;color:var(--text3);margin-top:.1rem;"></div>
+    <div class="form-section form-servings">
+      <label for="r-portions" data-lang="nutritionPortions">Porcie:</label>
+      <input id="r-portions" type="number" value="4" min="1" max="50" aria-describedby="nutrition-portion-info">
+      <div id="nutrition-portion-info" class="form-hint"></div>
     </div>
     <div class="form-section">
       <div class="form-section-title" data-lang="formIngredients">Suroviny</div>
@@ -405,11 +392,22 @@
       <div class="form-section-title" data-lang="formSteps">Postup</div>
       <textarea id="r-steps" data-lang="formStepsPlace" placeholder="1. Zmiešajte..." aria-label="Postup" rows="4" data-lang-aria-label="uiSteps"></textarea>
     </div>
-    <div class="form-section">
-      <div class="form-section-title" data-lang="formTags">Štítky</div>
-      <input id="r-tags" data-lang="formTagsPlace" placeholder="rýchle, lacné, vegánske">
+    <details class="form-section">
+      <summary class="form-section-title" data-lang="formNutrition">Nutričné hodnoty</summary>
+      <div class="form-row">
+        <div class="form-group"><input id="r-kcal" type="number" min="0" step="0.1" placeholder="kcal / porcia"></div>
+        <div class="form-group"><input id="r-protein" type="number" min="0" step="0.1" placeholder="bielkoviny g"></div>
+        <div class="form-group"><input id="r-fat" type="number" min="0" step="0.1" placeholder="tuky g"></div>
+        <div class="form-group"><input id="r-carbs" type="number" min="0" step="0.1" placeholder="sacharidy g"></div>
+      </div>
+      <button type="button" class="btn btn-sm" onclick="autoFillNutrition()" style="margin-top:.3rem;width:100%;"><span data-lang="autoFill">Auto-odhadnúť zo surovín</span></button>
+      <div id="nutrition-status" style="font-size:.75rem;margin-top:.2rem;color:var(--text2);"></div>
+    </details>
+    <details class="form-section">
+      <summary class="form-section-title" data-lang="formTags">Štítky</summary>
+      <input data-lang-aria-label="formTags" id="r-tags" data-lang="formTagsPlace" placeholder="rýchle, lacné, vegánske">
       <div id="season-status" style="font-size:.68rem;color:var(--text3);margin-top:.15rem;min-height:1rem;"></div>
-    </div>
+    </details>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="closeModal('form-modal')" data-lang="cancel">Zrušiť</button>
       <button class="btn btn-primary" id="form-submit-btn" data-lang="save" onclick="saveRecipe()">Uložiť</button>
@@ -581,7 +579,7 @@
     retry.focus();
   }
 </script>
-<script src="dist/app.min.js?v=58" defer onerror="showMealnestStartupError()"></script>
+<script src="dist/app.min.js?v=59" defer onerror="showMealnestStartupError()"></script>
 
 <!-- Quick add FAB -->
 <div id="fab-quick-add" style="display:none">

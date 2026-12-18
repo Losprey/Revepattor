@@ -350,7 +350,10 @@ function applyLang() {
   });
   // Form placeholders
   [['shop-item-name','Názov potraviny','Food name','Nom de l’article'],['shop-item-amount','Množstvo','Quantity','Quantité'],['shop-item-unit','Jednotka (g, ks, ml...)','Unit (g, pcs, ml...)','Unité (g, pièces, ml…)'],['shop-item-note','Poznámka (voliteľné)','Note (optional)','Note (facultative)'],['task-title','Názov úlohy','Task title','Titre de la tâche'],['task-note','✏️ Poznámka (voliteľné)','✏️ Note (optional)','✏️ Note (facultative)']].forEach(p => { const el=document.getElementById(p[0]); if(el) el.placeholder = lang==='fr'?p[3]:t(p[1],p[2]); });
-  [['r-kcal','🔥 kcal / porcia','🔥 kcal / serving','🔥 kcal / portion'],['r-protein','💪 bielkoviny g','💪 protein g','💪 protéines (g)'],['r-fat','🧈 tuky g','🧈 fat g','🧈 lipides (g)'],['r-carbs','🍚 sacharidy g','🍚 carbs g','🍚 glucides (g)']].forEach(p => { const el=document.getElementById(p[0]); if(el) el.placeholder = lang==='fr'?p[3]:t(p[1],p[2]); });
+  [['r-kcal','🔥 kcal / porcia','🔥 kcal / serving','🔥 kcal / portion'],['r-protein','💪 bielkoviny g','💪 protein g','💪 protéines (g)'],['r-fat','🧈 tuky g','🧈 fat g','🧈 lipides (g)'],['r-carbs','🍚 sacharidy g','🍚 carbs g','🍚 glucides (g)']].forEach(p => { const el=document.getElementById(p[0]); if(el) {
+    el.placeholder = (lang==='fr'?p[3]:t(p[1],p[2])).replace(/^(?:🔥|💪|🧈|🍚)\s*/u, '');
+    el.setAttribute('aria-label', el.placeholder);
+  } });
   // FAB
   const fbt = document.getElementById('fab-btn-task'); if (fbt) fbt.textContent = Object.hasOwn(strictRecipeLocaleCopy, lang)?t('fabTask'):lang==='fr'?'✅ Tâche':lang==='en'?'✅ Task':'✅ Úloha';
   const fbm = document.getElementById('fab-btn-meal'); if (fbm) fbm.textContent = Object.hasOwn(strictRecipeLocaleCopy, lang)?t('fabMeal'):lang==='fr'?'🍽️ Repas':lang==='en'?'🍽️ Meal':'🍽️ Jedlo';

@@ -16,8 +16,7 @@ function renderDashboard() {
 
   const ctx = getDashboardDayPlan();
   // Prefer the actual plan. An idea for an empty day must never look like a scheduled dinner.
-  const slot = ['večera', 'obed', 'raňajky', 'desiata', 'olovrant']
-    .find(key => getSlotRecipe(ctx.dayPlan[key]));
+  const slot = featuredMealSlot(ctx.dayPlan, now.getHours());
   const pool = dashboardDinnerPool().filter(recipeLocaleReady);
   const suggestion = pickDashboardDinnerRecipe(pool);
   const featured = slot ? getSlotRecipe(ctx.dayPlan[slot]) : suggestion;
@@ -28,7 +27,7 @@ function renderDashboard() {
     </div>
     <div class="today-overview">
       <p class="family-write-status" role="status" data-family-write-status ${familyCode ? '' : 'hidden'}>${esc(familyWriteStatus())}</p>
-      ${renderMobileMealsCard(ctx, slot, now)}
+      ${renderMobileMealsCard(ctx, now)}
       <div class="today-shortcuts">
         <button type="button" onclick="switchTab('shopping')">${todayIcon('cart')} <span>${t('Nákup','Shopping')}</span><b>${openShoppingItems}</b></button>
         <button type="button" onclick="switchTab('tasks')">${todayIcon('tasks')} <span>${t('Úlohy','Tasks')}</span><b>${due.length}</b></button>
@@ -66,6 +65,15 @@ function dashboardHeadline(title) {
     '<svg class="today-stroke" aria-hidden="true" viewBox="0 0 130 14" preserveAspectRatio="none"><path fill="currentColor" d="M1 12Q58 -4 126 2L128 4Q68 1 20 11L24 9L1 14ZM15 13Q69 -2 130 6L129 9Q80 2 18 14Z"/></svg></i>';
 }
 
+// Prefer this part of the day, then the next planned meal. After dinner
+// use the most recent recipe. An empty plan still shows a labelled idea.
+function featuredMealSlot(day, hour) {
+  const order = ['raňajky', 'desiata', 'obed', 'olovrant', 'večera'];
+  const start = [10, 12, 15, 17, 24].findIndex(end => hour < end);
+  return [...order.slice(start), ...order.slice(0, start).reverse()]
+    .find(key => getSlotRecipe(day[key]));
+}
+
 function dashboardHero(recipe, slot, ctx, dark, poolSize) {
   const image = recipe && getRecipeImageSource(recipe);
   const credit = image && renderRecipeImageCredit(recipe, image);
@@ -81,10 +89,12 @@ function dashboardHero(recipe, slot, ctx, dark, poolSize) {
           <button type="button" id="today-theme" class="today-icon-button" aria-label="${t('Tmavý režim','Dark mode')}" aria-pressed="${dark}" onclick="appSettings.theme = getResolvedTheme() === 'dark' ? 'light' : 'dark'; saveSettings()">
             <span class="today-sun">${todayIcon('sun')}</span><span class="today-moon">${todayIcon('moon')}</span>
           </button>
+          <button type="button" class="today-icon-button today-settings" aria-label="${escAttr(t('uiSettings'))}" onclick="openSettings()">${todayIcon('settings')}</button>
           <button type="button" class="today-icon-button today-profile" aria-label="${t('Profil a nastavenia','Profile and settings')}" onclick="switchTab('board')">${getDashboardAvatar()}</button>
         </div>
       </header>
       <div class="today-caption">
+        ${slot ? `<div class="today-slot-label">${esc(t('Dnes','Today'))} · ${esc(mealLabel(slot))}</div>` : ''}
         ${!slot && recipe ? `<div class="today-idea">${t('Tip na večeru','Dinner idea')}
           ${poolSize > 1 ? `<button type="button" onclick="cycleDinnerSuggestion()">${t('Ďalší','Next')} ${todayIcon('chevron')}</button>` : ''}</div>` : ''}
         <div class="today-headline">
@@ -123,8 +133,11 @@ function todayIcon(name) {
     clock: '<circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />',
     arrow: '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />',
     heart: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />',
+    tag: '<path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1"/>',
+    warning: '<path d="M12 3 2 21h20ZM12 10v4m0 3v.2"/>',
     info: '<circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" />',
     edit: '<circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" />',
+    settings: '<path d="M9 5V3h6v2l2 1 2-1 3 5-2 1v2l2 1-3 5-2-1-2 1v2H9v-2l-2-1-2 1-3-5 2-1v-2l-2-1 3-5 2 1Z"/><circle cx="12" cy="12" r="3"/>',
     user: '<circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" />',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
     moon: '<path d="M20 16a9 9 0 0 1-12-12 9 9 0 1 0 12 12Z"/>',
@@ -311,20 +324,16 @@ function resolveMealEntry(entry) {
   return null;
 }
 
-function renderMobileMealsCard(ctx, slot, now) {
-  // Show other planned meals first and keep all five slots directly editable.
-  const other = MEALS.filter(meal => meal.id !== slot && ctx.dayPlan[meal.id]);
-  const remaining = MEALS.filter(meal => !other.includes(meal));
+function renderMobileMealsCard(ctx, now) {
   return `<section class="today-card today-meals">
     <div class="today-card-heading"><h2>${t('Dnes', 'Today')}</h2>
       <time datetime="${localDateKey(now)}">${esc(now.toLocaleDateString(lang, { weekday:'long', day:'numeric', month:'numeric' }))}</time>
     </div>
-    ${other.length ? `<div class="today-list">${other.map(meal => renderMobileMealRow(meal, ctx)).join('')}</div>` : ''}
     <div class="weekly-types today-plan-types" role="group" aria-label="${t('Typ plánu','Meal plan type')}">
       <button type="button" class="plan-type-btn${planType !== 'kids' ? ' active' : ''}" data-pt="adults" aria-pressed="${planType !== 'kids'}" onclick="setPlanType('adults')">${t('Dospelí','Adults')}</button>
       <button type="button" class="plan-type-btn${planType === 'kids' ? ' active' : ''}" data-pt="kids" aria-pressed="${planType === 'kids'}" onclick="setPlanType('kids')">${t('Deti','Kids')}</button>
     </div>
-    <div class="today-list">${remaining.map(meal => renderMobileMealRow(meal, ctx)).join('')}</div>
+    <div class="today-list">${MEALS.map(meal => renderMobileMealRow(meal, ctx)).join('')}</div>
     <button type="button" class="today-link" onclick="switchTab('planner')">${t('Plán','Plan')} ${todayIcon('chevron')}</button>
   </section>`;
 }

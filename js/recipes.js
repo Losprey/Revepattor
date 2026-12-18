@@ -404,6 +404,34 @@ function preserveUnchangedRecipeFields(recipe, fields, snapshot) {
   return preserved;
 }
 
+// Compare the entire form, including imported values and a pending upload.
+let recipeFormBaseline = null;
+function recipeFormState() {
+  const fields = document.querySelectorAll('#form-modal input, #form-modal select, #form-modal textarea');
+  return JSON.stringify(Array.from(fields, input => input.type === 'file'
+    ? Array.from(input.files, f => [f.name, f.size, f.lastModified]) : input.value));
+}
+function recipeFormDirty() {
+  return recipeFormBaseline !== null && document.querySelector('#form-modal.active') &&
+    recipeFormState() !== recipeFormBaseline;
+}
+function canLeaveRecipeForm() {
+  if (recipeFormDirty() && !confirm({
+    sk:'Zahodiť neuložené zmeny receptu?',en:'Discard unsaved recipe changes?',
+    cs:'Zahodit neuložené změny receptu?',fr:'Abandonner les modifications non enregistrées de la recette ?',
+    de:'Ungespeicherte Änderungen am Rezept verwerfen?',pl:'Odrzucić niezapisane zmiany w przepisie?',
+    es:'¿Descartar los cambios sin guardar de la receta?'
+  }[lang])) return false;
+  recipeFormBaseline = null;
+  window.removeEventListener('beforeunload', warnRecipeExit);
+  return true;
+}
+function warnRecipeExit(event) {
+  if (!recipeFormDirty()) return;
+  event.preventDefault();
+  event.returnValue = true;
+}
+
 function openFormModal(recipe) {
   importedRecipeSource = null;
   editingId = recipe ? recipe.id : null;
@@ -440,6 +468,10 @@ function openFormModal(recipe) {
       imagePreview.style.display = 'block';
     }
   }
+  document.getElementById('r-image-file').value = '';
+  document.querySelectorAll('#form-modal details').forEach(section => section.open = false);
+  recipeFormBaseline = recipeFormState();
+  window.addEventListener('beforeunload', warnRecipeExit);
   openModal('form-modal');
   document.querySelector('#form-modal .modal').scrollTop = 0;
 }
@@ -517,6 +549,7 @@ function saveRecipe() {
       recipes.push({id:Date.now()*1000+Math.floor(Math.random()*1000), name, nameEn, category, time, image, imageData, ingredients, steps, tags, rating:0, notes:'', notesEn:'', favorite:false, nutrition, difficulty, portions, allergens: [], ...(importedRecipeSource ? { source: importedRecipeSource } : {})});
     }
     saveToLS();
+    recipeFormBaseline = null;
     closeModal('form-modal');
     render();
   };
@@ -606,6 +639,7 @@ function changePortions(delta) {
   scaleIngredients(ingredients, basePortion, currentPortion).forEach((line, index) => {
     labels[index].innerHTML = ingredientLine(line);
   });
+  rememberPlannedSelection();
   updateRecipeNutrition(recipe);
 }
 
@@ -708,6 +742,19 @@ function markDetailPhotoFailed(img) {
   img.remove();
 }
 
+// Per-visit UI state. Never write scaled quantities back into a recipe.
+const plannedSelections = new Map();
+let activeSelectionKey = null;
+function rememberPlannedSelection() {
+  if (!activeSelectionKey) return;
+  const checked = Array.from(document.querySelectorAll('#ingredient-list input:checked'), el => Number(el.value));
+  plannedSelections.set(activeSelectionKey, {portions: currentPortion, checked});
+  if (plannedSelections.size > 200) plannedSelections.delete(plannedSelections.keys().next().value);
+}
+document.getElementById('recipe-detail').addEventListener('change', event => {
+  if (event.target.matches('#ingredient-list input')) rememberPlannedSelection();
+});
+
 function viewRecipe(id, restoringHistory = false, plannedMeal = null) {
   const pageScrollY = window.scrollY || window.pageYOffset || 0;
   const detailWasOpen = !!document.querySelector('#detail-modal.active');
@@ -717,7 +764,13 @@ function viewRecipe(id, restoringHistory = false, plannedMeal = null) {
   if (!r || !recipeLocaleReady(r)) return;
   if (!sameRecipeOpen || plannedMeal) shoppingMeal = plannedMeal;
   basePortion = recipeServingCount(r);
-  if (!sameRecipeOpen) { currentPortion = basePortion; window._showTotalNutri = false; }
+  const key = shoppingMeal ? JSON.stringify([storeNs, familyCode, shoppingMeal, id, basePortion, r.ingredients]) : null;
+  const selection = key && plannedSelections.get(key);
+  if (!sameRecipeOpen || key !== activeSelectionKey) {
+    currentPortion = selection?.portions ?? basePortion;
+    window._showTotalNutri = false;
+  }
+  activeSelectionKey = key;
   const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
   const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === 'en' && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
   const stps = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'steps') : lang === 'en' && r.stepsEn ? r.stepsEn : r.steps) || [];
@@ -756,21 +809,22 @@ function viewRecipe(id, restoringHistory = false, plannedMeal = null) {
           ${ingr.length ? `<button type="button" class="btn btn-secondary dish-cart" onclick="confirmShoppingIngredientChoices()" aria-label="${escAttr(t('Pridať suroviny do nákupu', 'Add ingredients to shopping list'))}" title="${escAttr(t('Pridať suroviny do nákupu', 'Add ingredients to shopping list'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" /><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" /><circle cx="18" cy="20" r="2" /><circle cx="8" cy="20" r="2" /></svg></button>` : ''}
           ${stps.length ? `<button type="button" class="btn btn-primary dish-start" onclick="openCookingMode()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v5" /><path d="M14 11v5" /><path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 0 1 7.52 4.034a1.53 1.53 0 0 0 1.367-.547 4 4 0 0 1 6.225 0 1.53 1.53 0 0 0 1.367.547 4 4 0 0 1 2.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" /><path d="M6 16h12" /></svg><span>${t('Začať variť', 'Start cooking')}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></button>` : ''}
         </div>
+        <div id="dish-shop-status" role="status" aria-live="polite"></div>
         <button type="button" class="btn btn-secondary dish-plan" onclick="openRecipePlanPicker(${id})">${t('Pridať do plánu', 'Add to plan')}</button>
       </div>
     <div class="detail-meta recipe-detail-meta">
       <span>${sanCat}</span>
       <span>${'●'.repeat(r.difficulty||1)}${Math.max(0,3-(r.difficulty||1)) > 0 ? '○'.repeat(Math.max(0,3-(r.difficulty||1))) : ''}</span>
-      ${tgs.length ? `<span>🏷 ${tgs.slice(0, 3).map(esc).join(', ')}</span>` : ''}
-      ${(r.allergens||[]).length ? `<span>⚠️ ${r.allergens.map(esc).join(', ')}</span>` : ''}
+      ${tgs.length ? `<span>${todayIcon('tag')} ${tgs.slice(0, 3).map(esc).join(', ')}</span>` : ''}
+      ${(r.allergens||[]).length ? `<span>${todayIcon('warning')} ${r.allergens.map(esc).join(', ')}</span>` : ''}
     </div>
 
       <div class="detail-section recipe-steps"><h3>${t('Postup', 'Steps')}</h3><ol>${stps.map(step => `<li>${esc(step)}</li>`).join('')}</ol></div>
     </div>
     <div class="detail-section">
-      <div style="display:flex;align-items:center;justify-content:space-between;">
-        <h3>⭐ ${lang === 'es' ? 'Valoración' : lang === 'de' ? 'Bewertung' : lang === 'pl' ? 'Ocena' : lang === 'cs' ? 'Hodnocení' : lang === 'fr' ? 'Évaluation' : lang === 'en' ? 'Rating' : 'Hodnotenie'}</h3>
-        <div class="star-rating">${[1,2,3,4,5].map(i => `<span class="star ${i<=Math.round(r.rating)?'active':''}" tabindex="0" role="button" onclick="setRating(${id},${i})" onkeydown="if(event.key==='Enter'||event.key===' ')event.preventDefault(),setRating(${id},${i})">★</span>`).join('')}</div>
+      <div class="dish-rating">
+        <h3 id="dish-rating-label">${lang === 'es' ? 'Valoración' : lang === 'de' ? 'Bewertung' : lang === 'pl' ? 'Ocena' : lang === 'cs' ? 'Hodnocení' : lang === 'fr' ? 'Évaluation' : lang === 'en' ? 'Rating' : 'Hodnotenie'}</h3>
+        <div class="star-rating" role="group" aria-labelledby="dish-rating-label">${[1,2,3,4,5].map(i => `<button type="button" class="star ${i<=Math.round(r.rating)?'active':''}" aria-label="${i} / 5" aria-pressed="${i===Math.round(r.rating)}" onclick="setRating(${id},${i})">★</button>`).join('')}</div>
       </div>
     </div>
     ${appSettings.mealPlanner.showNutrition ? `<div class="detail-section">
@@ -782,13 +836,17 @@ function viewRecipe(id, restoringHistory = false, plannedMeal = null) {
       <p id="detail-nutrition-label"></p>
       <div class="nutrition-grid" id="detail-nutrition-grid"></div>` : `<p>${t('Nutričné hodnoty nie sú k dispozícii.', 'Nutrition values are unavailable.')}</p>`}
     </div>` : ''}
-    <div class="detail-section"><h3>📓 ${t('Poznámky', 'Notes')}</h3>
+    <div class="detail-section"><h3><label for="recipe-notes">${t('Poznámky', 'Notes')}</label></h3>
       <textarea id="recipe-notes" style="width:100%;padding:.45rem;border:1px solid var(--border);border-radius:6px;min-height:45px;font-family:inherit;font-size:.82rem;background:var(--input-bg);color:var(--text);" onchange="saveNotes(${id},this.value)">${esc((usesRecipeCatalog(lang)?localizedRecipeField(r, 'notes'):lang==='en'&&r.notesEn?r.notesEn:r.notes)||'')}</textarea></div>
     </div>
   `;
+  if (selection) document.querySelectorAll('#ingredient-list input').forEach(input => {
+    input.checked = selection.checked.includes(Number(input.value));
+  });
   updateRecipeNutrition(r);
-  if (sameRecipeOpen || restoringHistory) history.replaceState({ modal: 'detail', id: id }, '', '#recipe-' + id);
-  else history.pushState({ modal: 'detail', id: id }, '', '#recipe-' + id);
+  const state = {modal:'detail', id, meal:shoppingMeal};
+  if (detailWasOpen || restoringHistory) history.replaceState(state, '', '#recipe-' + id);
+  else history.pushState(state, '', '#recipe-' + id);
   openModal('detail-modal');
   const detailModal = document.querySelector('#detail-modal .modal');
   if (detailModal) detailModal.scrollTop = 0;
@@ -809,6 +867,7 @@ function setRating(id, val) {
   saveToLS();
   document.querySelectorAll('#recipe-detail .star').forEach((star, index) => {
     star.classList.toggle('active', index < r.rating);
+    star.setAttribute('aria-pressed', String(index + 1 === r.rating));
   });
   render();
 }

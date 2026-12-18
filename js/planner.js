@@ -18,7 +18,7 @@ function mealLabel(id) {
 }
 
 function mealShortLabel(id) {
-  const map = { 'raňajky':{sk:'Raň',en:'Brk',fr:'Matin',cs:'Sníd.',pl:'Śniad.',de:'Frühst.',es:'Desay.'}, 'desiata':{sk:'Des',en:'Snk',fr:'Coll.',cs:'Sv.',pl:'II śn.',de:'Snack',es:'M. mañ.'}, 'obed':{sk:'Obed',en:'Lunch',fr:'Déjeuner',cs:'Oběd',pl:'Obiad',de:'Mittag',es:'Alm.'}, 'olovrant':{sk:'Olov',en:'Aft',fr:'Goûter',cs:'odpolední svačina',pl:'podwieczorek',de:'Nachmittagssnack',es:'merienda'}, 'večera':{sk:'Več',en:'Din',fr:'Dîner',cs:'Več.',pl:'Kol.',de:'Abend',es:'Cena'} };
+  const map = { 'raňajky':{sk:'Raň',en:'Brk',fr:'Matin',cs:'Sníd.',pl:'Śniad.',de:'Frühst.',es:'Desay.'}, 'desiata':{sk:'Des',en:'Snk',fr:'Coll.',cs:'Sv.',pl:'II śn.',de:'Snack',es:'M. mañ.'}, 'obed':{sk:'Obed',en:'Lunch',fr:'Déjeuner',cs:'Oběd',pl:'Obiad',de:'Mittag',es:'Alm.'}, 'olovrant':{sk:'Olov',en:'Aft',fr:'Goûter',cs:'Odp.',pl:'Podw.',de:'Nachm.',es:'Mer.'}, 'večera':{sk:'Več',en:'Din',fr:'Dîner',cs:'Več.',pl:'Kol.',de:'Abend',es:'Cena'} };
   return map[id] ? map[id][lang] || map[id].sk : id;
 }
 
@@ -187,7 +187,9 @@ function renderPlanner() {
         ? `<img alt="" decoding="async" src="${escAttr(image)}" referrerpolicy="no-referrer" onerror="this.remove()">`
         : '';
       const buttonLabel = dayNames[index] + ' · ' + label + ': ' + (entry ? fullName : t('uiAddMeal'));
-      const slotLabel = entry ? esc(fullName) : '+';
+      const slotLabel = !entry ? '+' : showAll
+        ? fullName.split(/\s+/).map(word => `<span class="weekly-word">${esc(word)}</span>`).join(' ')
+        : esc(fullName);
       return `<td><div class="weekly-cell"><button type="button" class="weekly-slot ${entry ? 'filled' : 'empty'}${name.length > 19 ? ' long' : ''}"
           data-day="${day}" data-meal="${meal.id}" data-week="${weekKey}" data-plan="${planType}" data-recipe-id="${escAttr(recipe?.id ?? '')}"
           onclick="${action}" title="${escAttr(name || label)}" aria-label="${escAttr(buttonLabel)}">
@@ -298,7 +300,7 @@ function showDayDetail(dayKey) {
     const action = entry ? t('plannerEditMeal') : t('uiAddMeal');
     const name = getSlotName(entry) || (entry ? t('Uložené jedlo', 'Saved meal') : t('plannerNotPlanned'));
     return `<button type="button" data-day-action="${index}" aria-label="${escAttr(action + ': ' + label + ' · ' + name)}">
-      <span aria-hidden="true">${meal.icon}</span><strong>${esc(label)}</strong><span>${esc(name)}</span>
+      <span aria-hidden="true">${todayIcon(meal.id)}</span><strong>${esc(label)}</strong><span>${esc(name)}</span>
     </button>`;
   }).join('')}</div>`;
   dialog.addEventListener('click', event => {
@@ -325,7 +327,9 @@ function setPlanType(type) {
   localStorage.setItem('planType', type);
   if (document.body.dataset.tab === 'dashboard') {
     renderDashboard();
-    document.querySelector('.today-plan-types .plan-type-btn.active')?.focus({ preventScroll: true });
+    const selected = document.querySelector('.today-plan-types .plan-type-btn.active');
+    selected?.focus({ preventScroll: true });
+    selected?.scrollIntoView({block:'nearest'});
     return;
   }
   applyPageTransition(document.getElementById('planner-container'), 300);
@@ -445,21 +449,21 @@ function createPickerModal() {
       <button class="picker-close sheet-close" onclick="closePickerModal()" aria-label="${escAttr(t('Zavrieť', 'Close'))}">✕</button>
     </div>
     <div class="picker-search-wrap">
-      <input id="picker-search" type="text" placeholder="🔍 ${t('Hľadať recept...', 'Search recipes...')}" aria-label="${localizedPhrase('Hľadať recepty', 'Search recipes')}" oninput="filterPickerRecipes()">
+      <input id="picker-search" type="text" placeholder="${t('Hľadať recept...', 'Search recipes...')}" aria-label="${localizedPhrase('Hľadať recepty', 'Search recipes')}" oninput="filterPickerRecipes()">
     </div>
     <div class="picker-chips" id="picker-chips">
       <button type="button" class="picker-chip" data-cat="suggested" onclick="setPickerFilter(this,'suggested')">${t('Odporúčané','Suggested')}</button>
       <button type="button" class="picker-chip" data-cat="" onclick="setPickerFilter(this,'')">${t('Všetky', 'All')}</button>
-      <button type="button" class="picker-chip" data-cat="Raňajky" onclick="setPickerFilter(this,'Raňajky')">🌅 ${t('Raňajky', 'Breakfast')}</button>
-      <button type="button" class="picker-chip" data-cat="Polievky" onclick="setPickerFilter(this,'Polievky')">🥣 ${t('Polievky', 'Soups')}</button>
-      <button type="button" class="picker-chip" data-cat="Hlavné jedlá" onclick="setPickerFilter(this,'Hlavné jedlá')">🍽️ ${t('Hlavné', 'Mains')}</button>
-      <button type="button" class="picker-chip" data-cat="Šaláty" onclick="setPickerFilter(this,'Šaláty')">🥗 ${t('Šaláty', 'Salads')}</button>
-      <button type="button" class="picker-chip" data-cat="Dezerty" onclick="setPickerFilter(this,'Dezerty')">🍰 ${t('Dezerty', 'Desserts')}</button>
-      <button type="button" class="picker-chip" data-cat="__favs__" onclick="setPickerFilter(this,'__favs__')">❤️ ${localizedPhrase('Obľúbené', 'Favorites')}</button>
+      <button type="button" class="picker-chip" data-cat="Raňajky" onclick="setPickerFilter(this,'Raňajky')">${t('Raňajky', 'Breakfast')}</button>
+      <button type="button" class="picker-chip" data-cat="Polievky" onclick="setPickerFilter(this,'Polievky')">${t('Polievky', 'Soups')}</button>
+      <button type="button" class="picker-chip" data-cat="Hlavné jedlá" onclick="setPickerFilter(this,'Hlavné jedlá')">${t('Hlavné', 'Mains')}</button>
+      <button type="button" class="picker-chip" data-cat="Šaláty" onclick="setPickerFilter(this,'Šaláty')">${t('Šaláty', 'Salads')}</button>
+      <button type="button" class="picker-chip" data-cat="Dezerty" onclick="setPickerFilter(this,'Dezerty')">${t('Dezerty', 'Desserts')}</button>
+      <button type="button" class="picker-chip" data-cat="__favs__" onclick="setPickerFilter(this,'__favs__')">${localizedPhrase('Obľúbené', 'Favorites')}</button>
     </div>
     <div class="picker-list" id="picker-recipes"></div>
     <div class="picker-custom-row entry-footer" id="picker-custom-row">
-      <input id="picker-custom" type="text" placeholder="✍️ ${t('Alebo napíš vlastné jedlo...', 'Or type custom meal...')}" aria-label="${t('Vlastné jedlo', 'Custom meal')}">
+      <input id="picker-custom" type="text" placeholder="${t('Alebo napíš vlastné jedlo...', 'Or type custom meal...')}" aria-label="${t('Vlastné jedlo', 'Custom meal')}">
       <button type="button" class="btn btn-primary" id="picker-custom-btn" onclick="submitCustomMeal()">${t('Pridať', 'Add')}</button>
     </div>
   </div>`;
@@ -586,7 +590,7 @@ function renderPickerRecipes() {
       <div class="picker-card-info">
         <div class="picker-card-name">${esc(name)}</div>
         ${renderRecipeAIBadge(r, img)}
-        <div class="picker-card-meta"><span>📂 ${esc(catLabel(r.category))}</span><span>${time}</span>${kcal?`<span>${kcal}</span>`:''}</div>
+        <div class="picker-card-meta"><span>${esc(catLabel(r.category))}</span><span>${time}</span>${kcal?`<span>${kcal}</span>`:''}</div>
         ${tags.length ? `<div class="picker-card-tags">${tags.map(t => `<span class="picker-card-tag">${esc(t)}</span>`).join('')}</div>` : ''}
       </div>
       <button class="picker-card-btn" onclick="event.stopPropagation();selectRecipe('${_pickerDay}','${_pickerSlot}',${r.id},'${_pickerWk}');closePickerModal()">${t('Vybrať', 'Select')}</button>
