@@ -2,7 +2,7 @@
 // ==========================================
 
 // Web build version, independent of optional features.
-const APP_VERSION = '1.0.78';
+const APP_VERSION = '1.0.79';
 
 // ======================== AUTH + DATA NAMESPACE ========================
 let authUser = null;      // Firebase user object
@@ -255,7 +255,7 @@ function offerGuestTransfer() {
   if (!authUser?.uid || authUser.uid !== guestTransferUid) return;
   const { uid, email, displayName } = authUser;
   guestTransferUid = null;
-  // showConfirmModal has a legacy auto-confirm fallback if markup is missing.
+  // Never start a transfer without a confirmation surface.
   if (!document.getElementById('confirm-modal')) return;
   const read = key => window._lsGet.call(localStorage, key);
   const targetNs = 'user_' + uid + '_';
@@ -1178,36 +1178,52 @@ function autoPullFromFirebase() {
 let _backPressTimer = 0;
 
 function isAnyModalOpen() {
-  return document.querySelector('.modal-overlay.active, #meal-slot-actions[open], #planner-picker.active, #login-overlay[style*="flex"], .sheet-overlay.active') !== null;
+  return document.querySelector('.modal-overlay.active, #confirm-modal[open], #meal-slot-actions[open], #planner-picker.active, #login-overlay[style*="flex"], .sheet-overlay.active') !== null;
 }
 
 // =================== CUSTOM CONFIRM MODAL ===================
 var _confirmCallback = null;
-function showConfirmModal(msg, icon, okLabel, callback) {
-  var modal = document.getElementById('confirm-modal');
-  if (!modal) { if (callback) callback(); return; }
-  document.getElementById('confirm-text').textContent = msg || (localizedPhrase('Naozaj chcete pokračovať?', 'Are you sure?'));
-  document.getElementById('confirm-icon').textContent = icon || '⚠️';
-  document.getElementById('confirm-ok-btn').textContent = okLabel || t('uiYesDelete');
-  document.getElementById('confirm-ok-btn').style.background = okLabel === '💾 Uložiť' || okLabel === '✅ OK' ? 'var(--primary)' : 'var(--danger)';
-  document.getElementById('confirm-cancel-btn').textContent = t('uiCancel');
+function decisionLabel(key) {
+  const labels = {
+    discard:['Zahodiť','Discard','Zahodit','Abandonner','Verwerfen','Odrzuć','Descartar'],
+    restore:['Obnoviť','Restore','Obnovit','Restaurer','Wiederherstellen','Przywróć','Restaurar'],
+    resume:['Pokračovať','Continue','Pokračovat','Continuer','Fortfahren','Kontynuuj','Continuar'],
+    restart:['Od začiatku','Start over','Od začátku','Recommencer','Von vorn','Od początku','Desde el inicio'],
+    update:['Aktualizovať','Update','Aktualizovat','Mettre à jour','Aktualisieren','Aktualizuj','Actualizar']
+  };
+  return labels[key][['sk','en','cs','fr','de','pl','es'].indexOf(lang)] || labels[key][1];
+}
+let cancelDecision = null;
+function showConfirmModal(msg, icon, okLabel, callback, onCancel, cancelLabel) {
+  const modal = document.getElementById('confirm-modal');
+  if (!modal || modal.open) return;
+  const danger = /🗑|🚪|discard/.test(icon);
+  const [title,...lines] = (msg || t('uiAreYouSureYouWantToContinue')).split('\n');
+  modal.classList.toggle('destructive', danger);
+  document.getElementById('confirm-text').textContent = title;
+  document.getElementById('confirm-details').textContent = lines.join('\n').trim();
+  document.getElementById('confirm-icon').innerHTML = todayIcon(danger ? 'trash' :
+    icon === '⚠️' ? 'warning' : icon === 'cart' ? 'cart' : icon === 'chef' ? 'chef' : 'info');
+  document.getElementById('confirm-ok-btn').textContent = okLabel || 'OK';
+  document.getElementById('confirm-cancel-btn').textContent = cancelLabel || t('uiCancel');
   _confirmCallback = callback;
-  modal.style.display = 'flex';
-  setTimeout(function() { modal.classList.add('active'); }, 10);
+  cancelDecision = onCancel;
+  modal.oncancel = event => { event.preventDefault(); closeConfirmModal(); };
+  modal.showModal();
+  modal.scrollTop = 0;
 }
-function closeConfirmModal() {
-  var modal = document.getElementById('confirm-modal');
-  if (!modal) return;
-  modal.classList.remove('active');
-  setTimeout(function() { modal.style.display = 'none'; _confirmCallback = null; }, 200);
+function closeConfirmModal(accepted = false) {
+  const modal = document.getElementById('confirm-modal');
+  if (!modal?.open) return;
+  const action = accepted === true ? _confirmCallback : accepted === 'secondary' ? cancelDecision : null;
+  _confirmCallback = cancelDecision = null;
+  modal.close();
+  if (action) action();
 }
-function executeConfirm() {
-  var cb = _confirmCallback;
-  closeConfirmModal();
-  if (cb) setTimeout(cb, 250);
-}
+function executeConfirm() { closeConfirmModal(true); }
 
 function closeTopModal() {
+  if (document.querySelector('#confirm-modal[open]')) { closeConfirmModal(); return true; }
   const mealActions = document.querySelector('dialog.entry-sheet[open]');
   if (mealActions) {
     mealActions.close();
@@ -1247,6 +1263,16 @@ function closeTopModal() {
 }
 
 window.addEventListener('popstate', function(e) {
+  if (document.querySelector('#confirm-modal[open]')) {
+    if (document.querySelector('#detail-modal.active, #cooking-mode.active')) {
+      history.pushState({modal:'detail', id:viewingId, meal:shoppingMeal, fromTab:true}, '', '#recipe-' + viewingId);
+    } else {
+      const tab = document.body.dataset.tab;
+      history.pushState({tab}, '', '#tab-' + tab);
+    }
+    closeConfirmModal();
+    return;
+  }
   // Back first dismisses the active layer. Restore its parent history entry
   // before asking about drafts or timers so cancelling leaves the URL intact.
   if (document.getElementById('cooking-mode')?.classList.contains('active')) {

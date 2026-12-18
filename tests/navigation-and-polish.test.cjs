@@ -41,16 +41,19 @@ test('the cover highlights an actual upcoming meal and never labels a suggestion
 
 test('cancelling discard leaves a dirty form protected until the user actually discards it', () => {
   const field = {value:''};
-  let asked = 0;
+  let accept;
   const box = vm.createContext({lang:'sk', document:{getElementById:()=>({addEventListener(){}}),querySelectorAll:()=>[field],querySelector:()=>true},
-    window:{addEventListener(){},removeEventListener(){}},confirm:()=>++asked===2});
+    window:{addEventListener(){},removeEventListener(){}},decisionLabel:key=>key,showConfirmModal:(q,i,l,cb)=>accept=cb});
   vm.runInContext(section('recipes','let recipeFormBaseline','function openFormModal')+
     'recipeFormBaseline=recipeFormState();',box);
   assert.ok(!box.recipeFormDirty());
   field.value = 'Polievka';
   assert.equal(box.canLeaveRecipeForm(), false);
   assert.ok(box.recipeFormDirty());
-  assert.equal(box.canLeaveRecipeForm(), true);
+  let closed = false;
+  assert.equal(box.canLeaveRecipeForm(()=>closed=true), false);
+  accept();
+  assert.ok(closed);
   assert.ok(!box.recipeFormDirty());
 });
 
@@ -70,4 +73,28 @@ test('meal selections survive reload but do not leak across days, families or ch
   assert.equal(b.savedChoice(key).checked.join(','),'0');
   for(const other of [key.replace('monday','friday'),key.replace('garlic','onion'),key.replace('"a"','"b"')])
     assert.equal(b.savedChoice(other),undefined);
+});
+
+test('decision dialogs fail closed, render text literally and execute a single explicit action',()=>{
+  let count=0;
+  const dialog={open:false, classList:{toggle(){}},showModal(){this.open=true;},close(){this.open=false;}};
+  const fields={'confirm-modal':dialog};
+  const box=vm.createContext({document:{getElementById:id=>fields[id]||=(id==='confirm-modal'?null:{})},
+    todayIcon:name=>name,t:key=>key});
+  vm.runInContext(section('core','var _confirmCallback','function closeTopModal'),box);
+  const show=()=>box.showConfirmModal('Delete?\n<b>Soup</b>','🗑️','Delete',()=>count++,()=>count--);
+  show();
+  assert.equal(fields['confirm-details'].textContent,'<b>Soup</b>');
+  dialog.oncancel({preventDefault(){}});
+  assert.equal(count,0);
+  show();
+  box.executeConfirm();
+  box.executeConfirm();
+  assert.equal(count,1);
+  show();
+  box.closeConfirmModal('secondary');
+  assert.equal(count,0);
+  fields['confirm-modal']=null;
+  show();
+  assert.equal(count,0);
 });

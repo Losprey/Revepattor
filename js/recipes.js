@@ -415,13 +415,26 @@ function recipeFormDirty() {
   return recipeFormBaseline !== null && document.querySelector('#form-modal.active') &&
     recipeFormState() !== recipeFormBaseline;
 }
-function canLeaveRecipeForm() {
-  if (recipeFormDirty() && !confirm({
+function canLeaveRecipeForm(onDiscard) {
+  if (recipeFormDirty()) {
+    const question = {
     sk:'Zahodiť neuložené zmeny receptu?',en:'Discard unsaved recipe changes?',
     cs:'Zahodit neuložené změny receptu?',fr:'Abandonner les modifications non enregistrées de la recette ?',
     de:'Ungespeicherte Änderungen am Rezept verwerfen?',pl:'Odrzucić niezapisane zmiany w przepisie?',
     es:'¿Descartar los cambios sin guardar de la receta?'
-  }[lang])) return false;
+    }[lang];
+    const snapshot = recipeFormState();
+    showConfirmModal(question,'discard',decisionLabel('discard'),()=>{
+      if (snapshot !== recipeFormState()) return;
+      clearFormDraft();
+      onDiscard();
+    });
+    return false;
+  }
+  clearFormDraft();
+  return true;
+}
+function clearFormDraft() {
   recipeFormBaseline = null;
   if (activeDraftKey) writeLocalState(activeDraftKey,null);
   activeDraftKey = null;
@@ -454,7 +467,12 @@ function restoreFormDraft(recipe, importing) {
   const key = !recipe && !readLocalState(activeDraftKey) && readLocalState(importKey) ? importKey : activeDraftKey;
   const draft = readLocalState(key);
   if (!draft?.fields) return;
-  if (!confirm(continuityText('draft') + '\n' + draft.fields['r-name'])) return;
+  const scope = storeNs;
+  showConfirmModal(continuityText('draft') + '\n' + draft.fields['r-name'],'info',decisionLabel('restore'),()=>{
+    if (storeNs === scope && document.querySelector('#form-modal.active')) applyFormDraft(key,draft);
+  });
+}
+function applyFormDraft(key,draft) {
   activeDraftKey = key;
   for (const field of document.querySelectorAll('#form-modal input:not([type=file]), #form-modal select, #form-modal textarea')) {
     if (typeof draft.fields[field.id] === 'string') field.value = draft.fields[field.id];

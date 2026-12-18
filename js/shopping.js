@@ -237,7 +237,7 @@ function plannedIngredientIndex(item, recipe, mealContext = shoppingMeal) {
   } catch { return -1; }
 }
 
-function confirmIngredientRemoval(rows, replacing) {
+function confirmIngredientRemoval(rows, replacing, approve) {
   const question = {
     sk:'Odstrániť odškrtnuté suroviny tohto jedla z nákupu?',
     en:'Remove the unchecked ingredients for this meal from the shopping list?',
@@ -247,10 +247,11 @@ function confirmIngredientRemoval(rows, replacing) {
     es:'¿Quitar de la lista de compras los ingredientes desmarcados de esta comida?',
     pl:'Usunąć odznaczone składniki tego posiłku z listy zakupów?'
   };
-  return confirm((replacing ? continuityText('replace') : question[lang] || question.en) + '\n\n' + rows.map(row => '• ' + shoppingItemName(row)).join('\n'));
+  const message = (replacing ? continuityText('replace') : question[lang] || question.en) + '\n\n' + rows.map(row => '• ' + friendlyQuantity(shoppingItemName(row))).join('\n');
+  showConfirmModal(message, replacing ? 'cart' : '🗑️', replacing ? decisionLabel('update') : t('Odstrániť','Remove'), approve);
 }
 
-function addRecipeIngredientsToShop(selected) {
+function addRecipeIngredientsToShop(selected, approved) {
   const recipe = getCurrentRecipe();
   if (!recipe) return;
   const ingredients = lang === 'en' && recipe.ingredientsEn ? recipe.ingredientsEn : recipe.ingredients;
@@ -268,7 +269,13 @@ function addRecipeIngredientsToShop(selected) {
     return replaceableRow(item,recipe,shoppingMeal) && !selected.has(plannedIngredientIndex(item,recipe));
   }));
   if (remove.size) {
-    if (!confirmIngredientRemoval([...remove],replacing)) return;
+    const signature = JSON.stringify([...remove]);
+    if (approved !== signature) {
+      const current = shoppingMeal;
+      return confirmIngredientRemoval([...remove],replacing,()=>{
+        if (shoppingMeal === current && getCurrentRecipe()?.id === recipe.id) addRecipeIngredientsToShop(selected,signature);
+      });
+    }
     shopItems = shopItems.filter(row => !remove.has(row));
   } else if (!selected.size) {
     return shopTransferFeedback(t('Vyber aspoň jednu surovinu.', 'Select at least one ingredient.'));

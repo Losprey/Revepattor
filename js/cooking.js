@@ -60,12 +60,18 @@ function openCookingMode() {
   if (!r) return;
   const progress = readLocalState(cookingProgressKey(r.id));
   if (progress && progress.steps === JSON.stringify(r.steps) && Number.isInteger(progress.step) &&
-      progress.step > 0 && progress.step < r.steps.length && Date.now() - progress.time < 86400000 &&
-      confirm(continuityText('resume') + ' ' + (progress.step + 1) + '?')) cookingStep = progress.step;
-  document.getElementById('detail-modal').classList.remove('active');
-  document.getElementById('cooking-mode').classList.add('active');
-  renderCookingStep();
-
+      progress.step > 0 && progress.step < r.steps.length && Date.now() - progress.time < 86400000) {
+    return showConfirmModal(continuityText('resume') + ' ' + (progress.step + 1) + '?','chef',
+      decisionLabel('resume'),()=>begin(progress.step),()=>begin(0),decisionLabel('restart'));
+  }
+  begin(0);
+  function begin(step) {
+    if (viewingId !== r.id) return;
+    cookingStep = step;
+    document.getElementById('detail-modal').classList.remove('active');
+    document.getElementById('cooking-mode').classList.add('active');
+    renderCookingStep();
+  }
 }
 
 function renderCookingStep() {
@@ -113,27 +119,32 @@ function cookingNext() {
   const r = recipes.find(rec => rec.id === cookingRecipeId);
   if (!r) return;
   if (cookingStep < r.steps.length - 1) { cookingStep++; renderCookingStep(); }
-  else if (closeCookingMode()) { writeLocalState(cookingProgressKey(r.id), null); logCooking(cookingRecipeId); showToast(t('cookingDone'),'success'); }
+  else closeCookingMode(false, () => {
+    writeLocalState(cookingProgressKey(r.id), null);
+    logCooking(r.id);
+    showToast(t('cookingDone'),'success');
+  });
 }
 function cookingPrev() { if (cookingStep > 0) { cookingStep--; renderCookingStep(); } }
 
 document.addEventListener('keydown', function(e) {
-  if (!document.getElementById('cooking-mode').classList.contains('active')) return;
+  if (document.querySelector('#confirm-modal[open]') || !document.getElementById('cooking-mode').classList.contains('active')) return;
   if ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('button, a, input, select, textarea')) return;
   if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); cookingNext(); }
   if (e.key === 'ArrowLeft') { e.preventDefault(); cookingPrev(); }
   if (e.key === 'Escape') { closeCookingMode(); }
 });
 
-function closeCookingMode() {
-  if (cookingTimerRunning) {
+function closeCookingMode(approved = false, afterClose) {
+  if (cookingTimerRunning && approved !== true) {
     const message = ({
       sk:'Zavretím varenia zastavíš časovač. Pokračovať?',en:'Closing cooking mode stops the timer. Continue?',
       fr:'Quitter le mode cuisine arrête le minuteur. Continuer ?',cs:'Zavřením vaření zastavíš časovač. Pokračovat?',
       de:'Beim Schließen des Kochmodus stoppt der Timer. Fortfahren?',pl:'Zamknięcie trybu gotowania zatrzyma minutnik. Kontynuować?',
       es:'Al cerrar el modo de cocina se detendrá el temporizador. ¿Continuar?'
     })[lang];
-    if (!confirm(message)) return false;
+    showConfirmModal(message,'⚠️',t('uiClose'),()=>closeCookingMode(true,afterClose));
+    return false;
   }
   document.getElementById('cooking-mode').classList.remove('active');
   const photo = document.getElementById('cooking-img');
@@ -145,6 +156,7 @@ function closeCookingMode() {
     openModal('detail-modal');
     document.querySelector('#detail-modal [onclick="openCookingMode()"]')?.focus({ preventScroll: true });
   }
+  afterClose?.();
   return true;
 }
 

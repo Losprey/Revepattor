@@ -262,3 +262,11 @@ html body[data-tab] :is(#shopping-container, #tasks-container).container {
 #shopping-list-view .shop-cat-header { padding-block: .5rem; gap: .42rem; }
 #shopping-list-view .si-check .list-check-mark { width: 30px; height: 30px; border-radius: 9px; font-size: 1.15rem; }
 #shop-item-status:not(:empty) { padding: .5rem 0; font-size: .9rem; font-weight: 680; color: var(--primary); }
+
+@media (min-width:710px) {
+  #shopping-list-view:has(> .shop-cat-card ~ .shop-cat-card) {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;column-gap:clamp(20px,4vw,40px)
+  }
+  #shopping-list-view > :not(.shop-cat-card) {grid-column:1/-1}
+  #shopping-list-view > .shop-cat-card {min-width:0}
+}

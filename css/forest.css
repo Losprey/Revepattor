@@ -267,3 +267,42 @@ html body[data-tab] .empty-actions .btn {
   font-size:.94rem;
   white-space:normal;
 }
+
+/* Decisions share the surface and typography of the recipe detail. */
+#confirm-modal {
+  position:fixed; inset:0; margin:auto; padding:0;
+  width:min(420px,calc(100% - 32px)); max-height:88dvh;
+  border:1px solid var(--border); border-radius:28px;
+  background:var(--surface); color:var(--text); box-shadow:0 20px 80px #00140b50;
+}
+#confirm-modal::backdrop,dialog.meal-slot-dialog::backdrop {background:#00150fc2;backdrop-filter:blur(5px)}
+.decision-body {padding:clamp(18px,5vw,28px);text-align:left}
+html body[data-tab] #confirm-modal #confirm-icon, #toast-container .toast-icon {
+  display:grid;place-items:center;flex:none;color:var(--primary);width:48px;height:48px;
+  border-radius:50%;background:color-mix(in srgb,currentColor 12%,transparent)
+}
+html body[data-tab] #confirm-modal.destructive #confirm-icon {color:var(--danger)}
+#confirm-icon svg {width:25px;height:25px}
+html body[data-tab] #confirm-modal #confirm-text {
+  font:750 clamp(1.45rem,6vw,1.8rem)/1.13 var(--ser)!important;
+  margin:18px 0 0;letter-spacing:-.035em;overflow-wrap:anywhere;text-wrap:pretty
+}
+#confirm-details:not(:empty) {margin-top:14px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.55;color:var(--text2)}
+.decision-actions {display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+#confirm-modal .decision-actions button {flex:1 1 118px;min-height:48px;padding:.65rem .8rem;white-space:normal;overflow-wrap:anywhere;font-size:1rem;justify-content:center!important;text-align:center!important}
+html body[data-tab] #confirm-modal.destructive #confirm-ok-btn {background:var(--danger)!important;color:var(--bg)!important}
+#toast-container .toast {
+  gap:12px;padding:12px 16px 12px 12px;border:1px solid var(--border);
+  border-radius:20px;box-shadow:0 10px 32px #00140b30;font-weight:650;overflow-wrap:anywhere
+}
+#toast-container .toast-icon {width:34px;height:34px}
+#toast-container .toast-icon svg,.meal-slot-buttons svg {width:21px;height:21px;flex:none}
+#toast-container .toast-warning .toast-icon {color:var(--danger)}
+#toast-container .toast-action {color:var(--primary);font-weight:750;min-height:42px}
+@media (prefers-reduced-motion:no-preference) {
+  #confirm-modal[open],dialog.meal-slot-dialog[open] {animation:decision-in .2s ease-out}
+  @keyframes decision-in {from {opacity:0;transform:translateY(12px) scale(.98)}}
+}
+@media (prefers-reduced-motion:reduce) {
+  #toast-container .toast {animation:none!important}
+}

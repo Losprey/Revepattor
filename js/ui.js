@@ -10,8 +10,11 @@ function dismissRecipe() {
   if (history.state?.modal === 'detail' && history.state.fromTab) history.back();
   else closeModal('detail-modal');
 }
-function closeModal(id) {
-  if (id === 'form-modal' && !canLeaveRecipeForm()) return false;
+function closeModal(id, afterDiscard) {
+  if (id === 'form-modal' && !canLeaveRecipeForm(() => {
+    closeModal(id);
+    afterDiscard?.();
+  })) return false;
   const el = document.getElementById(id);
   if (el) el.classList.remove('active');
   if (id === 'detail-modal' && location.hash.startsWith('#recipe-')) {
@@ -951,18 +954,6 @@ function showLongPressMenu(card, x, y) {
   setTimeout(function() { document.addEventListener('click', closer); }, 100);
 }
 
-// Initialize on load
-// ======================== CLOSE MODAL ON OUTSIDE CLICK ========================
-document.addEventListener('click', function(e) {
-  var modal = e.target.closest('#confirm-modal');
-  if (modal && e.target === modal) {
-    // Clicked on overlay background, close it
-    var closeBtn = modal.querySelector('.modal-close, .sheet-close');
-    if (closeBtn) closeBtn.click();
-    else { modal.classList.remove('active'); setTimeout(function() { modal.style.display = 'none'; }, 200); }
-  }
-});
-
 // ======================== SWIPE TO CLOSE MODAL ========================
 function setupDetailSwipeClose() {
   var overlay = document.getElementById('detail-modal');
@@ -1003,7 +994,7 @@ function setupDetailSwipeClose() {
 function showToast(msg, type, duration) {
   type = type || 'info';
   duration = duration || 3000;
-  const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+  const icons = { success: 'tick', error: 'warning', info: 'info', warning: 'warning' };
   let container = document.getElementById('toast-container');
   if (!container) {
     container = document.createElement('div');
@@ -1013,23 +1004,17 @@ function showToast(msg, type, duration) {
   }
   const toast = document.createElement('div');
   toast.className = 'toast toast-' + type + ' toast-stacked';
-  toast.innerHTML = '<span class="toast-icon">' + (icons[type] || 'ℹ️') + '</span><span class="toast-text">' + esc(msg) + '</span>';
-  // Stack positioning - shift existing toasts up
-  var existing = container.querySelectorAll('.toast');
-  existing.forEach(function(t) {
-    t.style.transform = 'translateY(-' + (existing.length * 6) + 'px)';
-    t.style.opacity = Math.max(0.3, 1 - existing.length * 0.12);
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  const label = String(msg).replace(/^(?:(?:\p{Extended_Pictographic}|\uFE0F)\s*)+/u,'') || msg;
+  toast.innerHTML = '<span class="toast-icon">' + todayIcon(icons[type] || 'info') + '</span><span class="toast-text">' + esc(label) + '</span>';
+  container.querySelectorAll('.toast:not(.toast-undo)').forEach(previous => {
+    if (previous.querySelector('.toast-text')?.textContent === label) previous.remove();
   });
   container.appendChild(toast);
   setTimeout(function() {
     toast.style.animation = 'toastOut .3s ease forwards';
     setTimeout(function() {
       toast.remove();
-      // Restore remaining toasts
-      container.querySelectorAll('.toast').forEach(function(t, i) {
-        t.style.transform = '';
-        t.style.opacity = '';
-      });
     }, 300);
   }, duration);
 }
@@ -1046,7 +1031,7 @@ function showUndoToast(msg, undoFn, duration) {
   let used = false;
   const toast = document.createElement('div');
   toast.className = 'toast toast-info toast-stacked toast-undo';
-  toast.innerHTML = '<span class="toast-icon">↩️</span><span class="toast-text">' + esc(msg) + '</span><button class="toast-action">' + (localizedPhrase('Späť', 'Undo')) + '</button>';
+  toast.innerHTML = '<span class="toast-icon">' + todayIcon('undo') + '</span><span class="toast-text">' + esc(msg) + '</span><button class="toast-action">' + (localizedPhrase('Späť', 'Undo')) + '</button>';
   const action = toast.querySelector('.toast-action');
   if (action) {
     action.onclick = function(e) {

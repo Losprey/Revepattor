@@ -365,15 +365,22 @@ function chooseMoveDay(day,slot,week) {
   const type = planType;
   const dialog = document.createElement('dialog');
   dialog.className = 'entry-sheet meal-slot-dialog';
+  dialog.classList.add('move-sheet');
   const date = new Date(week + 'T12:00:00');
   const days = DAYS.map((target,i) => {
     const when = new Date(date);
     when.setDate(date.getDate()+i);
-    const label = when.toLocaleDateString(lang,{weekday:'long',day:'numeric',month:'short'});
-    return `<button class="btn btn-secondary" data-move-day="${target}" ${plan[target]?.[slot] ? 'disabled' : ''}>${esc(label)}</button>`;
+    const label = when.toLocaleDateString(lang,{weekday:'long',month:'short',day:'numeric'});
+    const occupied = plan[target]?.[slot];
+    return `<button class="btn btn-secondary" data-move-day="${target}" ${occupied ? 'disabled' : ''}>
+      <span class="move-date">${todayIcon(occupied ? 'tick' : 'arrow')}</span>
+      <span class="move-copy">${esc(label)}${occupied ? `<small>${esc(getSlotName(occupied))}</small>` : ''}</span>
+      </button>`;
   });
   dialog.setAttribute('aria-label',continuityText('move'));
-  dialog.innerHTML = `<div class="sheet-header"><h2>${esc(mealLabel(slot))}</h2><button class="sheet-close" aria-label="${escAttr(t('uiClose'))}">✕</button></div><div class="meal-slot-buttons">${days.join('')}</div>`;
+  dialog.innerHTML = `<div class="sheet-header"><h2>${esc(continuityText('move'))}</h2><button class="sheet-close" aria-label="${escAttr(t('uiClose'))}">✕</button></div>
+    <p class="move-caption">${esc(mealLabel(slot))} · ${esc(getSlotName(original))}</p>
+    <div class="meal-slot-buttons">${days.join('')}</div>`;
   dialog.addEventListener('click', event => {
     const target = event.target.closest('button')?.dataset.moveDay;
     if (!target && event.target !== dialog && !event.target.closest('.sheet-close')) return;
@@ -403,6 +410,13 @@ function chooseMoveDay(day,slot,week) {
       if (rows.length && saveShopItems() === false) loadShopItems();
     }
     renderPlanner();
+    const destination = document.querySelector(`.weekly-slot[data-day="${target}"][data-meal="${slot}"]`);
+    if (destination) {
+      destination.focus({preventScroll:true});
+      destination.classList.add('meal-arrived');
+      destination.addEventListener('animationend',()=>destination.classList.remove('meal-arrived'),{once:true});
+    }
+    showToast(getSlotName(original) + ' → ' + new Date(new Date(week+'T12:00:00').getTime() + DAYS.indexOf(target)*86400000).toLocaleDateString(lang,{weekday:'long'}),'success');
     if (document.body.dataset.tab === 'dashboard') renderDashboard();
   });
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
@@ -434,10 +448,10 @@ function openMealSlotActions(day, slot, weekKey) {
     <button type="button" class="sheet-close" aria-label="${t('Zavrieť','Close')}" data-meal-action="close">✕</button>
   </div>
   <div class="meal-slot-buttons">
-    ${recipe ? `<button type="button" class="btn btn-secondary" data-meal-action="view">${t('Otvoriť recept','Open recipe')}</button>` : ''}
-    <button type="button" class="btn btn-primary" data-meal-action="replace">${t('Vymeniť jedlo','Replace meal')}</button>
-    <button type="button" class="btn btn-secondary" data-meal-action="move">${continuityText('move')}</button>
-    <button type="button" class="btn btn-secondary meal-remove" data-meal-action="remove" >${t('Odstrániť','Remove')}</button>
+    ${recipe ? `<button type="button" class="btn btn-secondary" data-meal-action="view">${todayIcon('chef')}${t('Otvoriť recept','Open recipe')}</button>` : ''}
+    <button type="button" class="btn btn-primary" data-meal-action="replace">${todayIcon('edit')}${t('Vymeniť jedlo','Replace meal')}</button>
+    <button type="button" class="btn btn-secondary" data-meal-action="move">${todayIcon('move')}${continuityText('move')}</button>
+    <button type="button" class="btn btn-secondary meal-remove" data-meal-action="remove">${todayIcon('trash')}${t('Odstrániť','Remove')}</button>
   </div>`;
   const actions = {
     view: () => { if (recipe) viewRecipe(recipe.id, false, [planType, weekKey, day, slot]); },
@@ -677,9 +691,9 @@ function selectRecipe(day, slot, id, wk) {
       // The picker closes synchronously after selection, before opening detail.
       setTimeout(() => {
         if (planType !== meal[0] || getSlotRecipe(getWeekPlan(weekKey)[day]?.[slot])?.id !== id) return;
-        if (confirm(continuityText('review'))) {
-          viewRecipe(id,false,meal);
-        }
+        showConfirmModal(continuityText('review'),'cart',t('uiViewRecipe'),()=>{
+          if (planType === meal[0] && getSlotRecipe(getWeekPlan(weekKey)[day]?.[slot])?.id === id) viewRecipe(id,false,meal);
+        });
       }, 0);
     }
   }

@@ -48,6 +48,9 @@ function auditShop() {
     t:sk=>sk, showToast(){},norm:v=>v
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/shopping.js'),'utf8'),context);
+  context.decisionLabel=key=>key;
+  context.friendlyQuantity=value=>value;
+  context.showConfirmModal=(question,icon,label,approve)=>{ if(context.confirm(question)) approve(); };
   return {context, storage, items:()=>JSON.parse(storage.get('shoppingItems'))};
 }
 
