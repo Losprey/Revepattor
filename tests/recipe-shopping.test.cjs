@@ -151,3 +151,32 @@ test('replacing dinner updates only confirmed rows for that occurrence', () => {
   assert.equal(items().length,4);
   assert.equal(items()[3].name,'1 jablko');
 });
+
+test('store checklist separates the cart without editing saved rows', () => {
+  const {context, storage, items} = auditShop();
+  Object.assign(context, {esc:v=>String(v).replaceAll('<','&lt;'),escAttr:v=>String(v).replaceAll('"','&quot;'),todayIcon:name=>name});
+  const view = {querySelector:()=>({appendChild(){}})}, button = {setAttribute(){}};
+  const rows = [
+    {source:'manual',id:'1',name:'<Milk>',category:'dairy',amount:'2',unit:'l',checked:false},
+    {source:'manual',id:'2',name:'Bread',category:'grain',checked:true}
+  ];
+  storage.set('shoppingItems', JSON.stringify(rows));
+  context.loadShopItems();
+  context.renderStore(view, button);
+  assert.match(view.innerHTML, /&lt;Milk>.*2 l/s);
+  assert.match(view.innerHTML, /1 \/ 2/);
+  assert.doesNotMatch(view.innerHTML, /Bread|deleteShopItem|<Milk>/);
+  vm.runInContext('storeBasketOpen=true',context);
+  context.renderStore(view, button);
+  assert.match(view.innerHTML, /Bread/);
+  assert.doesNotMatch(view.innerHTML, /Milk/);
+  assert.deepEqual(items(),rows);
+  const titles = new Set();
+  for (const code of ['sk','en','fr','de','es','cs','pl']) {
+    const words = context.storeWords(code);
+    assert.equal(words.length,8);
+    assert.ok(words.every(Boolean));
+    titles.add(words[0]);
+  }
+  assert.equal(titles.size,7);
+});

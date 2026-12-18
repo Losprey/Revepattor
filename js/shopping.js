@@ -318,10 +318,14 @@ function addRecipeIngredientsToShop(selected, approved) {
     remove.size && (removed[lang] || removed.en) + ': ' + remove.size].filter(Boolean).join(' · '));
 }
 
+let storeBasketOpen = false;
 function toggleStoreMode() {
+  storeBasketOpen = false;
   appSettings.shopping.storeMode = !appSettings.shopping.storeMode;
   saveSettings();
   renderShoppingList();
+  window.scrollTo(0,0);
+  document.getElementById('shop-store-mode').focus({preventScroll:true});
 }
 
 let shoppingCatalog;
@@ -367,10 +371,75 @@ function checklistProgress(label, done, total, secondary = '') {
   </div>`;
 }
 
+// A second view of the existing list. No separate basket data or writes.
+function storeWords(language) {
+  return ({
+    sk:['V obchode','Zostáva','V košíku','Všetko je v košíku','Košík je prázdny','Ťuknutím na položku ju pridáš do košíka.','Ťuknutím vrátiš položku do zoznamu.','Ukončiť'],
+    en:['In store','To buy','In cart','Everything is in the cart','Your cart is empty','Tap an item to add it to the cart.','Tap an item to put it back on the list.','Exit'],
+    cs:['V obchodě','Zbývá','V košíku','Vše je v košíku','Košík je prázdný','Klepnutím na položku ji přidáš do košíku.','Klepnutím vrátíš položku na seznam.','Ukončit'],
+    de:['Im Laden','Offen','Im Korb','Alles ist im Korb','Der Korb ist leer','Tippe auf einen Artikel, um ihn in den Korb zu legen.','Tippe auf einen Artikel, um ihn zurück auf die Liste zu setzen.','Beenden'],
+    fr:['En magasin','À acheter','Panier','Tout est dans le panier','Le panier est vide','Touchez un article pour l’ajouter au panier.','Touchez un article pour le remettre sur la liste.','Quitter'],
+    pl:['W sklepie','Do kupienia','W koszyku','Wszystko jest w koszyku','Koszyk jest pusty','Dotknij produktu, aby dodać go do koszyka.','Dotknij produktu, aby przywrócić go na listę.','Zakończ'],
+    es:['En la tienda','Por comprar','En el carrito','Todo está en el carrito','El carrito está vacío','Toca un producto para añadirlo al carrito.','Toca un producto para devolverlo a la lista.','Salir']
+  })[language] || storeWords('en');
+}
+
+function switchStoreList(basket) {
+  storeBasketOpen = basket;
+  renderShoppingList();
+  window.scrollTo(0,0);
+  document.querySelector('.store-switch [aria-pressed=true]')?.focus({preventScroll:true});
+}
+
+function storeRow(item) {
+  const {name,amount,unit} = shopQuantityFields(item);
+  const title = item.source === 'recipe-detail' && !item.customName && !item.quantityEdited ? friendlyQuantity(name) : name;
+  return `<button type="button" class="store-row" data-id="${escAttr(item.id)}"
+      aria-pressed="${!!item.checked}" onclick="toggleShopItem(this.dataset.id)">
+    <span class="store-box" aria-hidden="true">${item.checked ? todayIcon('tick') : ''}</span>
+    <span class="store-name">${esc(title)}${item.note ? `<small>${esc(item.note)}</small>` : ''}</span>
+    ${amount ? `<strong>${esc([amount,unit].filter(Boolean).join(' '))}</strong>` : ''}
+  </button>`;
+}
+
+function renderStore(container,modeButton) {
+  const [title,left,basket,done,empty,addHint,returnHint,exit] = storeWords(lang);
+  const total = shopItems.length;
+  const count = shopItems.filter(row=>row.checked).length;
+  const percent = total ? Math.round(count*100/total) : 0;
+  const groups = buildShopGroups(shopItems.filter(row=>!!row.checked === storeBasketOpen));
+  const order = SHOP_CATEGORIES.map(c=>c.id);
+  const categories = Object.keys(groups).sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  const finished = total && count===total && !storeBasketOpen;
+  modeButton.textContent = exit;
+  modeButton.setAttribute('aria-label',t('Ukončiť režim obchodu','Exit store mode'));
+  container.innerHTML = `<div class="store-top">
+    <div class="store-heading"><div class="store-meter" style="--filled:${percent}%" aria-hidden="true">${todayIcon(finished?'tick':'cart')}</div>
+      <div><h2>${title}</h2><small role="status">${basket} · ${count} / ${total}</small></div>
+    </div>
+    <div class="store-switch">
+      <button type="button" aria-pressed="${!storeBasketOpen}" onclick="switchStoreList(false)">${left} <b>${total-count}</b></button>
+      <button type="button" aria-pressed="${storeBasketOpen}" onclick="switchStoreList(true)">${basket} <b>${count}</b></button>
+    </div>
+  </div>
+  <div id="shop-item-status" role="status"></div>
+  ${categories.length ? `<p class="store-hint">${storeBasketOpen ? returnHint : addHint}</p>
+    <div class="store-groups">${categories.map(id=>`<section class="store-group">
+      <h3><span aria-hidden="true">${shopCatIcon(id)}</span>${esc(shopCatLabel(id))}<small>${groups[id].length}</small></h3>
+      ${groups[id].map(storeRow).join('')}
+    </section>`).join('')}</div>` :
+    `<div class="store-empty">${todayIcon(finished?'tick':'cart')}<h3>${finished ? done : total ? empty : t('Nákupný zoznam je prázdny','Shopping list is empty')}</h3>
+    ${total ? `<button class="btn btn-primary" onclick="switchStoreList(${!storeBasketOpen})">${finished ? basket : left} ${todayIcon('arrow')}</button>` : ''}</div>`}
+  <button class="store-add" type="button" onclick="openAddItemSheet()"><span aria-hidden="true">＋</span> ${t('Pridať položku','Add item')}</button>`;
+  container.querySelector('.store-heading').appendChild(modeButton);
+}
+
 function renderShoppingList() {
   const container = document.getElementById('shopping-list-view');
   const modeButton = document.getElementById('shop-store-mode');
-  modeButton.textContent = appSettings.shopping.storeMode ? t('Ukončiť režim obchodu','Exit store mode') : t('Režim obchodu','Store mode');
+  container.classList.toggle('store-view', !!appSettings.shopping.storeMode);
+  modeButton.removeAttribute('aria-label');
+  modeButton.textContent = t('Režim obchodu','Store mode');
   modeButton.setAttribute('aria-pressed', String(appSettings.shopping.storeMode));
   const boughtWasOpen = container.querySelector('.shop-bought-section[open]') !== null;
   loadShopItems();
@@ -381,6 +450,8 @@ function renderShoppingList() {
       if (document.body.dataset.tab === 'shopping') renderShoppingList();
     }).catch(() => {}); // Offline without the catalog: keep the saved wording.
   }
+  if (appSettings.shopping.storeMode) return renderStore(container,modeButton);
+  storeBasketOpen = false;
   if (!shopItems.length) {
     container.before(modeButton);
     container.innerHTML = emptyStateHTML({
@@ -401,7 +472,6 @@ function renderShoppingList() {
   const openGroups = buildShopGroups(openItems);
   const boughtGroups = buildShopGroups(boughtItems);
 
-  const storeMode = appSettings.shopping.storeMode;
   const remaining = openItems.length;
   let html = checklistProgress(t('Kúpené', 'Bought'), boughtItems.length, shopItems.length,
     t('Zostáva', 'Remaining') + ' · ' + remaining);
@@ -419,9 +489,9 @@ function renderShoppingList() {
   </details></div>
   <div id="shop-item-status" role="status" aria-live="polite"></div>`;
 
-  html += renderShopCategoryCards(storeMode ? allGroups : openGroups, { bought: false, allGroups });
-  if (!storeMode && boughtItems.length) {
-    html += `<details class="shop-bought-section"${boughtWasOpen && !storeMode ? ' open' : ''}>
+  html += renderShopCategoryCards(openGroups, { bought: false, allGroups });
+  if (boughtItems.length) {
+    html += `<details class="shop-bought-section"${boughtWasOpen ? ' open' : ''}>
       <summary class="shop-bought-head">
         <span>✅ ${t('Kúpené', 'Bought')}</span>
         <small>${boughtItems.length}</small>
@@ -606,17 +676,28 @@ function toggleShopItem(id) {
     it.checkChangeId = oldCheckChangeId;
     return;
   }
-  var checkEl = document.querySelector('.shop-item[data-id="' + id + '"] .si-check');
-  if (checkEl) microCheckmark(checkEl);
-  var itemEl = document.querySelector('.shop-item[data-id="' + id + '"]');
-  if (itemEl) springBounce(itemEl);
-  setTimeout(function() { renderShoppingList(); }, 300);
+  if (appSettings.shopping.storeMode) {
+    const rows = [...document.querySelectorAll('.store-row')];
+    const index = rows.indexOf(document.activeElement);
+    renderShoppingList();
+    if (index >= 0) {
+      const remaining = document.querySelectorAll('.store-row');
+      (remaining[Math.min(index,remaining.length-1)] || document.querySelector('.store-switch [aria-pressed=true]'))?.focus({preventScroll:true});
+    }
+    document.querySelector('#toast-container .store-undo')?.remove();
+  } else {
+    var checkEl = document.querySelector('.shop-item[data-id="' + id + '"] .si-check');
+    if (checkEl) microCheckmark(checkEl);
+    var itemEl = document.querySelector('.shop-item[data-id="' + id + '"]');
+    if (itemEl) springBounce(itemEl);
+    setTimeout(function() { renderShoppingList(); }, 300);
+  }
   if (appSettings.shopping.storeMode) {
     const checked = it.checked;
-    const activeFamily = familyCode;
+    const activeFamily = familyCode, owner = storeNs;
     const checkChangeId = it.checkChangeId;
     showUndoToast(checked ? t('Položka označená ako kúpená', 'Item marked bought') : t('Položka vrátená do nákupu', 'Item marked unbought'), () => {
-      if (familyCode !== activeFamily) return;
+      if (familyCode !== activeFamily || owner !== storeNs) return;
       loadShopItems();
       const current = shopItems.find(item => item.id === id);
       if (!current || current.checked !== checked || current.checkChangeId !== checkChangeId) return;
@@ -629,6 +710,7 @@ function toggleShopItem(id) {
       }
       renderShoppingList();
     });
+    document.querySelector('#toast-container .toast-undo:last-child')?.classList.add('store-undo');
   }
 }
 
@@ -828,6 +910,7 @@ function saveShopItem(addAnother = false) {
     status.textContent = t('Položku sa nepodarilo uložiť. Skús to znova.', 'Could not save the item. Try again.');
     return;
   }
+  if (!editId && appSettings.shopping.storeMode) storeBasketOpen = false;
   renderShoppingList();
   if (addAnother && !editId) {
     openAddItemSheet();
