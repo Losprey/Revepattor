@@ -2,7 +2,7 @@
 // ==========================================
 
 // Web build version, independent of optional features.
-const APP_VERSION = '1.0.77';
+const APP_VERSION = '1.0.78';
 
 // ======================== AUTH + DATA NAMESPACE ========================
 let authUser = null;      // Firebase user object
@@ -1250,7 +1250,7 @@ window.addEventListener('popstate', function(e) {
   // Back first dismisses the active layer. Restore its parent history entry
   // before asking about drafts or timers so cancelling leaves the URL intact.
   if (document.getElementById('cooking-mode')?.classList.contains('active')) {
-    history.pushState({modal:'detail', id:viewingId, meal:shoppingMeal}, '', '#recipe-' + viewingId);
+    history.pushState({modal:'detail', id:viewingId, meal:shoppingMeal, fromTab:true}, '', '#recipe-' + viewingId);
     closeCookingMode();
     return;
   }

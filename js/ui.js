@@ -6,6 +6,10 @@ function openModal(id) {
   const el = document.getElementById(id);
   if (el) el.classList.add('active');
 }
+function dismissRecipe() {
+  if (history.state?.modal === 'detail' && history.state.fromTab) history.back();
+  else closeModal('detail-modal');
+}
 function closeModal(id) {
   if (id === 'form-modal' && !canLeaveRecipeForm()) return false;
   const el = document.getElementById(id);
@@ -28,7 +32,8 @@ document.addEventListener('click', function(e) {
   // Modal overlays (class="modal-overlay")
   var modalOv = e.target.closest('.modal-overlay');
   if (modalOv && e.target === modalOv) {
-    closeModal(modalOv.id);
+    if (modalOv.id === 'detail-modal') dismissRecipe();
+    else closeModal(modalOv.id);
     return;
   }
   // Sheet overlays (class="sheet-overlay")
@@ -949,7 +954,7 @@ function showLongPressMenu(card, x, y) {
 // Initialize on load
 // ======================== CLOSE MODAL ON OUTSIDE CLICK ========================
 document.addEventListener('click', function(e) {
-  var modal = e.target.closest('.modal-overlay.active, #confirm-modal');
+  var modal = e.target.closest('#confirm-modal');
   if (modal && e.target === modal) {
     // Clicked on overlay background, close it
     var closeBtn = modal.querySelector('.modal-close, .sheet-close');
@@ -986,7 +991,7 @@ function setupDetailSwipeClose() {
     if (!startX) return;
     var dx = e.changedTouches[0].clientX - startX;
     if (swiping && dx > 80 && startX < 40) {
-      closeModal('detail-modal');
+      dismissRecipe();
     }
     overlay.style.transform = '';
     overlay.style.transition = '';

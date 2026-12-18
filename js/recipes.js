@@ -423,6 +423,8 @@ function canLeaveRecipeForm() {
     es:'¿Descartar los cambios sin guardar de la receta?'
   }[lang])) return false;
   recipeFormBaseline = null;
+  if (activeDraftKey) writeLocalState(activeDraftKey,null);
+  activeDraftKey = null;
   window.removeEventListener('beforeunload', warnRecipeExit);
   return true;
 }
@@ -432,7 +434,39 @@ function warnRecipeExit(event) {
   event.returnValue = true;
 }
 
-function openFormModal(recipe) {
+let activeDraftKey = null;
+function saveFormDraft() {
+  if (!activeDraftKey || !document.querySelector('#form-modal.active')) return;
+  const inputs = document.querySelectorAll('#form-modal input:not([type=file]), #form-modal select, #form-modal textarea');
+  const fields = Object.fromEntries([...inputs].map(input => [input.id,input.value]));
+  const preview = document.getElementById('r-image-preview');
+  const photo = preview.style.display !== 'none' && preview.src.startsWith('data:image/') ? preview.src : '';
+  const draft = {fields, source:importedRecipeSource, photo};
+  if (!writeLocalState(activeDraftKey, recipeFormDirty() ? draft : null)) {
+    if (photo) writeLocalState(activeDraftKey, {...draft, photo:''});
+    showToast(continuityText('full'), 'warning');
+  }
+}
+function restoreFormDraft(recipe, importing) {
+  activeDraftKey = 'recipeDraft:' + JSON.stringify([familyCode, recipe?.id ?? (importing ? 'import' : 'new'), recipe ? lang : '']);
+  if (importing) return;
+  const importKey = 'recipeDraft:' + JSON.stringify([familyCode,'import','']);
+  const key = !recipe && !readLocalState(activeDraftKey) && readLocalState(importKey) ? importKey : activeDraftKey;
+  const draft = readLocalState(key);
+  if (!draft?.fields) return;
+  if (!confirm(continuityText('draft') + '\n' + draft.fields['r-name'])) return;
+  activeDraftKey = key;
+  for (const field of document.querySelectorAll('#form-modal input:not([type=file]), #form-modal select, #form-modal textarea')) {
+    if (typeof draft.fields[field.id] === 'string') field.value = draft.fields[field.id];
+  }
+  importedRecipeSource = draft.source || null;
+  if (draft.photo?.startsWith('data:image/')) {
+    const preview = document.getElementById('r-image-preview');
+    preview.src = draft.photo;
+    preview.style.display = 'block';
+  } else document.getElementById('r-image').dispatchEvent(new Event('input'));
+}
+function openFormModal(recipe, importing = false) {
   importedRecipeSource = null;
   editingId = recipe ? recipe.id : null;
   clearValidationErrors();
@@ -473,18 +507,23 @@ function openFormModal(recipe) {
   recipeFormBaseline = recipeFormState();
   window.addEventListener('beforeunload', warnRecipeExit);
   openModal('form-modal');
+  restoreFormDraft(recipe, importing);
   document.querySelector('#form-modal .modal').scrollTop = 0;
 }
 
+document.getElementById('form-modal').addEventListener('input',saveFormDraft);
+window.addEventListener('pagehide',saveFormDraft);
 document.getElementById('r-image-file').addEventListener('change', function(e) {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = function(ev) {
+    if (document.getElementById('r-image-file').files[0] !== file) return;
     const preview = document.getElementById('r-image-preview');
     preview.src = ev.target.result;
     preview.style.display = 'block';
     document.getElementById('r-image').value = '';
+    saveFormDraft();
   };
   reader.readAsDataURL(file);
 });
@@ -616,7 +655,12 @@ function portionLabel(count) {
 
 // Keep unstructured, fractional and user-defined measures as one line unless
 // both the amount and its unit can be separated without guessing.
+function friendlyQuantity(line) {
+  return line.replace(/^(\d+)[.,](25|5|75)(?=\s+(?!(?:g|kg|mg|ml|cl|dl|l|to|až|bis|à|a|do)\s)\p{L})/iu, (_, whole, fraction) =>
+    (whole === '0' ? '' : whole) + ({25:'¼',5:'½',75:'¾'})[fraction]);
+}
 function ingredientLine(line) {
+  line = friendlyQuantity(line);
   const match = line.match(/^(\d+(?:[.,]\d+)?(?:–\d+(?:[.,]\d+)?)?\s*(?:g|kg|mg|ml|dl|l|tsp|tbsp|ks|PL|ČL|lyžic[ae]|lyžíc|strúčik(?:y|ov)?))\s+(.+)$/iu);
   return match ? `<b>${esc(match[1].replace(/(\d)(?=\p{L})/u, '$1 '))}</b> ${esc(match[2])}` : esc(line);
 }
@@ -742,13 +786,51 @@ function markDetailPhotoFailed(img) {
   img.remove();
 }
 
-// Per-visit UI state. Never write scaled quantities back into a recipe.
+// Local UI state, isolated from family sync. Never change the recipe yield.
+function continuityText(key) {
+  const copy = {
+    move:['Presunúť na iný deň','Move to another day','Přesunout na jiný den','Déplacer à un autre jour','Auf einen anderen Tag verschieben','Przenieś na inny dzień','Mover a otro día'],
+    resume:['Pokračovať od kroku','Resume from step','Pokračovat od kroku','Reprendre à l’étape','Fortsetzen ab Schritt','Kontynuować od kroku','Continuar desde el paso'],
+    draft:['Obnoviť rozpísaný recept?','Restore recipe draft?','Obnovit rozepsaný recept?','Restaurer le brouillon de recette ?','Rezeptentwurf wiederherstellen?','Przywrócić szkic przepisu?','¿Recuperar el borrador de la receta?'],
+    full:['Koncept sa nepodarilo uložiť.','Could not save draft.','Koncept se nepodařilo uložit.','Échec de l’enregistrement du brouillon.','Entwurf konnte nicht gespeichert werden.','Nie udało się zapisać szkicu.','No se pudo guardar el borrador.'],
+    replace:['Aktualizovať nákup? Odstránia sa tieto pôvodné položky.','Update shopping list? These old items will be removed.','Aktualizovat nákup? Tyto původní položky se odstraní.','Mettre à jour la liste ? Ces anciens articles seront supprimés.','Einkaufsliste aktualisieren? Diese bisherigen Artikel werden entfernt.','Zaktualizować zakupy? Te poprzednie pozycje zostaną usunięte.','¿Actualizar la compra? Se eliminarán estos artículos anteriores.'],
+    review:['V nákupe sú suroviny pôvodného jedla. Vybrať nové namiesto nich?','The old ingredients are on your list. Choose replacements?','V nákupu jsou původní suroviny. Vybrat místo nich nové?','Les anciens ingrédients sont sur la liste. Choisir les nouveaux ?','Die bisherigen Zutaten stehen auf der Einkaufsliste. Neue auswählen?','Na liście są składniki poprzedniego dania. Wybrać nowe?','Los ingredientes anteriores están en la lista. ¿Elegir otros?']
+  };
+  return copy[key][['sk','en','cs','fr','de','pl','es'].indexOf(lang)] || copy[key][1];
+}
+function readLocalState(key) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+}
+function writeLocalState(key, value) {
+  try {
+    if (value == null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch { return false; }
+}
+function selectionKey(meal, recipe) {
+  return JSON.stringify([storeNs, familyCode, meal, recipe.id, recipeServingCount(recipe), recipe.ingredients]);
+}
+function selectionStorageKey(key) {
+  const [,family,meal] = JSON.parse(key);
+  return 'mealChoice:' + JSON.stringify([family,meal]);
+}
+function savedChoice(key) {
+  const saved = readLocalState(selectionStorageKey(key));
+  const choice = plannedSelections.get(key) || (saved?.key === key ? saved : null);
+  if (Array.isArray(choice?.checked) && Number.isInteger(choice.portions) && choice.portions >= 1 && choice.portions <= 50) return choice;
+}
+function saveChoice(key, choice) {
+  if (writeLocalState(selectionStorageKey(key), choice && {...choice,key}) || !choice) plannedSelections.delete(key);
+  else plannedSelections.set(key,choice);
+}
+
 const plannedSelections = new Map();
 let activeSelectionKey = null;
 function rememberPlannedSelection() {
   if (!activeSelectionKey) return;
   const checked = Array.from(document.querySelectorAll('#ingredient-list input:checked'), el => Number(el.value));
-  plannedSelections.set(activeSelectionKey, {portions: currentPortion, checked});
+  saveChoice(activeSelectionKey, {portions: currentPortion, checked});
   if (plannedSelections.size > 200) plannedSelections.delete(plannedSelections.keys().next().value);
 }
 document.getElementById('recipe-detail').addEventListener('change', event => {
@@ -764,8 +846,8 @@ function viewRecipe(id, restoringHistory = false, plannedMeal = null) {
   if (!r || !recipeLocaleReady(r)) return;
   if (!sameRecipeOpen || plannedMeal) shoppingMeal = plannedMeal;
   basePortion = recipeServingCount(r);
-  const key = shoppingMeal ? JSON.stringify([storeNs, familyCode, shoppingMeal, id, basePortion, r.ingredients]) : null;
-  const selection = key && plannedSelections.get(key);
+  const key = shoppingMeal ? selectionKey(shoppingMeal, r) : null;
+  const selection = key && savedChoice(key);
   if (!sameRecipeOpen || key !== activeSelectionKey) {
     currentPortion = selection?.portions ?? basePortion;
     window._showTotalNutri = false;
@@ -844,7 +926,7 @@ function viewRecipe(id, restoringHistory = false, plannedMeal = null) {
     input.checked = selection.checked.includes(Number(input.value));
   });
   updateRecipeNutrition(r);
-  const state = {modal:'detail', id, meal:shoppingMeal};
+  const state = {modal:'detail', id, meal:shoppingMeal, fromTab: detailWasOpen || restoringHistory ? history.state?.fromTab : location.hash.startsWith('#tab-')};
   if (detailWasOpen || restoringHistory) history.replaceState(state, '', '#recipe-' + id);
   else history.pushState(state, '', '#recipe-' + id);
   openModal('detail-modal');
@@ -1554,7 +1636,7 @@ function parseImportedNutrition(nutrition, portions) {
 }
 
 function fillImportedRecipe(data) {
-  openFormModal();
+  openFormModal(null,true);
   importedRecipeSource = data.source || null;
   setValueSafe('r-name', data.name || '');
   setValueSafe('r-image', data.image || '');

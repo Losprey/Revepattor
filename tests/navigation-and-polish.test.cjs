@@ -42,8 +42,8 @@ test('the cover highlights an actual upcoming meal and never labels a suggestion
 test('cancelling discard leaves a dirty form protected until the user actually discards it', () => {
   const field = {value:''};
   let asked = 0;
-  const box = vm.createContext({lang:'sk', document:{querySelectorAll:()=>[field],querySelector:()=>true},
-    window:{removeEventListener(){}},confirm:()=>++asked===2});
+  const box = vm.createContext({lang:'sk', document:{getElementById:()=>({addEventListener(){}}),querySelectorAll:()=>[field],querySelector:()=>true},
+    window:{addEventListener(){},removeEventListener(){}},confirm:()=>++asked===2});
   vm.runInContext(section('recipes','let recipeFormBaseline','function openFormModal')+
     'recipeFormBaseline=recipeFormState();',box);
   assert.ok(!box.recipeFormDirty());
@@ -52,4 +52,22 @@ test('cancelling discard leaves a dirty form protected until the user actually d
   assert.ok(box.recipeFormDirty());
   assert.equal(box.canLeaveRecipeForm(), true);
   assert.ok(!box.recipeFormDirty());
+});
+
+test('meal selections survive reload but do not leak across days, families or changed ingredients',()=>{
+  const data = new Map();
+  function boot() {
+    const box = vm.createContext({localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)},
+      storeNs:'guest_',familyCode:'a',recipeServingCount:()=>4});
+    vm.runInContext(section('recipes','function readLocalState','let activeSelectionKey'),box);
+    return box;
+  }
+  const a=boot(), recipe={id:1,ingredients:['oil','garlic']};
+  const key=a.selectionKey(['adults','week','monday','obed'],recipe);
+  a.saveChoice(key,{portions:5,checked:[0]});
+  const b=boot();
+  assert.equal(b.savedChoice(key).portions,5);
+  assert.equal(b.savedChoice(key).checked.join(','),'0');
+  for(const other of [key.replace('monday','friday'),key.replace('garlic','onion'),key.replace('"a"','"b"')])
+    assert.equal(b.savedChoice(other),undefined);
 });

@@ -220,20 +220,24 @@ function shopTransferFeedback(message, id = 'dish-shop-status') {
 }
 
 // A shopping row belongs to one planned meal, never to the recipe as a whole.
-function plannedIngredientIndex(item, recipe) {
-  if (!shoppingMeal || item.source !== 'recipe-detail' || item.checked || item.recipeId !== recipe.id) return -1;
+function replaceableRow(item, recipe, meal) {
+  return plannedIngredientIndex(item,recipe,meal) >= 0 && !item.customName && !item.quantityEdited &&
+    !item.amount && !item.unit && !item.note && item.category === guessFoodCategory(item.name);
+}
+function plannedIngredientIndex(item, recipe, mealContext = shoppingMeal) {
+  if (!mealContext || item.source !== 'recipe-detail' || item.checked || item.recipeId !== recipe.id) return -1;
   try {
     const key = JSON.parse(item.ingredientKey);
     if (!Array.isArray(key) || key.length !== 5) return -1;
     const [id, servings, index, original, meal] = key;
     if (id !== recipe.id || !Number.isInteger(servings) || servings <= 0 ||
         !Number.isInteger(index) || index < 0 || !original || recipe.ingredients?.[index] !== original ||
-        JSON.stringify(meal) !== JSON.stringify(shoppingMeal)) return -1;
+        JSON.stringify(meal) !== JSON.stringify(mealContext)) return -1;
     return index;
   } catch { return -1; }
 }
 
-function confirmIngredientRemoval(rows) {
+function confirmIngredientRemoval(rows, replacing) {
   const question = {
     sk:'Odstrániť odškrtnuté suroviny tohto jedla z nákupu?',
     en:'Remove the unchecked ingredients for this meal from the shopping list?',
@@ -243,7 +247,7 @@ function confirmIngredientRemoval(rows) {
     es:'¿Quitar de la lista de compras los ingredientes desmarcados de esta comida?',
     pl:'Usunąć odznaczone składniki tego posiłku z listy zakupów?'
   };
-  return confirm((question[lang] || question.en) + '\n\n' + rows.map(row => '• ' + shoppingItemName(row)).join('\n'));
+  return confirm((replacing ? continuityText('replace') : question[lang] || question.en) + '\n\n' + rows.map(row => '• ' + shoppingItemName(row)).join('\n'));
 }
 
 function addRecipeIngredientsToShop(selected) {
@@ -251,13 +255,20 @@ function addRecipeIngredientsToShop(selected) {
   if (!recipe) return;
   const ingredients = lang === 'en' && recipe.ingredientsEn ? recipe.ingredientsEn : recipe.ingredients;
   loadShopItems();
+  let replacing = false;
   const remove = new Set(shopItems.filter(item => {
-    const index = plannedIngredientIndex(item, recipe);
-    return index >= 0 && !selected.has(index) && !item.customName && !item.quantityEdited &&
-      !item.amount && !item.unit && !item.note && item.category === guessFoodCategory(item.name);
+    if (!shoppingMeal) return false;
+    if (item.recipeId !== recipe.id) {
+      if (!selected.size || item.source !== 'recipe-detail') return false;
+      const old = recipes.find(r => r.id === item.recipeId);
+      if (!old || !replaceableRow(item,old,shoppingMeal)) return false;
+      replacing = true;
+      return true;
+    }
+    return replaceableRow(item,recipe,shoppingMeal) && !selected.has(plannedIngredientIndex(item,recipe));
   }));
   if (remove.size) {
-    if (!confirmIngredientRemoval([...remove])) return;
+    if (!confirmIngredientRemoval([...remove],replacing)) return;
     shopItems = shopItems.filter(row => !remove.has(row));
   } else if (!selected.size) {
     return shopTransferFeedback(t('Vyber aspoň jednu surovinu.', 'Select at least one ingredient.'));
@@ -471,7 +482,7 @@ function renderShopItem(it) {
       <span class="list-check-mark" aria-hidden="true">${it.checked ? '✓' : ''}</span>
     </button>
     <div class="si-info" onclick="openAddItemSheet('${it.id}')">
-      <div class="si-name">${esc(name)}</div>
+      <div class="si-name">${esc(it.source === 'recipe-detail' && !it.customName && !it.quantityEdited ? friendlyQuantity(name) : name)}</div>
       <div class="si-meta">
         ${amount ? `<span class="si-amount">${esc(amount)}</span>` : ''}
         ${it.note ? `<span>${esc(it.note)}</span>` : ''}

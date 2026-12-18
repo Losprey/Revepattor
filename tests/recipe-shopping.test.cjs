@@ -123,3 +123,28 @@ test('revising a planned meal removes only its confirmed, unedited unchecked row
     assert.deepEqual(items().at(-1),rows[3]);
   }
 });
+
+test('replacing dinner updates only confirmed rows for that occurrence', () => {
+  const {context,storage,items}=auditShop();
+  const old=context.getCurrentRecipe();
+  context.recipes=[old];
+  context.continuityText=key=>key;
+  for (const day of ['monday','tuesday']) {
+    context.day=day;
+    vm.runInContext("shoppingMeal=['kids','2026-12-14',day,'večera']",context);
+    context.addRecipeIngredientsToShop(new Set([0,1]));
+  }
+  const before=items();
+  before[2].customName=true;
+  storage.set('shoppingItems',JSON.stringify(before));
+  context.getCurrentRecipe=()=>({id:3,ingredients:['1 jablko']});
+  context.scaleIngredients=lines=>lines;
+  context.confirm=message=>{assert.match(message,/replace/);return false;};
+  context.addRecipeIngredientsToShop(new Set([0]));
+  assert.deepEqual(items(),before);
+  context.confirm=()=>true;
+  context.addRecipeIngredientsToShop(new Set([0]));
+  assert.deepEqual(items().slice(0,3),before.slice(0,3));
+  assert.equal(items().length,4);
+  assert.equal(items()[3].name,'1 jablko');
+});

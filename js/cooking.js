@@ -50,11 +50,18 @@ function cookingVoiceAvailable(SpeechRecognition) {
 }
 
 // ======================== COOKING MODE ========================
+function cookingProgressKey(id, meal = shoppingMeal) {
+  return 'cookingProgress:' + JSON.stringify([familyCode, id, meal]);
+}
 function openCookingMode() {
   cookingRecipeId = viewingId;
   cookingStep = 0;
   const r = recipes.find(rec => rec.id === cookingRecipeId);
   if (!r) return;
+  const progress = readLocalState(cookingProgressKey(r.id));
+  if (progress && progress.steps === JSON.stringify(r.steps) && Number.isInteger(progress.step) &&
+      progress.step > 0 && progress.step < r.steps.length && Date.now() - progress.time < 86400000 &&
+      confirm(continuityText('resume') + ' ' + (progress.step + 1) + '?')) cookingStep = progress.step;
   document.getElementById('detail-modal').classList.remove('active');
   document.getElementById('cooking-mode').classList.add('active');
   renderCookingStep();
@@ -67,6 +74,7 @@ function renderCookingStep() {
   const voice = document.getElementById('voice-btn');
   voice.style.display = cookingVoiceAvailable(window.SpeechRecognition || window.webkitSpeechRecognition) ? '' : 'none';
   const total = r.steps.length;
+  writeLocalState(cookingProgressKey(r.id), cookingStep ? {step:cookingStep, time:Date.now(), steps:JSON.stringify(r.steps)} : null);
   const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
   const stps = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'steps') : lang === "en" && r.stepsEn ? r.stepsEn : r.steps) || [];
   document.getElementById('cooking-title').innerHTML = dishHeading(name);
@@ -105,7 +113,7 @@ function cookingNext() {
   const r = recipes.find(rec => rec.id === cookingRecipeId);
   if (!r) return;
   if (cookingStep < r.steps.length - 1) { cookingStep++; renderCookingStep(); }
-  else if (closeCookingMode()) { logCooking(cookingRecipeId); showToast(t('cookingDone'),'success'); }
+  else if (closeCookingMode()) { writeLocalState(cookingProgressKey(r.id), null); logCooking(cookingRecipeId); showToast(t('cookingDone'),'success'); }
 }
 function cookingPrev() { if (cookingStep > 0) { cookingStep--; renderCookingStep(); } }
 

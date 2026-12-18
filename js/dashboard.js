@@ -50,8 +50,9 @@ function renderDashboard() {
   </div>`;
 }
 
-function dashboardServings(recipe) {
-  const count = recipeServingCount(recipe);
+function dashboardServings(recipe, slot, ctx) {
+  const meal = slot && [planType, ctx.weekKey, ctx.todayName, slot];
+  const count = (meal && savedChoice(selectionKey(meal, recipe))?.portions) || recipeServingCount(recipe);
   return count + ' ' + portionLabel(count);
 }
 
@@ -106,7 +107,7 @@ function dashboardHero(recipe, slot, ctx, dark, poolSize) {
     <div class="today-summary">
       ${ready ? `<div class="today-facts">
         <span>${todayIcon('clock')} ${recipeDurationLabel(recipe.time)}</span>
-        <span>${todayIcon('people')} ${dashboardServings(recipe)}</span>
+        <span>${todayIcon('people')} ${dashboardServings(recipe, slot, ctx)}</span>
         ${credit ? `<details class="today-source"><summary aria-label="${escAttr(t('formImage'))}">${todayIcon('info')}</summary><div>${credit}</div></details>` : ''}
       </div>` : ''}
       <button type="button" class="today-cook" onclick="${canCook ? `openDashboardMeal(${Number(recipe.id)}, '${slot || ''}', true)` : action}">

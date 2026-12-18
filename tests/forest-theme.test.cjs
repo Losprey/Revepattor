@@ -79,7 +79,11 @@ test('opening a repeated dish uses the tapped day, group and meal and keeps unli
 
 test('ingredient markup keeps quantities together and escapes user-entered names', () => {
   const esc = load('js/nutrition.js', 'esc', {});
-  const format = load('js/recipes.js', 'ingredientLine', {esc});
+  const friendlyQuantity = load('js/recipes.js','friendlyQuantity',{});
+  const format = load('js/recipes.js', 'ingredientLine', {esc, friendlyQuantity});
+  assert.equal(format('1,25 čili paprička'), '1¼ čili paprička');
+  assert.equal(format('0.75 onion'), '¾ onion');
+  assert.equal(format('1.5 to 2 onions'), '1.5 to 2 onions');
   assert.equal(format('200g špagiet'), '<b>200 g</b> špagiet');
   assert.equal(format('1,5 l vody'), '<b>1,5 l</b> vody');
   assert.equal(format('2–3 ks <img>'), '<b>2–3 ks</b> &lt;img&gt;');

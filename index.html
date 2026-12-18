@@ -418,13 +418,13 @@
 <!-- DETAIL -->
 <div class="modal-overlay" id="detail-modal">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('detail-modal')" aria-label="Zavrieť" data-lang-aria-label="uiClose">✕</button>
+    <button class="modal-close" onclick="dismissRecipe()" aria-label="Zavrieť" data-lang-aria-label="uiClose">✕</button>
     <div id="recipe-detail"></div>
     <div class="modal-footer recipe-detail-footer">
       <div class="recipe-footer-main">
         <button class="btn btn-secondary" onclick="editCurrent()">✏️ <span data-lang="btnEdit">Upraviť</span></button>
         <button class="btn btn-secondary recipe-more-toggle" onclick="toggleRecipeMoreTools()" aria-label="Viac možností receptu" data-lang-aria-label="uiMoreRecipeOptions">☰ <span data-lang="uiMore">Viac</span></button>
-        <button class="btn btn-secondary" onclick="closeModal('detail-modal')" data-lang="close">Zavrieť</button>
+        <button class="btn btn-secondary" onclick="dismissRecipe()" data-lang="close">Zavrieť</button>
       </div>
       <div class="recipe-more-tools" id="recipe-more-tools">
         <button class="btn btn-secondary" onclick="printRecipe()">🖨️ <span data-lang="btnPrint">Tlačiť</span></button>
@@ -579,7 +579,7 @@
     retry.focus();
   }
 </script>
-<script src="dist/app.min.js?v=59" defer onerror="showMealnestStartupError()"></script>
+<script src="dist/app.min.js?v=60" defer onerror="showMealnestStartupError()"></script>
 
 <!-- Quick add FAB -->
 <div id="fab-quick-add" style="display:none">
