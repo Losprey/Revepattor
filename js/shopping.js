@@ -318,6 +318,171 @@ function addRecipeIngredientsToShop(selected, approved) {
     remove.size && (removed[lang] || removed.en) + ': ' + remove.size].filter(Boolean).join(' · '));
 }
 
+// Device-only, scoped by core's account namespace and by the active family.
+// Only successful local check actions enter this log. Sync, imports and renders never do.
+const SHOP_DAY = 86400000;
+function habitKey() {
+  return 'shoppingHabits.v1:' + (typeof familyCode === 'string' ? familyCode : '');
+}
+
+function shoppingDay(ms) {
+  const d = new Date(ms);
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / SHOP_DAY;
+}
+
+function readHabits(now = Date.now()) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(habitKey()) || '[]');
+    if (!Array.isArray(raw)) return null; // Disabled or unreadable.
+    return raw.slice(-800).filter(e => e && typeof e.name === 'string' && e.name.length <= 120 &&
+      typeof e.id === 'string' && Number.isFinite(e.time) && e.time <= now && now-e.time <= 180*SHOP_DAY &&
+      SHOP_CATEGORIES.some(c=>c.id === e.category));
+  } catch { return null; }
+}
+
+function purchaseLabel(item) {
+  return String(shopQuantityFields(item,true).name || '').trim().replace(/\s+/g,' ');
+}
+
+function recordPurchase(item, previousId, restore) {
+  try {
+    const events = readHabits();
+    if (!events) return;
+    const time = Date.now();
+    let removed;
+    if (item.checked) {
+      const name = purchaseLabel(item);
+      if (!name || name.length > 120 || !shopSearchKey(name)) return;
+      const category = SHOP_CATEGORIES.some(c=>c.id === item.category) ? item.category : 'other';
+      events.push(restore ? {...restore,id:item.checkChangeId} : {
+        id:item.checkChangeId, time, name, category, store:!!appSettings.shopping.storeMode
+      });
+    } else {
+      // Reusing an old list on a later day must not erase the previous trip.
+      const index = events.findIndex(e=>e.id === previousId && time-e.time < 12*3600000);
+      if (index < 0) return;
+      removed = events.splice(index,1)[0];
+    }
+    localStorage.setItem(habitKey(),JSON.stringify(events.slice(-800)));
+    return removed;
+  } catch { /* Optional history must never interrupt shopping or undo. */ }
+}
+
+function duePurchases(events, rows, now = Date.now()) {
+  const pending = new Set(rows.filter(r=>!r.checked).flatMap(r=>[shopSearchKey(r.name),shopSearchKey(purchaseLabel(r))]));
+  const products = new Map(), today = shoppingDay(now);
+  for (const e of events || []) {
+    const key = shopSearchKey(e.name);
+    if (!key || pending.has(key)) continue;
+    if (!products.has(key)) products.set(key,new Map());
+    products.get(key).set(shoppingDay(e.time),e);
+  }
+  const due = [];
+  for (const days of products.values()) {
+    if (days.size < 3) continue;
+    const dates = [...days.keys()].sort((a,b)=>a-b).slice(-5);
+    const gaps = dates.slice(1).map((day,i)=>day-dates[i]).sort((a,b)=>a-b);
+    const interval = (gaps[Math.floor((gaps.length-1)/2)] + gaps[Math.floor(gaps.length/2)])/2;
+    const age = today-dates.at(-1);
+    if (age < Math.round(interval) || age > interval*2+1 || interval>60) continue;
+    if (gaps.some(gap=>Math.abs(gap-interval)>interval*.3)) continue;
+    due.push({...days.get(dates.at(-1)),age,interval});
+  }
+  return due.sort((a,b)=>b.age/b.interval-a.age/a.interval);
+}
+
+// Compare departments seen on the same trip. Ignore today so checking a row
+// cannot reshuffle the remaining list. Keep unlearned departments in their slots.
+function storeRoute(events, now = Date.now()) {
+  const days = new Map(), today = shoppingDay(now);
+  for (const e of events || []) {
+    if (!e.store || shoppingDay(e.time) >= today) continue;
+    const day = shoppingDay(e.time);
+    if (!days.has(day)) days.set(day,new Map());
+    const first = days.get(day);
+    if (!first.has(e.category)) first.set(e.category,e.time);
+  }
+  const order = SHOP_CATEGORIES.map(c=>c.id), scores = new Map();
+  for (let i=0;i<order.length;i++) {
+    for (const b of order.slice(i+1)) {
+      const a = order[i], votes = [];
+      for (const first of days.values()) {
+        const delta = first.get(b)-first.get(a);
+        if (delta && Math.abs(delta)<=2*3600000) votes.push(Math.sign(delta));
+      }
+      const recent = votes.slice(-8);
+      const balance = recent.reduce((sum,v)=>sum+v,0);
+      if (recent.length<3 || Math.abs(balance)<recent.length*.5) continue;
+      scores.set(a,(scores.get(a)||0)+Math.sign(balance));
+      scores.set(b,(scores.get(b)||0)-Math.sign(balance));
+    }
+  }
+  const known = order.filter(id=>scores.has(id)).sort((a,b)=>scores.get(b)-scores.get(a));
+  return {order:order.map(id=>scores.has(id)?known.shift():id),scores};
+}
+
+function habitWords(code = lang) {
+  return ({
+    sk:['Čo môže dochádzať','Pridať všetko','Podľa tvojej trasy','Nákupné návyky','Po troch podobných nákupoch navrhneme pravidelné položky a zoradíme oddelenia podľa tvojich nákupov v režime V obchode. História zostáva v tomto zariadení.','Vypnúť a vymazať históriu','Zapnúť učenie','Vymazať miestnu históriu nákupov a vypnúť učenie? Zoznam zostane zachovaný.'],
+    en:['Running low?','Add all','Your usual route','Shopping habits','After three similar trips we suggest recurring items and sort departments based on your in-store checks. History stays on this device.','Turn off and clear history','Enable learning','Clear local purchase history and turn off learning? Your list will stay intact.'],
+    cs:['Co může docházet','Přidat vše','Podle tvé trasy','Nákupní návyky','Po třech podobných nákupech navrhneme pravidelné položky a seřadíme oddělení podle nákupů v režimu V obchodě. Historie zůstává v tomto zařízení.','Vypnout a vymazat historii','Zapnout učení','Vymazat místní historii nákupů a vypnout učení? Seznam zůstane zachován.'],
+    fr:['Bientôt à court ?','Tout ajouter','Ton parcours habituel','Habitudes d’achat','Après trois achats similaires, nous suggérons les produits habituels et classons les rayons selon tes achats en magasin. L’historique reste sur cet appareil.','Désactiver et effacer l’historique','Activer l’apprentissage','Effacer l’historique local et désactiver l’apprentissage ? Ta liste sera conservée.'],
+    de:['Wird etwas knapp?','Alle hinzufügen','Dein üblicher Weg','Einkaufsgewohnheiten','Nach drei ähnlichen Einkäufen schlagen wir regelmäßig gekaufte Artikel vor und ordnen die Abteilungen nach deinem Weg im Laden. Der Verlauf bleibt auf diesem Gerät.','Ausschalten und Verlauf löschen','Lernen aktivieren','Lokalen Einkaufsverlauf löschen und Lernen ausschalten? Deine Liste bleibt erhalten.'],
+    pl:['Co może się kończyć?','Dodaj wszystko','Twoja zwykła trasa','Nawyki zakupowe','Po trzech podobnych zakupach podpowiemy regularnie kupowane produkty i ułożymy działy według kolejności zakupów w sklepie. Historia pozostaje na tym urządzeniu.','Wyłącz i usuń historię','Włącz uczenie','Usunąć lokalną historię zakupów i wyłączyć uczenie? Lista pozostanie bez zmian.'],
+    es:['¿Se está acabando algo?','Añadir todo','Tu ruta habitual','Hábitos de compra','Tras tres compras similares, te sugerimos productos habituales y ordenamos las secciones según tu recorrido en la tienda. El historial se guarda solo en este dispositivo.','Desactivar y borrar historial','Activar aprendizaje','¿Borrar el historial local y desactivar el aprendizaje? Tu lista se conservará.']
+  })[code] || habitWords('en');
+}
+
+function habitControls(enabled) {
+  const [,,,title,info,off,on] = habitWords();
+  return `<details class="habit-info"><summary>${title}</summary><p>${info}</p>
+    <button type="button" class="btn btn-secondary" onclick="setHabitLearning(${!enabled})">${enabled?off:on}</button></details>`;
+}
+
+function setHabitLearning(enabled) {
+  const scope = storeNs, key = habitKey();
+  function apply() {
+    if (scope!==storeNs || key!==habitKey()) return;
+    try { localStorage.setItem(key, enabled?'[]':'false'); }
+    catch { showToast(t('Položku sa nepodarilo uložiť. Skús to znova.', 'Could not save the item. Try again.'),'error'); return; }
+    renderShoppingList();
+  }
+  if (enabled) apply();
+  else showConfirmModal(habitWords()[7],'🗑️',t('Odstrániť', 'Remove'),apply);
+}
+
+function habitSuggestions(events) {
+  const due = duePurchases(events,shopItems);
+  if (!due.length) return '';
+  const [title,all] = habitWords();
+  const relative = new Intl.RelativeTimeFormat(lang);
+  const add = t('Pridať položku','Add item');
+  const offer = e=>`<button type="button" data-purchase="${escAttr(e.id)}" onclick="addDuePurchases(this)">
+      <span class="shop-cat-icon" aria-hidden="true">${shopCatIcon(e.category)}</span>
+      <span>${esc(e.name)}<small>${relative.format(-e.age,'day')}</small></span>
+      <b aria-label="${escAttr(add)}" role="img">＋</b></button>`;
+  return `<section class="shop-due"><h3>${title}</h3>
+    ${due.slice(0,3).map(offer).join('')}
+    ${due.length>3?`<details><summary>${t('Viac','More')} (+${due.length-3})</summary>${due.slice(3).map(offer).join('')}</details>`:''}
+    ${due.length>1?`<button type="button" class="btn btn-primary" onclick="addDuePurchases(this)">${all} (${due.length})</button>`:''}</section>`;
+}
+
+function addDuePurchases(button) {
+  // Recheck the visible suggestions against current storage before writing.
+  const ids = new Set(button.hasAttribute('data-purchase') ? [button.dataset.purchase] :
+    Array.from(button.closest('.shop-due').querySelectorAll('[data-purchase]'),el=>el.dataset.purchase));
+  loadShopItems();
+  const selected = duePurchases(readHabits(),shopItems).filter(e=>ids.has(e.id));
+  for (const {name,category} of selected) {
+    shopItems.push({id:generateShopId(),name,category,amount:'',unit:'',note:'',recipeId:'',source:'manual',checked:false});
+  }
+  if (selected.length && saveShopItems() === false) {
+    loadShopItems();
+    showToast(t('Položku sa nepodarilo uložiť. Skús to znova.', 'Could not save the item. Try again.'),'error');
+  }
+  renderShoppingList();
+}
+
 let storeBasketOpen = false;
 function toggleStoreMode() {
   storeBasketOpen = false;
@@ -408,8 +573,9 @@ function renderStore(container,modeButton) {
   const count = shopItems.filter(row=>row.checked).length;
   const percent = total ? Math.round(count*100/total) : 0;
   const groups = buildShopGroups(shopItems.filter(row=>!!row.checked === storeBasketOpen));
-  const order = SHOP_CATEGORIES.map(c=>c.id);
+  const {order,scores} = storeRoute(readHabits());
   const categories = Object.keys(groups).sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  const learned = categories.filter(id=>scores.has(id)).length >= 2;
   const finished = total && count===total && !storeBasketOpen;
   modeButton.textContent = exit;
   modeButton.setAttribute('aria-label',t('Ukončiť režim obchodu','Exit store mode'));
@@ -423,7 +589,7 @@ function renderStore(container,modeButton) {
     </div>
   </div>
   <div id="shop-item-status" role="status"></div>
-  ${categories.length ? `<p class="store-hint">${storeBasketOpen ? returnHint : addHint}</p>
+  ${categories.length ? `<p class="store-hint">${learned ? `<strong>${habitWords()[2]}</strong> · ` : ''}${storeBasketOpen ? returnHint : addHint}</p>
     <div class="store-groups">${categories.map(id=>`<section class="store-group">
       <h3><span aria-hidden="true">${shopCatIcon(id)}</span>${esc(shopCatLabel(id))}<small>${groups[id].length}</small></h3>
       ${groups[id].map(storeRow).join('')}
@@ -452,9 +618,15 @@ function renderShoppingList() {
   }
   if (appSettings.shopping.storeMode) return renderStore(container,modeButton);
   storeBasketOpen = false;
+  const history = readHabits();
+  const suggestions = habitSuggestions(history);
+  const controls = habitControls(history !== null);
   if (!shopItems.length) {
     container.before(modeButton);
-    container.innerHTML = emptyStateHTML({
+    container.innerHTML = (suggestions ? suggestions + `<div class="habit-actions">
+      <button class="btn btn-secondary" onclick="openAddItemSheet()">＋ ${t('Pridať položku','Add item')}</button>
+      <button class="btn btn-secondary" onclick="switchTab('home')">${t('Vybrať recept','Choose a recipe')}</button>
+    </div>` : emptyStateHTML({
       icon: '🛒',
       title: t('Nákupný zoznam je prázdny', 'Shopping list is empty'),
       desc: t('Pridaj položku ručne alebo vyber recept a pridaj jeho suroviny.', 'Add an item manually or choose a recipe to add its ingredients.'),
@@ -462,7 +634,7 @@ function renderShoppingList() {
         { label: '➕ ' + (localizedPhrase('Pridať položku', 'Add item')), cls: 'btn-primary', onClick: 'openAddItemSheet()' },
         { label: '📖 ' + t('Vybrať recept', 'Choose a recipe'), cls: 'btn-secondary', onClick: 'switchTab(&quot;home&quot;)' }
       ]
-    });
+    })) + controls;
     return;
   }
 
@@ -489,6 +661,7 @@ function renderShoppingList() {
   </details></div>
   <div id="shop-item-status" role="status" aria-live="polite"></div>`;
 
+  html += suggestions;
   html += renderShopCategoryCards(openGroups, { bought: false, allGroups });
   if (boughtItems.length) {
     html += `<details class="shop-bought-section"${boughtWasOpen ? ' open' : ''}>
@@ -502,7 +675,7 @@ function renderShoppingList() {
   }
 
   const folded = new Set(Array.from(container.querySelectorAll('.shop-cat-card.collapsed:not(.bought)'), card => card.dataset.cat));
-  container.innerHTML = html;
+  container.innerHTML = html + controls;
   container.querySelector('.list-toolbar').prepend(modeButton);
   for (const card of container.querySelectorAll('.shop-cat-card:not(.bought)')) {
     if (folded.has(card.dataset.cat)) toggleShopCategory(card.querySelector('.shop-cat-header'));
@@ -676,6 +849,7 @@ function toggleShopItem(id) {
     it.checkChangeId = oldCheckChangeId;
     return;
   }
+  const removedPurchase = recordPurchase(it,oldCheckChangeId);
   if (appSettings.shopping.storeMode) {
     const rows = [...document.querySelectorAll('.store-row')];
     const index = rows.indexOf(document.activeElement);
@@ -708,6 +882,7 @@ function toggleShopItem(id) {
         current.checkChangeId = checkChangeId;
         return;
       }
+      if (checked || removedPurchase) recordPurchase(current,checkChangeId,removedPurchase);
       renderShoppingList();
     });
     document.querySelector('#toast-container .toast-undo:last-child')?.classList.add('store-undo');

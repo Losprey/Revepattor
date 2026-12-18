@@ -180,3 +180,72 @@ test('store checklist separates the cart without editing saved rows', () => {
   }
   assert.equal(titles.size,7);
 });
+
+const habitNow = new Date(2026, 9, 28, 12).getTime();
+const trip = (ago, category='dairy', name='Milk', delay=0) => ({
+  id:ago+'-'+category, time:habitNow-ago*86400000+delay, category, name, store:true
+});
+
+test('repeat purchases require stable intervals on distinct dates and expire', () => {
+  const {context:c} = auditShop();
+  const due = (days,rows=[])=>c.duePurchases(days.map(day=>trip(day)),rows,habitNow);
+  for (const days of [[4],[8,4,4],[12,8,2],[13,5,4],[28,24,20]]) assert.equal(due(days).length,0);
+  assert.equal(due([12,8,4,4])[0].age,4);
+  assert.equal(due([12,8,4],[{name:' MILK '}]).length,0);
+  assert.equal(due([12,8,4],[{source:'recipe-detail',name:'1 l Milk'}]).length,0);
+  assert.equal(due([12,8,4],[{name:'Milk',checked:true}]).length,1);
+});
+
+test('department order needs repeated in-store trips, ignores todays taps and conflicting routes', () => {
+  const {context:c} = auditShop();
+  const pair = d=>[trip(d,'veg','Peas'),trip(d,'meat','Ham',1000)];
+  const regular = [12,8,4].flatMap(pair);
+  const route = events=>c.storeRoute(events,habitNow);
+  assert.equal(route([12,8,0].flatMap(pair)).scores.size,0);
+  assert.equal(route(regular.map(e=>({...e,store:false}))).scores.size,0);
+  assert.equal(route([...regular.slice(0,4),trip(2,'meat'),trip(2,'veg','Peas',1000)]).scores.size,0);
+  assert.equal(route(regular).order.slice(0,3).join(','),'veg,dairy,meat');
+  assert.equal(route(regular.map(e=>e.category==='veg'?{...e,time:e.time-10800000}:e)).scores.size,0);
+});
+
+test('purchase log is optional, local to the family, limited and reversible', () => {
+  const {context:c,storage} = auditShop();
+  Object.assign(c,{familyCode:'home',appSettings:{shopping:{storeMode:true}}});
+  const item = {checked:true,checkChangeId:'a',category:'dairy',name:'Milk',note:'secret'};
+  c.recordPurchase(item);
+  assert.equal(c.readHabits().length,1);
+  assert.equal(storage.get(c.habitKey()).includes('secret'),false);
+  assert.equal(c.readHabits(Date.now()+181*86400000).length,0);
+  c.familyCode='other';
+  assert.equal(c.readHabits().length,0);
+  c.familyCode='home';
+  const restore = c.recordPurchase({...item,checked:false},'a');
+  assert.equal(c.readHabits().length,0);
+  c.recordPurchase({...item,checkChangeId:'b'},'x',restore);
+  assert.equal(c.readHabits()[0].id,'b');
+  assert.equal(c.readHabits()[0].time,restore.time);
+  storage.set(c.habitKey(),'false');
+  c.recordPurchase(item);
+  assert.equal(c.readHabits(),null);
+  storage.set(c.habitKey(),'invalid');
+  assert.doesNotThrow(()=>c.recordPurchase(item));
+  assert.equal(storage.has('shoppingItems'),false);
+});
+
+test('accepting offers rechecks the list and never copies history fields to shared rows', () => {
+  const {context:c,storage,items} = auditShop();
+  const events = [12,8,4].flatMap(d=>[trip(d),trip(d,'veg','Peas')]);
+  const now = Date.now();
+  for (const e of events) e.time += now-habitNow;
+  storage.set(c.habitKey(),JSON.stringify(events));
+  storage.set('shoppingItems',JSON.stringify([{id:'existing',name:'Milk',source:'manual',note:'keep'}]));
+  c.renderShoppingList=()=>{};
+  const all = {hasAttribute:()=>false,closest:()=>({querySelectorAll:()=>events.map(e=>({dataset:{purchase:e.id}}))})};
+  c.addDuePurchases(all);
+  c.addDuePurchases(all);
+  assert.deepEqual(items().map(e=>e.name),['Milk','Peas']);
+  assert.equal(items()[0].note,'keep');
+  assert.equal(items()[1].checked,false);
+  for (const key of ['age','store','time','interval']) assert.equal(Object.hasOwn(items()[1],key),false);
+  assert.equal(storage.get(c.habitKey()),JSON.stringify(events));
+});

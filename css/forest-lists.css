@@ -313,3 +313,19 @@ html body[data-tab="shopping"] #shopping-container:has(.store-view) {padding-top
   .store-switch button {font-size:.89rem}
   .store-row {gap:10px;padding:11px}
 }
+
+/* Local purchase suggestions are separate from the shared, confirmed list. */
+.shop-due {margin:1rem 0 1.4rem;padding:1rem;border-radius:22px;background:var(--surface);border:1px solid var(--border)}
+.shop-due h3 {font:740 1.42rem/1.2 var(--ser);margin:0 0 .6rem;color:var(--text)}
+.shop-due [data-purchase] {display:grid;grid-template-columns:1.55rem 1fr 2.4rem;gap:.7rem;align-items:center;width:100%;padding:.72rem 0;background:transparent;border:0;border-top:1px solid var(--border);text-align:left;color:var(--text);font:730 1.08rem/1.3 var(--font);overflow-wrap:anywhere;cursor:pointer}
+.shop-due small {display:block;font:550 .9rem/1.45 var(--font);color:var(--text2)}
+.shop-due b {display:grid;place-items:center;aspect-ratio:1;border:1px solid var(--border);color:var(--primary);border-radius:50%;font-size:1.25rem}
+.shop-due .btn {width:100%;margin-top:.55rem}
+.habit-info {margin:1.25rem 0 .5rem;color:var(--text2);font:550 .93rem/1.45 var(--font)}
+.habit-info summary {cursor:pointer;padding:.85rem 0;border-top:1px solid var(--border);font-weight:680}
+.habit-info p {margin:0 0 .8rem}
+.store-hint strong {color:var(--primary)}
+.shop-due summary {padding:.85rem 0;cursor:pointer;color:var(--text);font-weight:680}
+#shopping-list-view .shop-due .btn {min-height:44px;text-align:center;justify-content:center;display:flex;align-items:center}
+.habit-actions {display:flex;flex-wrap:wrap;gap:.55rem}
+.habit-actions .btn {flex:1 1 9rem;min-height:44px;white-space:normal}
