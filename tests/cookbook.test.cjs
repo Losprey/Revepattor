@@ -74,3 +74,34 @@ test('PDF offsets remain valid with binary JPEG data, multiple pages and both pa
     entries.forEach((m,i)=>assert.ok(raw.slice(Number(m[1])).startsWith((i+1)+' 0 obj')));
   }
 });
+
+test('editions respect source choices, exact categories, known durations and multilingual holiday tags',()=>{
+  const c=cookbook();
+  c.canonicalRecipeCategory=value=>value;
+  c.normalizeRecipeCategory=value=>String(value||'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+  const dinner={...own,time:30,category:'Hlavné jedlá'};
+  assert.equal(c.matchesEdition(dinner,'quick'),true);
+  for(const time of [0,null,'',31,-1]) assert.equal(c.matchesEdition({...dinner,time},'quick'),false);
+  assert.equal(c.matchesEdition({...own,category:'Dezerty'},'sweet'),true);
+  assert.equal(c.matchesEdition({...own,category:'Detské'},'kids'),true);
+  assert.equal(c.matchesEdition({...own,favorite:true},'favorites'),true);
+  for(const tag of ['Vianoce','Vánoční','Christmas','Noël','Weihnachten','Boże Narodzenie','Navidad']) {
+    assert.equal(c.matchesEdition({...own,tags:[tag]},'christmas'),true,tag);
+  }
+  assert.equal(c.matchesEdition({...own,tags:['zima']},'christmas'),false);
+  const items=[dinner,{...dinner,id:7},{...dinner,id:1001,source:'https://example.com/'}];
+  assert.equal(c.collectBook(items,{own:true,edition:'quick'}).entries.length,1);
+  assert.equal(c.collectBook(items,{own:true,catalog:true,imports:true,edition:'quick'}).entries.length,3);
+  assert.equal(c.collectBook(items,{own:true,edition:'favorites'}).entries.length,0);
+});
+
+test('photo storage separates users, recipes and gift editions and every language covers their controls',()=>{
+  const c=cookbook();
+  const keys=['user_a','user_b'].flatMap(ns=>[1,2,'gift-all','gift-quick'].map(id=>c.manuscriptKey(ns,id)));
+  assert.equal(new Set(keys).size,keys.length);
+  for (const code of ['sk','en','fr','pl','cs','de','es']) {
+    const words=vm.runInContext('editionCopy.'+code,c);
+    assert.equal(words.length,20);
+    assert.ok(words.every(v=>v.trim().length));
+  }
+});

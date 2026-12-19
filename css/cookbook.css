@@ -89,3 +89,51 @@ body:has(#cookbook[open]) {overflow:hidden}
   .bk-spread {animation:bk-turn .26s ease-out;transform-origin:left center}
   @keyframes bk-turn {from {transform:perspective(1600px) rotateY(-12deg);opacity:.68}to {transform:none;opacity:1}}
 }
+
+/* Editions, keepsakes and the dedication leaf. */
+#cookbook .bk-library {color:var(--lime);font-size:.98rem}
+.bk-actions {display:flex;align-items:center;justify-content:center;gap:12px}
+#cookbook .bk-actions .bk-main {width:auto;padding-inline:20px}
+#cookbook .bk-shelf [data-book=edition] {display:grid;grid-template-columns:58px 1fr 22px;gap:15px;align-items:center;text-align:left;width:100%;border-bottom:1px solid #fff2;padding:13px 6px;font:620 1.21rem/1.18 var(--ser)}
+#cookbook .bk-shelf [aria-pressed=true] {color:var(--lime)}
+.bk-shelf small {display:block;margin-top:6px;color:var(--sage);font:500 .9rem var(--font)}
+.bk-shelf b {font-weight:500;font-size:1.55rem}
+.bk-volume {aspect-ratio:.74;display:grid;place-items:center;overflow:hidden;position:relative;background:linear-gradient(90deg,transparent 4%,#0004 8%,#fff2 10%,transparent 14%),var(--volume);color:#eac383;border-radius:2px 6px 6px 2px;box-shadow:0 6px 8px #0003,inset 0 0 2px #fff9}
+.bk-volume img {width:75%;height:64%;border-radius:50% 50% 0 0/40% 40% 0 0;object-fit:cover;position:absolute;inset:18% auto auto 15%}
+.bk-volume svg {width:70%;margin-left:6%}
+#cookbook .bk-hand {margin:12px 0 18px;font:italic 600 1.17rem var(--ser);border-block:1px solid #bba475;width:100%;text-align:left;color:#294a36}
+#bk-gift label {display:block;margin-bottom:15px}
+#bk-gift input:not([type=checkbox]),#bk-gift textarea {display:block;width:100%;background:#132e20;color:var(--cream);font:500 1rem/1.4 var(--font);margin-top:5px;border:1px solid #5b7766;border-radius:14px;padding:12px}
+#bk-gift textarea {font:italic 500 1.12rem/1.5 var(--ser);resize:vertical}
+#bk-gift input[type=file] {font-size:.92rem}
+#bk-gift small,.bk-original p {color:var(--sage)}
+#bk-gift input[type=checkbox] {vertical-align:middle;margin:0 12px 0 0}
+#bk-portrait img {max-width:100%;max-height:28vh;border:6px solid #fffcf1;margin:18px auto;display:block;box-shadow:0 8px 18px #30150021;transform:rotate(-1.7deg)}
+.bk-note {max-width:620px;margin:0 auto 28px;text-align:center;padding:0 16px}
+.bk-note>div {background:linear-gradient(100deg,#e8d9be,#fff9ec 9%,#f9f0de);color:#193727;border-radius:4px 13px 13px 4px;box-shadow:inset 7px 0 9px -6px #4e301165,0 6px 0 -3px #cbbda7,0 14px 28px #0003;padding:clamp(20px,7vw,52px);margin:18px 0 26px;min-height:50vh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.bk-note svg {width:100px;color:#a47738;margin-bottom:14px}
+.bk-note h2,.bk-original h2 {font:620 2rem/1.1 var(--ser);color:inherit;margin:0 0 12px}
+.bk-note p {white-space:pre-wrap;font:italic 500 1.35rem/1.5 var(--ser);margin:12px 0}
+.bk-note strong {font:620 1.1rem var(--ser);border-top:1px solid #b3986a;padding-top:16px;margin-top:16px}
+.bk-note strong:empty,.bk-note h2:empty,.bk-note p:empty {display:none}
+.bk-original {max-width:820px;text-align:center}
+.bk-file {display:block;position:relative;cursor:pointer;background:var(--lime);color:var(--night);border-radius:26px;padding:14px;font-weight:720}
+.bk-file input {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.bk-file:focus-within {outline:3px solid white;outline-offset:3px}
+#cookbook [data-book=zoom] {width:100%;overflow:auto;display:block;padding:0;cursor:zoom-in;touch-action:pan-x pan-y pinch-zoom}
+#cookbook [data-book=zoom] img {width:100%;display:block}
+#cookbook [data-book=zoom][aria-pressed=true] img {width:200%;max-width:none;cursor:zoom-out}
+#cookbook [data-book=remove] {margin-bottom:12px;text-decoration:underline}
+.bk-scroll {position:relative}
+@media(prefers-reduced-motion:no-preference) {
+  .bk-scroll:has(.bk-leaf)>.bk-spread {animation:none}
+  .bk-scroll.bk-leaf {position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2;background:#f9f1e4;transform-origin:left center;animation:bk-sheet .45s cubic-bezier(.36,.03,.24,1) both;box-shadow:9px 0 26px #201c1440}
+  .bk-scroll.bk-leaf.backward {transform-origin:right center;animation-name:bk-sheet-reverse}
+  .bk-leaf::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#20130055,transparent 28%,#fff6 85%,#67421e44);animation:bk-shine .45s both}
+  @keyframes bk-sheet {from {transform:perspective(1800px) rotateY(0)}to {transform:perspective(1800px) rotateY(-92deg)}}
+  @keyframes bk-sheet-reverse {from {transform:perspective(1800px) rotateY(0)}to {transform:perspective(1800px) rotateY(92deg)}}
+  @keyframes bk-shine {from {opacity:0}to {opacity:1}}
+}
+#bk-form .bk-swatch {margin:9px 9px 0 0}
+#bk-form .bk-swatch input {width:clamp(34px,9vw,44px);height:48px}
+#cookbook .bk-shelf [data-book=edition]:disabled {opacity:.68}
