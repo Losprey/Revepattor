@@ -31,7 +31,7 @@ mkdir -p dist
 
 # 2. Bundle shared styles before page-specific layouts
 echo "📄 Bundling CSS..."
-cat css/fonts.css css/base.css css/components.css css/sections.css css/refinements.css css/forest.css css/forest-home.css css/forest-plan.css css/forest-recipes.css css/forest-lists.css css/forest-settings.css > dist/styles.concat.css
+cat css/fonts.css css/base.css css/components.css css/sections.css css/refinements.css css/forest.css css/forest-home.css css/forest-plan.css css/forest-recipes.css css/forest-lists.css css/forest-settings.css css/cookbook.css > dist/styles.concat.css
 CSS_RAW=$(wc -c < dist/styles.concat.css)
 
 if [ "$MODE" = "release" ]; then
@@ -60,6 +60,7 @@ JS_ORDER=(
   js/push.js
   js/onboarding.js
   js/recipes.js
+  js/cookbook.js
   js/dashboard.js
   js/planner.js
   js/shopping.js

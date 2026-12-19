@@ -99,7 +99,7 @@ self.addEventListener('message', function(e) {
   }
 });
 
-var CACHE = 'mealnest-v127';
+var CACHE = 'mealnest-v128';
 const appShell = new URL('index.html', self.registration.scope).href;
 const PRECACHE = [
   'assets/mealnest-icons.woff2',
@@ -113,8 +113,8 @@ const PRECACHE = [
   'css/privacy.css',
   'js/privacy-theme.js',
   appShell,
-  'dist/app.min.js?v=63',
-  'dist/styles.min.css?v=41',
+  'dist/app.min.js?v=64',
+  'dist/styles.min.css?v=42',
   'recipes-default.json',
   'locales/fr/recipes.json',
   'locales/cs/recipes.json',

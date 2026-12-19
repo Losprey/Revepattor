@@ -2,7 +2,7 @@
 // ==========================================
 
 // Web build version, independent of optional features.
-const APP_VERSION = '1.0.81';
+const APP_VERSION = '1.0.82';
 
 // ======================== AUTH + DATA NAMESPACE ========================
 let authUser = null;      // Firebase user object
@@ -49,6 +49,7 @@ const GLOBAL_KEYS = new Set(['lang','dark','accent','appSettings','notifFired','
 })();
 
 function setStoreNamespace(ns) {
+  if (ns !== storeNs) document.querySelector?.("#cookbook[open]")?.close();
   if (ns !== storeNs) detachFamilyConnection();
   storeNs = ns;
 }

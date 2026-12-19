@@ -24,7 +24,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Mealnest</title>
   <link rel="preload" href="assets/mealnest-icons.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="dist/styles.min.css?v=41">
+  <link rel="stylesheet" href="dist/styles.min.css?v=42">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -169,6 +169,7 @@
     <button type="button" aria-pressed="true" onclick="setRecipeFavorites(false)"></button>
     <button type="button" aria-pressed="false" onclick="setRecipeFavorites(true)" data-lang="navFavs"></button>
   </div>
+  <button type="button" id="book-launch" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>My cookbook</span><strong aria-hidden="true">›</strong></button>
   <div class="hero-card" id="hero-card" onclick="viewRecipe(parseInt(this.dataset.id))">
     <div class="hero-bg" id="hero-bg"></div>
     <div class="hero-overlay"></div>
@@ -579,7 +580,7 @@
     retry.focus();
   }
 </script>
-<script src="dist/app.min.js?v=63" defer onerror="showMealnestStartupError()"></script>
+<script src="dist/app.min.js?v=64" defer onerror="showMealnestStartupError()"></script>
 
 <!-- Quick add FAB -->
 <div id="fab-quick-add" style="display:none">
