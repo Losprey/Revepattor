@@ -129,6 +129,7 @@ function loadSettings() {
   try { appSettings = JSON.parse(localStorage.getItem('appSettings') || '{}'); } catch(e) { appSettings = {}; }
   const D = {
     theme: 'system',
+    recipeUnits: 'original',
     lang: localStorage.getItem('lang') || 'en',
     accentColor: localStorage.getItem('accent') || '#d9ff63',
     textSize: 'normal', uiDensity: 'normal',
@@ -624,11 +625,22 @@ function saveRecipe() {
 // ======================== PREPOČET PORCIÍ ========================
 function scaleAmount(text, factor, language = lang) {
   if (factor === 1) return text;
+  if (/^\s*(?:\d+[ \u00a0\u202f]+|[1-9]\d{0,2}[.,])\d{3}(?![\d/⁄])/.test(text)) return text;
+  text = text.replace(/^(\s*)[.,](?=\d)/, '$10.');
+  // A second value in parentheses is a source equivalent, not another serving.
+  if (text.includes('(') && typeof measurePattern !== 'undefined') {
+    const [main, equivalent] = text.matchAll(measurePattern);
+    if (equivalent && main.index === 0 && /^\s*\(\s*$/.test(text.slice(main[0].length,equivalent.index)) &&
+        /^\s*\)/.test(text.slice(equivalent.index + equivalent[0].length))) {
+      return scaleAmount(main[0],factor,language) + text.slice(main[0].length,equivalent.index) +
+        scaleAmount(equivalent[0],factor,language) + text.slice(equivalent.index + equivalent[0].length);
+    }
+  }
   const first = readIngredientAmount(text);
   if (!first) return text;
   const rest = text.slice(first.length);
   const format = new Intl.NumberFormat(language, { maximumFractionDigits: 3, useGrouping: false });
-  const range = rest.match(/^\s*(?:[-–]|až\b|to\b)\s*/i);
+  const range = rest.match(/^\s*(?:[-–—]|až|to\b|bis\b|à|a\b|do\b)\s*/i);
   const last = range ? readIngredientAmount(rest.slice(range[0].length)) : null;
   const scaled = format.format(first.value * factor);
   if (last) {
@@ -674,12 +686,13 @@ function portionLabel(count) {
 // Keep unstructured, fractional and user-defined measures as one line unless
 // both the amount and its unit can be separated without guessing.
 function friendlyQuantity(line) {
-  return line.replace(/^(\d+)[.,](25|5|75)(?=\s+(?!(?:g|kg|mg|ml|cl|dl|l|to|až|bis|à|a|do)\s)\p{L})/iu, (_, whole, fraction) =>
+  if (typeof displayRecipeMeasures === 'function') line = displayRecipeMeasures(line);
+  return line.replace(/^(\d+)[.,](25|5|75)(?=\s+(?!(?:g|kg|mg|ml|cl|dl|l|oz|lb|to|až|bis|à|a|do)\s)\p{L})/iu, (_, whole, fraction) =>
     (whole === '0' ? '' : whole) + ({25:'¼',5:'½',75:'¾'})[fraction]);
 }
 function ingredientLine(line) {
   line = friendlyQuantity(line);
-  const match = line.match(/^(\d+(?:[.,]\d+)?(?:–\d+(?:[.,]\d+)?)?\s*(?:g|kg|mg|ml|dl|l|tsp|tbsp|ks|PL|ČL|lyžic[ae]|lyžíc|strúčik(?:y|ov)?))\s+(.+)$/iu);
+  const match = line.match(/^(\d+(?:[.,]\d+)?(?:–\d+(?:[.,]\d+)?)?\s*(?:g|kg|mg|ml|dl|l|oz|lb|cups?|tsp|tbsp|ks|PL|ČL|lyžic[ae]|lyžíc|strúčik(?:y|ov)?))\s+(.+)$/iu);
   return match ? `<b>${esc(match[1].replace(/(\d)(?=\p{L})/u, '$1 '))}</b> ${esc(match[2])}` : esc(line);
 }
 
@@ -919,7 +932,7 @@ function viewRecipe(id, restoringHistory = false, plannedMeal = null) {
       ${(r.allergens||[]).length ? `<span>${todayIcon('warning')} ${r.allergens.map(esc).join(', ')}</span>` : ''}
     </div>
 
-      <div class="detail-section recipe-steps"><h3>${t('Postup', 'Steps')}</h3><ol>${stps.map(step => `<li>${esc(step)}</li>`).join('')}</ol></div>
+      <div class="detail-section recipe-steps"><h3>${t('Postup', 'Steps')}</h3><ol>${stps.map(step => `<li>${esc(displayRecipeMeasures(step))}</li>`).join('')}</ol></div>
     </div>
     <div class="detail-section">
       <div class="dish-rating">
@@ -1047,8 +1060,8 @@ function printRecipe() {
 </style></head><body>
     <h1>🍽️ ${san}</h1>
     <p class="meta">⏱ ${sanTime} | 📂 ${sanCat}${kcalHtml}</p>
-    <h2>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? '🥕 ' + t('uiIngredients') : '🥕 Ingredients / Suroviny'}</h2><ul>${ingr.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
-    <h2>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? '📝 ' + t('uiSteps') : '📝 Steps / Postup'}</h2><ol>${stps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+    <h2>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? '🥕 ' + t('uiIngredients') : '🥕 Ingredients / Suroviny'}</h2><ul>${ingr.map(i=>`<li>${esc(displayRecipeMeasures(i))}</li>`).join('')}</ul>
+    <h2>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? '📝 ' + t('uiSteps') : '📝 Steps / Postup'}</h2><ol>${stps.map(s=>`<li>${esc(displayRecipeMeasures(s))}</li>`).join('')}</ol>
     <script>window.print();window.close();<\/script>
   </body></html>`);
   win.document.close();
@@ -1062,7 +1075,7 @@ function shareRecipe() {
   const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
   const stps = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'steps') : lang === "en" && r.stepsEn ? r.stepsEn : r.steps) || [];
   const tgs = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'tags') : lang === "en" && r.tagsEn ? r.tagsEn : r.tags) || [];
-  const text = `🍽️ ${name}\n⏱ ${r.time} min | 📂 ${catLabel(r.category)}\n\n🥕 ${t('formIngredients')}:\n${ingr.map(i=>`• ${i}`).join('\n')}\n\n📝 ${t('formSteps')}:\n${stps.map((s,j)=>`${j+1}. ${s}`).join('\n')}\n\n🏷 ${tgs.join(', ')}`;
+  const text = `🍽️ ${name}\n⏱ ${r.time} min | 📂 ${catLabel(r.category)}\n\n🥕 ${t('formIngredients')}:\n${ingr.map(i=>`• ${displayRecipeMeasures(i)}`).join('\n')}\n\n📝 ${t('formSteps')}:\n${stps.map((s,j)=>`${j+1}. ${displayRecipeMeasures(s)}`).join('\n')}\n\n🏷 ${tgs.join(', ')}`;
   if (navigator.share) {
     navigator.share({title: name, text: text}).catch(() => {});
   } else {
@@ -1099,7 +1112,7 @@ function copyRecipe(e) {
   const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang==="en"&&r.ingredientsEn?r.ingredientsEn:r.ingredients)||[];
   const stps = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'steps') : lang==="en"&&r.stepsEn?r.stepsEn:r.steps)||[];
   const tgs = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'tags') : lang==="en"&&r.tagsEn?r.tagsEn:r.tags)||[];
-  const text = `🍽️ ${name}\n⏱ ${r.time} min\n\n${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiIngredients') : 'Suroviny'}:\n${ingr.map(i=>`• ${i}`).join('\n')}\n\n${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiSteps') : 'Postup'}:\n${stps.map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\n🏷 ${tgs.join(', ')}`;
+  const text = `🍽️ ${name}\n⏱ ${r.time} min\n\n${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiIngredients') : 'Suroviny'}:\n${ingr.map(i=>`• ${displayRecipeMeasures(i)}`).join('\n')}\n\n${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiSteps') : 'Postup'}:\n${stps.map((s,i)=>`${i+1}. ${displayRecipeMeasures(s)}`).join('\n')}\n\n🏷 ${tgs.join(', ')}`;
   navigator.clipboard.writeText(text).then(() => {
     const btn = (e && e.target) ? e.target.closest('.btn') : document.querySelector('.modal-footer .btn:last-child');
     if (btn) { const orig = btn.textContent; btn.textContent = '✓ OK!'; setTimeout(() => btn.textContent = orig, 1500); }
@@ -1742,8 +1755,8 @@ async function showImportReview(data) {
       </div>
     </div>
     <div class="import-review-columns">
-      <div><strong>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiIngredients') : lang === 'fr' ? 'Ingrédients' : lang === 'en' ? 'Ingredients' : 'Suroviny'}</strong><pre>${esc(data.ingredients || '')}</pre></div>
-      <div><strong>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiSteps') : lang === 'fr' ? 'Étapes' : lang === 'en' ? 'Steps' : 'Postup'}</strong><pre>${esc(data.steps || '')}</pre></div>
+      <div><strong>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiIngredients') : lang === 'fr' ? 'Ingrédients' : lang === 'en' ? 'Ingredients' : 'Suroviny'}</strong><pre>${esc(displayRecipeMeasures(data.ingredients || ''))}</pre></div>
+      <div><strong>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiSteps') : lang === 'fr' ? 'Étapes' : lang === 'en' ? 'Steps' : 'Postup'}</strong><pre>${esc(displayRecipeMeasures(data.steps || ''))}</pre></div>
     </div>
     ${!stepsCount ? `<p class="form-hint" role="status">${recipeImportCopy('noSteps')}</p>` : ''}
     <div class="modal-footer">

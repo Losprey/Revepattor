@@ -58,6 +58,7 @@ JS_ORDER=(
   js/nutrition.js
   js/ai.js
   js/push.js
+  js/measurements.js
   js/onboarding.js
   js/recipes.js
   js/cookbook.js

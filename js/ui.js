@@ -308,7 +308,7 @@ function renderMoreHome() {
     </div>
     <div class="more-list">
       ${renderMoreRow('family', '👥', familyState, familyCode ? t("Členovia, zdieľanie a aktivita", "Members, sharing and activity") : t("Pozvánky a spoločné plánovanie", "Invites and shared planning"))}
-      ${renderMoreRow('language', '🌐', t("Jazyk", "Language"), settingsCopy('language'))}
+      ${renderMoreRow('language', '🌐', measureCopy()[0], settingsCopy('language'))}
       ${renderMoreRow('notifications', '🔔', t("Oznámenia", "Notifications"), t("Pripomienky a push povolenia", "Reminders and push permissions"))}
       ${renderMoreRow('backup-sync', '☁️', settingsCopy('backups'), t("Zálohy, obnovenie a história", "Backups, restore and history"))}
       ${renderMoreRow('privacy-security', '🔒', t("Súkromie a bezpečnosť", "Privacy and security"), t("Oprávnenia a export dát", "Permissions and data export"))}
@@ -470,7 +470,7 @@ function renderMoreSettingsHub() {
     ['appearance','🎨',t("Vzhľad", "Appearance"),t("Téma, akcent, text a hustota", "Theme, accent, text and density")],
     ['notifications','🔔',t("Oznámenia", "Notifications"),t("Pripomienky a push nastavenia", "Reminders and push settings")],
     ['account','👤',t("Účet", "Account"),t("Profil, prihlásenie a odhlásenie", "Profile, sign in and sign out")],
-    ['language','🌐',t("Jazyk", "Language"),settingsCopy('language')],
+    ['language','🌐',measureCopy()[0],settingsCopy('language')],
     ['family','👥',t("Rodina", "Family"),t("Kód, členovia a synchronizácia", "Code, members and sync")],
     ['privacy-security','🔒',t("Súkromie", "Privacy"),t("Oprávnenia a export dát", "Permissions and data export")],
     ['backup-sync','☁️',settingsCopy('backups'),t("Zálohy, obnovenie a história", "Backups, restore and history")],
@@ -681,6 +681,7 @@ function renderMoreBoardPage() {
 function renderMoreLanguagePage() {
   const current = appSettings.lang || lang || 'sk';
   const body = `
+    ${moreCard('', measurePicker())}
     ${moreCard('', `<div class="more-language-grid">
       <button class="${current === 'sk' ? 'active' : ''}" aria-pressed="${current === 'sk'}" onclick="setMoreLanguage('sk')"><span>🇸🇰</span><strong>Slovenčina</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
       <button class="${current === 'en' ? 'active' : ''}" aria-pressed="${current === 'en'}" onclick="setMoreLanguage('en')"><span>🇬🇧</span><strong>English</strong><small>${esc(t("Okamžitý náhľad aplikácie", "Instant app preview"))}</small></button>
@@ -692,7 +693,7 @@ function renderMoreLanguagePage() {
     </div>`)}
     ${moreCard(t("Živý náhľad", "Instant preview"), `<div class="more-live-preview"><span>🌐</span><div><strong>${t("Dnešné jedlá", "Today's meals")}</strong><small>${current === 'es' ? 'Recetas, compras, tareas y planificación en español' : current === 'de' ? 'Rezepte, Einkauf, Aufgaben und Essensplaner auf Deutsch' : current === 'pl' ? 'Przepisy, zakupy, zadania i plan posiłków po polsku' : current === 'cs' ? 'Recepty, nákup, úkoly a plánovač v češtině' : current === 'fr' ? 'Recettes, courses, tâches et planning en français' : current === 'sk' ? 'Recepty, nákup, úlohy a plánovač v slovenčine' : 'Recipes, shopping, tasks and planner in English'}</small></div><button onclick="setMoreLanguage('${current === 'sk' ? 'en' : 'sk'}')">↻</button></div>`)}
   `;
-  return renderMoreShell(t("Jazyk", "Language"), t("Vyber jazyk aplikácie", "Choose the app language"), body);
+  return renderMoreShell(measureCopy()[0], t("Vyber jazyk aplikácie", "Choose the app language"), body);
 }
 
 function setMoreLanguage(value) {

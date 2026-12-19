@@ -105,7 +105,7 @@ function renderOnboardSlide() {
           <button id="onboard-lang-de" aria-pressed="${l === 'de'}" onclick="event.stopPropagation();pickOnboardLang('de')">🇩🇪 Deutsch</button>
           <button id="onboard-lang-es" aria-pressed="${l === 'es'}" onclick="event.stopPropagation();pickOnboardLang('es')">🇪🇸 Español</button>
         </div>`
-      : `<button type="button" class="onboard-btn onboard-btn-ghost onboard-change-language" onclick="prevOnboardSlide()">${esc(t('onboardingChangeLanguage'))}</button>`;
+      : `${measurePicker()}<button type="button" class="onboard-btn onboard-btn-ghost onboard-change-language" onclick="prevOnboardSlide()">${esc(t('onboardingChangeLanguage'))}</button>`;
     const current = i === _onboardIndex;
     return `<div class="${cls}"${current ? '' : ' inert aria-hidden="true"'}><div class="onboard-illustration" aria-hidden="true">${s2.icon}</div><h2 class="onboard-title"${current ? ' id="onboard-active-title" tabindex="-1"' : ''}>${title}</h2><p class="onboard-sub">${sub}</p>${mockup}</div>`;
   }).join('');

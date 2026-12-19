@@ -97,7 +97,7 @@ function renderCookingStep() {
     if (image) node.innerHTML = `<img src="${escAttr(image)}" alt="" decoding="async" onload="this.classList.add('loaded')" onerror="document.getElementById('cooking-image-credit').replaceChildren();this.remove()">`;
   }
   document.getElementById('cooking-step-indicator').textContent = `${lang==='es'?'Paso':lang==='de'?'Schritt':lang==='pl'?'Krok':lang==='fr'?'Étape':lang==='en'?'Step':'Krok'} ${cookingStep+1}/${total}`;
-  document.getElementById('cooking-step-text').textContent = stps[cookingStep];
+  document.getElementById('cooking-step-text').textContent = displayRecipeMeasures(stps[cookingStep]);
   document.getElementById('cooking-step-text').scrollTop = 0;
   document.getElementById('cooking-step-count').textContent = `${cookingStep+1}/${total}`;
   document.getElementById('cooking-progress-bar').style.width = `${((cookingStep+1)/total)*100}%`;

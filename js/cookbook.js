@@ -77,7 +77,11 @@ function bookEntry(r) {
     return usesRecipeCatalog(lang) ? localizedRecipeField(r,key) :
       lang==='en' && r[key+'En'] ? r[key+'En'] : r[key];
   }
-  const lines = key => { const values=field(key); return Array.isArray(values)?values.map(String):[]; };
+  const lines = key => {
+    const values = field(key);
+    if (!Array.isArray(values)) return [];
+    return values.map(value => typeof displayRecipeMeasures === 'function' ? displayRecipeMeasures(String(value)) : String(value));
+  };
   const photo = catalogPhoto(r);
   const raw = typeof r.imageData === 'string' && r.imageData ||
     (typeof r.image === 'string' && !r.image.includes('placehold.co') && r.image) || photo?.url || '';

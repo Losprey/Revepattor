@@ -929,7 +929,8 @@ async function copyShopList() {
   const text = unchecked.map(i => {
     const {name, amount: quantity, unit} = shopQuantityFields(i);
     const amount = quantity ? (unit ? `${quantity} ${unit}` : quantity) : '';
-    return `${name}${amount ? ' ' + amount : ''}${i.note ? ' — ' + i.note : ''}`;
+    const title = i.source === 'recipe-detail' && !i.customName && !i.quantityEdited && !amount ? friendlyQuantity(name) : name;
+    return `${title}${amount ? ' ' + amount : ''}${i.note ? ' — ' + i.note : ''}`;
   }).join('\n');
   try {
     await navigator.clipboard.writeText(text);

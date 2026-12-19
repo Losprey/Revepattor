@@ -294,3 +294,45 @@ html body #login-overlay button.login-btn-guest, html.dark body #login-overlay .
 #board-container-view .more-screen :is(.more-setting-row,.more-action-row,.more-list button) { padding-block: var(--setting-gap); }
 #board-container-view .more-screen :is(.more-live-preview, .more-board-row, .more-empty-state) { border-radius: 16px; }
 html[data-ui-density="compact"] #board-container-view .more-screen { --setting-gap: 8px; --setting-height: 44px; }
+
+/* Use the same chooser in the first-run guide and in Language settings. */
+.measure-picker {
+  width: min(100%, 30rem);
+  margin-inline: auto;
+  color: var(--text);
+  text-align: center;
+  font: 700 1rem/1.35 var(--font);
+}
+.measure-picker [role=group] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .38rem;
+  margin: .75rem 0;
+}
+.measure-picker button[data-measure] {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: .8rem .22rem;
+  min-height: 4.1rem;
+  font: 720 .87rem/1.24 var(--font);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.measure-picker button[data-measure][aria-pressed=true] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.measure-picker button small { display: block; margin-top: .32rem; font-size: .76rem; font-weight: 550; }
+.measure-picker p { margin: 0 auto; max-width: 38ch; font: 500 .87rem/1.42 var(--font); color: var(--text2); text-wrap: balance; }
+#onboard-slides .measure-picker { margin-top: clamp(1rem, 3dvh, 2rem); }
+#onboarding-overlay .measure-picker + .onboard-change-language { margin-top: 1.15rem; }
+#board-container-view .measure-picker button[data-measure] small { color: inherit !important; font-size: .76rem; }
+@media (max-width: 370px) {
+  #onboarding-overlay .onboard-footer { padding-inline: .68rem; }
+  #onboarding-overlay .onboard-footer button { font-size: .9rem; padding-inline: .55rem; }
+  #onboarding-overlay #onboard-skip { flex-shrink: 0; padding-inline: .25rem; }
+}
