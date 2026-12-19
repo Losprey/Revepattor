@@ -82,8 +82,8 @@ function dashboardHero(recipe, slot, ctx, dark, poolSize) {
   const ready = recipe && recipeLocaleReady(recipe);
   const canCook = ready && recipe.steps?.length;
   const action = ready ? `openDashboardMeal(${Number(recipe.id)}, '${slot || ''}')` : "switchTab('home')";
-  return `<div class="today-cover">
-      ${image ? `<img class="today-photo" src="${escAttr(image)}" alt="" fetchpriority="high" onerror="this.remove()">` : ''}
+  return `<div class="today-cover${image ? '' : ' no-photo'}">
+      ${image ? `<img class="today-photo" src="${escAttr(image)}" alt="" fetchpriority="high" onerror="this.parentElement.classList.add('no-photo');this.remove()">` : ''}
       <header class="today-bar">
         <span class="today-brand">${todayIcon('brand')} Mealnest</span>
         <div class="today-controls">

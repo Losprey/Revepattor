@@ -58,7 +58,7 @@ test('changing portions precedes conversion, never rewriting recipe or stored sh
   assert.equal(c.ingredientLine(scaled[0]),'<b>532 ml</b> mlieka');
   assert.equal(c.ingredientLine(scaled[1]),'<b>340 g</b> múky');
   assert.equal(c.ingredientLine(scaled[2]),'3 vajcia');
-  assert.equal(c.scaleAmount('1 000 g',2),'1 000 g');
+  assert.equal(c.scaleAmount('1 000 g',2),'2000 g');
   assert.equal(c.scaleAmount('1 cup (240 ml) milk',2),'2 cup (480 ml) milk');
   assert.equal(c.scaleAmount('.5 cup',2),'1 cup');
   assert.equal(c.scaleAmount('1,000 g',2),'1,000 g');

@@ -26,14 +26,55 @@ function mergeRecipes(localArr, remoteArr) {
   return Object.values(map).map(correctCatalogWording);
 }
 
-function saveToLS() {
-  if (!Array.isArray(recipes)) recipes = [];
-  recipes.forEach(function(r) {
-    if (!r.updatedAt) r.updatedAt = Date.now();
-    r.updatedAt = Date.now();
-    r.updatedBy = getDeviceId();
-  });
-  localStorage.setItem('recipes', JSON.stringify(recipes));
+function saveToLS(rows = recipes) {
+  localStorage.setItem('recipes', JSON.stringify(rows));
+  recipes = rows;
+}
+
+// Compare the specific records the user saw, not a stale copy of the entire book.
+// A Web Lock covers the read, conflict check and write across same-origin tabs.
+function recipeRevision(row) {
+  if (!row) return null;
+  const normalized = {...correctCatalogWording(row), allergens:row.allergens || [],
+    difficulty:row.difficulty || (row.time <= 15 ? 1 : row.time <= 35 ? 2 : 3)};
+  return JSON.stringify(Object.keys(normalized).sort().map(key=>[key,normalized[key]]));
+}
+
+async function commitRecipes(changes, onConflict) {
+  const owner = storeNs, family = familyCode;
+  const apply = () => {
+    if (owner !== storeNs || family !== familyCode) return false;
+    const raw = localStorage.getItem('recipes');
+    const stored = raw === null ? recipes : JSON.parse(raw);
+    if (!Array.isArray(stored)) throw Error('Invalid recipe collection');
+    // Keep family records received in memory since the last local snapshot.
+    const rows = family ? mergeRecipes(stored, recipes) : stored.slice();
+    const stamp = Date.now(), device = getDeviceId();
+    for (const {before,after,index} of changes) {
+      const id = (before || after).id;
+      const pos = rows.findIndex(row => row.id === id);
+      if (recipeRevision(rows[pos]) !== recipeRevision(before)) {
+        if (onConflict) onConflict();
+        else showToast(continuityText('changed'), 'warning');
+        return false;
+      }
+      if (!after) rows.splice(pos,1);
+      else {
+        const saved = {...after, updatedAt:Math.max(stamp,(Number(before?.updatedAt)||0)+1), updatedBy:device};
+        if (pos >= 0) rows[pos] = saved;
+        else rows.splice(index ?? rows.length,0,saved);
+      }
+    }
+    saveToLS(rows);
+    return true;
+  };
+  try {
+    if (navigator.locks?.request) return await navigator.locks.request('mealnest-recipes:'+owner, apply);
+    return apply();
+  } catch {
+    showToast(continuityText('writeError'), 'error', 6000);
+    return false;
+  }
 }
 
 function norm(s) {

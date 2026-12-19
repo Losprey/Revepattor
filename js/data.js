@@ -404,13 +404,9 @@ function importRecipes(e) {
     try {
       const data = JSON.parse(ev.target.result);
       if (!Array.isArray(data) || !data.length || !data[0].name) throw new Error('bad');
-      showConfirmModal(`${lang === 'es' ? '¿Importar recetas (' + data.length + ')?' : lang === 'de' ? 'Rezepte importieren (' + data.length + ')?' : lang === 'pl' ? 'Zaimportować przepisy (' + data.length + ')?' : lang === 'cs' ? 'Importovat recepty (' + data.length + ')?' : t('importConfirm') + ' ' + data.length + ' receptov?'}`, '📥', lang==='es'?'Importar' : lang==='de'?'Importieren' : lang==='pl'?'Importuj' : lang==='cs'?'Importovat':lang==='en'?'Import':'Importovať', function() {
-        data.forEach(imp => {
-          const idx = recipes.findIndex(r => r.id === imp.id);
-          if (idx !== -1) recipes[idx] = imp;
-          else recipes.push(imp);
-        });
-        saveToLS();
+      showConfirmModal(`${lang === 'es' ? '¿Importar recetas (' + data.length + ')?' : lang === 'de' ? 'Rezepte importieren (' + data.length + ')?' : lang === 'pl' ? 'Zaimportować przepisy (' + data.length + ')?' : lang === 'cs' ? 'Importovat recepty (' + data.length + ')?' : t('importConfirm') + ' ' + data.length + ' receptov?'}`, '📥', lang==='es'?'Importar' : lang==='de'?'Importieren' : lang==='pl'?'Importuj' : lang==='cs'?'Importovat':lang==='en'?'Import':'Importovať', async function() {
+        const changes = data.map(after => ({before:recipes.find(r=>r.id===after.id), after}));
+        if (!await commitRecipes(changes)) return;
         render();
         showToast(t('importOk')+' '+data.length+'.','success');
       });
@@ -439,7 +435,7 @@ const preRestoreKey = (namespace = storeNs) => namespace + '_preRestoreBackup';
 function backupSnapshot() {
   let childAge = localStorage.getItem('childAge');
   if (childAge !== null && !/^\d{1,3}$/.test(childAge)) childAge = null;
-  return { version: '1.8', exportedAt: new Date().toISOString(), app: 'Mealnest',
+  return { version: '1.9', exportedAt: new Date().toISOString(), app: 'Mealnest',
     recipes, mealPlan, mealPlanKids, planType, shoppingItems: shopItems || [], tasks,
     cookingHistory, appSettings, childAge };
 }
@@ -455,12 +451,88 @@ function downloadBackupData(data, prefix) {
   setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 100);
 }
 
-function createBackup() {
+// The portable file contains logical recipe/edition ids only. Rebuild all
+// IndexedDB keys under the receiving profile, never trust an imported key.
+function cookbookBackupLabel() {
+  return ({
+    sk:'Zahrnúť kuchárku, venovania, rodinné fotky a rukopisy',
+    en:'Include cookbook, dedications, family photos and handwritten recipes',
+    cs:'Zahrnout kuchařku, věnování, rodinné fotky a rukopisy',
+    fr:'Inclure le livre, les dédicaces, les photos de famille et les manuscrits',
+    pl:'Dołącz książkę, dedykacje, zdjęcia rodzinne i rękopisy',
+    de:'Kochbuch, Widmungen, Familienfotos und handgeschriebene Rezepte einschließen',
+    es:'Incluir recetario, dedicatorias, fotos familiares y recetas manuscritas'
+  })[lang];
+}
+function bookAssetIds(rows) {
+  return new Set([...bookEditions.map(id=>'gift-'+id), ...rows.map(r=>String(r.id))]);
+}
+function validBookBackup(data) {
+  const book = data.cookbook;
+  if (!backupObject(book) || !Array.isArray(data.recipes) || !Array.isArray(book.photos)) return false;
+  const settings = book.settings;
+  if (settings !== null) {
+    if (!backupObject(settings) || (settings.edition != null && !bookEditions.includes(settings.edition))) return false;
+    if (settings.volumes != null && (!backupObject(settings.volumes) ||
+      !Object.entries(settings.volumes).every(([key,v])=>bookEditions.includes(key) && backupObject(v) &&
+        ['message','to','from','title'].every(k=>v[k]==null || typeof v[k]==='string')))) return false;
+  }
+  const ids = bookAssetIds(data.recipes), seen = new Set();
+  for (const photo of book.photos) {
+    if (!backupObject(photo) || !ids.has(photo.id) || seen.has(photo.id) ||
+        typeof photo.jpeg !== 'string' || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo.jpeg)) return false;
+    seen.add(photo.id);
+  }
+  return true;
+}
+
+async function bookMediaTransaction(owner, ids, replacement) {
+  const db = await openDB();
+  if (storeNs !== owner) throw Error('Profile changed');
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction('data',replacement ? 'readwrite' : 'readonly');
+    const storage = tx.objectStore('data'), photos = [];
+    tx.oncomplete = ()=>resolve(photos);
+    tx.onabort = ()=>reject(tx.error || Error('Cookbook transaction failed'));
+    try {
+      for (const id of ids) {
+        const key = manuscriptKey(owner,id);
+        if (replacement) {
+          if (replacement.has(id)) storage.put({key,value:replacement.get(id)});
+          else storage.delete(key);
+        } else {
+          const read = storage.get(key);
+          read.onsuccess = ()=>{ if (read.result?.value) photos.push({id,jpeg:read.result.value}); };
+        }
+      }
+    } catch (error) { tx.abort(); reject(error); }
+  });
+}
+
+async function snapshotWithBook(owner,include) {
   const data = backupSnapshot();
+  if (include) {
+    const settings = JSON.parse(localStorage.getItem('familyCookbook.v1') || 'null');
+    const photos = await bookMediaTransaction(owner,bookAssetIds(data.recipes));
+    data.cookbook = {settings,photos};
+    if (!validBookBackup(data)) throw Error('Invalid cookbook');
+  }
+  if (owner !== storeNs) throw Error('Profile changed');
+  return data;
+}
+
+async function createBackup() {
+  let data;
+  try {
+    data = await snapshotWithBook(storeNs,document.getElementById('backup-cookbook')?.checked);
+  } catch {
+    showToast(({sk:'Zálohu sa nepodarilo vytvoriť.',en:'Could not create backup.',cs:'Zálohu se nepodařilo vytvořit.',fr:'Impossible de créer la sauvegarde.',de:'Sicherung konnte nicht erstellt werden.',pl:'Nie udało się utworzyć kopii zapasowej.',es:'No se pudo crear la copia de seguridad.'})[lang],'error');
+    return;
+  }
   downloadBackupData(data, 'mealnest-backup');
   showToast(backupStrings()[16], 'success');
-  localStorage.setItem('_lastBackup', String(Date.now()));
   try {
+    localStorage.setItem('_lastBackup', String(Date.now()));
     const history = JSON.parse(localStorage.getItem('_backupHistoryLocal') || '[]');
     history.push(data.exportedAt);
     localStorage.setItem('_backupHistoryLocal', JSON.stringify(history.slice(-5)));
@@ -498,6 +570,7 @@ function validateMealnestBackup(data) {
     (!Object.hasOwn(value, 'dietPrefs') || backupArrayOfStrings(value.dietPrefs));
   const history = item => backupObject(item) && backupId(item.recipeId) && typeof item.date === 'string';
   return dataList('recipes', r => records(r, 'name') && ['ingredients','steps','tags','ingredientsEn','stepsEn','tagsEn','allergens'].every(k => !Object.hasOwn(r,k) || backupArrayOfStrings(r[k]))) &&
+    (!Object.hasOwn(data,'cookbook') || validBookBackup(data)) &&
     dataList('shoppingItems', r => records(r, 'name')) && dataList('tasks', r => records(r, 'title')) &&
     dataList('cookingHistory', history) &&
     ['mealPlan','mealPlanKids'].every(k => !Object.hasOwn(data,k) || plan(data[k])) &&
@@ -514,7 +587,8 @@ function backupRestorePreview(data) {
     return [copy[index + 2] + (Array.isArray(value) ? ' (' + value.length + ')' : '')];
   });
   if (Object.hasOwn(data, 'planType') && !Object.hasOwn(data, 'appSettings')) names.push(copy[8]);
-  return copy[0] + ' ' + names.join(', ') + '. ' + copy[10];
+  return copy[0] + ' ' + names.join(', ') + '. ' + copy[10] +
+    (data.cookbook ? '\n'+cookbookBackupLabel()+' ('+data.cookbook.photos.length+')' : '');
 }
 
 let backupRestoreInProgress = false;
@@ -528,7 +602,11 @@ async function applyConfirmedBackup(data, namespace) {
 async function writeConfirmedBackup(data, namespace) {
   const copy = backupStrings();
   if (familyCode || namespace !== storeNs) { showToast(copy[13], 'warning'); return; }
-  const recovered = await dbSet(preRestoreKey(namespace), backupSnapshot());
+  let recovered, recovery;
+  try {
+    recovery = await snapshotWithBook(namespace,Boolean(data.cookbook));
+    recovered = await dbSet(preRestoreKey(namespace), recovery);
+  } catch { recovered = false; }
   if (!recovered) { showToast(copy[15], 'error'); return; }
   if (familyCode || namespace !== storeNs) { showToast(copy[13], 'warning'); return; }
   const updates = new Map();
@@ -548,6 +626,9 @@ async function writeConfirmedBackup(data, namespace) {
     }
     updates.set(key, key === 'planType' ? value : key === 'childAge' ? (value === null ? null : String(value)) : JSON.stringify(value));
   }
+  if (data.cookbook) {
+    updates.set('familyCookbook.v1',data.cookbook.settings === null ? null : JSON.stringify(data.cookbook.settings));
+  }
   const previous = new Map([...updates.keys()].map(k => [k, localStorage.getItem(k)]));
   const write = ([key,value]) => value === null ? localStorage.removeItem(key) : localStorage.setItem(key,value);
   try {
@@ -555,14 +636,28 @@ async function writeConfirmedBackup(data, namespace) {
     // Free space before the writes; rollback restores these exact previous values.
     for (const [key] of updates) localStorage.removeItem(key);
     for (const entry of updates) write(entry);
+    if (data.cookbook) {
+      const photos = new Map(data.cookbook.photos.map(photo=>[photo.id,photo.jpeg]));
+      await bookMediaTransaction(namespace,bookAssetIds(data.recipes),photos);
+    }
   } catch(e) {
     try {
+      // A profile may have changed while awaiting the photo transaction.
+      if (namespace !== storeNs) {
+        for (const [key,value] of previous) {
+          if (GLOBAL_KEYS.has(key)) continue;
+          if (value === null) window._lsRemove.call(localStorage,namespace+key);
+          else window._lsSet.call(localStorage,namespace+key,value);
+        }
+        return;
+      }
       for (const [key] of updates) localStorage.removeItem(key);
       for (const entry of previous) write(entry);
     } catch(rollbackError) {}
     showToast(copy[14], 'error');
     return;
   }
+  if (namespace !== storeNs) return;
   if (Object.hasOwn(data, 'recipes')) recipes = JSON.parse(updates.get('recipes'));
   if (Object.hasOwn(data, 'mealPlan')) mealPlan = JSON.parse(updates.get('mealPlan'));
   if (Object.hasOwn(data, 'mealPlanKids')) mealPlanKids = JSON.parse(updates.get('mealPlanKids'));
@@ -686,7 +781,7 @@ function checkStorageLimit() {
     var total = 0;
     for (var i = 0; i < localStorage.length; i++) {
       var key = localStorage.key(i);
-      var val = localStorage.getItem(key);
+      var val = window._lsGet.call(localStorage,key);
       if (val) total += val.length * 2;
     }
     // Warn at ~4MB (80% of 5MB limit)

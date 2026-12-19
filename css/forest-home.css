@@ -290,3 +290,10 @@ html.light #dashboard .today-cover { border-radius: 0 0 26px 26px; }
   #dashboard .today-brand { font-size: 1.12rem; }
   #dashboard .today-controls { gap: 0; }
 }
+
+#dashboard .today-cover.no-photo {
+  min-height: 0;
+  gap: clamp(24px, 5dvh, 58px);
+  padding-bottom: 1.25rem;
+}
+#hero-card.search-active { display:none !important; }

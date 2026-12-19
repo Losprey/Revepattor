@@ -47,7 +47,8 @@ test('fixed photo entries belong to existing built-ins and their assets and cred
   const credits = fs.readFileSync(path.join(root, 'images/recipes/CREDITS.md'), 'utf8');
   for (const [id, photo] of Object.entries(photos)) {
     assert.equal(recipes.find(r => String(r.id) === id).name, photo.name);
-    if (!photo.url.startsWith('images/recipes/')) continue;
+    assert.ok(photo.url.startsWith('images/recipes/'),photo.url);
+    assert.equal(context.getRecipeImageSource({id:Number(id),name:photo.name}),photo.generated ? '' : photo.url);
     assert.ok(fs.existsSync(path.join(root, photo.url)), photo.url);
     assert.ok(credits.includes(path.basename(photo.url)), photo.url);
     if (photo.generated) assert.equal(photo.source, undefined);
@@ -75,13 +76,14 @@ test('photo credit is available in recipe detail and under the cooking image, ne
   assert.match(read('js/cooking.js'), /creditEl\.innerHTML = credit \|\| ''/);
 });
 
-test('a generated image is labelled but a personal override and an existing real photo are not', () => {
+test('legacy synthetic assets are excluded and personal photos keep priority', () => {
   context.t = (sk, en) => en;
   const r = {id:67,name:'Mrkvové pyré'};
   const img = context.getRecipeImageSource(r);
-  assert.equal(img,'images/recipes/67.webp');
-  assert.match(context.renderRecipeAIBadge(r,img),/AI-generated/);
-  assert.match(context.renderRecipeImageCredit(r,img),/AI-generated/);
+  assert.equal(img,'');
+  assert.equal(context.getRecipeImageSource({...r,imageData:'data:image/jpeg;base64,abc'}),'data:image/jpeg;base64,abc');
+  assert.equal(context.renderRecipeAIBadge(r,img),'');
+  assert.equal(context.renderRecipeImageCredit(r,img),'');
   assert.equal(context.renderRecipeAIBadge(r,'data:image/png;base64,ABCD'),'');
   assert.equal(context.renderRecipeAIBadge(cheese,'images/recipes/13.jpg'),'');
   assert.equal(context.getRecipeImageSource({...r,id:123456}),'');

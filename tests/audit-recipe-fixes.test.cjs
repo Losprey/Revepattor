@@ -104,7 +104,7 @@ test('targeted photo repair preserves existing photos and a concurrently added p
     URL, failedDetailPhotos:new Map(), recipes:[old], document:{createElement:()=>({})}, getRecipeImageSource:r=>r.imageData || r.image,
     fetchRecipeSource:async()=>{loads++; onLoad(); return '<html/>'; },
     parseImportedRecipePage:()=>({recipe:{},page:{}}), importPhotoCandidates:()=>['https://food.test/soup.jpg'],
-    selectImportPhoto:async urls=>urls[0], saveToLS:()=>saved++, viewRecipe(){},render(){},showToast(){},recipeImportCopy:key=>key
+    selectImportPhoto:async urls=>urls[0], commitRecipes:([{before,after}])=>{Object.assign(before,after);saved++;return true;}, viewRecipe(){},render(){},showToast(){},recipeImportCopy:key=>key
   });
   vm.runInContext(clip('js/recipes.js','function parseRecipeSourceUrl','function parseImportedRecipePage') +
     clip('js/recipes.js','async function fillMissingRecipePhoto','function showImportUrlModal'),box);

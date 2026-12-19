@@ -43,6 +43,7 @@ function render() {
   if (grid && appSettings.masonry) grid.classList.add('masonry');
   const search = document.getElementById('search').value.toLowerCase();
   const normalizedSearch = norm(search);
+  document.getElementById('hero-card')?.classList.toggle('search-active',Boolean(search.trim()));
   const cat = document.getElementById('filter-category').value;
   const showFav = document.getElementById('filter-fav')?.checked;
   let filtered = recipes.filter(recipeLocaleReady).filter(r => {
@@ -309,19 +310,19 @@ function closeSettings() {
   openMorePageFromAnywhere('settings');
 }
 
-function toggleFav(id) {
+async function toggleFav(id) {
   const r = recipes.find(rec => rec.id === id);
   if (!r) return;
-  r.favorite = !r.favorite;
+  const favorite = !r.favorite;
+  if (!await commitRecipes([{before:r, after:{...r,favorite}}])) return;
   haptic(8);
-  saveToLS();
-  document.querySelectorAll(`[data-fav-id="${id}"]`).forEach(button => button.setAttribute('aria-pressed', String(r.favorite)));
+  document.querySelectorAll(`[data-fav-id="${id}"]`).forEach(button => button.setAttribute('aria-pressed', String(favorite)));
   const card = document.querySelector(`.recipe-card[data-id="${id}"]`);
   if (card) {
     const btn = card.querySelector('.fav-btn');
     if (btn) {
-      btn.classList.toggle('fav-active', r.favorite);
-      btn.setAttribute('aria-pressed', String(r.favorite));
+      btn.classList.toggle('fav-active', favorite);
+      btn.setAttribute('aria-pressed', String(favorite));
       springBounce(btn);
     }
   }
@@ -406,6 +407,7 @@ function preserveUnchangedRecipeFields(recipe, fields, snapshot) {
 }
 
 // Compare the entire form, including imported values and a pending upload.
+let editingOriginal = null;
 let recipeFormBaseline = null;
 function recipeFormState() {
   const fields = document.querySelectorAll('#form-modal input, #form-modal select, #form-modal textarea');
@@ -437,7 +439,8 @@ function canLeaveRecipeForm(onDiscard) {
 }
 function clearFormDraft() {
   recipeFormBaseline = null;
-  if (activeDraftKey) writeLocalState(activeDraftKey,null);
+  releaseFormDraft();
+  activeDraftRevision = null;
   activeDraftKey = null;
   window.removeEventListener('beforeunload', warnRecipeExit);
   return true;
@@ -448,20 +451,30 @@ function warnRecipeExit(event) {
   event.returnValue = true;
 }
 
-let activeDraftKey = null;
+let activeDraftKey = null, activeDraftRevision = null;
+function releaseFormDraft() {
+  // A second tab may have continued the same draft while the first was saving.
+  if (activeDraftKey && activeDraftRevision && readLocalState(activeDraftKey)?.revision === activeDraftRevision) {
+    writeLocalState(activeDraftKey,null);
+  }
+}
 function saveFormDraft() {
   if (!activeDraftKey || !document.querySelector('#form-modal.active')) return;
   const inputs = document.querySelectorAll('#form-modal input:not([type=file]), #form-modal select, #form-modal textarea');
   const fields = Object.fromEntries([...inputs].map(input => [input.id,input.value]));
   const preview = document.getElementById('r-image-preview');
   const photo = preview.style.display !== 'none' && preview.src.startsWith('data:image/') ? preview.src : '';
-  const draft = {fields, source:importedRecipeSource, photo};
-  if (!writeLocalState(activeDraftKey, recipeFormDirty() ? draft : null)) {
-    if (photo) writeLocalState(activeDraftKey, {...draft, photo:''});
+  if (!recipeFormDirty()) return releaseFormDraft();
+  const revision = Date.now()+'-'+Math.random();
+  const draft = {fields, source:importedRecipeSource, photo, revision};
+  if (writeLocalState(activeDraftKey,draft)) activeDraftRevision = revision;
+  else {
+    if (photo && writeLocalState(activeDraftKey, {...draft, photo:''})) activeDraftRevision = revision;
     showToast(continuityText('full'), 'warning');
   }
 }
 function restoreFormDraft(recipe, importing) {
+  activeDraftRevision = null;
   activeDraftKey = 'recipeDraft:' + JSON.stringify([familyCode, recipe?.id ?? (importing ? 'import' : 'new'), recipe ? lang : '']);
   if (importing) return;
   const importKey = 'recipeDraft:' + JSON.stringify([familyCode,'import','']);
@@ -475,6 +488,7 @@ function restoreFormDraft(recipe, importing) {
 }
 function applyFormDraft(key,draft) {
   activeDraftKey = key;
+  activeDraftRevision = draft.revision || null;
   for (const field of document.querySelectorAll('#form-modal input:not([type=file]), #form-modal select, #form-modal textarea')) {
     if (typeof draft.fields[field.id] === 'string') field.value = draft.fields[field.id];
   }
@@ -484,10 +498,12 @@ function applyFormDraft(key,draft) {
     preview.src = draft.photo;
     preview.style.display = 'block';
   } else document.getElementById('r-image').dispatchEvent(new Event('input'));
+  if (!draft.revision) saveFormDraft();
 }
 function openFormModal(recipe, importing = false) {
   importedRecipeSource = null;
   editingId = recipe ? recipe.id : null;
+  editingOriginal = recipe ? structuredClone(recipe) : null;
   clearValidationErrors();
   applyLang();
   setTextSafe('form-title', recipe ? t('formEdit') : t('formTitle'));
@@ -594,22 +610,26 @@ function saveRecipe() {
     return showToast(lang === 'es' ? 'Añade al menos un ingrediente.' : lang === 'de' ? 'Füge mindestens eine Zutat hinzu.' : lang === 'pl' ? 'Dodaj co najmniej jeden składnik.' : lang === 'cs' ? 'Zadej alespoň jednu surovinu.' : t('formIngredients')+(t(' sú povinné.', ' are required.')),'error');
   }
   const nutrition = {kcal,protein,fat,carbs};
-  const persist = () => {
-    if (editingId) {
-      const idx = recipes.findIndex(r => r.id === editingId);
-      if (idx !== -1) {
-        const previous = recipes[idx];
-        const fields = preserveUnchangedRecipeFields(previous, {name, ingredients, steps, tags}, localizedFormSnapshot);
-        recipes[idx] = {...previous, ...fields, nameEn, category, time, image, imageData, nutrition, difficulty, portions, allergens:previous.allergens || []};
-      }
-      editingId = null;
-    } else {
-      recipes.push({id:Date.now()*1000+Math.floor(Math.random()*1000), name, nameEn, category, time, image, imageData, ingredients, steps, tags, rating:0, notes:'', notesEn:'', favorite:false, nutrition, difficulty, portions, allergens: [], ...(importedRecipeSource ? { source: importedRecipeSource } : {})});
-    }
-    saveToLS();
-    recipeFormBaseline = null;
-    closeModal('form-modal');
-    render();
+  const previous = editingId ? editingOriginal : null;
+  const fields = previous ? preserveUnchangedRecipeFields(previous,{name, ingredients, steps, tags},localizedFormSnapshot)
+    : {name, ingredients, steps, tags};
+  const item = {...(previous || {rating:0, notes:'', notesEn:'', favorite:false}),
+    ...fields, nameEn, category, time, image, imageData, nutrition, difficulty, portions,
+    allergens:previous?.allergens || [], ...(importedRecipeSource ? {source:importedRecipeSource} : {})};
+  const persist = async (copy = false) => {
+    const submit = document.getElementById('form-submit-btn');
+    if (submit.disabled) return;
+    submit.disabled = true;
+    const before = copy ? null : previous;
+    const after = {...item, id:before?.id ?? Date.now()*1000+Math.floor(Math.random()*1000)};
+    const conflict = () => showConfirmModal(continuityText('conflict'),'info',continuityText('copy'),()=>persist(true));
+    try {
+      if (!await commitRecipes([{before,after}], conflict)) return;
+      editingId = editingOriginal = null;
+      recipeFormBaseline = null;
+      closeModal('form-modal');
+      render();
+    } finally { submit.disabled = false; }
   };
   const check = sanitizeNutrition(nutrition, portions);
   if (check.hasWarnings) {
@@ -617,7 +637,7 @@ function saveRecipe() {
       '⚠️', t('Uložiť', 'Save'), persist);
     return;
   }
-  persist();
+  return persist();
 }
 
 
@@ -625,7 +645,9 @@ function saveRecipe() {
 // ======================== PREPOČET PORCIÍ ========================
 function scaleAmount(text, factor, language = lang) {
   if (factor === 1) return text;
-  if (/^\s*(?:\d+[ \u00a0\u202f]+|[1-9]\d{0,2}[.,])\d{3}(?![\d/⁄])/.test(text)) return text;
+  if (/^\s*[1-9]\d{0,2}[.,]\d{3}(?!\d)/.test(text)) return text;
+  text = text.replace(/^\s*\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?=\s*(?:kg|g|ml|mg|l|oz|lb)(?!\p{L}))/iu,
+    value=>value.replace(/\s/g,''));
   text = text.replace(/^(\s*)[.,](?=\d)/, '$10.');
   // A second value in parentheses is a source equivalent, not another serving.
   if (text.includes('(') && typeof measurePattern !== 'undefined') {
@@ -639,7 +661,7 @@ function scaleAmount(text, factor, language = lang) {
   const first = readIngredientAmount(text);
   if (!first) return text;
   const rest = text.slice(first.length);
-  const format = new Intl.NumberFormat(language, { maximumFractionDigits: 3, useGrouping: false });
+  const format = new Intl.NumberFormat(language, { maximumFractionDigits: 8, useGrouping: false });
   const range = rest.match(/^\s*(?:[-–—]|až|to\b|bis\b|à|a\b|do\b)\s*/i);
   const last = range ? readIngredientAmount(rest.slice(range[0].length)) : null;
   const scaled = format.format(first.value * factor);
@@ -685,13 +707,32 @@ function portionLabel(count) {
 
 // Keep unstructured, fractional and user-defined measures as one line unless
 // both the amount and its unit can be separated without guessing.
-function friendlyQuantity(line) {
-  if (typeof displayRecipeMeasures === 'function') line = displayRecipeMeasures(line);
+function friendlyQuantity(line, scaled = false) {
+  if (typeof displayRecipeMeasures === 'function') line = displayRecipeMeasures(line,undefined,undefined,scaled);
+  if (scaled) {
+    line = line.replace(/^(\d+(?:[.,]\d+)?)(?:–(\d+(?:[.,]\d+)?))?(?=\s|$)/, (raw,a,b) => {
+      const measured = /^\s*(?:mg|kg|g|ml|dl|cl|l|oz|lb|cm|inches?)(?!\p{L})/iu.test(line.slice(raw.length));
+      const format = part => {
+        const value = Number(part.replace(',','.'));
+        const whole = Math.floor(value), fraction = value - whole;
+        if (!measured) {
+          const mark = [[1/3,'⅓'],[2/3,'⅔'],[.25,'¼'],[.5,'½'],[.75,'¾']].find(([q])=>Math.abs(fraction-q)<1e-6);
+          if (mark) return (whole||'')+mark[1];
+        }
+        const digits = value >= 100 ? 0 : value >= 10 ? 1 : value >= 1 ? 2 : 4;
+        const rounded = value.toLocaleString(lang,{maximumFractionDigits:digits,useGrouping:false});
+        return rounded==='0' && value ? part : rounded;
+      };
+      if (!b) return format(a);
+      const lower = format(a), upper = format(b);
+      return lower === upper && a !== b ? raw : lower+'–'+upper;
+    });
+  }
   return line.replace(/^(\d+)[.,](25|5|75)(?=\s+(?!(?:g|kg|mg|ml|cl|dl|l|oz|lb|to|až|bis|à|a|do)\s)\p{L})/iu, (_, whole, fraction) =>
     (whole === '0' ? '' : whole) + ({25:'¼',5:'½',75:'¾'})[fraction]);
 }
-function ingredientLine(line) {
-  line = friendlyQuantity(line);
+function ingredientLine(line, scaled = false) {
+  line = friendlyQuantity(line,scaled);
   const match = line.match(/^(\d+(?:[.,]\d+)?(?:–\d+(?:[.,]\d+)?)?\s*(?:g|kg|mg|ml|dl|l|oz|lb|cups?|tsp|tbsp|ks|PL|ČL|lyžic[ae]|lyžíc|strúčik(?:y|ov)?))\s+(.+)$/iu);
   return match ? `<b>${esc(match[1].replace(/(\d)(?=\p{L})/u, '$1 '))}</b> ${esc(match[2])}` : esc(line);
 }
@@ -699,7 +740,7 @@ function ingredientLine(line) {
 function renderShoppingIngredientChoices(ingredients) {
   const water = /^(?:(?:trocha|trochu|a little|some|a bit of|[\d.,¼½¾/– -]+(?:\s*(?:ml|dl|l|cups?|tbsp|lyžice))?)\s*)?(?:voda|vody|vodu|water)$/iu;
   return scaleIngredients(ingredients, basePortion, currentPortion).map((line, index) =>
-    `<li><label><input type="checkbox" value="${index}" ${(water.test(line.trim()) || /^(?:un peu d[’'])?eau$/iu.test(line.trim())) ? '' : 'checked'}> <span>${ingredientLine(line)}</span></label></li>`
+    `<li><label><input type="checkbox" value="${index}" ${(water.test(line.trim()) || /^(?:un peu d[’'])?eau$/iu.test(line.trim())) ? '' : 'checked'}> <span>${ingredientLine(line,line !== ingredients[index])}</span></label></li>`
   ).join('');
 }
 
@@ -712,8 +753,10 @@ function changePortions(delta) {
   const ingredients = usesRecipeCatalog(lang) ? localizedRecipeField(recipe, 'ingredients') : lang === 'en' && recipe.ingredientsEn ? recipe.ingredientsEn : recipe.ingredients;
   const labels = document.querySelectorAll('#ingredient-list label span');
   scaleIngredients(ingredients, basePortion, currentPortion).forEach((line, index) => {
-    labels[index].innerHTML = ingredientLine(line);
+    labels[index].innerHTML = ingredientLine(line,line !== ingredients[index]);
   });
+  const hint = document.getElementById('adjusted-quantity-hint');
+  if (hint) hint.hidden = currentPortion === basePortion;
   rememberPlannedSelection();
   updateRecipeNutrition(recipe);
 }
@@ -823,6 +866,13 @@ function continuityText(key) {
     move:['Presunúť na iný deň','Move to another day','Přesunout na jiný den','Déplacer à un autre jour','Auf einen anderen Tag verschieben','Przenieś na inny dzień','Mover a otro día'],
     resume:['Pokračovať od kroku','Resume from step','Pokračovat od kroku','Reprendre à l’étape','Fortsetzen ab Schritt','Kontynuować od kroku','Continuar desde el paso'],
     draft:['Obnoviť rozpísaný recept?','Restore recipe draft?','Obnovit rozepsaný recept?','Restaurer le brouillon de recette ?','Rezeptentwurf wiederherstellen?','Przywrócić szkic przepisu?','¿Recuperar el borrador de la receta?'],
+    writeError:['Recept sa neuložil. Skontroluj voľné miesto a skús to znova.','Recipe not saved. Check free space and retry.','Recept se neuložil. Zkontroluj volné místo a zkus to znovu.','Recette non enregistrée. Vérifiez l’espace disponible et réessayez.','Rezept nicht gespeichert. Prüfe den Speicherplatz und versuche es erneut.','Nie zapisano przepisu. Sprawdź wolne miejsce i spróbuj ponownie.','No se guardó la receta. Revisa el espacio disponible e inténtalo de nuevo.'],
+    changed:['Recept sa medzitým zmenil. Znova ho načítaj.','Recipe changed. Reload it.','Recept se mezitím změnil. Načti ho znovu.','Recette modifiée. Rechargez-la.','Rezept geändert. Bitte neu laden.','Przepis się zmienił. Wczytaj go ponownie.','La receta cambió. Vuelve a cargarla.'],
+    conflict:['Recept sa medzitým zmenil. Uložiť tvoje zmeny ako kópiu?','Recipe changed. Save your changes as a copy?','Recept se změnil. Uložit změny jako kopii?','Recette modifiée. Enregistrer vos modifications dans une copie ?','Rezept geändert. Deine Änderungen als Kopie speichern?','Przepis się zmienił. Zapisać zmiany jako kopię?','La receta cambió. ¿Guardar tus cambios en una copia?'],
+    copy:['Uložiť kópiu','Save copy','Uložit kopii','Créer une copie','Kopie speichern','Zapisz kopię','Guardar copia'],
+    timer:['Nahradiť bežiaci časovač?','Replace the running timer?','Nahradit běžící časovač?','Remplacer le minuteur en cours ?','Laufenden Timer ersetzen?','Zastąpić aktywny minutnik?','¿Reemplazar el temporizador activo?'],
+    popup:['Povoľ otvorenie okna tlače.','Allow the print window to open.','Povol otevření okna tisku.','Autorisez la fenêtre d’impression.','Erlaube das Druckfenster.','Zezwól na otwarcie okna drukowania.','Permite abrir la ventana de impresión.'],
+    quantities:['Pri zmene porcií sa riaď množstvami v zozname surovín.','For adjusted servings, use the amounts in the ingredient list.','Při změně porcí se řiď množstvím v seznamu surovin.','Si vous changez le nombre de portions, suivez les quantités de la liste des ingrédients.','Bei geänderter Portionszahl gelten die Mengen in der Zutatenliste.','Po zmianie liczby porcji użyj ilości z listy składników.','Si cambias las porciones, usa las cantidades de la lista de ingredientes.'],
     full:['Koncept sa nepodarilo uložiť.','Could not save draft.','Koncept se nepodařilo uložit.','Échec de l’enregistrement du brouillon.','Entwurf konnte nicht gespeichert werden.','Nie udało się zapisać szkicu.','No se pudo guardar el borrador.'],
     replace:['Aktualizovať nákup? Odstránia sa tieto pôvodné položky.','Update shopping list? These old items will be removed.','Aktualizovat nákup? Tyto původní položky se odstraní.','Mettre à jour la liste ? Ces anciens articles seront supprimés.','Einkaufsliste aktualisieren? Diese bisherigen Artikel werden entfernt.','Zaktualizować zakupy? Te poprzednie pozycje zostaną usunięte.','¿Actualizar la compra? Se eliminarán estos artículos anteriores.'],
     review:['V nákupe sú suroviny pôvodného jedla. Vybrať nové namiesto nich?','The old ingredients are on your list. Choose replacements?','V nákupu jsou původní suroviny. Vybrat místo nich nové?','Les anciens ingrédients sont sur la liste. Choisir les nouveaux ?','Die bisherigen Zutaten stehen auf der Einkaufsliste. Neue auswählen?','Na liście są składniki poprzedniego dania. Wybrać nowe?','Los ingredientes anteriores están en la lista. ¿Elegir otros?']
@@ -932,7 +982,7 @@ function viewRecipe(id, restoringHistory = false, plannedMeal = null) {
       ${(r.allergens||[]).length ? `<span>${todayIcon('warning')} ${r.allergens.map(esc).join(', ')}</span>` : ''}
     </div>
 
-      <div class="detail-section recipe-steps"><h3>${t('Postup', 'Steps')}</h3><ol>${stps.map(step => `<li>${esc(displayRecipeMeasures(step))}</li>`).join('')}</ol></div>
+      <div class="detail-section recipe-steps"><h3>${t('Postup', 'Steps')}</h3>${stepAmountNote(stps) ? '<p id="adjusted-quantity-hint"'+(currentPortion===basePortion?' hidden':'')+'>'+esc(stepAmountNote(stps))+'</p>' : ''}<ol>${stps.map(step => `<li>${esc(displayRecipeMeasures(step))}</li>`).join('')}</ol></div>
     </div>
     <div class="detail-section">
       <div class="dish-rating">
@@ -973,24 +1023,22 @@ function viewRecipe(id, restoringHistory = false, plannedMeal = null) {
 
 // ======================== SHARE ========================
 
-function setRating(id, val) {
+async function setRating(id, val) {
   const r = recipes.find(rec => rec.id === id);
   if (!r) return;
-  r.rating = r.rating === val ? 0 : val;
-  saveToLS();
+  const rating = r.rating === val ? 0 : val;
+  if (!await commitRecipes([{before:r, after:{...r,rating}}])) return;
   document.querySelectorAll('#recipe-detail .star').forEach((star, index) => {
-    star.classList.toggle('active', index < r.rating);
-    star.setAttribute('aria-pressed', String(index + 1 === r.rating));
+    star.classList.toggle('active', index < rating);
+    star.setAttribute('aria-pressed', String(index + 1 === rating));
   });
   render();
 }
 
-function saveNotes(id, val) {
+async function saveNotes(id, val) {
   const r = recipes.find(rec => rec.id === id);
   if (!r) return;
-  if (lang === 'en') r.notesEn = val;
-  else r.notes = val;
-  saveToLS();
+  await commitRecipes([{before:r, after:{...r, [lang === 'en' ? 'notesEn' : 'notes']:val}}]);
 }
 
 function editCurrent() {
@@ -1001,30 +1049,26 @@ function editCurrent() {
 }
 
 function deleteCurrent() {
-  showConfirmModal(t('Naozaj chceš vymazať tento recept?','Delete this recipe?'), '🗑️', t('Áno, vymazať','Yes, delete'), function() {
+  showConfirmModal(t('Naozaj chceš vymazať tento recept?','Delete this recipe?'), '🗑️', t('Áno, vymazať','Yes, delete'), async function() {
     const deletedRecipe = recipes.find(r => r.id === viewingId);
     const deletedIndex = recipes.findIndex(r => r.id === viewingId);
-    if (deletedRecipe) {
-      const label = getSlotName({id:deletedRecipe.id});
-      for (const plan of [mealPlan, mealPlanKids]) {
-        for (const week of Object.values(plan)) for (const day of Object.values(week)) {
-          for (const [slot,value] of Object.entries(day)) {
-            if (value === deletedRecipe.id || (value?.type === 'recipe' && value.id === deletedRecipe.id && !value.label)) {
-              day[slot] = {type:'recipe',id:deletedRecipe.id,label};
-            }
+    if (!deletedRecipe) return;
+    const label = getSlotName(deletedRecipe);
+    if (!await commitRecipes([{before:deletedRecipe,after:null}])) return;
+    for (const plan of [mealPlan, mealPlanKids]) {
+      for (const week of Object.values(plan)) for (const day of Object.values(week)) {
+        for (const [slot,value] of Object.entries(day)) {
+          if (value === deletedRecipe.id || (value?.type === 'recipe' && value.id === deletedRecipe.id && !value.label)) {
+            day[slot] = {type:'recipe',id:deletedRecipe.id,label};
           }
         }
       }
-      saveWeekPlan();
     }
-    recipes = recipes.filter(r => r.id !== viewingId);
-    saveToLS();
+    saveWeekPlan();
     closeModal('detail-modal');
     render();
-    showUndoToast('🗑️ ' + (t('Recept vymazaný', 'Recipe deleted')), function() {
-      if (!deletedRecipe) return;
-      recipes.splice(Math.max(0, deletedIndex), 0, deletedRecipe);
-      saveToLS();
+    showUndoToast('🗑️ ' + (t('Recept vymazaný', 'Recipe deleted')), async function() {
+      if (!await commitRecipes([{before:null,after:deletedRecipe,index:deletedIndex}])) return;
       render();
       showToast(t('Recept obnovený', 'Recipe restored'), 'success', 1200);
     });
@@ -1032,50 +1076,57 @@ function deleteCurrent() {
 }
 
 // ======================== PRINT ========================
+// Steps can also contain times, pan sizes and temperatures. Never multiply free text.
+function stepAmountNote(steps) {
+  return steps.some(step=>/[\d¼½¾⅓⅔]\s*(?:mg|kg|g|ml|cl|dl|l|oz|lb|cups?|tsp|tbsp|PL|ČL)(?!\p{L})/iu.test(step)) ? continuityText('quantities') : '';
+}
+function currentRecipeOutput(r) {
+  const field = key => usesRecipeCatalog(lang) ? localizedRecipeField(r,key) :
+    (lang === 'en' && r[key+'En']) || r[key];
+  const count = currentPortion;
+  const portions = count+' '+portionLabel(count);
+  const source = field('ingredients') || [];
+  const ingredients = scaleIngredients(source,basePortion,count)
+    .map((line,index)=>friendlyQuantity(line,line !== source[index]));
+  const steps = (field('steps')||[]).map(step=>displayRecipeMeasures(step));
+  return {name:field('name'),portions,ingredients,steps,note:count!==basePortion ? stepAmountNote(field('steps')||[]) : '',tags:field('tags')||[]};
+}
+
+function currentRecipeText(r) {
+  const {name,portions,ingredients,steps,tags,note} = currentRecipeOutput(r);
+  return ['🍽️ '+name, [r.time ? r.time+' min' : '',portions,catLabel(r.category)].filter(Boolean).join(' · '),
+    '',t('uiIngredients'),...ingredients.map(line=>'• '+line),
+    ...(steps.length ? ['',t('uiSteps'),...(note?[note]:[]),...steps.map((step,i)=>(i+1)+'. '+step)] : []),
+    ...(tags.length ? ['','🏷 '+tags.join(', ')] : [])].join('\n');
+}
+
 function printRecipe() {
   const r = recipes.find(rec => rec.id === viewingId);
   if (!r) return;
-  const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
-  const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
-  const stps = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'steps') : lang === "en" && r.stepsEn ? r.stepsEn : r.steps) || [];
-  const sanCat = esc(catLabel(r.category));
-  const kcalHtml = r.nutrition && r.nutrition.kcal ? ` | 🔥 ${esc(r.nutrition.kcal)} kcal` : '';
+  const {name,portions,ingredients,steps,note} = currentRecipeOutput(r);
+  const san = esc(name);
   const win = window.open('', '_blank');
-  win.document.write(`<!DOCTYPE html><html><head><title>${san}</title><style>
-    body{font-family:system-ui,sans-serif;padding:2rem;max-width:700px;margin:0 auto;color:#1e293b;}
-    h1{font-size:1.8rem;} .meta{color:#64748b;} h2{border-bottom:2px solid #fef3c7;padding-bottom:.3rem;margin-top:1.5rem;}
-    ul,ol{padding-left:1.25rem;} li{margin-bottom:.3rem;}
-    @media print{body{padding:0;}}
-  
-/* ===== TOAST NOTIFICATIONS ===== */
-.toast-container { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: .5rem; pointer-events: none; width: calc(100% - 2rem); max-width: 400px; }
-.toast { background: var(--surface-solid); color: var(--text); padding: .7rem 1rem; border-radius: var(--radius-md); font-size: .82rem; box-shadow: 0 8px 32px rgba(0,0,0,.4); border: 1px solid var(--border); animation: toastIn .35s var(--ease-smooth); display: flex; align-items: center; gap: .5rem; pointer-events: auto; backdrop-filter: blur(12px); }
-.toast.toast-success { border-color: var(--success); box-shadow: 0 4px 16px var(--success-glow); }
-.toast.toast-error { border-color: var(--danger); }
-.toast.toast-info { border-color: var(--primary-light); }
-.toast .toast-icon { font-size: 1.1rem; flex-shrink: 0; }
-.toast .toast-text { flex: 1; line-height: 1.4; }
-@keyframes toastIn { from { opacity: 0; transform: translateY(20px) scale(.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
-@keyframes toastOut { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-10px) scale(.95); } }
-</style></head><body>
-    <h1>🍽️ ${san}</h1>
-    <p class="meta">⏱ ${sanTime} | 📂 ${sanCat}${kcalHtml}</p>
-    <h2>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? '🥕 ' + t('uiIngredients') : '🥕 Ingredients / Suroviny'}</h2><ul>${ingr.map(i=>`<li>${esc(displayRecipeMeasures(i))}</li>`).join('')}</ul>
-    <h2>${Object.hasOwn(strictRecipeLocaleCopy, lang) ? '📝 ' + t('uiSteps') : '📝 Steps / Postup'}</h2><ol>${stps.map(s=>`<li>${esc(displayRecipeMeasures(s))}</li>`).join('')}</ol>
-    <script>window.print();window.close();<\/script>
-  </body></html>`);
+  if (!win) return showToast(continuityText('popup'),'warning');
+  const list = rows => rows.map(row=>'<li>'+esc(row)+'</li>').join('');
+  win.document.write(`<!doctype html><html lang="${escAttr(lang)}"><meta charset="utf-8">
+    <title>${san}</title><style>
+    body{font:12pt/1.5 system-ui,sans-serif;margin:2rem;color:#102b20;overflow-wrap:anywhere}
+    h1,h2{font-family:Georgia,serif;break-after:avoid}li{break-inside:avoid}
+    @media print{body{margin:0}}</style><body>
+    <h1>${san}</h1><p>${esc([portions,r.time ? r.time+' min' : '',catLabel(r.category),Number(r.nutrition?.kcal)>0 ? r.nutrition.kcal+' kcal ('+t('Na jednu porciu', 'Per serving')+')' : ''].filter(Boolean).join(' · '))}</p>
+    <h2>${esc(t('uiIngredients'))}</h2><ul>${list(ingredients)}</ul>
+    ${steps.length ? '<h2>'+esc(t('uiSteps'))+'</h2>'+(note?'<p>'+esc(note)+'</p>':'')+'<ol>'+list(steps)+'</ol>' : ''}
+    </body></html>`);
   win.document.close();
+  win.print();
 }
 
 // ======================== SHARE ========================
 function shareRecipe() {
   const r = recipes.find(rec => rec.id === viewingId);
   if (!r) return;
-  const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang === 'en' && r.nameEn ? r.nameEn : r.name;
-  const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang === "en" && r.ingredientsEn ? r.ingredientsEn : r.ingredients) || [];
-  const stps = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'steps') : lang === "en" && r.stepsEn ? r.stepsEn : r.steps) || [];
-  const tgs = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'tags') : lang === "en" && r.tagsEn ? r.tagsEn : r.tags) || [];
-  const text = `🍽️ ${name}\n⏱ ${r.time} min | 📂 ${catLabel(r.category)}\n\n🥕 ${t('formIngredients')}:\n${ingr.map(i=>`• ${displayRecipeMeasures(i)}`).join('\n')}\n\n📝 ${t('formSteps')}:\n${stps.map((s,j)=>`${j+1}. ${displayRecipeMeasures(s)}`).join('\n')}\n\n🏷 ${tgs.join(', ')}`;
+  const {name} = currentRecipeOutput(r);
+  const text = currentRecipeText(r);
   if (navigator.share) {
     navigator.share({title: name, text: text}).catch(() => {});
   } else {
@@ -1108,11 +1159,7 @@ function copyText(text) {
 function copyRecipe(e) {
   const r = recipes.find(rec => rec.id === viewingId);
   if (!r) return;
-  const name = usesRecipeCatalog(lang) ? localizedRecipeField(r, 'name') : lang==='en'&&r.nameEn?r.nameEn:r.name;
-  const ingr = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'ingredients') : lang==="en"&&r.ingredientsEn?r.ingredientsEn:r.ingredients)||[];
-  const stps = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'steps') : lang==="en"&&r.stepsEn?r.stepsEn:r.steps)||[];
-  const tgs = (usesRecipeCatalog(lang) ? localizedRecipeField(r, 'tags') : lang==="en"&&r.tagsEn?r.tagsEn:r.tags)||[];
-  const text = `🍽️ ${name}\n⏱ ${r.time} min\n\n${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiIngredients') : 'Suroviny'}:\n${ingr.map(i=>`• ${displayRecipeMeasures(i)}`).join('\n')}\n\n${Object.hasOwn(strictRecipeLocaleCopy, lang) ? t('uiSteps') : 'Postup'}:\n${stps.map((s,i)=>`${i+1}. ${displayRecipeMeasures(s)}`).join('\n')}\n\n🏷 ${tgs.join(', ')}`;
+  const text = currentRecipeText(r);
   navigator.clipboard.writeText(text).then(() => {
     const btn = (e && e.target) ? e.target.closest('.btn') : document.querySelector('.modal-footer .btn:last-child');
     if (btn) { const orig = btn.textContent; btn.textContent = '✓ OK!'; setTimeout(() => btn.textContent = orig, 1500); }
@@ -1542,8 +1589,7 @@ async function fillMissingRecipePhoto(id, button) {
     const latest = recipes.find(recipe => recipe.id === id);
     if (!latest || latest.source !== initial.source || (getRecipeImageSource(latest) && (getRecipeImageSource(latest) !== knownBroken || latest.imageData))) return;
     failedDetailPhotos.delete(id);
-    latest.image = candidate;
-    saveToLS();
+    if (!await commitRecipes([{before:latest,after:{...latest,image:candidate}}])) return;
     viewRecipe(id, true);
     render();
     showToast(recipeImportCopy('photoAdded'), 'success');

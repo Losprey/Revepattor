@@ -23,14 +23,25 @@ function shopSearchKey(value) {
     .replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
+// Match whole ingredient words, including common inflections and plurals.
 const SHOP_CATEGORY_ALIASES = {
-  dairy: ['parmezanu', 'parmezanom', 'mlieka', 'smotany', 'masla', 'syra', 'vajec'],
-  veg: ['spenatu', 'spenatom', 'mrkvy', 'cibule', 'paradajok', 'papriky', 'brokolice', 'uhorky', 'zemiakov'],
-  fruit: ['jablka', 'jablk', 'bananu', 'bananov', 'jahod', 'citrona', 'cucoriedok', 'malin'],
-  grain: ['ryze', 'ryzou', 'muky', 'chleba', 'cestovin', 'vlociek'],
-  canned: ['vyvaru', 'vyvarom', 'oleja', 'octu', 'pretlaku', 'omacky', 'passaty'],
-  spice: ['soli', 'solou', 'korenia', 'mleta paprika', 'black pepper', 'papriky mletej'],
-  frozen: ['mrazeneho', 'mrazenej', 'mrazenych'],
+  meat: ['slaniny','mäsa','klobásy','lososa','tresky','kuracích pŕs','cod','turkey'],
+  dairy: ['sour cream','kyslá smotana','parmezanu','parmezanom','mlieka','smotany','masla','syra','vajec','žĺtky','bryndze','eidamu',
+    'mozzarelly','tvarohu','šľahačka','syru','fety','ricotty','hermelíny','jogurtu','cheddar','cheeses','halloumi','bešamelu','béchamel'],
+  veg: ['petržlenová vňať','bazalky','paradajok','papriky','brokolice','uhorky','spenatu','spenatom','mrkvy','cibule','zemiakov','cesnaku','paprička','šalátu','kapusty','húb','petržleny',
+    'hrášku','paprík','tekvice','cukety','petržlenu','baklažán','kukurice','bataty','cvikly','šalátov','karfiolu',
+    'carrots','potatoes','sauerkraut','onions','tomatoes','bell peppers','zucchinis','eggplant','beetroots','salad greens'],
+  fruit: ['sušeného ovocia','hrozienok','jablka','jablk','bananu','bananov','jahod','citrona','cucoriedok','malin','citrónu','citrónová šťava','citrónovej šťavy','hrušky','sliviek','strawberries','apples','pears','plums'],
+  grain: ['ryze','ryzou','muky','chleba','cestovin','vlociek','špagiet','krutóny','rezance','strúhanky',
+    'quinoi','žemle','krupice','croutons','noodles','breadcrumbs','lasagna sheets','buns'],
+  canned: ['tomato sauce','tomato puree','can tuna','medu','olivový olej','olive oil','vyvaru','vyvarom','oleja','octu','pretlaku','omacky','passaty','horčice','fazule','chia semienka',
+    'šošovice','cíceru','tahini','majonézy','orechov','orechy','beans','chia seeds',
+    'lentils','chickpeas','mayo','nuts','walnuts'],
+  spice: ['vanilkového extraktu','droždia','paprika powder','tbsp paprika','soli','solou','korenia','mletej červenej papriky','mleta paprika','black pepper','papriky mletej','mäty',
+    'rozmarínu','rasce','koriandra','škorice','klinčeky','mint leaves','coriander','cloves'],
+  sweet: ['čokolády','cukru','vanilla sugar','kakaa','cocoa'],
+  drink: ['vody','sirupu'],
+  frozen: ['mrazeneho','mrazenej','mrazenych','ľadu','ice cubes'],
 };
 const SHOP_CATEGORY_TERMS = SHOP_CATEGORIES.flatMap(category =>
   [...category.keywords, ...(SHOP_CATEGORY_ALIASES[category.id] || [])].map(keyword =>
@@ -42,9 +53,12 @@ function guessFoodCategory(name) {
   for (const { id, term } of SHOP_CATEGORY_TERMS) {
     if (!key.includes(' ' + term + ' ')) continue;
     if (id === 'frozen') return id;
-    if (term.length > bestLen) {
+    // In "salt, pepper" the pepper is a seasoning, not a vegetable.
+    const score = id === 'spice' && ((term === 'pepper' && key.includes(' salt pepper ')) ||
+      (term === 'korenie' && key.includes(' sol korenie '))) ? 8 : term.length;
+    if (score > bestLen) {
       best = id;
-      bestLen = term.length;
+      bestLen = score;
     }
   }
   return best;
@@ -247,7 +261,7 @@ function confirmIngredientRemoval(rows, replacing, approve) {
     es:'¿Quitar de la lista de compras los ingredientes desmarcados de esta comida?',
     pl:'Usunąć odznaczone składniki tego posiłku z listy zakupów?'
   };
-  const message = (replacing ? continuityText('replace') : question[lang] || question.en) + '\n\n' + rows.map(row => '• ' + friendlyQuantity(shoppingItemName(row))).join('\n');
+  const message = (replacing ? continuityText('replace') : question[lang] || question.en) + '\n\n' + rows.map(row => '• ' + friendlyQuantity(shoppingItemName(row),row.scaled)).join('\n');
   showConfirmModal(message, replacing ? 'cart' : '🗑️', replacing ? decisionLabel('update') : t('Odstrániť','Remove'), approve);
 }
 
@@ -297,12 +311,13 @@ function addRecipeIngredientsToShop(selected, approved) {
     if (prior) {
       if (prior.ingredientKey === key || prior.customName || prior.amount || prior.unit || prior.quantityEdited) return;
       prior.name = line;
+      prior.scaled = basePortion !== currentPortion && line !== ingredients[index];
       prior.ingredientKey = key;
       updated++;
       return;
     }
     shopItems.push({ id: generateShopId(), source: 'recipe-detail', recipeId: recipe.id,
-      ingredientKey: key, name: line, amount: '', unit: '', category: guessFoodCategory(line),
+      ingredientKey: key, scaled:basePortion !== currentPortion && line !== ingredients[index], name: line, amount: '', unit: '', category: guessFoodCategory(line),
       note: '', checked: false });
     added++;
   });
@@ -558,7 +573,7 @@ function switchStoreList(basket) {
 
 function storeRow(item) {
   const {name,amount,unit} = shopQuantityFields(item);
-  const title = item.source === 'recipe-detail' && !item.customName && !item.quantityEdited ? friendlyQuantity(name) : name;
+  const title = item.source === 'recipe-detail' && !item.customName && !item.quantityEdited ? friendlyQuantity(name,item.scaled) : name;
   return `<button type="button" class="store-row" data-id="${escAttr(item.id)}"
       aria-pressed="${!!item.checked}" onclick="toggleShopItem(this.dataset.id)">
     <span class="store-box" aria-hidden="true">${item.checked ? todayIcon('tick') : ''}</span>
@@ -732,7 +747,7 @@ function renderShopItem(it) {
       <span class="list-check-mark" aria-hidden="true">${it.checked ? '✓' : ''}</span>
     </button>
     <div class="si-info" onclick="openAddItemSheet('${it.id}')">
-      <div class="si-name">${esc(it.source === 'recipe-detail' && !it.customName && !it.quantityEdited ? friendlyQuantity(name) : name)}</div>
+      <div class="si-name">${esc(it.source === 'recipe-detail' && !it.customName && !it.quantityEdited ? friendlyQuantity(name,it.scaled) : name)}</div>
       <div class="si-meta">
         ${amount ? `<span class="si-amount">${esc(amount)}</span>` : ''}
         ${it.note ? `<span>${esc(it.note)}</span>` : ''}
@@ -929,7 +944,7 @@ async function copyShopList() {
   const text = unchecked.map(i => {
     const {name, amount: quantity, unit} = shopQuantityFields(i);
     const amount = quantity ? (unit ? `${quantity} ${unit}` : quantity) : '';
-    const title = i.source === 'recipe-detail' && !i.customName && !i.quantityEdited && !amount ? friendlyQuantity(name) : name;
+    const title = i.source === 'recipe-detail' && !i.customName && !i.quantityEdited && !amount ? friendlyQuantity(name,i.scaled) : name;
     return `${title}${amount ? ' ' + amount : ''}${i.note ? ' — ' + i.note : ''}`;
   }).join('\n');
   try {

@@ -69,15 +69,15 @@ const measurePattern = new RegExp(
   '(?<![\\p{L}\\p{N}.,/⁄+−-])(' + measureAmount + ')(?:\\s*(?:[-–—]|až|to|bis|à|a|do)\\s*(' +
   measureAmount + '))?\\s*(' + recipeMeasures.map(row => '(' + row[2] + ')').join('|') + ')(?![\\p{L}\\p{N}])', 'giu');
 
-function recipeMeasureValue(token) {
+function recipeMeasureValue(token, calculated) {
   const unsigned = token.replace(/^[+−-]/,'').replace(/^[.,]/,'0.');
   // A thousands separator and a decimal point can look identical in imports.
-  if (/^[1-9]\d{0,2}[.,]\d{3}$/.test(unsigned)) return NaN;
+  if (!calculated && /^[1-9]\d{0,2}[.,]\d{3}$/.test(unsigned)) return NaN;
   const amount = readIngredientAmount(unsigned);
   return amount?.length === unsigned.length ? amount.value * (/^[−-]/.test(token) ? -1 : 1) : NaN;
 }
 
-function displayRecipeMeasures(text, system = appSettings.recipeUnits, language = lang) {
+function displayRecipeMeasures(text, system = appSettings.recipeUnits, language = lang, calculated = false) {
   if ((system !== 'us' && system !== 'metric') || typeof text !== 'string') return text;
   const us = system === 'us';
   // Keep a source's own paired equivalents together (e.g. 1 cup (240 ml)).
@@ -97,7 +97,7 @@ function displayRecipeMeasures(text, system = appSettings.recipeUnits, language 
     const offset = groups[recipeMeasures.length];
     if (pairs.has(offset) || /\d[ \u00a0\u202f]+$/.test(text.slice(0,offset))) return raw;
     const [kind, factor] = recipeMeasures[groups.findIndex(Boolean)];
-    const values = (b ? [a,b] : [a]).map(recipeMeasureValue);
+    const values = (b ? [a,b] : [a]).map(token=>recipeMeasureValue(token,calculated && offset===0));
     if (!values.every(Number.isFinite)) return raw;
     const size = Math.max(...values) * factor;
     function out(symbol, transform) {

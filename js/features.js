@@ -275,7 +275,10 @@ try { initNotifications(); } catch(e) {}
     }
     return true;
   };
-  saveToLS = function() { try { _origSLS(); } catch(e) {}; if (familyCode) try { pushToFirebase('recipes','recipes'); } catch(e) {} };
+  saveToLS = function(rows) {
+    _origSLS(rows);
+    if (familyCode) pushToFirebase('recipes','recipes');
+  };
 })();
 
 setTimeout(() => {

@@ -81,10 +81,22 @@ These credits apply to the photographs, not to the app code. Photos marked resiz
 | 94.webp | Cauliflower puree | [DC Central Kitchen](https://commons.wikimedia.org/wiki/File:Mashed_Cauliflower-628.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | Resized and converted to WebP |
 | 101.webp | Vegetable soup with quinoa | [Robert Luna](https://commons.wikimedia.org/wiki/File:Sopa_de_Quinoa.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | Resized and converted to WebP |
 | 102.webp | Homemade veggie nuggets | [Titi Hidayanti](https://commons.wikimedia.org/wiki/File:Nugget_Sayur.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | Resized and converted to WebP |
+| 5.jpg | Pancakes with strawberries | [Pexels 53483](https://www.pexels.com/photo/53483/) | [Pexels License](https://www.pexels.com/license/) | Original catalog image, hosted locally |
+| 14.jpg | Caprese salad | [Pexels 34307857](https://www.pexels.com/photo/34307857/) | [Pexels License](https://www.pexels.com/license/) | Original catalog image, hosted locally |
+| 18.jpg | Homemade bread | [Pexels 30895291](https://www.pexels.com/photo/30895291/) | [Pexels License](https://www.pexels.com/license/) | Original catalog image, hosted locally |
+| 25.jpg | Roasted rosemary potatoes | [Pexels 273825](https://www.pexels.com/photo/273825/) | [Pexels License](https://www.pexels.com/license/) | Original catalog image, hosted locally |
+| 32.jpg | Lasagna | [Pexels 6046493](https://www.pexels.com/photo/6046493/) | [Pexels License](https://www.pexels.com/license/) | Original catalog image, hosted locally |
+| 37.jpg | Pumpkin soup | [Pexels 1277483](https://www.pexels.com/photo/1277483/) | [Pexels License](https://www.pexels.com/license/) | Original catalog image, hosted locally |
+| 40.jpg | Gazpacho | [Pexels 3832348](https://www.pexels.com/photo/3832348/) | [Pexels License](https://www.pexels.com/license/) | Original catalog image, hosted locally |
+| 44.jpg | Hummus | [Pexels 17749740](https://www.pexels.com/photo/17749740/) | [Pexels License](https://www.pexels.com/license/) | Original catalog image, hosted locally |
+| 48.jpg | Homemade burger | [Pexels 7715715](https://www.pexels.com/photo/7715715/) | [Pexels License](https://www.pexels.com/license/) | Original catalog image, hosted locally |
+| 55.jpg | Apple strudel | [Pexels 8520760](https://www.pexels.com/photo/8520760/) | [Pexels License](https://www.pexels.com/license/) | Original catalog image, hosted locally |
+| 64.jpg | Homemade fries | [Pexels 3926126](https://www.pexels.com/photo/3926126/) | [Pexels License](https://www.pexels.com/license/) | Original catalog image, hosted locally |
+| 88.jpg | Yogurt with fruit | [Pexels 4397236](https://www.pexels.com/photo/4397236/) | [Pexels License](https://www.pexels.com/license/) | Original catalog image, hosted locally |
 
-## AI-generated recipe images
+## Archived synthetic images (not used as recipe photos)
 
-These assets are realistic synthetic depictions, generated for Mealnest and identified as AI-generated in the app. They do not depict an actual prepared meal.
+These assets are realistic synthetic depictions, previously generated for Mealnest. They do not depict an actual prepared meal.
 
 | File | Dish |
 | --- | --- |

@@ -108,7 +108,11 @@ function renderCookingStep() {
   if (stepDuration) {
     timerBtn.style.display = 'inline-flex';
     timerBtn.textContent = `⏱ ${formatCookingDuration(stepDuration)}`;
-    timerBtn.onclick = () => startTimer(stepDuration);
+    timerBtn.onclick = () => {
+      if (!cookingTimerRunning) return startTimer(stepDuration);
+      showConfirmModal(continuityText('timer')+'\n'+formatCookingDuration(cookingTimerSeconds)+' → '+formatCookingDuration(stepDuration),
+        'chef',formatCookingDuration(stepDuration),()=>startTimer(stepDuration));
+    };
   } else {
     timerBtn.style.display = 'none';
     timerBtn.onclick = null;
