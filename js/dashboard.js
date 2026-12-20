@@ -121,7 +121,7 @@ function openDashboardMeal(id, slot, cook = false) {
   const ctx = getDashboardDayPlan();
   const meal = slot && getSlotRecipe(ctx.dayPlan[slot])?.id === id
     ? [planType, ctx.weekKey, ctx.todayName, slot] : null;
-  viewRecipe(id, false, meal);
+  viewRecipe(id, false, meal, !slot && !cook);
   if (cook && document.getElementById('detail-modal').classList.contains('active')) openCookingMode();
 }
 
@@ -400,7 +400,7 @@ function renderMobileDinnerRecommendation(pool, recipe) {
     <div class="today-card-heading"><h2>${t('Tip na večeru','Dinner idea')}</h2>
       ${pool.length > 1 ? `<button type="button" class="today-link mn-ai-next" onclick="cycleDinnerSuggestion()">${t('Ďalší','Next')}</button>` : ''}
     </div>
-    ${recipe ? `<button type="button" class="today-recipe" onclick="viewRecipe(${recipe.id})">
+    ${recipe ? `<button type="button" class="today-recipe" onclick="openDashboardMeal(${recipe.id}, '')">
       ${image ? `<img src="${escAttr(image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
       <strong>${esc(title)}</strong>
       ${renderRecipeAIBadge(recipe, image)}
@@ -419,8 +419,7 @@ function cycleDinnerSuggestion() {
 function addDashboardRecommendationToPlan(recipeId) {
   const ctx = getDashboardDayPlan();
   if (ctx.dayPlan['večera']) return showToast(plannerRetestText('dinnerFilled'), 'info');
-  selectRecipe(ctx.todayName, 'večera', recipeId, ctx.weekKey);
-  renderDashboard();
+  selectRecipe(ctx.todayName, 'večera', recipeId, ctx.weekKey, 'dashboard');
 }
 
 function renderMobileQuickActions() {

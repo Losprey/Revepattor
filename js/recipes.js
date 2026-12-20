@@ -738,9 +738,8 @@ function ingredientLine(line, scaled = false) {
 }
 
 function renderShoppingIngredientChoices(ingredients) {
-  const water = /^(?:(?:trocha|trochu|a little|some|a bit of|[\d.,¼½¾/– -]+(?:\s*(?:ml|dl|l|cups?|tbsp|lyžice))?)\s*)?(?:voda|vody|vodu|water)$/iu;
   return scaleIngredients(ingredients, basePortion, currentPortion).map((line, index) =>
-    `<li><label><input type="checkbox" value="${index}" ${(water.test(line.trim()) || /^(?:un peu d[’'])?eau$/iu.test(line.trim())) ? '' : 'checked'}> <span>${ingredientLine(line,line !== ingredients[index])}</span></label></li>`
+    `<li><label><input type="checkbox" value="${index}" ${isPlainWater(ingredients[index]) ? '' : 'checked'}> <span>${ingredientLine(line,line !== ingredients[index])}</span></label></li>`
   ).join('');
 }
 
@@ -791,7 +790,7 @@ function getCurrentRecipe() {
   return recipes.find(r => r.id === parseInt(el.dataset.rid));
 }
 
-function openRecipePlanPicker(recipeId) {
+function openRecipePlanPicker(recipeId, dinnerIdea = false) {
   const dialog = document.createElement('dialog');
   dialog.className = 'entry-sheet meal-slot-dialog';
   dialog.setAttribute('aria-labelledby', 'recipe-plan-title');
@@ -807,6 +806,7 @@ function openRecipePlanPicker(recipeId) {
       <button type="submit" class="btn btn-primary">${t('Pridať do plánu', 'Add to plan')}</button>
     </div>
   </form>`;
+  if (dinnerIdea) dialog.querySelector('select[name=meal]').value = 'večera';
   dialog.querySelector('.sheet-close').onclick = () => dialog.close();
   dialog.querySelector('form').onsubmit = event => {
     event.preventDefault();
@@ -815,7 +815,7 @@ function openRecipePlanPicker(recipeId) {
     const week = getWeekKey(plannerWeekStart(0));
     const entry = getWeekPlan(week)[day]?.[slot];
     dialog.close();
-    const add = () => selectRecipe(day, slot, recipeId, week);
+    const add = () => selectRecipe(day, slot, recipeId, week, dinnerIdea ? 'detail' : null);
     if (entry) showConfirmModal(t('Vymeniť jedlo v tomto políčku?', 'Replace the meal in this slot?'), '🍽️', t('Vymeniť','Replace'), add);
     else add();
   };
@@ -918,10 +918,11 @@ document.getElementById('recipe-detail').addEventListener('change', event => {
   if (event.target.matches('#ingredient-list input')) rememberPlannedSelection();
 });
 
-function viewRecipe(id, restoringHistory = false, plannedMeal = null) {
+function viewRecipe(id, restoringHistory = false, plannedMeal = null, dinnerIdea = false) {
   const pageScrollY = window.scrollY || window.pageYOffset || 0;
   const detailWasOpen = !!document.querySelector('#detail-modal.active');
   const sameRecipeOpen = detailWasOpen && viewingId === id;
+  if ((restoringHistory || sameRecipeOpen) && history.state?.id === id && history.state.dinnerIdea) dinnerIdea = true;
   viewingId = id;
   const r = recipes.find(rec => rec.id === id);
   if (!r || !recipeLocaleReady(r)) return;
@@ -973,7 +974,7 @@ function viewRecipe(id, restoringHistory = false, plannedMeal = null) {
           ${stps.length ? `<button type="button" class="btn btn-primary dish-start" onclick="openCookingMode()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v5" /><path d="M14 11v5" /><path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 0 1 7.52 4.034a1.53 1.53 0 0 0 1.367-.547 4 4 0 0 1 6.225 0 1.53 1.53 0 0 0 1.367.547 4 4 0 0 1 2.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" /><path d="M6 16h12" /></svg><span>${t('Začať variť', 'Start cooking')}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></button>` : ''}
         </div>
         <div id="dish-shop-status" role="status" aria-live="polite"></div>
-        <button type="button" class="btn btn-secondary dish-plan" onclick="openRecipePlanPicker(${id})">${t('Pridať do plánu', 'Add to plan')}</button>
+        <button type="button" class="btn btn-secondary dish-plan" onclick="openRecipePlanPicker(${id}, ${dinnerIdea})">${t('Pridať do plánu', 'Add to plan')}</button>
       </div>
     <div class="detail-meta recipe-detail-meta">
       <span>${sanCat}</span>
@@ -1007,7 +1008,7 @@ function viewRecipe(id, restoringHistory = false, plannedMeal = null) {
     input.checked = selection.checked.includes(Number(input.value));
   });
   updateRecipeNutrition(r);
-  const state = {modal:'detail', id, meal:shoppingMeal, fromTab: detailWasOpen || restoringHistory ? history.state?.fromTab : location.hash.startsWith('#tab-')};
+  const state = {modal:'detail', id, dinnerIdea, meal:shoppingMeal, fromTab: detailWasOpen || restoringHistory ? history.state?.fromTab : location.hash.startsWith('#tab-')};
   if (detailWasOpen || restoringHistory) history.replaceState(state, '', '#recipe-' + id);
   else history.pushState(state, '', '#recipe-' + id);
   openModal('detail-modal');

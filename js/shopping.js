@@ -217,10 +217,69 @@ function generateShopId() {
   return 'si_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
 }
 
-// Only planner navigation supplies an occurrence. Older list entries have no date.
+// Only a whole ingredient line can denote plain water. Ignore quantities and
+// temperature, but keep qualifiers such as mineral, sparkling or coconut.
+function isPlainWater(line) {
+  const text = String(line || '').trim().toLowerCase().normalize('NFC').replace(/’/g,"'").replace(/\s+/g,' ');
+  const ingredient = text
+    .replace(/^(?:trocha|trochu|a little|a bit of|some|etwas|ein wenig|odrobina|trochę|un peu|un poco) /u,'')
+    .replace(/^[\d.,¼½¾⅓⅔⅛⅜⅝⅞⁄/– -]+(?:ml|cl|dl|l|liters?|litres?|cups?|tbsp|tsp|lyžice|lžíce|szklanki|tazas?|tasses?|tassen?)?\s*/u,'')
+    .replace(/^(?:de |d')/u,'');
+  return /^(?:(?:vlažnej |vlažné |teplej |teplé |studenej |studené |horúcej |horké )?vod[ayu]|(?:warm |hot |cold |lukewarm )?water|(?:lauwarmes |warmes |kaltes |heißes )?wasser|(?:letniej |ciepłej |zimnej |gorącej )?wod[ayę]|eau(?: tiède| chaude| froide)?|agua(?: tibia| caliente| fría)?)$/u.test(ingredient);
+}
+
+function dinnerCopy(key) {
+  const copy = {
+    sk:['Večera naplánovaná','Pridať chýbajúce suroviny','Teraz nie','Jedlo naplánované','Jedlo sa nepodarilo uložiť.'],
+    en:['Dinner planned','Add missing ingredients','Not now','Meal planned','Could not save this meal.'],
+    cs:['Večeře naplánována','Přidat chybějící suroviny','Teď ne','Jídlo naplánováno','Jídlo se nepodařilo uložit.'],
+    de:['Abendessen geplant','Fehlende Zutaten hinzufügen','Jetzt nicht','Mahlzeit geplant','Die Mahlzeit konnte nicht gespeichert werden.'],
+    fr:['Dîner planifié','Ajouter les ingrédients manquants','Pas maintenant','Repas planifié','Impossible d’enregistrer ce repas.'],
+    pl:['Zaplanowano kolację','Dodaj brakujące składniki','Nie teraz','Zaplanowano posiłek','Nie udało się zapisać posiłku.'],
+    es:['Cena planificada','Añadir los ingredientes que faltan','Ahora no','Comida planificada','No se pudo guardar la comida.']
+  };
+  return (copy[lang] || copy.en)[['dinner','add','later','meal','failed'].indexOf(key)];
+}
+
+function offerDinnerShopping(recipe, meal, fromDetail) {
+  const [type,week,day,slot] = meal;
+  const title = dinnerCopy(slot === 'večera' ? 'dinner' : 'meal');
+  const key = selectionKey(meal,recipe);
+  const base = recipeServingCount(recipe);
+  const lines = usesRecipeCatalog(lang) ? localizedRecipeField(recipe,'ingredients') :
+    (lang === 'en' && recipe.ingredientsEn) || recipe.ingredients || [];
+  let choice = savedChoice(key);
+  if (fromDetail) {
+    // The next tap on the usual cart must target this same planned occurrence.
+    shoppingMeal = meal;
+    activeSelectionKey = key;
+    history.replaceState({...history.state,meal},'');
+    choice = {portions:currentPortion, checked:checkedIngredientIndices()};
+    saveChoice(key,choice);
+    renderDashboard();
+  }
+  const portions = choice?.portions ?? base;
+  const selected = new Set((choice?.checked ?? lines.map((_,i)=>i))
+    .filter(i=>lines[i]?.trim() && !isPlainWater(lines[i])));
+  if (!selected.size) return showToast(title,'success');
+  let used = false;
+  showConfirmModal(title+'\n'+getSlotName(recipe),'cart',dinnerCopy('add'),()=>{
+    if (used || planType !== type || selectionKey(meal,recipe) !== key ||
+        getSlotRecipe(getWeekPlan(week)[day]?.[slot])?.id !== recipe.id) return;
+    used = true;
+    addRecipeIngredientsToShop(selected, null, {recipe, meal, base, portions});
+    renderDashboard();
+  }, null, dinnerCopy('later'));
+}
+
+function checkedIngredientIndices() {
+  return Array.from(document.querySelectorAll('#ingredient-list input:checked'), input => Number(input.value));
+}
+
+// Older list entries have no planned occurrence.
 let shoppingMeal = null;
 function confirmShoppingIngredientChoices() {
-  const selected = new Set(Array.from(document.querySelectorAll('#ingredient-list input:checked'), input => Number(input.value)));
+  const selected = new Set(checkedIngredientIndices());
   addRecipeIngredientsToShop(selected);
 }
 
@@ -265,14 +324,19 @@ function confirmIngredientRemoval(rows, replacing, approve) {
   showConfirmModal(message, replacing ? 'cart' : '🗑️', replacing ? decisionLabel('update') : t('Odstrániť','Remove'), approve);
 }
 
-function addRecipeIngredientsToShop(selected, approved) {
-  const recipe = getCurrentRecipe();
+function addRecipeIngredientsToShop(selected, approved, offer = null) {
+  const recipe = offer?.recipe ?? getCurrentRecipe();
+  const meal = offer?.meal ?? shoppingMeal;
+  const base = offer?.base ?? basePortion;
+  const portions = offer?.portions ?? currentPortion;
+  const feedback = offer ? message=>showToast(message,'info') : shopTransferFeedback;
   if (!recipe) return;
   const ingredients = lang === 'en' && recipe.ingredientsEn ? recipe.ingredientsEn : recipe.ingredients;
   loadShopItems();
   let replacing = false;
   const remove = new Set(shopItems.filter(item => {
-    if (!shoppingMeal) return false;
+    // A dinner follow-up only adds missing rows. Removals still require the regular cart.
+    if (offer || !meal) return false;
     if (item.recipeId !== recipe.id) {
       if (!selected.size || item.source !== 'recipe-detail') return false;
       const old = recipes.find(r => r.id === item.recipeId);
@@ -292,43 +356,43 @@ function addRecipeIngredientsToShop(selected, approved) {
     }
     shopItems = shopItems.filter(row => !remove.has(row));
   } else if (!selected.size) {
-    return shopTransferFeedback(t('Vyber aspoň jednu surovinu.', 'Select at least one ingredient.'));
+    return feedback(t('Vyber aspoň jednu surovinu.', 'Select at least one ingredient.'));
   }
   let added = 0, updated = 0;
-  scaleIngredients(ingredients, basePortion, currentPortion, usesRecipeCatalog(lang) ? 'sk' : lang).forEach((line, index) => {
+  scaleIngredients(ingredients, base, portions, usesRecipeCatalog(lang) ? 'sk' : lang).forEach((line, index) => {
     if (!selected.has(index)) return;
     // Keep the displayed quantity and unit together, including fractions, ranges and free text.
     if (!line.trim()) return;
     const original = recipe.ingredients?.[index] || line;
-    const parts = [recipe.id, currentPortion, index, original];
-    if (shoppingMeal) parts.push(shoppingMeal);
+    const parts = [recipe.id, portions, index, original];
+    if (meal) parts.push(meal);
     const key = JSON.stringify(parts);
     const prior = shopItems.find(item => {
       if (item.checked || item.source !== 'recipe-detail' || item.recipeId !== recipe.id) return false;
       if (item.ingredientKey === key) return true;
-      return plannedIngredientIndex(item, recipe) === index;
+      return plannedIngredientIndex(item, recipe, meal) === index;
     });
     if (prior) {
-      if (prior.ingredientKey === key || prior.customName || prior.amount || prior.unit || prior.quantityEdited) return;
+      if (offer || prior.ingredientKey === key || prior.customName || prior.amount || prior.unit || prior.quantityEdited) return;
       prior.name = line;
-      prior.scaled = basePortion !== currentPortion && line !== ingredients[index];
+      prior.scaled = base !== portions && line !== ingredients[index];
       prior.ingredientKey = key;
       updated++;
       return;
     }
     shopItems.push({ id: generateShopId(), source: 'recipe-detail', recipeId: recipe.id,
-      ingredientKey: key, scaled:basePortion !== currentPortion && line !== ingredients[index], name: line, amount: '', unit: '', category: guessFoodCategory(line),
+      ingredientKey: key, scaled:base !== portions && line !== ingredients[index], name: line, amount: '', unit: '', category: guessFoodCategory(line),
       note: '', checked: false });
     added++;
   });
-  if (!added && !updated && !remove.size) return shopTransferFeedback(t('Suroviny už sú v nákupe.', 'Ingredients are already on the list.'));
+  if (!added && !updated && !remove.size) return feedback(t('Suroviny už sú v nákupe.', 'Ingredients are already on the list.'));
   if (saveShopItems() === false) {
     loadShopItems();
     return showToast(t('Nákup sa nepodarilo uložiť.', 'Could not save the shopping list.'), 'error');
   }
   const changedLabel = {sk:'Upravené',en:'Updated',fr:'Mis à jour',de:'Aktualisiert',es:'Actualizados',pl:'Zaktualizowano',cs:'Upraveno'};
   const removed = {sk:'Odstránené', cs:'Odebráno', en:'Removed', fr:'Retirés', de:'Entfernt', pl:'Usunięto', es:'Eliminados'};
-  shopTransferFeedback([added && t('Pridané do nákupu', 'Added to shopping list') + ': ' + added,
+  feedback([added && t('Pridané do nákupu', 'Added to shopping list') + ': ' + added,
     updated && (changedLabel[lang] || changedLabel.en) + ': ' + updated,
     remove.size && (removed[lang] || removed.en) + ': ' + remove.size].filter(Boolean).join(' · '));
 }

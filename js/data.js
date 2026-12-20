@@ -5,6 +5,15 @@
 // Default recipes loaded from external JSON to save 74KB
 // Only correct the shipped wording on the original catalog entry.
 function correctCatalogWording(recipe) {
+  // Existing installs keep local copies. Only patch the shipped instructions, never a custom method.
+  if (recipe?.id === 35 && !recipe.source && recipe.name === 'Pečené kura so zeleninou' &&
+      recipe.nameEn === 'Roasted chicken with vegetables' &&
+      JSON.stringify(recipe.steps) === JSON.stringify(['Kura umyte a osoľte.', 'Zeleninu nakrájajte a dajte na plech.',
+        'Položte kura na zeleninu, potrite olejom.', 'Pečte na 190°C 55-60 min.']) &&
+      JSON.stringify(recipe.stepsEn) === JSON.stringify(['Clean and season chicken.', 'Chop vegetables on a baking sheet.',
+        'Place chicken on vegetables, brush with oil.', 'Roast at 190°C for 55-60 min.'])) {
+    return {...recipe, steps:['Kura osoľte.', ...recipe.steps.slice(1)], stepsEn:['Salt the chicken.', ...recipe.stepsEn.slice(1)]};
+  }
   if (String(recipe?.id) !== '53' || recipe.source || recipe.name !== 'Bravčové riadky') return recipe;
   const fixed = { ...recipe, id: 53, name: 'Bravčové steaky' };
   if (Array.isArray(recipe.ingredients)) {

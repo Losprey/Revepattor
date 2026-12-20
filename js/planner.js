@@ -670,20 +670,28 @@ function pickRecipe(day, slot, wk) {
   openPickerModal(day, slot, wk || currentWeekKey());
 }
 
-function selectRecipe(day, slot, id, wk) {
+function selectRecipe(day, slot, id, wk, dinnerOrigin = null) {
   const weekKey = wk || currentWeekKey();
   const weekPlan = getWeekPlan(weekKey);
   if (!weekPlan[day]) weekPlan[day] = {};
   const recipe = recipes.find(r => r.id === id);
-  const previous = getSlotRecipe(weekPlan[day][slot]);
+  const original = weekPlan[day][slot];
+  const previous = getSlotRecipe(original);
   const label = recipe && getSlotName({id});
   weekPlan[day][slot] = label ? {type:'recipe',id,label} : {type:'recipe',id};
-  saveWeekPlan();
+  if (saveWeekPlan() === false) {
+    if (original === undefined) delete weekPlan[day][slot];
+    else weekPlan[day][slot] = original;
+    return showToast(dinnerCopy('failed'), 'error');
+  }
   renderPlanner();
   // Confetti if day is fully filled
   var filled = Object.values(weekPlan[day]).filter(Boolean).length;
   if (filled === MEALS.length) triggerConfetti();
   if (day === DAYS[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1] && !plannerIsVisible()) renderDashboard();
+  if (dinnerOrigin && recipe) {
+    return offerDinnerShopping(recipe, [planType, weekKey, day, slot], dinnerOrigin === 'detail');
+  }
   if (previous && previous.id !== id && recipe && recipeLocaleReady(recipe)) {
     const meal = [planType,weekKey,day,slot];
     loadShopItems();

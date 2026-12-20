@@ -69,7 +69,7 @@ test('a dinner suggestion is only added to the dinner slot', () => {
   const src = read('js/dashboard.js');
   vm.runInContext(src.slice(src.indexOf('function addDashboardRecommendationToPlan'), src.indexOf('function renderMobileQuickActions')), ctx);
   ctx.addDashboardRecommendationToPlan(17);
-  assert.deepEqual(calls.shift(), ['streda', 'večera', 17, '2026-12-07']);
+  assert.deepEqual(calls.shift(), ['streda', 'večera', 17, '2026-12-07', 'dashboard']);
   ctx.plan['večera'] = 2;
   ctx.addDashboardRecommendationToPlan(17);
   assert.deepEqual(calls.shift(), ['dinnerFilled', 'info']);

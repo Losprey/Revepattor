@@ -48,7 +48,7 @@ async function commitRecipes(changes, onConflict) {
     const stored = raw === null ? recipes : JSON.parse(raw);
     if (!Array.isArray(stored)) throw Error('Invalid recipe collection');
     // Keep family records received in memory since the last local snapshot.
-    const rows = family ? mergeRecipes(stored, recipes) : stored.slice();
+    const rows = family ? mergeRecipes(stored, recipes) : stored.map(correctCatalogWording);
     const stamp = Date.now(), device = getDeviceId();
     for (const {before,after,index} of changes) {
       const id = (before || after).id;
