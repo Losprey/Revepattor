@@ -112,32 +112,48 @@ document.addEventListener('keydown', event => {
   buttons[next].focus();
 });
 
+// Reserve only the height the in-flow notices actually use. The week stays scrollable on short screens.
+if (typeof ResizeObserver === 'function') {
+  const weekGrid = document.getElementById('planner-week-grid');
+  if (weekGrid) {
+    const fitWeek = () => {
+      if (!weekGrid.getClientRects().length) return;
+      const start = weekGrid.getBoundingClientRect().top + window.scrollY;
+      weekGrid.style.setProperty('--plan-grid-start', Math.ceil(start + 2) + 'px');
+    };
+    const observer = new ResizeObserver(fitWeek);
+    document.querySelectorAll('#sw-update-slot, #planner-guidance, .weekly-brand, .weekly-controls, #network-status, .app-family-write-status')
+      .forEach(el => observer.observe(el));
+    window.addEventListener('resize', fitWeek);
+  }
+}
+
 // Register service worker for PWA — user-controlled update handoff
 let _refreshingForUpdate = false;
 
 function showServiceWorkerUpdateBanner(worker) {
   if (!worker) return;
-  const oldBanner = document.getElementById('sw-update-banner');
-  if (oldBanner) oldBanner.remove();
-
+  const slot = document.getElementById('sw-update-slot');
+  if (!slot) return;
   const banner = document.createElement('div');
   banner.id = 'sw-update-banner';
   banner.className = 'sw-update-banner';
-  banner.innerHTML =
-    '<div class="sw-update-copy"><strong>✨ ' + t('Nová verzia je pripravená','New version is ready') + '</strong>' +
-    '<span>' + t('Aktualizuj aplikáciu bez čakania na reštart.','Refresh the app without waiting for a restart.') + '</span></div>' +
-    '<button type="button" id="sw-update-btn">' + t('Aktualizovať','Update') + '</button>';
-  document.body.appendChild(banner);
-
-  const btn = document.getElementById('sw-update-btn');
-  if (btn) {
-    btn.addEventListener('click', () => {
-      btn.disabled = true;
-      btn.textContent = t('Aktualizujem…','Updating…');
-      worker.postMessage({ type: 'SKIP_WAITING' });
-      worker.postMessage('skipWaiting');
-    });
-  }
+  const notice = document.createElement('strong');
+  notice.className = 'sw-update-copy';
+  notice.setAttribute('role','status');
+  notice.textContent = t('Nová verzia je pripravená','New version is ready');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'sw-update-btn';
+  btn.textContent = t('Aktualizovať','Update');
+  banner.append(notice, btn);
+  slot.replaceChildren(banner);
+  btn.addEventListener('click', () => {
+    btn.disabled = true;
+    btn.textContent = t('Aktualizujem…','Updating…');
+    worker.postMessage({ type: 'SKIP_WAITING' });
+    worker.postMessage('skipWaiting');
+  });
 }
 
 if ('serviceWorker' in navigator) {

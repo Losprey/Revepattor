@@ -24,7 +24,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Mealnest</title>
   <link rel="preload" href="assets/mealnest-icons.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="dist/styles.min.css?v=45">
+  <link rel="stylesheet" href="dist/styles.min.css?v=46">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -103,6 +103,7 @@
     <span id="header-auth-area"></span>
   </div>
 </header>
+<div id="sw-update-slot"></div>
 
 <div id="boot-status" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:rgba(0,0,0,.92);color:#fff;font-size:.7rem;padding:.3rem .6rem;text-align:center;font-weight:600;display:none;"></div>
 <div id="network-status"></div>
@@ -226,6 +227,10 @@
       <button type="button" class="plan-type-btn active" data-pt="adults" onclick="setPlanType('adults')" aria-pressed="true"><span id="pt-adults-label" data-lang="uiAdults">Dospelí</span></button>
       <button type="button" class="plan-type-btn" data-pt="kids" onclick="setPlanType('kids')" aria-pressed="false"><span id="pt-kids-label" data-lang="uiKids">Deti</span></button>
     </div>
+  </div>
+  <div id="planner-guidance">
+    <p id="planner-empty-hint" class="planner-empty-hint" hidden></p>
+    <div id="planner-feedback" class="planner-feedback"></div>
   </div>
   <div class="planner-day-panel" id="planner-day-panel" hidden>
     <div class="planner-days-nav">
@@ -580,7 +585,7 @@
     retry.focus();
   }
 </script>
-<script src="dist/app.min.js?v=68" defer onerror="showMealnestStartupError()"></script>
+<script src="dist/app.min.js?v=69" defer onerror="showMealnestStartupError()"></script>
 
 <!-- Quick add FAB -->
 <div id="fab-quick-add" style="display:none">

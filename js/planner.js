@@ -12,6 +12,19 @@ const MEALS = [
   { id: 'večera',  icon: '🌙' },
 ];
 
+const plannerTesterLabels = {
+  sk: ['Ťukni na + a vyber jedlo. Chýbajúce suroviny môžeš pridať do nákupu.','Pridané','Zmeniť jedlo','Odstrániť z plánu','Späť','Jedlo sa už zmenilo.','Zmena vrátená.'],
+  en: ['Tap + to pick a meal. You can add missing ingredients to your shopping list.','Added','Change meal','Remove from plan','Undo','This meal has already changed.','Change undone.'],
+  cs: ['Klepni na + a vyber jídlo. Chybějící suroviny můžeš přidat do nákupu.','Přidáno','Změnit jídlo','Odebrat z plánu','Zpět','Jídlo se už změnilo.','Změna vrácena.'],
+  fr: ['Appuie sur + pour choisir un repas. Tu peux ajouter les ingrédients manquants à ta liste de courses.','Ajouté','Changer le repas','Retirer du planning','Annuler','Ce repas a déjà changé.','Modification annulée.'],
+  de: ['Tippe auf + und wähle eine Mahlzeit. Fehlende Zutaten kannst du zur Einkaufsliste hinzufügen.','Hinzugefügt','Mahlzeit ändern','Aus dem Plan entfernen','Rückgängig','Diese Mahlzeit wurde bereits geändert.','Änderung rückgängig gemacht.'],
+  es: ['Toca + para elegir una comida. Puedes añadir los ingredientes que falten a la lista de la compra.','Añadido','Cambiar comida','Quitar del plan','Deshacer','Esta comida ya ha cambiado.','Cambio deshecho.'],
+  pl: ['Stuknij + i wybierz posiłek. Brakujące składniki możesz dodać do listy zakupów.','Dodano','Zmień posiłek','Usuń z planu','Cofnij','Ten posiłek już się zmienił.','Cofnięto zmianę.']
+};
+function plannerTesterText(index) {
+  return (plannerTesterLabels[lang] || plannerTesterLabels.en)[index];
+}
+
 function mealLabel(id) {
   const map = { 'raňajky':{sk:'raňajky',en:'Breakfast',fr:'Petit déjeuner',cs:'snídaně',pl:'śniadanie',de:'Frühstück',es:'desayuno'}, 'desiata':{sk:'desiata',en:'Snack',fr:'Collation',cs:'dopolední svačina',pl:'drugie śniadanie',de:'Vormittagssnack',es:'media mañana'}, 'obed':{sk:'obed',en:'Lunch',fr:'Déjeuner',cs:'oběd',pl:'obiad',de:'Mittagessen',es:'almuerzo'}, 'olovrant':{sk:'olovrant',en:'Afternoon',fr:'Goûter',cs:'odpolední svačina',pl:'podwieczorek',de:'Nachmittagssnack',es:'merienda'}, 'večera':{sk:'večera',en:'Dinner',fr:'Dîner',cs:'večeře',pl:'kolacja',de:'Abendessen',es:'cena'} };
   return map[id] ? map[id][lang] || map[id].sk : id;
@@ -218,6 +231,11 @@ function renderPlanner() {
   copy.textContent = plannerRetestText('copy');
   clear.textContent = plannerRetestText('clear');
   copy.disabled = clear.disabled = totalMeals === 0;
+  const hint = document.getElementById('planner-empty-hint');
+  if (hint) {
+    hint.hidden = totalMeals > 0;
+    hint.textContent = plannerTesterText(0);
+  }
   const maxMeals = DAYS.length * MEALS.length;
   const mealPct = Math.round(totalMeals / maxMeals * 100);
   if (selectedSlot && document.querySelector('#detail-modal.active')) {
@@ -449,9 +467,9 @@ function openMealSlotActions(day, slot, weekKey) {
   </div>
   <div class="meal-slot-buttons">
     ${recipe ? `<button type="button" class="btn btn-secondary" data-meal-action="view">${todayIcon('chef')}${t('Otvoriť recept','Open recipe')}</button>` : ''}
-    <button type="button" class="btn btn-primary" data-meal-action="replace">${todayIcon('edit')}${t('Vymeniť jedlo','Replace meal')}</button>
+    <button type="button" class="btn btn-primary" data-meal-action="replace">${todayIcon('edit')}${esc(plannerTesterText(2))}</button>
     <button type="button" class="btn btn-secondary" data-meal-action="move">${todayIcon('move')}${continuityText('move')}</button>
-    <button type="button" class="btn btn-secondary meal-remove" data-meal-action="remove">${todayIcon('trash')}${t('Odstrániť','Remove')}</button>
+    <button type="button" class="btn btn-secondary meal-remove" data-meal-action="remove">${todayIcon('trash')}${esc(plannerTesterText(3))}</button>
   </div>`;
   const actions = {
     view: () => { if (recipe) viewRecipe(recipe.id, false, [planType, weekKey, day, slot]); },
@@ -678,7 +696,8 @@ function selectRecipe(day, slot, id, wk, dinnerOrigin = null) {
   const original = weekPlan[day][slot];
   const previous = getSlotRecipe(original);
   const label = recipe && getSlotName({id});
-  weekPlan[day][slot] = label ? {type:'recipe',id,label} : {type:'recipe',id};
+  const selected = label ? {type:'recipe',id,label} : {type:'recipe',id};
+  weekPlan[day][slot] = selected;
   if (saveWeekPlan() === false) {
     if (original === undefined) delete weekPlan[day][slot];
     else weekPlan[day][slot] = original;
@@ -705,8 +724,53 @@ function selectRecipe(day, slot, id, wk, dinnerOrigin = null) {
       }, 0);
     }
   }
-  // Toast feedback
-  showToast('✅ ' + (t('Pridané do plánovača', 'Added to planner')), 'success', 1500);
+  if (plannerIsVisible()) return confirmPlannerSelection(weekKey, day, slot, original, selected);
+  showToast('✅ ' + t('Pridané do plánovača', 'Added to planner'), 'success', 1500);
+}
+
+function confirmPlannerSelection(week, day, slot, previous, selected) {
+  const scope = storeNs, type = planType, family = familyCode;
+  const date = new Date(week + 'T12:00:00');
+  date.setDate(date.getDate() + DAYS.indexOf(day));
+  const destination = new Intl.DateTimeFormat(lang, {weekday:'long', day:'numeric', month:'short'}).format(date);
+  showPlannerSaveFeedback(plannerTesterText(1) + ': ' + destination + ' · ' + mealLabel(slot), () => {
+    if (storeNs !== scope || planType !== type || familyCode !== family) return;
+    const weekPlan = getWeekPlan(week);
+    if (weekPlan[day]?.[slot] !== selected) return plannerTesterText(5);
+    if (previous === undefined) delete weekPlan[day][slot];
+    else weekPlan[day][slot] = previous;
+    if (saveWeekPlan() === false) {
+      weekPlan[day][slot] = selected;
+      return dinnerCopy('failed');
+    }
+    renderPlanner();
+    return plannerTesterText(6);
+  });
+}
+
+function showPlannerSaveFeedback(message, undo) {
+  const host = document.getElementById('planner-feedback');
+  if (!host) return showToast(message, 'success');
+  const status = document.createElement('span');
+  status.setAttribute('role','status');
+  const action = document.createElement('button');
+  action.type = 'button';
+  action.textContent = plannerTesterText(4);
+  host.replaceChildren(status, action);
+  status.textContent = message;
+  const clear = () => { if (status.parentNode === host) host.replaceChildren(); };
+  const timer = setTimeout(() => {
+    if (document.activeElement === action) action.addEventListener('blur', clear, {once:true});
+    else clear();
+  }, 6500);
+  action.addEventListener('click', () => {
+    clearTimeout(timer);
+    action.remove();
+    const result = undo();
+    if (!result) return clear();
+    status.textContent = result;
+    setTimeout(clear, 1800);
+  }, {once:true});
 }
 
 function removeSlot(day, slot, wk) {
